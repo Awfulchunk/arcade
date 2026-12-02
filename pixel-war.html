@@ -1,6 +1,6 @@
 <!doctype html>
 <html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,user-scalable=no">
-<title>PIXEL WAR 0.5.2</title>
+<title>PIXEL WAR 0.5.3</title>
 <style>
 html,body{margin:0;height:100%;background:#0b0d1c;color:#dfe3ff;font:600 13px/1.2 system-ui,sans-serif;overflow:hidden;touch-action:none;-webkit-user-select:none;user-select:none}
 #app{display:flex;flex-direction:column;height:100%}
@@ -10,9 +10,9 @@ html,body{margin:0;height:100%;background:#0b0d1c;color:#dfe3ff;font:600 13px/1.
 #stage{flex:1;position:relative;min-height:0;background:#0b0d1c}
 canvas{display:block;position:absolute;left:0;top:0;touch-action:none}
 #panel{flex:none;height:calc(142px + clamp(92px,19vh,224px));min-height:236px;box-sizing:border-box;padding:2px 6px 2px;background:#131632;border-top:2px solid #2c3270}
-#sl{height:clamp(92px,19vh,224px);overflow-y:auto;touch-action:pan-y;-webkit-overflow-scrolling:touch;overscroll-behavior:contain}
-#slh{height:16px;font-size:11px;line-height:16px;font-weight:800;white-space:nowrap;overflow:hidden}
-.box{display:flex;align-items:center;height:46px;margin:0 0 2px;background:#1a1f4a;border:1px solid #2c3270;border-radius:5px;box-sizing:border-box;padding:0 2px}
+#sl{height:calc(clamp(92px,19vh,224px) - 16px);overflow-y:auto;scroll-snap-type:y mandatory;touch-action:pan-y;-webkit-overflow-scrolling:touch;overscroll-behavior:contain}
+#slh{height:16px;font-size:11px;line-height:16px;font-weight:800;white-space:nowrap;overflow:hidden;flex:none;background:#151a44}
+.box{display:flex;align-items:center;height:46px;margin:0 0 2px;scroll-snap-align:start;background:#1a1f4a;border:1px solid #2c3270;border-radius:5px;box-sizing:border-box;padding:0 2px}
 .lab2{flex:none;width:72px;font-size:10px;line-height:12px;font-weight:700;white-space:pre-line;overflow:hidden;margin-right:2px}
 .pm{flex:none;width:44px;min-width:44px;height:44px;margin:0;font-size:22px;line-height:22px;padding:0;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
 .box input{flex:1;min-width:0;height:44px;margin:0 2px;touch-action:pan-y}
@@ -124,8 +124,8 @@ input.notch::-webkit-slider-thumb{margin-top:-7px;border-radius:7px;width:26px;b
    <div class="row mrow"><div class="cell"><span class="lab" id="tY">YOU</span><div class="bar" id="hY"><i></i></div></div><div class="cell"><span class="lab" id="tF">ENEMY</span><div class="bar" id="hF"><i></i></div></div></div>
    <div class="row trow" id="tools"><button id="tCircle">MOVE CIRCLE</button><button id="tMain">ATTACK PATH</button><button id="tBranch">BRANCH</button><button id="tWall">DEFENSE LINE</button><button id="tGate">GATE</button><button id="tErase">ERASE</button></div>
    <div class="row trow" id="r2"><button id="tStart" class="go" style="flex:2">START</button><button id="tSwap" style="display:none">SIDE</button><button id="tRefill" style="display:none">REFILL</button><div class="row" id="chips"></div><button id="tClump" style="display:none" aria-label="clump shot"><i class="cring" id="cRing"></i><span id="cLab">CLUMP</span></button></div>
+   <div id="slh"></div>
    <div id="sl">
-    <div id="slh"></div>
     <div class="box"><span class="lab2" id="lSp"></span><button class="pm" data-d="-1" data-for="sSp" aria-label="pace down">&minus;</button><input id="sSp" type="range" min="1" max="10" step="0.1" value="5" aria-label="pace"><button class="pm" data-d="1" data-for="sSp" aria-label="pace up">+</button></div>
     <div class="box"><span class="lab2" id="lDe"></span><button class="pm" data-d="-1" data-for="sDe" aria-label="pixel size down">&minus;</button><input id="sDe" class="notch" type="range" min="1" max="5" step="1" value="3" aria-label="density (pixel size), 5 stops"><button class="pm" data-d="1" data-for="sDe" aria-label="pixel size up">+</button></div>
     <div class="box" id="boxSpc" style="display:none"><span class="lab2" id="lSpc"></span><button class="pm" data-d="-1" data-for="sSpc" aria-label="spacing down">&minus;</button><input id="sSpc" type="range" min="1" max="10" step="1" value="5" aria-label="spacing"><button class="pm" data-d="1" data-for="sSpc" aria-label="spacing up">+</button></div>
@@ -146,8 +146,8 @@ input.notch::-webkit-slider-thumb{margin-top:-7px;border-radius:7px;width:26px;b
   <div id="result"><h2 id="rTitle">-</h2><div id="rBody"></div><div class="rb"><button id="btnRev">AI REVIEW</button><button id="btnAgain" class="go">PLAY AGAIN</button></div></div>
  </div>
 </div>
-<div class="view" id="menu"><h1>PIXEL WAR 0.5.2</h1><p class="sub">You vs Pixie, the AI. Destroy the enemy circle with streams of pixels.</p>
- <div class="btns"><button id="mResume" class="go">RESUME</button><button id="mQuick">QUICK MATCH</button><button id="mSandbox">SANDBOX (test both sides)</button><button id="mDiff" style="display:none">DIFFICULTY: HARD</button><button id="mStages">STAGES</button><button id="mCustom">CUSTOM GAME</button><button id="mForms">SHAPE EDITOR</button><button id="mHelp">HELP</button><div id="mPix" class="pixmem">PIXIE MEMORY</div><div class="mrow2"><button id="mExp">EXPORT MEMORY</button><button id="mImp">IMPORT MEMORY</button><button id="mSfx">SOUND ON</button></div><button id="mFx" style="min-height:44px;font-size:13px;margin-bottom:8px">EFFECTS: LOW</button><input id="mImpF" type="file" accept=".json,application/json,text/plain" style="display:none"><button id="mAiMem" style="min-height:44px;font-size:13px;margin-bottom:0">DELETE AI MEMORY</button></div></div>
+<div class="view" id="menu"><h1>PIXEL WAR 0.5.3</h1><p class="sub">You vs Pixie, the AI. Destroy the enemy circle with streams of pixels.</p>
+ <div class="btns"><button id="mResume" class="go">RESUME</button><button id="mQuick">QUICK MATCH</button><button id="mSandbox">SANDBOX (test both sides)</button><button id="mDiff" style="display:none">DIFFICULTY: HARD</button><button id="mStages">STAGES</button><button id="mCustom">CUSTOM GAME</button><button id="mForms">SHAPE EDITOR</button><button id="mHelp">HELP</button><div id="mPix" class="pixmem">PIXIE MEMORY</div><div class="mrow2"><button id="mExp">EXPORT MEMORY</button><button id="mImp">IMPORT MEMORY</button><button id="mSfx">SOUND ON</button></div><button id="mFx" style="min-height:44px;font-size:13px;margin-bottom:8px">EFFECTS: LOW</button><input id="mImpF" type="file" accept=".json,application/json,text/plain" style="display:none"><button id="mSaveAll" style="min-height:44px;font-size:13px;margin-bottom:8px">SAVE ALL GAMES TO AI</button><button id="mAiMem" style="min-height:44px;font-size:13px;margin-bottom:0">DELETE AI MEMORY</button></div></div>
 <div class="view" id="stages"><h1>STAGES</h1><p class="sub">Four stages unlock the mechanics one step at a time. QUICK MATCH and CUSTOM GAME have everything.</p><div class="btns" id="stlist" style="flex:1;overflow-y:auto"></div><div class="btns" style="padding-top:0"><button id="stBack">BACK</button></div></div>
 <div class="view" id="editor"><h1>SHAPE EDITOR</h1><p class="sub">Draw ONE closed outline with your finger; the top edge is the FRONT. The outline is the shape's yellow hitbox: its pixels wander freely inside it. Saved shapes are abilities in the SHAPE tab (the AI designs its own).</p><div id="edwrap"><canvas id="edc"></canvas></div><div id="edmsg"></div><div id="edlist"></div>
  <div class="edrow"><button id="edClear">CLEAR</button><button id="edSave" class="go">SAVE</button><button id="edDel">DELETE</button></div><div class="btns" style="padding:4px 10px 6px"><button id="edBack" style="margin:0">BACK</button></div></div>
@@ -276,6 +276,7 @@ if(typeof module!=='undefined'&&module.exports)module.exports=PixieBrain;else ro
    ===================================================================== */
 const W=360,H=500,STEP=1/60,CELL=4,GW=Math.ceil(W/CELL)+2,GH=Math.ceil(H/CELL)+2,WCELL=8,WGW=Math.ceil(W/WCELL)+2,WGH=Math.ceil(H/WCELL)+2;
 // pool 10000 = HP / reserve; at most 200..1000 pixels per side are on the field at once
+const MAINDEF=1000,BRDEF=250,CLUMPHOLD=360;   // 0.5.3 (t1255): default main FLOW, default new-branch FLOW, Pixie holds her clump at least 6 s into the battle
 const POOL=10000,CAPMAX=POOL,NP=POOL*2,CAPMIN=200,CAPSTEP=50,PERFCAP=3000,FILLK=1.3,OUTMIN=500,OUTMAX=5000,BRFMAX=1000,MAXP=6,MAXSQ=40,PSP=4,LGX=9,LGY=12;
 const WST=3,WALL_HALF=2,MAX_STROKES=12,CONTACT=3.5,LOOK=14,EXIT_T=14,STUN=24,CD_HIT=10,CD_WALL=8;
 const KEY='pixelwar.v05',KEYC='pixelwar.v05.custom',KEYF='pixelwar.v05.forms',KEY415='pixelwar.v415',KEYC415='pixelwar.v415.custom',KEYF415='pixelwar.v415.forms',KEY414='pixelwar.v414',KEYC414='pixelwar.v414.custom',KEYF414='pixelwar.v414.forms',KEY413='pixelwar.v413',KEYC413='pixelwar.v413.custom',KEYF413='pixelwar.v413.forms',KEY412='pixelwar.v412',KEYC412='pixelwar.v412.custom',KEYF412='pixelwar.v412.forms',KEY411='pixelwar.v411',KEYC411='pixelwar.v411.custom',KEYF411='pixelwar.v411.forms',KEY410='pixelwar.v410',KEYC410='pixelwar.v410.custom',KEYF410='pixelwar.v410.forms',KEY49='pixelwar.v49',KEYC49='pixelwar.v49.custom',KEYF49='pixelwar.v49.forms',KEY48='pixelwar.v48',KEYC48='pixelwar.v48.custom',KEYF48='pixelwar.v48.forms',KEY47='pixelwar.v47',KEYC47='pixelwar.v47.custom',KEYF47='pixelwar.v47.forms',KEY46='pixelwar.v46',KEYC46='pixelwar.v46.custom',KEYF46='pixelwar.v46.forms',KEY45='pixelwar.v45',KEYC45='pixelwar.v45.custom',KEYF45='pixelwar.v45.forms',KEY44='pixelwar.v44',KEYC44='pixelwar.v44.custom',KEYF44='pixelwar.v44.forms',KEY43='pixelwar.v43',KEYC43='pixelwar.v43.custom',KEYF43='pixelwar.v43.forms',KEY41='pixelwar.v41',KEYC41='pixelwar.v41.custom',KEYF41='pixelwar.v41.forms',KEY4='pixelwar.v4',KEYC4='pixelwar.v4.custom',KEYF4='pixelwar.v4.forms',KEY3='pixelwar.v3',KEYC3='pixelwar.v3.custom';
@@ -344,7 +345,7 @@ const CUSTOM=[
  ['halo','Show lane halo','','b'],['reveal','Show enemy plan in battle','','b'],
  ['_','COLLISION DENSITY'],
  ['rhoRef','Density reference (pixels per 12x12)','local density that counts as 1x','r',4,30,1],['kSurv','Packed pixel survives more','survive-chance gain per density ratio','r',0,2,0.1],['kPush','Packed pixel pushes enemies away','bounce-chance gain per density ratio','r',0,2,0.1],['survMax','Max survive chance','','r',0.2,0.95,0.05],['pushMax','Max push-away chance','','r',0.2,0.95,0.05]];
-const DEF={speed:5,density:5,size:5,release:289,cap:PERFCAP,sdens:7,compact:6,width:5,spacing:5};
+const DEF={speed:5,density:5,size:5,release:MAINDEF,cap:PERFCAP,sdens:7,compact:6,width:5,spacing:5};
 // ---------- RNG (all sim randomness)
 const mul=a=>()=>{a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296;};
 let seed=1,rnd=mul(1);
@@ -355,7 +356,7 @@ const PACE_REF=75;   // the old (0.4.1) default pace; absolute velocities, knock
 const RICO_LEASH_K=0.28,RICO_SPD=0.33*38/41.5,RICO_PAD=14;   // 0.5 (t1217): pace +9.2%, so the spray takeoff fraction is scaled back by 38/41.5 -> same absolute ricochet speed and range as 0.4.15 (still short)
    // short ricochet / path-end range (Jay t1140/t1141/t1143). Each spray rolls a random chance, then a random heading and a random takeoff in 0.15..0.38 of current speed (t1148).
 const endLeash=hw=>Math.max((hw||0)+RICO_PAD,CFG.leash*RICO_LEASH_K);
-function migRelease(v){if(!fin(+v))return 289;v=+v;if(v<=10)return Math.round(200+(clamp(v,1,10)-1)/9*200);return clamp(Math.round(v),200,OUTMAX);}   // 0.5.2: main FLOW runs to 5000 (branches stay 200-1000, see setPathSetting)
+function migRelease(v){if(!fin(+v))return MAINDEF;v=+v;if(v<=10)return Math.round(200+(clamp(v,1,10)-1)/9*200);return clamp(Math.round(v),200,OUTMAX);}   // 0.5.2: main FLOW runs to 5000 (branches stay 200-1000, see setPathSetting)
 function migDensity(d,s){const dd=fin(+d)?clamp(Math.round(+d),1,10):5;if(!fin(+s))return dd;return clamp(Math.round((2*dd+(11-clamp(Math.round(+s),1,10)))/3),1,10);}
 function speedOf(set){const hi=CFG.paceMax;return hi*(0.25+0.75*(set.speed-1)/9);}
 const vkOf=sp=>clamp(sp/PACE_REF,0.12,1.6),tkOf=sp=>clamp(PACE_REF/sp,1,5);
@@ -369,6 +370,8 @@ function flowRate(sd,P){const set=pset(sd,P),sp=Math.max(4,speedOf(set)),len=Mat
 function flowSplit(sd){const n=sd.paths.length,out=new Array(n).fill(0);let B=0;for(let k=1;k<n;k++){const P=sd.paths[k];if(P&&pathN(P)>=2){out[k]=onField(pset(sd,P));B+=out[k];}}
   const cap=sd.set.cap||PERFCAP;let mf=onField(sd.set);if(!sd.human)mf+=B;const T=Math.min(cap,mf,OUTMAX);
   if(B>T){const f=T/B;for(let k=1;k<n;k++)out[k]*=f;out[0]=0;}else out[0]=T-B;return out;}
+// 0.5.3 (t1255): when you draw a branch, your main FLOW is raised (up to CIRCLE OUT) so the main lane keeps at least half of it. Branches still come out of main.
+function keepMainHalf(sd){let B=0;for(let k=1;k<sd.paths.length;k++){const P=sd.paths[k];if(P)B+=onField(pset(sd,P));}const need=Math.min(OUTMAX,Math.max(OUTMIN,sd.set.cap||PERFCAP),2*B);if(onField(sd.set)<need){sd.set.release=Math.round(need/5)*5;return true;}return false;}
 function flowTarget(sd,P){if(!P)return 0;const m=CFG.brMode|0;if(m===2)return onField(pset(sd,P));if(m===1)return P.id?0:Math.min(sd.set.cap||PERFCAP,onField(sd.set));return flowSplit(sd)[P.id]||0;}
 function effFlow(sd,P){return Math.round(flowTarget(sd,P));}   // what that path really has on the field (what is on screen)   // pixels per second that keeps ~onField() of them on the field, using the short end leash + fade (not the old 108-unit path leash)
 function flowPS(r){return onField({release:r});}
@@ -495,7 +498,7 @@ function branchBegin(side,x,y){const sd=S.sides[side];if(!canBr(sd)||!fin(x)||!f
   if(brCount(sd)>=CFG.maxBr)return null;if(brCap()-brTotal(sd)<PSP)return null;
   if(best<0||bd>18)return null;
   let id=1;while(id<=CFG.maxBr&&sd.paths[id])id++;if(id>CFG.maxBr||id>=MAXP)return null;
-  const P=mkPath(id,0,best);P.p=[p[best*2],p[best*2+1]];P.set={speed:sd.set.speed,density:sd.set.density,size:sizeOf(sd.set),width:sd.set.width,spacing:sd.set.spacing,compact:sd.set.compact,release:222};sd.paths[id]=P;
+  const P=mkPath(id,0,best);P.p=[p[best*2],p[best*2+1]];P.set={speed:sd.set.speed,density:sd.set.density,size:sizeOf(sd.set),width:sd.set.width,spacing:sd.set.spacing,compact:sd.set.compact,release:BRDEF};sd.paths[id]=P;if(sd.human)keepMainHalf(sd);
   M.kids=M.kids.filter(b=>b.id!==id);M.kids.push(P);M.kids.sort((a,b)=>a.fk-b.fk);redistribute(sd);return P;}
 function branchExtend(side,P,tx,ty){const sd=S.sides[side];if(!P||sd.paths[P.id]!==P||!canBr(sd)||!fin(tx)||!fin(ty))return 0;
   tx=clamp(tx,4,W-4);ty=clamp(ty,4,H-4);const p=P.p;let n=0;
@@ -1034,10 +1037,10 @@ const PIXIE_BOOK=[
  {id:'defense_line',topic:'Defense line',rule:'Drawn in prep, it locks at START. Nobody (player or Pixie) builds, rebuilds or erases walls during the match. The book has no wall action.',physics:'Enemy pixels damage only the wall cell they hit; a side\'s own pixels bounce off its own wall.',when:null,use:'Keep my own branches a lane width off my own line (my pixels would bounce off it); plan my route through the weakest part or round an end (prep plan).',counter:'Their line: go round an end or through a gap; never retry a blocked build.'},
  {id:'clash',topic:'Clash front',rule:'A clash is where both sides\' pixels fight; the enemy spawn zone is not a clash.',physics:'A clash that keeps losing burns my pixels for nothing.',when:null,use:'Losing clash: cut flow (never under 400) and reroute (older AI).',counter:'Surge when their flow is split across branches (older AI).'},
  {id:'clump',topic:'Clump shot',
-  rule:'CLUMP fires about 40 of my pool pixels straight down my main path as one tight fast clump. 15 s cooldown. Same button, size, cooldown and strength as the player.',
+  rule:'CLUMP fires about 40 of my pool pixels straight down my main path as one tight fast clump. 15 s cooldown. Same button, size, cooldown and strength as the player. 0.5.3: I hold it for a good moment (never in the first 6 s): your push is at my circle, lots of you sit on my main, or your circle is open at the end of my main.',
   physics:'Clump pixels have 2x HP and hit 1.5x harder (pixels, walls, circle) and move 1.35x faster. A tight clump punches through a thin or contested stream; it is still only 40 pixels.',
-  when:o=>{const m=o.mine[0];if(!m||!clumpReady(o.side)||pathN(m.P)<6)return null;const fc=o.foe.circle,q=m.P.p,near=Math.hypot(q[q.length-2]-fc.x,q[q.length-1]-fc.y)<CR+70;return (near||o.meets.some(k=>k.m.id===0&&k.headOn))?[m]:null;},
-  use:(o,m,a)=>{a.clump('my main is in a fight or on your circle: fired a clump down it');},cd:900,
+  when:o=>{const m=o.mine[0];if(!m||!clumpReady(o.side)||pathN(m.P)<6)return null;const g=clumpMoment(o.side);o.clumpWhy=g.why;return g.ok?[m]:null;},
+  use:(o,m,a)=>{a.clump(o.clumpWhy||'a good moment: fired a clump down my main');},cd:900,
   counter:'Meet a clump with big pixels or a wide lane; do not waste my own clump into an empty field.'},
  {id:'fair',topic:'Same rules',rule:'Pixie uses the same sliders, meters, caps, cooldowns and drawing as the player, reads only what is on screen, and never uses hidden features (lane shapes, shapes, old density).',physics:'',when:null,use:null,counter:''}
 ];
@@ -1163,6 +1166,11 @@ function memExportFile(){const txt=JSON.stringify(memExportObj(),null,1),name='p
 
 function saveAiMem(){try{localStorage.setItem(KEYAI,JSON.stringify(AIMEM));}catch(e){}}
 function clearAiMem(){AIMEM=aiMemEmpty();try{localStorage.removeItem(KEYAI);localStorage.setItem(KEYAIM,JSON.stringify({at:Date.now(),cleared:1}));}catch(e){}return true;}
+// 0.5.3 t1257: SAVE ALL GAMES TO AI. Flush the live brain, then fold every older Pixie-memory key into it (same merge as first-run migrate) and confirm. After DELETE, older keys stay backups and are not pulled back.
+function saveAllGamesToAi(){const before=AIMEM.matches|0;let cleared=0;try{const d=JSON.parse(localStorage.getItem(KEYAIM)||'null');cleared=!!(d&&d.cleared);}catch(e){}
+  saveAiMem();if(!cleared){try{migrateAiMem05();}catch(e){}}const n=AIMEM.matches|0,added=n-before;
+  const msg=n===0?'SAVED: Pixie\'s memory is empty (0 matches).':(added>0?'SAVED: every played match is in Pixie\'s memory now ('+n+' matches, +'+added+' added).':'SAVED: every played match is in Pixie\'s memory now ('+n+(n===1?' match':' matches')+').');
+  return{ok:true,matches:n,added,cleared:cleared?1:0,msg};}
 function clearAiMemOld(){AIMEM=aiMemEmpty();try{localStorage.removeItem(KEYAI);localStorage.removeItem(KEYAI415);localStorage.removeItem(KEYAI414);localStorage.removeItem(KEYAI413);localStorage.removeItem(KEYAI412);localStorage.removeItem(KEYAI411);localStorage.removeItem(KEYAI410);localStorage.removeItem(KEYAI49);localStorage.removeItem(KEYAI48);localStorage.removeItem(KEYAI47);localStorage.removeItem(KEYAI46);localStorage.removeItem(KEYAI45);localStorage.removeItem(KEYAI44);localStorage.removeItem(KEYAI43);}catch(e){}return true;}
 const aiMemForms=()=>AIMEM.forms.map(f=>({name:f.name,poly:f.poly.map(c=>[c[0],c[1]])}));
 function aiLearn(note){const ai=S.ai;if(!ai)return;const L=ai.lessons;if(L.length&&L[L.length-1]===note)return;if(L.length>=60)L.shift();L.push(note);}
@@ -1232,7 +1240,7 @@ function startBattle(){if(S.phase!=='prep')return false;S.aiRev=1;S.msg='';   //
   if(!CFG.duel)aiRevisePlan();
   for(const sd of S.sides)if(!sd.human)aiCounterStart(sd.id);
   for(const sd of S.sides){sd.locked=true;sd.defLocked=true;for(const st of sd.strokes)sealStroke(sd,st);rebuildSegs(sd);sd.openQ=zeros(MAXP).map(()=>-1);}
-  S.phase='battle';S.aiSummary=null;if(S.tool==='wall'&&!sbx())S.tool='branch';
+  S.phase='battle';S.battleAt=S.tick;S.aiSummary=null;if(S.tool==='wall'&&!sbx())S.tool='branch';
   S.ai=(CFG.aiLearn&&CFG.aiLevel>=2&&!S.sides[1].human)?{lessons:AIMEM.lessons.slice(),adapts:0,last:0,best:AIMEM.best,designs:[],lastBr:0,reacts:0,mem0:AIMEM.lessons.length,seenBr:0,needInt:0,opened:[],intPath:null,didMirror:0,surged:0,lastReroute:0}:null;
   if(S.ai){const sd1=S.sides[1];if(AIMEM.loss.length===sd1.lossGrid.length)for(let k=0;k<AIMEM.loss.length;k++)sd1.lossGrid[k]=AIMEM.loss[k];
     if(AIMEM.tune){for(const k of['speed','release','width'])sd1.set[k]=AIMEM.tune[k];if(AIMEM.tune.size)sd1.set.size=AIMEM.tune.size;sd1.set.density=DENS_N;sd1.set.release=Math.max(sd1.set.release,400);sd1.set.width=Math.max(sd1.set.width,5);}else{sd1.set.release=Math.max(sd1.set.release,440);}sd1.set.release=clamp(sd1.set.release,200,1000);
@@ -1304,11 +1312,27 @@ function release(side,dest,ago){const sd=S.sides[side],DP=sd.paths[dest|0],zd=si
 // 0.5.2 CLUMP SHOT (Jay t1249): ~40 pool pixels leave together as one tight, fast clump straight down the main path (or, Custom TAP TO AIM, straight at a
 // tapped spot). Clump pixels are tougher (clumpHP x HP) and hit harder (clumpDmg x damage on pixels, walls and the circle); same physics otherwise,
 // same button, size and cooldown for Pixie. They are extra to the FLOW stream (an ability), never peel onto a branch and count in no path's FLOW.
+// 0.5.3 (t1255): Pixie's clump timing. Never in the first CLUMPHOLD ticks of the battle; then only when
+//  push  = >= 25 of your pixels within CR+110 of my circle (your push is at my defense), or
+//  onMain= >= 45 of your pixels on my main lane (lots of you on my main: the clump goes through them), or
+//  open  = my main ends within CR+70 of your circle and <= 8 of your pixels guard it (a weak spot).
+// Counted from the pixel arrays (same thing the player sees), cached for 15 ticks.
+function clumpMoment(side){const t=S.tick-(S.battleAt|0);if(t<CLUMPHOLD)return{ok:false,why:'hold',t:t};
+  if(S._cmo&&S._cmo.side===side&&S.tick-S._cmo.at<15)return S._cmo.r;
+  const sd=S.sides[side],foe=S.sides[1-side],c=sd.circle,fc=foe.circle,M=sd.paths[0],n=pathN(M),hw=laneHalf(pset(sd,M),M.lane||0,0)+6,hw2=hw*hw,R1=(CR+110)*(CR+110),R3=(CR+60)*(CR+60);
+  const xs=[],ys=[];for(let k=1;k<n;k+=2){xs.push(M.p[k*2]);ys.push(M.p[k*2+1]);}
+  let x0=1e9,y0=1e9,x1=-1e9,y1=-1e9;for(let k=0;k<xs.length;k++){if(xs[k]<x0)x0=xs[k];if(xs[k]>x1)x1=xs[k];if(ys[k]<y0)y0=ys[k];if(ys[k]>y1)y1=ys[k];}x0-=hw;y0-=hw;x1+=hw;y1+=hw;
+  let push=0,onMain=0,guard=0;const b=(1-side)*CAPMAX,e=b+CAPMAX;
+  for(let i=b;i<e;i++){const st=pst[i];if(!st||st>=5)continue;const x=px[i],y=py[i];let dx=x-c.x,dy=y-c.y;if(dx*dx+dy*dy<R1)push++;dx=x-fc.x;dy=y-fc.y;if(dx*dx+dy*dy<R3)guard++;
+    if(x<x0||x>x1||y<y0||y>y1)continue;for(let k=0;k<xs.length;k++){const ex=xs[k]-x,ey=ys[k]-y;if(ex*ex+ey*ey<hw2){onMain++;break;}}}
+  const q=M.p,near=n>=2&&Math.hypot(q[q.length-2]-fc.x,q[q.length-1]-fc.y)<CR+70,open=near&&guard<=8;
+  const r={ok:push>=25||onMain>=45||open,why:push>=25?'your push is at my circle ('+push+' px): fired a clump into it':onMain>=45?'lots of you on my main ('+onMain+' px): fired a clump through them':open?'your circle is open at the end of my main: fired a clump at it':'wait',t:t,push:push,onMain:onMain,guard:guard,open:open};
+  S._cmo={side:side,at:S.tick,r:r};return r;}
 function clumpLeft(side){const sd=S.sides[side];return Math.max(0,((sd.clumpAt|0)-S.tick)/60);}
 function clumpReady(side){const sd=S.sides[side];return !!(S&&S.phase==='battle'&&!S.over&&CFG.clumpOn&&S.tick>=(sd.clumpAt|0)&&sd.pool>0&&qN[side]>0&&pathN(sd.paths[0])>=2);}
 function clumpShot(side,ax,ay){if(!clumpReady(side))return 0;const sd=S.sides[side],c=sd.circle,p0=sd.paths[0].p,n0=p0.length>>1,N=clamp(CFG.clumpN|0,1,200),aim=fin(ax)&&fin(ay),zs=sizeOf(sd.set),sp=speedOf(sd.set)*CFG.clumpSpd;let n=0;
   let tx,ty,bx0,by0;if(aim){const dx=ax-c.x,dy=ay-c.y,d=Math.hypot(dx,dy)||1;tx=dx/d;ty=dy/d;bx0=c.x+tx*c.r*0.6;by0=c.y+ty*c.r*0.6;}
-  const hw=Math.min(c.r*0.95,laneHalf(sd.set,sd.paths[0].lane,0)),lw=Math.min(4.5,hw*0.35);
+  const hw=Math.min(c.r*0.95,laneHalf(sd.set,sd.paths[0].lane,0)),lw=Math.min(4.5,hw*0.35);   // same body as 0.5.2 (0.5.3 makes it bigger on screen with bigger dots + glow, not by moving pixels)
   for(let k=0;k<N&&sd.pool>0;k++){let i=-1;while(qN[side]>0){const q=qPop(side);if(pst[q]===0&&plife[q]>0){i=q;break;}}if(i<0)break;
     const lat=(rnd()*2-1)*lw,fw=Math.min(c.r*0.6,Math.sqrt(Math.max(0,c.r*c.r*0.9-lat*lat)))+rnd()*7;let bx,by,ux,uy;
     if(aim){ux=tx;uy=ty;bx=bx0+tx*(fw-c.r*0.6);by=by0+ty*(fw-c.r*0.6);}else{pathAt(p0,fw,tmp);bx=tmp[0];by=tmp[1];ux=tmp[2];uy=tmp[3];}
@@ -1555,6 +1579,28 @@ function layout(){const w=stage.clientWidth,h=stage.clientHeight;if(!w||!h)retur
   LS=Math.min(w/W,h/H);LX=(w-W*LS)/2;LY=(h-H*LS)/2;return true;}
 const C_BLUE=['#1c2fd6','#7c88ee'],C_RED=['#cf2118','#ee8f89'];
 const rgba=h=>{const n=parseInt(h.slice(1),16);return((255<<24)|((n&255)<<16)|(n&0xff00)|(n>>16&255))>>>0;};const K_BLUE=C_BLUE.map(rgba),K_RED=C_RED.map(rgba);const K_SQB=rgba('#00c2e8'),K_SQR=rgba('#ff9a1a'),K_CLB=rgba('#3ff4ff'),K_CLR=rgba('#ffd21a');let PL=null,PLc=null,PI=null,P32=null,PLdirty=false;
+// 0.5.3 (t1255): clump look. The pixel pass records where clump pixels were drawn; this draws a soft glow halo and a short comet tail behind each,
+// on the main canvas, over the pixel layer. Look only: hits, HP, damage and speed are unchanged.
+const CLMAX=420,CLX=new Float32Array(CLMAX),CLY=new Float32Array(CLMAX),CLU=new Float32Array(CLMAX),CLV=new Float32Array(CLMAX),CLS=new Uint8Array(CLMAX);let clN=0;
+const CLTR=[[],[]];let clTrT=-1,CLVIS=null;
+function drawClumpFx(fx,fy,sc){if(!S||S.phase!=='battle'){CLTR[0].length=0;CLTR[1].length=0;return;}const newT=S.tick!==clTrT;clTrT=S.tick;const pul=0.85+0.15*Math.sin(S.tick*0.3);ctx.save();ctx.lineCap='round';
+  for(let sd=0;sd<2;sd++){const glow=sd?'255,210,26':'63,244,255';let n=0,mx=0,my=0;for(let k=0;k<clN;k++)if(CLS[k]===sd){n++;mx+=CLX[k];my+=CLY[k];}const tr=CLTR[sd];
+    if(!n){tr.length=0;continue;}mx/=n;my/=n;let core=0,rr=0;const R0=26*sc;for(let k=0;k<clN;k++)if(CLS[k]===sd){const d=Math.hypot(CLX[k]-mx,CLY[k]-my);if(d<R0){core++;if(d>rr)rr=d;}}
+    const grp=core>=Math.max(6,n*0.5);
+    if(grp){if(newT){tr.push(mx,my);if(tr.length>90)tr.splice(0,2);}
+      // 0.5.3 t1257: the whole clump (glow + ring) is 1.7x the 0.5.2 cluster, and not bigger. Look only.
+      const vis052=rr+2,tR=vis052*1.7,R=tR*pul,r1=tR*0.72,x=fx+mx,y=fy+my;CLVIS={sd,n,rr,vis052,tR,R,r1,sc,k:1.7};
+      for(let k=2;k<tr.length;k+=2){const f=k/tr.length;ctx.globalAlpha=0.75*f;ctx.strokeStyle='rgb('+glow+')';ctx.lineWidth=Math.max(1.2,(1.1+3.2*f)*sc);ctx.beginPath();ctx.moveTo(fx+tr[k-2],fy+tr[k-1]);ctx.lineTo(fx+tr[k],fy+tr[k+1]);ctx.stroke();}
+      const gr=ctx.createRadialGradient(x,y,0,x,y,R);gr.addColorStop(0,'rgba('+glow+',0.55)');gr.addColorStop(0.55,'rgba('+glow+',0.28)');gr.addColorStop(1,'rgba('+glow+',0)');
+      ctx.globalAlpha=1;ctx.fillStyle=gr;ctx.beginPath();ctx.arc(x,y,R,0,6.2832);ctx.fill();
+      ctx.globalAlpha=0.35;ctx.fillStyle='rgb('+glow+')';ctx.beginPath();ctx.arc(x,y,r1,0,6.2832);ctx.fill();ctx.globalAlpha=0.85;ctx.strokeStyle='#0b0d1c';ctx.lineWidth=Math.max(1.6,1.6*sc);ctx.beginPath();ctx.arc(x,y,r1,0,6.2832);ctx.stroke();ctx.globalAlpha=1;ctx.strokeStyle='#ffffff';ctx.lineWidth=Math.max(1.1,0.9*sc);ctx.beginPath();ctx.arc(x,y,r1,0,6.2832);ctx.stroke();ctx.globalAlpha=0.9;ctx.strokeStyle='rgb('+glow+')';ctx.lineWidth=Math.max(1.1,0.9*sc);ctx.beginPath();ctx.arc(x,y,Math.min(tR,(r1+2*sc))*pul,0,6.2832);ctx.stroke();}
+    else tr.length=0;
+    // per pixel: short comet tail + soft halo + white core (also when the clump has broken up)
+    ctx.beginPath();for(let k=0;k<clN;k++){if(CLS[k]!==sd)continue;const x=fx+CLX[k],y=fy+CLY[k],sp=Math.hypot(CLU[k],CLV[k])||1,L=Math.min(10,4+sp*2)*sc;ctx.moveTo(x,y);ctx.lineTo(x-CLU[k]/sp*L,y-CLV[k]/sp*L);}
+    ctx.globalAlpha=0.5;ctx.strokeStyle='rgb('+glow+')';ctx.lineWidth=Math.max(1.2,1.2*sc);ctx.stroke();
+    if(!grp){ctx.globalAlpha=0.25*pul;ctx.fillStyle='rgb('+glow+')';ctx.beginPath();const r=Math.max(2.4,2.5*sc);for(let k=0;k<clN;k++){if(CLS[k]!==sd)continue;const x=fx+CLX[k],y=fy+CLY[k];ctx.moveTo(x+r,y);ctx.arc(x,y,r,0,6.2832);}ctx.fill();}
+    ctx.globalAlpha=0.95;ctx.fillStyle='#ffffff';ctx.beginPath();const r2=Math.max(0.8,0.6*sc);for(let k=0;k<clN;k++){if(CLS[k]!==sd)continue;const x=fx+CLX[k],y=fy+CLY[k];ctx.moveTo(x+r2,y);ctx.arc(x,y,r2,0,6.2832);}ctx.fill();}
+  ctx.restore();}
 const BRCOL=['#7a2fd0','#e07a00','#0a9a5a','#d6307a','#1a8fd0'],BRT=['rgb(205,180,240)','rgb(255,205,150)','rgb(165,225,195)','rgb(245,185,210)','rgb(170,215,245)'];
 const brCol=id=>BRCOL[(id-1)%5];
 const K_BITB=[rgba('#1c2fd6'),rgba('#7c88ee')],K_BITR=[rgba('#cf2118'),rgba('#ee8f89')],K_BNC=rgba('#ff8c00');
@@ -1687,13 +1733,14 @@ function draw(){
     scorchBake(sc,fw,fh);const spOver=FXP.over||S.over;if(!spOver)sparksDraw(sc,fw,fh);
     const hh=CFG.pixHP*0.25,szd=szdOf(sc);   // 0.4.12: dot side per size (2x2 device px at size 5, like 0.4.11)
     for(let k=0;k<vpN;k++){const x=(vX[k]*sc)|0,y=(vY[k]*sc)|0;if(x<0||y<0||x>fw-2||y>fh-2)continue;const a=vKind[k]===0?Math.min(255,Math.round(255*vLife[k]/vTot[k]*1.25)):Math.round(200*vLife[k]/vTot[k]);const o1=y*fw+x;P32[o1]=((a<<24)|(vCol[k]&0xffffff))>>>0;if(dN<DMAX){DO[dN]=o1;DZ[dN++]=1;}}
+    clN=0;
     for(let sidx=0;sidx<2;sidx++){const cols=sidx===0?K_BLUE:K_RED,b=sidx*CAPMAX,e=b+CAPMAX;
       for(let i=b;i<e;i++){if(!pst[i])continue;const cl=pclp[i],col=cl?(sidx?K_CLR:K_CLB):pbnc[i]>0?K_BNC:(CFG.tint&&pst[i]>=4)?(sidx?K_SQR:K_SQB):cols[php[i]>hh*ZL.HP[psz[i]]?0:1],big=false,dz=szd[psz[i]]+(cl?1:0),ho=dz>>1,x=((pox[i]+(px[i]-pox[i])*RA)*sc-ho)|0,y=((poy[i]+(py[i]-poy[i])*RA)*sc-ho)|0,cf=pfade[i]>0?(((40+215*pfade[i]/FADE_T())<<24)|(col&0xffffff))>>>0:col;
-        if(x<0||y<0||x>fw-1-dz||y>fh-1-dz)continue;let o=y*fw+x;if(dN<DMAX){DO[dN]=o;DZ[dN++]=dz;}if(dz===2){P32[o]=cf;P32[o+1]=cf;o+=fw;P32[o]=cf;P32[o+1]=cf;}else for(let yy=0;yy<dz;yy++,o+=fw)for(let xx=0;xx<dz;xx++)P32[o+xx]=cf;
+        if(x<0||y<0||x>fw-1-dz||y>fh-1-dz)continue;if(cl&&clN<CLMAX){CLX[clN]=x+ho;CLY[clN]=y+ho;CLU[clN]=pvx[i];CLV[clN]=pvy[i];CLS[clN++]=sidx;}let o=y*fw+x;if(dN<DMAX){DO[dN]=o;DZ[dN++]=dz;}if(dz===2){P32[o]=cf;P32[o+1]=cf;o+=fw;P32[o]=cf;P32[o+1]=cf;}else for(let yy=0;yy<dz;yy++,o+=fw)for(let xx=0;xx<dz;xx++)P32[o+xx]=cf;
         if(big){P32[o+2]=col;P32[o+fw]=col;P32[o+fw+1]=col;P32[o+fw+2]=col;P32[o-fw+2]=col;}}}
     if(spOver)sparksDraw(sc,fw,fh);   // HIGH (0.5.0 look) and the finale draw sparks over the stream; LOW/OFF under it (t1233)
     PLc.putImageData(PI,0,0);}
-  ctx.drawImage(PL,fx,fy);
+  ctx.drawImage(PL,fx,fy);drawClumpFx(fx,fy,sc);
   drawEdgeFlash(fx,fy,fw,fh,sc);drawFinale(fx,fy,fw,fh,sc);
   hud();
 }
@@ -1716,15 +1763,15 @@ const HELP=[
 'PREP, STEP 1: draw your ATTACK PATH. Drag from your circle toward the enemy. The enemy draws its own plan at the same time, and you can see it.',
 'PREP, STEP 2: draw a DEFENSE LINE of walls across your side. You need both before START lights up. Leave a gap if you want your own pixels to get through. You can place more than one piece for a gap. If you MOVE CIRCLE in prep, the defense line is cleared and the wall meter is refunded so you can redraw it. Once START is pressed the line is locked: ERASE ignores it, you cannot draw over it, and you cannot redraw it. Walls can go all the way to the screen edge.',
 'The match is slow on purpose. Pixels flow like a river, so there is time to think and change things.',
-'CLUMP SHOT (the small CLUMP button during the match): fires about 40 of your pool pixels straight down your main path as one tight, fast clump. Clump pixels are tougher (2x HP) and hit harder (1.5x on pixels, walls and the circle), but it is still only 40 pixels and they follow the same physics. The ring on the button fills while it cools down (15 seconds); the button shows the seconds left. Pixie has the same button with the same size and cooldown. Custom Game can change the size, cooldown or let you aim it with a tap.',
+'CLUMP SHOT (the small CLUMP button during the match): fires about 40 of your pool pixels straight down your main path as one tight, fast clump. Clump pixels are tougher (2x HP) and hit harder (1.5x on pixels, walls and the circle), but it is still only 40 pixels and they follow the same physics. The clump glows and leaves a short tail so you can follow it (cyan for you, gold for Pixie), about 1.7 times the size of the 0.5.2 clump and no bigger. The ring on the button fills while it cools down (15 seconds); the button shows the seconds left. Pixie has the same button with the same size and cooldown. She saves hers for a good moment: when your push reaches her circle, when lots of your pixels sit on her main path, or when your circle is left open. Custom Game can change the size, cooldown or let you aim it with a tap.',
 'IN THE MATCH you can add BRANCHES. Press BRANCH, then drag out from your main path. Every branch has its own color and its own meter. ERASE is free for branches, so try and redraw those as often as you like. Every branch has enough meter to wrap around a wall end. If you draw a branch back into your main path — anywhere inside the lane, not just on the black line, including back upstream for a loop — the two CONNECT (a short flash says so). Pixels at the end rejoin and keep going, so you can detour or loop without losing that flow. A loop will not recirculate forever. A small marker shows the junction. The defense line cannot be built or rebuilt once the match starts — the button is gone, and the AI follows the same rule.',
-'TAP any path (the main path or a branch) and its SLIDERS open. Each path keeps its own settings: PACE (how fast), DENSITY (pixel size: 5 notches, 1 tiny, 3 small, 5 medium, 7.5 big, 10 huge; tap or drag to a notch. Big pixels win straight head-on fights: they are tougher, hit harder and hit the circle harder, but fewer come out for the same FLOW and fewer fit across a lane. Small pixels lose head-on, but more of them come out and they cover the lane, so they win by flanking, branches and coverage), LANE WIDTH (1 thin, 10 = the circle diameter; the stream fills that hitbox; this slider is the only lane control. A branch follows the main path width until you give that branch its own width) and FLOW (how many are on the field at once, a steady stream). On the MAIN path, FLOW (200 to 5000) is everything your circle sends out: the main lane plus all your branches. On a BRANCH, FLOW (200 to 1000) is exactly how many pixels that branch has, and they come OUT of the main: main lane = main FLOW minus your branch FLOWs. If your branches ask for more than the main FLOW, they all shrink by the same amount (the first branch you drew gets no extra) and the main lane is empty. There is no SHARE any more (Custom Game can bring it back). CIRCLE OUT (500 to 5000, default 3000) is the most pixels your circle can have on the field; FLOW never goes above it. Pixie gets the same CIRCLE OUT. Turn it down if your phone slows down. Every slider moves in fine steps (0.1, FLOW 5): drag it smoothly, tap the track to jump there, or use the big - and + buttons for one fine step; hold - or + to keep going (it speeds up). A vertical swipe on the slider panel scrolls it and will not move a slider; only a sideways drag or a tap on the track changes the value.',
+'TAP any path (the main path or a branch) and its SLIDERS open. Each path keeps its own settings: PACE (how fast), DENSITY (pixel size: 5 notches, 1 tiny, 3 small, 5 medium, 7.5 big, 10 huge; tap or drag to a notch. Big pixels win straight head-on fights: they are tougher, hit harder and hit the circle harder, but fewer come out for the same FLOW and fewer fit across a lane. Small pixels lose head-on, but more of them come out and they cover the lane, so they win by flanking, branches and coverage), LANE WIDTH (1 thin, 10 = the circle diameter; the stream fills that hitbox; this slider is the only lane control. A branch follows the main path width until you give that branch its own width) and FLOW (how many are on the field at once, a steady stream). On the MAIN path, FLOW (200 to 5000) is everything your circle sends out: the main lane plus all your branches. On a BRANCH, FLOW (200 to 1000) is exactly how many pixels that branch has, and they come OUT of the main: main lane = main FLOW minus your branch FLOWs. If your branches ask for more than the main FLOW, they all shrink by the same amount (the first branch you drew gets no extra) and the main lane is empty. The main FLOW starts at 1000 and a new branch starts at 250. When you draw a branch, the main FLOW goes up if it needs to (up to CIRCLE OUT) so the main lane keeps at least half of it. There is no SHARE any more (Custom Game can bring it back). CIRCLE OUT (500 to 5000, default 3000) is the most pixels your circle can have on the field; FLOW never goes above it. Pixie gets the same CIRCLE OUT. Turn it down if your phone slows down. Every slider moves in fine steps (0.1, FLOW 5): drag it smoothly, tap the track to jump there, or use the big - and + buttons for one fine step; hold - or + to keep going (it speeds up). A vertical swipe on the slider panel scrolls it and will not move a slider; only a sideways drag or a tap on the track changes the value.',
 'When pixels from both sides touch, they bounce or get destroyed. A destroyed pixel breaks into tiny bits that fade away. A bounced pixel keeps flying straight and does not turn back.',
 'Past the end of a path or a branch, pixels keep going in that last direction as one loose, wide group — they do not fan out, taper to a point, or loop back — then fade. While they fade they can still hit things, a little less each moment.',
 'The AI always plays at full smart (there is no difficulty picker). Its goal: wipe out your circle and keep its own alive. It aims its main path at your circle and finishes from the side instead of head-on into your stream, routes through the weakest part of your defense or around an end, and when one of your streams heads for its circle it blocks it: a guard branch meets your lane head-on, at least as wide as your lane plus the edges, so your outer pixels do not slip past. It keeps a branch spare for that, cuts flow on a losing clash and reroutes, surges when your flow is split, and remembers your habits (when and where you branch, your width, pixel size, flow and pace) from match to match to counter them. It picks pixel sizes by job: big for a punch branch, small for a guard that has to cover your lane. DELETE AI MEMORY in the menu wipes what it learned. It uses the same rules and meters you do and never builds walls during the match.',
 'SANDBOX (in the menu): a free play area. Both sides are yours to edit at any time: move circles, draw paths and walls, change the sliders. Use SIDE to switch sides, STEP to move forward a little, REFILL to reset the pixels. Nobody wins or loses.',
 'Kills and ricochets throw small firework sparks in that side\'s colours and leave scorch marks on the field that slowly fade. Your circle glows, cracks as it loses health and pulses when it is hit; the screen nudges when YOUR circle takes a hit. SOUND in the menu turns the little pops on or off.',
-'PIXIE MEMORY (menu): Pixie remembers every match on this phone, including all older versions (merged in 0.5). Matches you win teach her the most. EXPORT MEMORY saves her brain to a file (Downloads/ToughAndJs in the app); IMPORT MEMORY merges a saved file back in. DELETE AI MEMORY (tap twice) empties her brain; older version saves stay on the phone as backups.',
+'PIXIE MEMORY (menu): Pixie remembers every match on this phone, including all older versions (merged in 0.5). Matches you win teach her the most. EXPORT MEMORY saves her brain to a file (Downloads/ToughAndJs in the app); IMPORT MEMORY merges a saved file back in. SAVE ALL GAMES TO AI writes every played match\'s learning into Pixie\'s memory and confirms it (older version saves are folded in; after DELETE they stay backups and are not pulled back). DELETE AI MEMORY (tap twice) empties her brain; older version saves stay on the phone as backups.',
 'Shapes (arrows, blocks and so on) and lane shapes are removed for now. The code is kept for later.'];
 const PW=['crawl','very slow','slow','easy','steady','steady','brisk','brisk','quick','top'],DW=v=>v<=3?'loose':v<=7?'medium':'tight',ZW=v=>v<=2?'tiny':v<=4?'small':v<=6?'medium':v<=8?'big':'huge',SW=v=>v<=3?'close':v<=7?'medium':'far',WW=v=>v>=10?'circle':v<=3?'narrow':v<=7?'medium':'wide';
 let chipK='';
@@ -1937,6 +1984,7 @@ const sfxLabel=()=>{setT('mSfx',prefs.sfx?'SOUND ON':'SOUND OFF');fxLabel();};$(
 $('mExp').addEventListener('click',()=>{const r=memExportFile();memSay(r==='ok'||r===true?'Memory file saved ('+AIMEM.matches+' matches).':r==='busy'?'Another save is still writing, try again.':'Could not save the file: '+r);});
 $('mImp').addEventListener('click',()=>{const f=$('mImpF');f.value='';f.click();});
 $('mImpF').addEventListener('change',e=>{const fl=e.target.files&&e.target.files[0];if(!fl)return;const rd=new FileReader();rd.onload=()=>{const r=memImportText(String(rd.result||''));memSay(r.ok?'Imported: +'+r.added+' matches, '+r.matches+' total.':'Import failed: '+r.why);};rd.readAsText(fl);});
+$('mSaveAll').addEventListener('click',()=>{const r=saveAllGamesToAi();memSay(r.msg);});
 $('mAiMem').addEventListener('click',()=>{if(!aiDelArm){aiDelArm=1;clearTimeout(aiDelTm);aiDelTm=setTimeout(()=>{aiDelArm=0;aiMemLabel();},4000);}else{aiDelArm=0;clearTimeout(aiDelTm);clearAiMem();}aiMemLabel();});   // two taps = confirm
 $('cPlay').addEventListener('click',()=>startWith(CUS));
 $('cReset').addEventListener('click',()=>{CUS=Object.assign({},DEFCFG);saveCustom();buildCustom();});
@@ -1948,10 +1996,10 @@ function loadPrefs(){try{const v=JSON.parse(localStorage.getItem(KEY)||localStor
   for(const k of['speed','sdens','compact','width'])if(fin(+v[k])&&v[k]!==null&&typeof v[k]!=='boolean')setSetting(0,k,+v[k]);
   if(!DENSITY_OFF&&(fin(+v.density)||fin(+v.spacing)))setSetting(0,'density',migDensity(v.density,v.spacing));   // 0.4.12: old density is never loaded
   if(fin(+v.size)&&v.size!==null&&typeof v.size!=='boolean')setSetting(0,'size',+v.size);   // pixel size (0.4.12 saves only; older saves have none, so 5)
-  if(fin(+v.release))setSetting(0,'release',migRelease(v.release));
+  if(fin(+v.release))setSetting(0,'release',(!v.v053&&Math.round(+v.release)===289)?MAINDEF:migRelease(v.release));   // 0.5.3: the old default 289 -> 1000 once
   if(fin(+v.out))setSetting(0,'cap',+v.out);   // 0.5.2 CIRCLE OUTPUT; older saves keep the default 3000
   prefs.wins=fin(+v.wins)?clamp(Math.floor(+v.wins),0,1e6):0;prefs.losses=fin(+v.losses)?clamp(Math.floor(+v.losses),0,1e6):0;prefs.stage=fin(+v.stage)?clamp(Math.floor(+v.stage),0,4):0;prefs.diff=fin(+v.diff)?clamp(Math.floor(+v.diff),1,4):3;prefs.autoDist=v.autoDist?1:0;CFG.autoDist=prefs.autoDist;prefs.sfx=v.sfx===0?0:1;prefs.fx=v.fx===0||v.fx===2?v.fx:1;}}catch(e){}setFxLevel(prefs.fx);}
-function savePrefs(){try{const s=S.sides[0].set;localStorage.setItem(KEY,JSON.stringify({speed:s.speed,size:sizeOf(s),release:s.release,cap:s.cap,out:OUT,sdens:s.sdens,compact:s.compact,width:s.width,wins:prefs.wins,losses:prefs.losses,stage:prefs.stage,diff:prefs.diff,autoDist:prefs.autoDist|0,sfx:prefs.sfx?1:0,fx:fxLevel()}));}catch(e){}}
+function savePrefs(){try{const s=S.sides[0].set;localStorage.setItem(KEY,JSON.stringify({v053:1,speed:s.speed,size:sizeOf(s),release:s.release,cap:s.cap,out:OUT,sdens:s.sdens,compact:s.compact,width:s.width,wins:prefs.wins,losses:prefs.losses,stage:prefs.stage,diff:prefs.diff,autoDist:prefs.autoDist|0,sfx:prefs.sfx?1:0,fx:fxLevel()}));}catch(e){}}
 // ---------- loop
 let last=0,acc=0,counted=false,RA=1;   // RA: render alpha (0..1) between the previous and the current sim tick
 
@@ -2025,10 +2073,12 @@ window.__tt={version:1,manual:false,
   else{const i=+id.slice(1);if(pst[i]){c2.fillStyle='#000';{const z=Math.round(ZL.PX[psz[i]]);c2.fillRect(Math.round(LX+px[i]*LS-z/2),Math.round(LY+py[i]*LS-z/2),z,z);}}}}
 };
 // test/debug internals (engine only; harmless)
-window.__pw={savePrefs,get DEFCFG(){return DEFCFG;},flowSplit,flowTarget,effFlow,clumpShot,clumpReady,clumpLeft,get OUT(){return OUT;},OUTMIN,OUTMAX,BRFMAX,pclp,pdst,get PXB(){return pixieBrain();},get PXB_OFF(){return PXB_OFF;},set PXB_OFF(v){PXB_OFF=!!v;},pixieRead0,get PixieBrain(){return typeof PixieBrain!=='undefined'?PixieBrain:null;},get S(){return S;},get CFG(){return CFG;},set CFG(v){CFG=v;},get ME(){return ME;},set ME(v){ME=v;},get selP(){return selP;},set selP(v){selP=v;},get L(){return{LX:LX,LY:LY,LS:LS};},get view(){return view;},
+function fitSl(){const s=$('sl');if(!s)return;s.style.height='';const h=s.clientHeight,bx=[...s.querySelectorAll('.box')].filter(e=>e.offsetParent);let pit=48;if(bx.length>1){const d=bx[1].offsetTop-bx[0].offsetTop;if(d>20&&d<120)pit=d;}const nh=Math.max(pit*2,Math.floor(h/pit)*pit);if(nh!==h)s.style.height=nh+'px';}
+addEventListener('resize',()=>setTimeout(fitSl,50));setTimeout(fitSl,0);
+window.__pw={fitSl,clumpMoment,keepMainHalf,MAINDEF,BRDEF,CLUMPHOLD,get clN(){return clN;},get battleAt(){return S.battleAt;},savePrefs,get DEFCFG(){return DEFCFG;},flowSplit,flowTarget,effFlow,clumpShot,clumpReady,clumpLeft,get OUT(){return OUT;},OUTMIN,OUTMAX,BRFMAX,pclp,pdst,get PXB(){return pixieBrain();},get PXB_OFF(){return PXB_OFF;},set PXB_OFF(v){PXB_OFF=!!v;},pixieRead0,get PixieBrain(){return typeof PixieBrain!=='undefined'?PixieBrain:null;},get S(){return S;},get CFG(){return CFG;},set CFG(v){CFG=v;},get ME(){return ME;},set ME(v){ME=v;},get selP(){return selP;},set selP(v){selP=v;},get L(){return{LX:LX,LY:LY,LS:LS};},get view(){return view;},
  C:{W,H,CAPMAX,PSP,CONTACT,STUN,MAXP,MAXSQ,DEFCFG,SHAPES,NSH,MAXCUS,POLYMAX,MX,MY},
  px,py,pvx,pvy,pox,poy,php,pst,pstun,pps,pcd,pwc,pid,psq,pslot,plu,plv,pcnt,pspm,psh,pcap,release,recall,collide,movePixels,tick,startBattle,aiPlan,aiAdapt,placeCircle,pathExtend,pathTrim,wallBegin,wallExtend,wallEnd,eraseAt,eraseStroke,
- branchBegin,branchExtend,rateOf,flowPS,onField,flowRate,clearAiMem,saveAiMem,loadAiMem,get AIMEM(){return AIMEM;},parseMem,mergeMem,migrateAiMem05,memImportText,memExportObj,memExportFile,get MEMLOG(){return MEMLOG;},memFold,memIsCont,oldMemKeys,KEYAIM,pixMemText,ZSTOPS,snapZ,zIdx,FW,FXS,get spN(){return spN;},get SC32(){return SC32;},FXL,get FXP(){return FXP;},setFxLevel,fxLevel,get VIEWXF(){return{LX,LY,LS,DPR,fw:Math.round(W*LS*DPR),fh:Math.round(H*LS*DPR)};},get scorchLive(){return scorchLive;},fwBurst,aiAdapt,aiOpenBranch,toolDown,toolMove,toolUp,wallSmooth,branchEnd,removeBranch,setSetting,setShape,setLane,laneF,laneOk,LANES,formErr,shock,disband,brLeft,brTotal,brCap,feat,shapeOkS,shName,get PRESETS(){return PRESETS;},set PRESETS(v){PRESETS=v;},addPreset,delPreset,cleanForm,loadForms,saveForms,syncForms,aiDesignForm,buildReview,resultLines,renderResult,startStage,STG,DIFFN,ED,edPoly,edSave,edChips,edLayout,edDraw,edSimplify,areaDef,sdAt,areaSd,sampleArea,lanePoly,pgc,KEYF,KEY,KEYC,setPull,setAt,setShare,pathUsed,brUsed,wallUsed,brCount,draw,laneHW,speedOf,rateOf,fPos,inShape,get stat(){return stat;},sbx,sandboxRefill,sandboxStep,setPathSetting,pfree,freePix,pfade,FADE_T,VFX,vfxStep,pbnc,get vpN(){return vpN;},VPMAX,vAdd,vX,vY,vLife,vKind,prepNeeds,tryStart,autoDefense,aiPrepPlan,wallLen,MINPATH,MINWALL,vkOf,tkOf,PACE_REF,
+ branchBegin,branchExtend,rateOf,flowPS,onField,flowRate,clearAiMem,saveAiMem,saveAllGamesToAi,loadAiMem,get clumpVis(){return CLVIS;},get AIMEM(){return AIMEM;},parseMem,mergeMem,migrateAiMem05,memImportText,memExportObj,memExportFile,get MEMLOG(){return MEMLOG;},memFold,memIsCont,oldMemKeys,KEYAIM,pixMemText,ZSTOPS,snapZ,zIdx,FW,FXS,get spN(){return spN;},get SC32(){return SC32;},FXL,get FXP(){return FXP;},setFxLevel,fxLevel,get VIEWXF(){return{LX,LY,LS,DPR,fw:Math.round(W*LS*DPR),fh:Math.round(H*LS*DPR)};},get scorchLive(){return scorchLive;},fwBurst,aiAdapt,aiOpenBranch,toolDown,toolMove,toolUp,wallSmooth,branchEnd,removeBranch,setSetting,setShape,setLane,laneF,laneOk,LANES,formErr,shock,disband,brLeft,brTotal,brCap,feat,shapeOkS,shName,get PRESETS(){return PRESETS;},set PRESETS(v){PRESETS=v;},addPreset,delPreset,cleanForm,loadForms,saveForms,syncForms,aiDesignForm,buildReview,resultLines,renderResult,startStage,STG,DIFFN,ED,edPoly,edSave,edChips,edLayout,edDraw,edSimplify,areaDef,sdAt,areaSd,sampleArea,lanePoly,pgc,KEYF,KEY,KEYC,setPull,setAt,setShare,pathUsed,brUsed,wallUsed,brCount,draw,laneHW,speedOf,rateOf,fPos,inShape,get stat(){return stat;},sbx,sandboxRefill,sandboxStep,setPathSetting,pfree,freePix,pfade,FADE_T,VFX,vfxStep,pbnc,get vpN(){return vpN;},VPMAX,vAdd,vX,vY,vLife,vKind,prepNeeds,tryStart,autoDefense,aiPrepPlan,wallLen,MINPATH,MINWALL,vkOf,tkOf,PACE_REF,
  setRnd(f){rnd=f;},useShape,shapeLeft,cdTicks,shapeOk,rhoAt,burnPool,loseLife,plife,qN,cntA,nearOwnWall,nearOwnPath,clrOf,cellHP,aiShapes,aiOpenBranch,brCol,BRCOL,pset,selectAt,POOL,get qHead(){return qHead;},newGame,buildWallGrid,wallsLeft,prefs,endMatch,autoStart,startWith,showView,buildCustom,get CUS(){return CUS;},CUSTOM,pathAt,restart,canWall,canDef,canBr,canMain,nearDefense,laneHW,laneHalf,aiRevisePlan,aiOpenBranch,aiBestOpening,aiDefenseRoute,aiPathClash,aiFillDens,aiZoneFoeDom,aiMirror,aiNotePlayer,rebuildSegs,crossesOwnWall,compact,rejoinOf,nearestOnPath,mergeRad,flashConn,FINGER,LOOP_CAP,get ploop(){return ploop;},aiThreats,aiOpenGuard,aiGuardStep,aiHabits,aiGuardW,AISEED,AIR,LANE_SHAPES_ON,SHAPES_OFF,aiMainContest,aiObserve,aiHabitsCommit,aiCounterHabits,aiReserve,aiBudget,KEYAI,KEY,psz,SZ_CNT,SZ_DG,SZ_HP,SZ_DMG,SZ_CT,SZ_IN,SZ_PX,SZ_MASS,DENSITY_OFF,DENS_N,HPQ,densOf,sizeOf,ZL,rebuildSZ,zq,r1,get KEYAI412(){return KEYAI412;},KEY412,get KEYAI413(){return KEYAI413;},KEY413,PIXIE_BOOK,pixieRead,pixieSee,pixieMeet,pixieAct,brSlide,aiSizeFor,get KEYAI411(){return KEYAI411;}};
 // ---------- boot
 newGame(((Math.random()*4294967296)>>>0)||1,false);
