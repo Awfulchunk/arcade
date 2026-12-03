@@ -8,8 +8,8 @@ html,body{margin:0;height:100%;background:#0b0d1c;color:#dfe3ff;font:600 13px/1.
 #status{flex:1;min-width:0;font-size:12px;line-height:1.1;white-space:normal;margin-right:6px;max-height:44px;overflow:visible}
 #top button{margin-left:5px;min-width:46px}
 #stage{flex:1;position:relative;min-height:0;background:#0b0d1c}
-canvas{display:block;position:absolute;left:0;top:0;touch-action:none}
-#panel{flex:none;display:flex;flex-direction:column;height:52vh;max-height:52vh;min-height:200px;overflow:hidden;box-sizing:border-box;padding:2px 6px 4px;background:#131632;border-top:2px solid #2c3270}#panel>:not(#sl):not(#slWrap){flex:none}
+canvas{display:block;position:absolute;left:0;top:0;touch-action:none}#stage{overflow:hidden}
+#panel{flex:none;display:flex;flex-direction:column;height:52vh;max-height:52vh;min-height:200px;overflow:hidden;box-sizing:border-box;padding:2px 6px 4px;background:#131632;border-top:2px solid #2c3270}#panel>#main{flex:1;min-height:0;display:flex;flex-direction:column;overflow:hidden}#panel>#result{flex:none}#panel>:not(#main):not(#result):not(#sl):not(#slWrap){flex:none}
 #sl{flex:1 1 0%;min-height:0;height:0;overflow-y:auto;scroll-snap-type:y mandatory;touch-action:pan-y;-webkit-overflow-scrolling:touch;overscroll-behavior:contain}
 #slh{flex:none;min-height:22px;font-size:14px;line-height:20px;font-weight:800;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;padding:3px 4px 2px;background:#151a44;letter-spacing:.3px}
 .box{display:flex;flex-direction:column;align-items:stretch;height:auto;min-height:64px;margin:0 0 6px;scroll-snap-align:start;background:#1a1f4a;border:1px solid #2c3270;border-radius:8px;box-sizing:border-box;padding:4px 6px 3px}
@@ -76,9 +76,9 @@ button.tab{flex:1;margin:0}button.tab+button.tab{margin-left:4px}
 .hlp p{margin:0 0 8px}
 #clist{flex:1;overflow-y:auto;padding:0 8px;touch-action:pan-y}
 /* t1268: tracks are a visual readout only — values change from − / + (or ▲ / ▼), never a drag or tap on the track */
-input[type=range]{pointer-events:none;-webkit-user-select:none;user-select:none}
-#slWrap{display:flex;flex:1 1 0%;min-height:0;height:0;min-width:0}
-#slWrap #sl{flex:1 1 0%;height:auto;min-height:0}
+input[type=range]{pointer-events:auto;-webkit-user-select:none;user-select:none}
+#slWrap{display:flex;flex:1 1 0%;min-height:0;height:0;min-width:0;align-self:stretch;overflow:hidden}
+#slWrap #sl{flex:1 1 0%;height:0;min-height:0;overflow-y:auto}
 .scWrap{display:flex;flex:1 1 0%;min-height:0;min-width:0}
 .scWrap>:first-child{flex:1 1 0%;min-width:0;min-height:0;overflow-y:auto}
 .scNav{flex:none;width:36px;display:flex;flex-direction:column;gap:4px;margin:0 0 0 4px;align-self:stretch}
@@ -148,7 +148,7 @@ input.notch::-webkit-slider-thumb{margin-top:-7px;border-radius:7px;width:26px;b
 #tClump{flex:none!important;min-width:70px;margin:0 0 0 3px!important;display:flex;align-items:center;justify-content:center;border-color:#ffd27a;color:#ffe9b8;font-weight:800}
 #tClump.cd{color:#8a8fb8;border-color:#4a52a8}#tClump.arm{background:#5a3a08}
 .cring{flex:none;width:15px;height:15px;margin-right:4px;border-radius:50%;-webkit-mask:radial-gradient(circle,transparent 4px,#000 5px);mask:radial-gradient(circle,transparent 4px,#000 5px)}
-#dropPanel{flex:none;display:none;flex-direction:column;height:auto;max-height:52vh;overflow:hidden;box-sizing:border-box;padding:4px 6px 6px;background:#131632;border-top:2px solid #2c3270}
+#dropPanel{flex:none;display:none;flex-direction:column;height:auto;max-height:52vh;overflow:hidden;box-sizing:border-box;padding:4px 6px 6px;background:#131632;border-top:2px solid #2c3270;position:relative;z-index:2}
 #dropInfo{flex:none;font-size:12px;line-height:16px;font-weight:800;padding:2px 2px 4px;color:#e8e8f0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 #dropMsg{flex:none;font-size:11px;line-height:14px;color:#c8cce8;min-height:14px;padding:0 2px 4px}
 #dropTools,#dropActs{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 6px}
@@ -162,9 +162,9 @@ input.notch::-webkit-slider-thumb{margin-top:-7px;border-radius:7px;width:26px;b
 
 /* t1267: shrink on-screen UI ~25% and never cut off slider labels */
 html,body{font:600 10px/1.2 system-ui,sans-serif}
-#top{height:36px;padding:2px 5px}
+#top{height:40px;padding:3px 5px}
 #status{font-size:10px;line-height:1.15;max-height:34px;overflow:visible;white-space:normal}
-#top button{min-width:34px;min-height:30px;font-size:10px;margin-left:4px}
+#top button{min-width:34px;min-height:32px;height:32px;font-size:10px;margin-left:4px;box-sizing:border-box}
 #panel{min-height:170px;padding:2px 5px 3px}
 button{min-width:36px;min-height:36px;font:700 10px system-ui,sans-serif}
 .pm{width:36px;min-width:36px;height:36px;font-size:20px;line-height:20px}
@@ -205,9 +205,31 @@ button{min-width:36px;min-height:36px;font:700 10px system-ui,sans-serif}
 @media (max-width:340px){.lab2{font-size:10px;white-space:pre-line;overflow:visible;text-overflow:clip}.pm{width:36px;min-width:36px;height:36px;font-size:18px}}
 @media (max-height:600px){#dropPanel{max-height:50vh}#dropTools button,#dropActs button{min-height:32px;font-size:10px}#teach select{min-height:30px;font-size:10px}#teach .btns button,#teach .teachFoot button{min-height:32px;margin-bottom:4px;font-size:11px}#teach .mrow2 button{min-height:32px!important}}
 
+
+#settings{display:none;flex-direction:column;padding:6px 10px 8px;overflow:hidden;height:100%;box-sizing:border-box}
+#settings h1{margin:4px 0 6px}
+#setCats{display:flex;flex-wrap:wrap;gap:4px;flex:none;margin:0 0 6px}
+#setCats button{flex:1 1 30%;min-width:96px;min-height:36px;font-weight:900;font-size:11px;letter-spacing:.02em}
+#setCats button.on{outline:2px solid #ffe27a;background:#3a44c8}
+#setBody{flex:1;min-height:0;overflow-y:auto}
+#setBody h2{font:900 13px system-ui,sans-serif;letter-spacing:.04em;margin:8px 0 4px;color:#fff}
+#setBody .box{min-height:56px}
+#setFoot{flex:none;padding:6px 0 0}
+#teachCats{display:flex;flex-wrap:wrap;gap:4px;margin:0 0 6px}
+#teachCats button{flex:1 1 30%;min-width:88px;min-height:32px;font-weight:900;font-size:10px}
+#teachCats button.on{outline:2px solid #ffe27a;background:#3a44c8}
+.dupHid{display:none!important}
+body.ui-size-0{font-size:12px}body.ui-size-2 button{min-height:52px;font-size:14px}body.ui-size-2 .pm{width:52px;height:52px;min-width:52px}
+
+
+#panel>#main{display:flex!important;flex-direction:column!important;flex:1 1 auto!important;min-height:0!important;overflow:hidden!important}
+#slWrap{display:flex!important;flex:1 1 0%!important;min-height:0!important;height:0!important;overflow:hidden!important}
+#slWrap #sl{height:100%!important;max-height:100%!important;min-height:0!important;overflow-y:auto!important}
+.scNav{overflow:hidden;max-height:100%;align-self:stretch}
+.scNav .scBtn{flex:1 1 0%;min-height:0!important;max-height:100%;height:auto;box-sizing:border-box}
 </style></head><body>
 <div id="app">
- <div id="top"><div id="status">PIXEL WAR</div><button id="btnPause">PAUSE</button><button id="btnStep" style="display:none">STEP</button><button id="btnRestart">NEW</button><button id="btnMenu">MENU</button></div>
+ <div id="top"><div id="status">PIXEL WAR</div><button id="btnPause">PAUSE</button><button id="btnStep" style="display:none">STEP</button><button id="btnRestart">NEW</button><button id="btnSet" aria-label="settings">SET</button><button id="btnMenu">MENU</button></div>
  <div id="stage"><canvas id="c"></canvas></div>
  <div id="panel">
   <div id="main">
@@ -258,8 +280,9 @@ button{min-width:36px;min-height:36px;font:700 10px system-ui,sans-serif}
   <div class="rb"><button id="dNext" class="go">NEXT</button><button id="dWinRetry">RETRY</button><button id="dWinMenu">MENU</button></div>
  </div>
 </div>
+<div class="view" id="settings"><h1>SETTINGS</h1><div id="setCats"></div><div id="setBody"></div><div class="btns" id="setFoot"><button id="setBack">BACK</button></div></div>
 <div class="view" id="menu"><h1>PIXEL WAR 2.0</h1><p class="sub">You vs Pixie, the AI. Destroy the enemy circle with streams of pixels.</p>
- <div class="btns"><button id="mResume" class="go">RESUME</button><button id="mQuick">QUICK MATCH</button><button id="mDrop">DROP</button><button id="mSandbox">SANDBOX (test both sides)</button><button id="mDiff" style="display:none">DIFFICULTY: HARD</button><button id="mStages">STAGES</button><button id="mCustom">CUSTOM GAME</button><button id="mForms">SHAPE EDITOR</button><button id="mHelp">HELP</button><div id="mPix" class="pixmem">PIXIE MEMORY</div><button id="mTeach">TEACH PIXIE</button><div class="mrow2"><button id="mExp">EXPORT MEMORY</button><button id="mImp">IMPORT MEMORY</button><button id="mSfx">SOUND ON</button></div><button id="mFx" style="min-height:44px;font-size:13px;margin-bottom:8px">EFFECTS: LOW</button><button id="mGfx" style="min-height:44px;font-size:13px;margin-bottom:8px">GRAPHICS: HIGH</button><input id="mImpF" type="file" accept=".json,application/json,text/plain" style="display:none"><button id="mSaveAll" style="min-height:44px;font-size:13px;margin-bottom:8px">SAVE ALL GAMES TO AI</button><button id="mAiMem" style="min-height:44px;font-size:13px;margin-bottom:0">DELETE AI MEMORY</button></div></div>
+ <div class="btns"><button id="mResume" class="go">RESUME</button><button id="mQuick">QUICK MATCH</button><button id="mDrop">DROP</button><button id="mSandbox">SANDBOX (test both sides)</button><button id="mDiff" style="display:none">DIFFICULTY: HARD</button><button id="mStages">STAGES</button><button id="mCustom">CUSTOM GAME</button><button id="mSettings">SETTINGS</button><button id="mForms">SHAPE EDITOR</button><button id="mHelp">HELP</button><div id="mPix" class="pixmem">PIXIE MEMORY</div><button id="mTeach">TEACH PIXIE</button><div class="mrow2"><button id="mExp">EXPORT MEMORY</button><button id="mImp">IMPORT MEMORY</button><button id="mSfx">SOUND ON</button></div><button id="mFx" style="min-height:44px;font-size:13px;margin-bottom:8px">EFFECTS: LOW</button><button id="mGfx" style="min-height:44px;font-size:13px;margin-bottom:8px">GRAPHICS: HIGH</button><input id="mImpF" type="file" accept=".json,application/json,text/plain" style="display:none"><button id="mSaveAll" style="min-height:44px;font-size:13px;margin-bottom:8px">SAVE ALL GAMES TO AI</button><button id="mAiMem" style="min-height:44px;font-size:13px;margin-bottom:0">DELETE AI MEMORY</button></div></div>
 <div class="view" id="dropLevels"><h1>CLASSIC DROP</h1><p class="sub">The original 15-level DROP puzzle (stars, walls, bouncy and sticky lines). This is kept in Custom Game.</p><div class="btns" id="dlList" style="flex:1;overflow-y:auto"></div><div class="btns" style="padding-top:0"><button id="dlBack">BACK</button></div></div>
 <div class="view" id="dropLayouts"><h1>DROP</h1><p class="sub">Your circle is at the top. Pixels flow out like the original stream, then fall with gravity. Guide them with defense lines into the glowing zone. RETRY keeps your lines.</p><div class="btns" id="flList" style="flex:1;overflow-y:auto"></div><div class="btns" style="padding-top:0"><button id="flClassic" style="display:none">CLASSIC DROP (15 levels)</button><button id="flBack">BACK</button></div></div>
 <div class="view" id="stages"><h1>STAGES</h1><p class="sub">Four stages unlock the mechanics one step at a time. QUICK MATCH and CUSTOM GAME have everything.</p><div class="btns" id="stlist" style="flex:1;overflow-y:auto"></div><div class="btns" style="padding-top:0"><button id="stBack">BACK</button></div></div>
@@ -268,7 +291,7 @@ button{min-width:36px;min-height:36px;font:700 10px system-ui,sans-serif}
 <div class="view" id="custom"><h1>CUSTOM GAME</h1><p class="sub">Every rule and option, yours to change. Saved on this device.</p><div id="clist"></div>
  <div class="btns" style="display:flex"><button id="cPlay" class="go" style="flex:2;margin:0 6px 0 0">PLAY</button><button id="cReset" style="flex:1;margin:0 6px 0 0">RESET</button><button id="cBack" style="flex:1;margin:0">BACK</button></div></div>
 <div class="view" id="help"><h1>HELP</h1><div class="hlp" id="hbody"></div><div class="btns"><button id="hBack">BACK</button></div></div>
-<div class="view" id="teach"><h1>TEACH PIXIE</h1><p class="sub">Dropdowns only. WHEN and at least one DO are required. Up to 3 AND boxes and a second DO are optional. Learning can change priority unless you LOCK the rule. Half-filled rules are not saved.</p><div class="teachForm"><div class="teachRow"><label>WHEN <select id="teachWhen"></select></label></div><div class="teachRow"><label>AND <select id="teachAnd"></select></label></div><div class="teachRow"><label>AND <select id="teachAnd1"></select></label></div><div class="teachRow"><label>AND <select id="teachAnd2"></select></label></div><div class="teachRow"><label>DO <select id="teachDo"></select></label></div><div class="teachRow"><label>DO <select id="teachDo1"></select></label><label class="teachPriLab">PRIORITY <select id="teachPri"></select></label></div><div id="teachPreview" class="teachLine">WHEN … DO … PRIORITY …</div><button id="teachAddBtn" class="go">ADD RULE</button></div><div id="teachList"></div><div class="btns teachFoot"><div class="mrow2"><button id="teachExportBtn">EXPORT PACK</button><button id="teachImportBtn">IMPORT PACK</button></div><button id="teachTestBtn">TEST RULE VS PIXIE</button><button id="teachBack">BACK</button><input id="teachImpF" type="file" accept=".json,application/json,text/plain" style="display:none"></div></div>
+<div class="view" id="teach"><h1>TEACH PIXIE</h1><div id="teachCats"></div><p class="sub">Dropdowns only. WHEN and at least one DO are required. Up to 3 AND boxes and a second DO are optional. Learning can change priority unless you LOCK the rule. Half-filled rules are not saved.</p><div class="teachForm"><div class="teachRow"><label>WHEN <select id="teachWhen"></select></label></div><div class="teachRow"><label>AND <select id="teachAnd"></select></label></div><div class="teachRow"><label>AND <select id="teachAnd1"></select></label></div><div class="teachRow"><label>AND <select id="teachAnd2"></select></label></div><div class="teachRow"><label>DO <select id="teachDo"></select></label></div><div class="teachRow"><label>DO <select id="teachDo1"></select></label><label class="teachPriLab">PRIORITY <select id="teachPri"></select></label></div><div id="teachPreview" class="teachLine">WHEN … DO … PRIORITY …</div><button id="teachAddBtn" class="go">ADD RULE</button></div><div id="teachList"></div><div class="btns teachFoot"><div class="mrow2"><button id="teachExportBtn">EXPORT PACK</button><button id="teachImportBtn">IMPORT PACK</button></div><button id="teachTestBtn">TEST RULE VS PIXIE</button><button id="teachBack">BACK</button><input id="teachImpF" type="file" accept=".json,application/json,text/plain" style="display:none"></div></div>
 <script>
 /* ==== PixieBrain inline: source /workspace/game/tools/pixie-brain/pixie-brain.js (re-run tools/patch05e.py to refresh) ==== */
 /* PixieBrain 1.0 - a small "living AI" you can implant into any game.
@@ -397,7 +420,7 @@ function panCam(d){setCam(camY+(d||0));}
 function viewY(y){return (typeof dropFlowActive==='function'&&dropFlowActive())?y-camY:y;}
 // pool 10000 = HP / reserve; at most 200..1000 pixels per side are on the field at once
 const MAINDEF=1000,BRDEF=250,CLUMPHOLD=360;   // 0.5.3 (t1255): default main FLOW, default new-branch FLOW, Pixie holds her clump at least 6 s into the battle
-const POOL=10000,CAPMAX=POOL,NP=POOL*2,CAPMIN=200,CAPSTEP=50,PERFCAP=3000,FILLK=1.3,OUTMIN=500,OUTMAX=10000,FLOWMAX=5000,BRFMAX=1000,MAXP=6,MAXSQ=40,PSP=4,LGX=9,LGY=12;
+const POOL=10000,CAPMAX=POOL,NP=POOL*2,CAPMIN=200,CAPSTEP=50,PERFCAP=3000,FILLK=1.3,OUTMIN=500,OUTMAX=7500,FLOWMAX=5000,BRFMAX=1000,MAXP=6,MAXSQ=40,PSP=4,LGX=9,LGY=12;
 const WST=3,WALL_HALF=2,MAX_STROKES=12,CONTACT=3.5,LOOK=14,EXIT_T=14,STUN=24,CD_HIT=10,CD_WALL=8;
 const KEY='pixelwar.v05',KEYC='pixelwar.v05.custom',KEYF='pixelwar.v05.forms',KEY415='pixelwar.v415',KEYC415='pixelwar.v415.custom',KEYF415='pixelwar.v415.forms',KEY414='pixelwar.v414',KEYC414='pixelwar.v414.custom',KEYF414='pixelwar.v414.forms',KEY413='pixelwar.v413',KEYC413='pixelwar.v413.custom',KEYF413='pixelwar.v413.forms',KEY412='pixelwar.v412',KEYC412='pixelwar.v412.custom',KEYF412='pixelwar.v412.forms',KEY411='pixelwar.v411',KEYC411='pixelwar.v411.custom',KEYF411='pixelwar.v411.forms',KEY410='pixelwar.v410',KEYC410='pixelwar.v410.custom',KEYF410='pixelwar.v410.forms',KEY49='pixelwar.v49',KEYC49='pixelwar.v49.custom',KEYF49='pixelwar.v49.forms',KEY48='pixelwar.v48',KEYC48='pixelwar.v48.custom',KEYF48='pixelwar.v48.forms',KEY47='pixelwar.v47',KEYC47='pixelwar.v47.custom',KEYF47='pixelwar.v47.forms',KEY46='pixelwar.v46',KEYC46='pixelwar.v46.custom',KEYF46='pixelwar.v46.forms',KEY45='pixelwar.v45',KEYC45='pixelwar.v45.custom',KEYF45='pixelwar.v45.forms',KEY44='pixelwar.v44',KEYC44='pixelwar.v44.custom',KEYF44='pixelwar.v44.forms',KEY43='pixelwar.v43',KEYC43='pixelwar.v43.custom',KEYF43='pixelwar.v43.forms',KEY41='pixelwar.v41',KEYC41='pixelwar.v41.custom',KEYF41='pixelwar.v41.forms',KEY4='pixelwar.v4',KEYC4='pixelwar.v4.custom',KEYF4='pixelwar.v4.forms',KEY3='pixelwar.v3',KEYC3='pixelwar.v3.custom';
 const MAXCUS=6,NSH=7+MAXCUS,POLYMAX=24,MX=22,MY=18;
@@ -712,6 +735,7 @@ function eraseAt(side,x,y){const sd=S.sides[side];if(!fin(x)||!fin(y))return fal
   if(!did&&canBr(sd)){for(let b=sd.paths.length-1;b>=1&&!did;b--){const P=sd.paths[b];if(!P)continue;for(let k=1;k<pathN(P);k++){if(Math.hypot(P.p[k*2]-x,P.p[k*2+1]-y)<12){if(k<=2)removeBranch(sd,b);else{brErased(sd,(pathN(P)-k)*PSP);P.p.length=k*2;rejoinOf(sd,P);}did=true;break;}}}}
   if(!did&&canMain(sd)){const p=sd.paths[0].p;for(let k=1;k<p.length/2;k++){if(Math.hypot(p[k*2]-x,p[k*2+1]-y)<14){pathTrim(side,k);did=true;break;}}}
   return did;}
+function maybeSuggestPerf(cap){if(!(cap>5000))return false;if(typeof GFX==="number"&&GFX===2)return false;if(typeof setGfx==="function")setGfx(2);const msg="GRAPHICS set to PERF above 5000 pixels";if(S)S.msg=msg;if(typeof setT==="function")setT("status",msg);return true;}
 function setSetting(side,key,v){const sd=S.sides[side];if(!fin(v))return false;
   if(key==='density'&&DENSITY_OFF){sd.set.density=DENS_N;return true;}   // 0.4.12: old density is off; nothing (save, AI memory, command) can set it
   if(key==='size'){sd.set.size=snapZ(v);sizeLive(side,0);return true;}
@@ -720,7 +744,7 @@ function setSetting(side,key,v){const sd=S.sides[side];if(!fin(v))return false;
   else if(key==='density'||key==='sdens'||key==='compact')sd.set[key]=clamp(Math.round(v),1,10);
   else if(key==='spacing'){if(DENSITY_OFF)return true;sd.set.density=migDensity(sd.set.density,v);return true;}
   else if(key==='release')sd.set.release=migRelease(v);
-  else if(key==='cap'){OUT=clamp(Math.round(v/CAPSTEP)*CAPSTEP,OUTMIN,Math.max(OUTMIN,Math.min(OUTMAX,CFG.capDef)));for(const s2 of S.sides)s2.set.cap=OUT;}else return false;return true;}   // 0.5.2 CIRCLE OUTPUT: one value for both sides (Pixie gets the same cap)
+  else if(key==='cap'){OUT=clamp(Math.round(v/CAPSTEP)*CAPSTEP,OUTMIN,OUTMAX);for(const s2 of S.sides)s2.set.cap=OUT;if(typeof maybeSuggestPerf==='function')maybeSuggestPerf(OUT);}else return false;return true;}   // 0.5.2 CIRCLE OUTPUT: one value for both sides (Pixie gets the same cap)
 // 0.4.12: a size change applies to the pixels already on that path too (like pace and width do), not only to new ones
 function sizeLive(side,id){if(!S||!S.sides)return;const sd=S.sides[side],P=sd.paths[id];if(!P)return;const b=side*POOL,e=b+POOL;for(let i=b;i<e;i++)if(pst[i]&&pid[i]===id)reSize(i,sd,P);}
 function setPathSetting(side,id,key,v){const sd=S.sides[side],P=sd.paths[id];if(!P||!fin(v))return false;if(id===0)return setSetting(side,key,v);
@@ -1893,7 +1917,7 @@ let curTab='D',lastPhase='prep',view='app',chipKey='';
 function pixMemText(){const kz=(AIMEM.merged&&AIMEM.merged.keys)||[],old=kz.filter(k=>k!==KEYAI).length;return 'PIXIE MEMORY: '+AIMEM.matches+(AIMEM.matches===1?' match':' matches')+' learned, '+AIMEM.losses+' of your wins absorbed'+(old?' ('+old+' older save'+(old===1?'':'s')+' merged)':'')+(AIMEM.beat&&AIMEM.beat.n?'. Studying how you beat her.':'.');}
 function aiMemLabel(){setT('mPix',memMsg||pixMemText());if(typeof sfxLabel==='function')sfxLabel();setT('mAiMem',aiDelArm?'TAP AGAIN TO DELETE AI MEMORY':'DELETE AI MEMORY ('+AIMEM.matches+(AIMEM.matches===1?' match':' matches')+')');$('mAiMem').style.color=aiDelArm?'#ff8a7a':'';}
 let aiDelArm=0,aiDelTm=0;
-function showView(v){view=v;if(v==='menu'){aiMemLabel();setT('mDiff','DIFFICULTY: '+DIFFN[prefs.diff]);$('mForms').style.display=(CUS.shapesOn&&!SHAPES_OFF)?'block':'none';}for(const id of['menu','custom','help','stages','editor','dropLevels','dropLayouts','teach'])$(id).style.display=id===v?'flex':'none';$('app').style.display=v==='app'?'flex':'none';if(v!=='app'&&S&&S.phase==='battle')S.paused=true;if(v!=='app'&&typeof MODE!=='undefined'&&MODE==='drop')D.paused=true;CW=0;}
+function showView(v){view=v;if(v==='menu'){aiMemLabel();setT('mDiff','DIFFICULTY: '+DIFFN[prefs.diff]);$('mForms').style.display=(CUS.shapesOn&&!SHAPES_OFF)?'block':'none';}for(const id of['menu','custom','help','stages','editor','dropLevels','dropLayouts','teach','settings'])$(id).style.display=id===v?'flex':'none';$('app').style.display=v==='app'?'flex':'none';if(v!=='app'&&S&&S.phase==='battle')S.paused=true;if(v!=='app'&&typeof MODE!=='undefined'&&MODE==='drop')D.paused=true;CW=0;}
 const HELP=[
 'GOAL: your pixels flow out of your circle and run along your path. Every pixel that touches the enemy circle takes away some of its health. Wipe out the enemy circle to win.',
 'PREP, STEP 1: draw your ATTACK PATH. Drag from your circle toward the enemy. The enemy draws its own plan at the same time, and you can see it.',
@@ -2016,7 +2040,7 @@ $('sSh2').addEventListener('input',e=>setShare(ME,selP,+e.target.value));
 $('btnRev').addEventListener('click',()=>{revPane=!revPane;});
 $('tStart').addEventListener('click',()=>{if(S.phase==='prep'&&tryStart())savePrefs();});
 $('tSwap').addEventListener('click',()=>{ME=1-ME;selP=0;ptr=null;S.tool='main';chipKey='';chipK='';});
-$('btnPause').addEventListener('click',()=>{if(MODE==='drop'){D.paused=!D.paused;dropHud();return;}S.paused=!S.paused;});
+$('btnPause').addEventListener('click',()=>{if(MODE==='drop'){D.paused=!D.paused;if(typeof dropFlowActive==='function'&&dropFlowActive()&&typeof dropFlowHud==='function')dropFlowHud();else dropHud();return;}S.paused=!S.paused;});
 const restart=()=>{if(MODE==='drop'){if(typeof dropFlowActive==='function'&&dropFlowActive())dropFlowRetry();else dropReset();return;}newGame((seed*1664525+1013904223)>>>0,true);ptr=null;chipKey='';curTab='D';lastPhase='prep';};
 $('btnRestart').addEventListener('click',restart);$('btnAgain').addEventListener('click',restart);
 $('btnMenu').addEventListener('click',()=>showView('menu'));
@@ -2058,14 +2082,7 @@ function wrapScrollNav(el){if(!el||!el.parentNode)return;if(el.parentNode.classL
   const mk=(d,lab,ch)=>{const b=document.createElement('button');b.className='scBtn';b.dataset.d=String(d);b.setAttribute('aria-label',lab);b.textContent=ch;bindHold(b,()=>scrollStep(el,d));return b;};
   nav.appendChild(mk(-1,'scroll up','▲'));nav.appendChild(mk(1,'scroll down','▼'));wrap.appendChild(nav);}
 // t1268: lock every range track (pointer-events:none in CSS). If an event still lands on a range, revert it unless it came from a − / + button.
-function bindTrackLock(root){if(!root)return;
-  const snap=el=>{if(el&&el._guard!=null&&!el._fromPm&&+el.value!==el._guard)el.value=el._guard;};
-  root.addEventListener('pointerdown',e=>{const el=e.target;if(!el||el.tagName!=='INPUT'||el.type!=='range')return;el._guard=+el.value;e.preventDefault();},true);
-  root.addEventListener('pointermove',e=>{const el=e.target;if(!el||el.tagName!=='INPUT'||el.type!=='range')return;e.preventDefault();snap(el);},true);
-  const up=e=>{const el=e.target;if(!el||el.tagName!=='INPUT'||el.type!=='range')return;snap(el);};
-  root.addEventListener('pointerup',up,true);root.addEventListener('pointercancel',up,true);
-  // do not swallow programmatic input (setSetting / tests / sync). pointer-events:none already blocks a real track tap.
-  root.addEventListener('input',e=>{const el=e.target;if(!el||el.tagName!=='INPUT'||el.type!=='range'||el._fromPm||el._guard==null)return;e.stopImmediatePropagation();el.value=el._guard;},true);}
+function bindTrackLock(root){/* t1269: track tap/drag is allowed again; −/+ kept */}
 for(const b of document.querySelectorAll('.pm'))bindPm(b);
 for(const el of document.querySelectorAll('input[type=range]'))lockTrack(el);
 for(const id of['sSh','sAt','sSD','sCo','sCa','sPu'])ensurePm($(id));
@@ -2515,8 +2532,9 @@ function dropSetUI(on){
   if(d)d.style.display=on?'flex':'none';
   if(r)r.style.display='none';
   if($('dropWin'))$('dropWin').style.display='none';
-  CW=0;if(typeof layout==='function')layout();
+  const relayout=()=>{CW=0;if(typeof layout==='function')layout();if(typeof draw==='function'&&MODE==='drop')draw();};
   if(on&&typeof dropFlowTuneUI==='function')dropFlowTuneUI();
+  relayout();if(typeof requestAnimationFrame==='function')requestAnimationFrame(relayout);
 }
 function enterDrop(i){
   MODE='drop';if(S)S.paused=true;acc=0;D.mode='classic';
@@ -2537,7 +2555,7 @@ function dropHud(){
   const msg=$('dropMsg');if(msg)msg.textContent=D.msg||'';
   for(const t of['normal','bouncy','sticky','erase']){const b=$('dTool_'+t);if(b)b.classList.toggle('on',D.tool===t);}
   const go=$('dGo');if(go){go.disabled=ph!=='draw';go.textContent=ph==='draw'?'DROP':ph==='fall'?'FALLING…':ph==='win'?'CLEARED':'DROP';}
-  if($('btnPause'))setT('btnPause', (ph==='fall'&&D.paused)?'PLAY':'PAUSE');
+  if($('btnPause'))setT('btnPause', D.paused?'PLAY':'PAUSE');
 }
 function dropWinUI(show){
   const w=$('dropWin');if(!w)return;w.style.display=show?'flex':'none';
@@ -2615,7 +2633,7 @@ function dropUp(){
   dropRebuildInk();dropHud();
 }
 
-function dropSetTool(t){D.tool=t;dropHud();}
+function dropSetTool(t){D.tool=t;if(typeof dropFlowActive==='function'&&dropFlowActive()){if(S)S.tool=(t==='erase'?'erase':'wall');if(typeof dropFlowHud==='function')dropFlowHud();return;}dropHud();}
 function buildDropLevels(){
   const L=$('dlList');if(!L)return;L.innerHTML='';
   dropLoadSave();
@@ -2741,6 +2759,7 @@ function dropFlowHud(){
   const go=$('dStart');if(go)go.textContent=ph==='flow'?'FLOWING…':'START';
   if($('dTool_def'))$('dTool_def').classList.toggle('on',S&&S.tool==='wall');
   if($('dTool_erase'))$('dTool_erase').classList.toggle('on',S&&S.tool==='erase');
+  if($('btnPause'))setT('btnPause',D.paused?'PLAY':'PAUSE');
 }
 function dropFlowRad(i){const pxz=(ZL&&ZL.PX&&ZL.PX[psz[i]])||8;return Math.max(2.2,pxz*0.3);}
 function dropFlowBounce(i,nx,ny,dt){
@@ -3943,12 +3962,288 @@ function teachAdd(spec){
   return {ok:true,id:r.id};
 }
 
+
+// t1269: game-wide SETTINGS, TEACH category tabs, missing teach options
+(function t1269Install(){
+  function yes(v){return !!v;}
+  function pathBlocked(sd,P,foe){
+    if(!sd||!P||!foe||!P.p||(P.p.length>>1)<2)return false;
+    const segs=foe.segs||[];if(!segs.length)return false;
+    const p=P.p;
+    for(let k=0;k+3<p.length;k+=2){
+      const ax=p[k],ay=p[k+1],bx=p[k+2],by=p[k+3];
+      const mx=(ax+bx)/2,my=(ay+by)/2;
+      for(const sg of segs){
+        if(sg.alive===false)continue;
+        const d=typeof distPtSeg==='function'?distPtSeg(mx,my,sg.x1,sg.y1,sg.x2,sg.y2):Math.hypot(mx-sg.x1,my-sg.y1);
+        if(d<((typeof WALL_HALF==='number'?WALL_HALF:6)+14))return true;
+      }
+    }
+    return false;
+  }
+  function brN(sd){if(typeof brCount==='function')return brCount(sd);return sd&&sd.paths?sd.paths.filter((P,i)=>P&&i>0).length:0;}
+  function mainP(sd){return sd&&sd.paths&&sd.paths[0];}
+  function firstBr(sd){if(!sd||!sd.paths)return null;for(let i=1;i<sd.paths.length;i++)if(sd.paths[i])return sd.paths[i];return null;}
+
+  const extraW=[
+    {id:'my_main_blocked_by_defense',label:'My main is blocked by a defense line',cat:'defense'},
+    {id:'my_branch_blocked_by_defense',label:'My branch is blocked by a defense line',cat:'defense'},
+    {id:'my_lane_blocked',label:'My lane is blocked by a defense line',cat:'defense'},
+    {id:'enemy_branch_count_0',label:'Enemy has no branches',cat:'enemypaths'},
+    {id:'enemy_branch_count_1',label:'Enemy has one branch',cat:'enemypaths'},
+    {id:'enemy_branch_count_2plus',label:'Enemy has two or more branches',cat:'enemypaths'},
+    {id:'enemy_main_undefended',label:'Enemy main is undefended',cat:'defense'},
+    {id:'enemy_branches_undefended',label:'Enemy branches are undefended',cat:'defense'}
+  ];
+  const extraD=[
+    {id:'reroute_main',label:'Reroute the main',cat:'mypaths'},
+    {id:'reroute_branch',label:'Reroute the branch',cat:'mypaths'},
+    {id:'split_main',label:'Split the main into a branch',cat:'mypaths'},
+    {id:'merge_branch',label:'Merge a branch back into the main',cat:'mypaths'},
+    {id:'draw_defense_across_blocked_lane',label:'Draw defense across my blocked lane',cat:'defense'}
+  ];
+  if(typeof TEACH_WHEN!=='undefined'){const have=new Set(TEACH_WHEN.map(x=>x.id));for(const x of extraW)if(!have.has(x.id))TEACH_WHEN.push(x);}
+  if(typeof TEACH_DO!=='undefined'){const have=new Set(TEACH_DO.map(x=>x.id));for(const x of extraD)if(!have.has(x.id))TEACH_DO.push(x);}
+
+  function keywordCat(id){
+    const s=id||'';
+    if(/clump/.test(s))return 'clump';
+    if(/time|minute|mid_match|first_minute|last_minute|time_plenty/.test(s))return 'time';
+    if(/hp|circle|pool_healthy|winning_big|losing_big|critical/.test(s))return 'circles';
+    if(/defense|wall|gap_in|guarding|blocked|undefended|no_defenses|has_defenses|draw_defense/.test(s))return 'defense';
+    if(/foe_|enemy_|they_|threat_|pinch_|intercept|meet_in|copy_enemy/.test(s))return 'enemypaths';
+    return 'mypaths';
+  }
+  function catOf(x){if(x&&x.cat)return x.cat;return keywordCat(x&&x.id);}
+  const TEACH_CATS=[
+    {id:'mypaths',label:'MY PATHS'},
+    {id:'enemypaths',label:'ENEMY PATHS'},
+    {id:'defense',label:'DEFENSE'},
+    {id:'circles',label:'CIRCLES'},
+    {id:'clump',label:'CLUMP'},
+    {id:'time',label:'TIME'}
+  ];
+  let teachCat='mypaths';
+  function teachOpts(kind,cat){
+    const src=kind==='do'?TEACH_DO:TEACH_WHEN;
+    const c=cat||teachCat;
+    return src.filter(x=>catOf(x)===c);
+  }
+  function teachBuildCats(){
+    const box=$('teachCats');if(!box)return;
+    box.innerHTML='';
+    for(const c of TEACH_CATS){
+      const b=document.createElement('button');b.textContent=c.label;b.dataset.cat=c.id;
+      if(c.id===teachCat)b.classList.add('on');
+      b.addEventListener('click',()=>{teachCat=c.id;teachBuildCats();if(typeof showTeach==='function')showTeach();});
+      box.appendChild(b);
+    }
+  }
+  const _showTeach=typeof showTeach==='function'?showTeach:null;
+  showTeach=function(){
+    teachBuildCats();
+    if(_showTeach)_showTeach();
+    const W=teachOpts('when'),D=teachOpts('do');
+    if(typeof teachFillSelect==='function'){
+      teachFillSelect($('teachWhen'),W,false);
+      for(const id of['teachAnd','teachAnd0','teachAnd1','teachAnd2'])teachFillSelect($(id),W,true);
+      for(const id of['teachDo','teachDo0','teachDo1'])teachFillSelect($(id),id!=='teachDo'?D:D,id!=='teachDo');
+    }
+    try{if(typeof teachSyncPreview==='function')teachSyncPreview();else if(typeof teachPreview==='function')teachPreview();}catch(e){}
+  };
+
+  function hitYes(o,c){if(!c||!o)return null;const m=(o.mine&&o.mine[0])||true;return [m];}
+  const _hits=typeof teachHits==='function'?teachHits:null;
+  teachHits=function(id,o){
+    if(!o)return _hits?_hits(id,o):null;
+    const side=o.side|0,sd=S&&S.sides[side],foe=S&&S.sides[1-side];
+    switch(id){
+      case 'my_main_blocked_by_defense': return hitYes(o,pathBlocked(sd,mainP(sd),foe));
+      case 'my_branch_blocked_by_defense':{const B=firstBr(sd);return hitYes(o,B&&pathBlocked(sd,B,foe));}
+      case 'my_lane_blocked': return hitYes(o,pathBlocked(sd,mainP(sd),foe)||(firstBr(sd)&&pathBlocked(sd,firstBr(sd),foe)));
+      case 'enemy_branch_count_0': return hitYes(o,brN(foe)===0);
+      case 'enemy_branch_count_1': return hitYes(o,brN(foe)===1);
+      case 'enemy_branch_count_2plus': return hitYes(o,brN(foe)>=2);
+      case 'enemy_main_undefended':{
+        const und=foe&&mainP(foe)&&((typeof teachPathDefended==='function')?!teachPathDefended(foe,mainP(foe)):!(foe.segs&&foe.segs.some(s=>s.alive!==false)));
+        return hitYes(o,und);
+      }
+      case 'enemy_branches_undefended':{
+        const n=brN(foe);if(!n)return null;
+        let und=false;
+        for(let i=1;i<(foe.paths||[]).length;i++){const P=foe.paths[i];if(P&&typeof teachPathDefended==='function'&&!teachPathDefended(foe,P))und=true;}
+        if(!und)und=!(foe.segs&&foe.segs.some(s=>s.alive!==false));
+        return hitYes(o,und);
+      }
+      default: return _hits?_hits(id,o):null;
+    }
+  };
+
+  function reroutePath(sd,P,side){
+    if(!sd||!P||!P.p||(P.p.length>>1)<2)return false;
+    const p=P.p,n=p.length>>1,i=n-1;
+    const ax=p[(i-1)*2],ay=p[(i-1)*2+1],bx=p[i*2],by=p[i*2+1];
+    const tx=bx-ax,ty=by-ay,L=Math.hypot(tx,ty)||1,nx=-ty/L,ny=tx/L;
+    const ox=36*(side? -1:1);
+    p[i*2]=clamp(bx+nx*ox,20,W-20);p[i*2+1]=clamp(by+ny*ox,20,H-20);
+    P.pk=null;return true;
+  }
+  function mergeBranch(sd){
+    const B=firstBr(sd);if(!B||!mainP(sd))return false;
+    B.rj=Math.max(0,(mainP(sd).p.length>>1)-1);B.rjTo=0;return true;
+  }
+  function splitMain(sd,side){
+    if(!mainP(sd)||typeof branchBegin!=='function')return false;
+    const p=mainP(sd).p,n=p.length>>1,k=Math.max(1,n>>1);
+    const st=branchBegin(side,p[k*2],p[k*2+1]);
+    if(st&&typeof branchExtend==='function'){branchExtend(side,st,clamp(p[k*2]+40,20,W-20),p[k*2+1]);if(typeof branchEnd==='function')branchEnd(side,st);}
+    return !!st;
+  }
+  function drawAcrossBlocked(sd,side,foe){
+    const P=pathBlocked(sd,mainP(sd),foe)?mainP(sd):(firstBr(sd)&&pathBlocked(sd,firstBr(sd),foe)?firstBr(sd):mainP(sd));
+    if(!P||!P.p||(P.p.length>>1)<2)return false;
+    const dropOn=typeof dropFlowActive==='function'&&dropFlowActive();
+    const allowed=dropOn||(typeof sbx==='function'&&sbx())||(typeof canDef==='function'&&canDef(sd))||(S&&S.phase==='prep');
+    if(!allowed)return false;
+    const p=P.p,n=p.length>>1,k=Math.max(1,n>>1);
+    const ax=p[(k-1)*2],ay=p[(k-1)*2+1],bx=p[k*2],by=p[k*2+1];
+    const tx=bx-ax,ty=by-ay,L=Math.hypot(tx,ty)||1,nx=-ty/L,ny=tx/L;
+    const cx=(ax+bx)/2,cy=(ay+by)/2,span=70;
+    const x1=cx-nx*span,y1=cy-ny*span,x2=cx+nx*span,y2=cy+ny*span;
+    let st=typeof wallBegin==='function'?wallBegin(side,x1,y1,false):null;
+    if(!st&&typeof wallBegin==='function')st=wallBegin(side,cx-nx*(span+90),cy-ny*(span+90),false);
+    if(st&&typeof wallExtend==='function'){wallExtend(side,st,x2,y2);if(typeof wallEnd==='function')wallEnd(side,st);return (st.pts&&st.pts.length>=4)||(sd.strokes||[]).indexOf(st)>=0;}
+    // wallBegin can refuse a start that sits on our own path; this action must still cross the blocked lane in prep/sandbox/DROP
+    const stroke={pts:[x1,y1,x2,y2],segs:[],hits:0,open:false,gate:false};
+    sd.strokes.push(stroke);
+    if(typeof sealStroke==='function')sealStroke(sd,stroke);
+    else if(typeof rebuildSegs==='function')rebuildSegs(sd);
+    return true;
+  }
+  const _do=typeof teachDoOne==='function'?teachDoOne:null;
+  teachDoOne=function(id,o,h,a){
+    try{
+      const side=(o&&o.side)|0,sd=S&&S.sides[side],foe=S&&S.sides[1-side];
+      let did=false;
+      if(id==='reroute_main')did=reroutePath(sd,mainP(sd),side);
+      else if(id==='reroute_branch')did=reroutePath(sd,firstBr(sd),side);
+      else if(id==='split_main')did=splitMain(sd,side);
+      else if(id==='merge_branch')did=mergeBranch(sd);
+      else if(id==='draw_defense_across_blocked_lane')did=drawAcrossBlocked(sd,side,foe);
+      else return _do?_do(id,o,h,a):false;
+      if(did&&a&&a.did!=null)a.did++;
+      return did;
+    }catch(e){return _do&&id!=='reroute_main'&&id!=='reroute_branch'&&id!=='split_main'&&id!=='merge_branch'&&id!=='draw_defense_across_blocked_lane'?_do(id,o,h,a):false;}
+  };
+
+  const SET_CATS=[
+    {id:'gfx',label:'GRAPHICS'},
+    {id:'game',label:'GAMEPLAY'},
+    {id:'drop',label:'DROP PHYSICS'},
+    {id:'pixie',label:'PIXIE'},
+    {id:'controls',label:'CONTROLS + UI SIZE'},
+    {id:'audio',label:'AUDIO'}
+  ];
+  let setCat='gfx', setFrom='menu';
+  function setApplyUiSize(n){
+    const v=clamp(n|0,0,2);
+    if(typeof prefs==='object')prefs.uiSize=v;
+    document.body.classList.remove('ui-size-0','ui-size-1','ui-size-2');
+    document.body.classList.add('ui-size-'+v);
+    try{if(typeof savePrefs==='function')savePrefs();}catch(e){}
+  }
+  function setRow(lab,val,onMinus,onPlus,id){
+    const box=document.createElement('div');box.className='box';
+    const L=document.createElement('span');L.className='lab2';L.id=id||'';L.textContent=lab+'\n'+val;
+    const row=document.createElement('div');row.className='srow';
+    const minus=document.createElement('button'),plus=document.createElement('button');
+    minus.className=plus.className='pm';minus.innerHTML='&minus;';plus.textContent='+';
+    minus.setAttribute('aria-label',lab+' down');plus.setAttribute('aria-label',lab+' up');
+    const mid=document.createElement('div');mid.style.cssText='flex:1;min-width:0;display:flex;align-items:center;justify-content:center;font-weight:800;color:#e8e8f0';
+    mid.textContent=val;
+    minus.addEventListener('click',onMinus);plus.addEventListener('click',onPlus);
+    if(typeof bindHold==='function'){bindHold(minus,onMinus);bindHold(plus,onPlus);}
+    row.appendChild(minus);row.appendChild(mid);row.appendChild(plus);
+    box.appendChild(L);box.appendChild(row);return box;
+  }
+  function showSettings(from){
+    setFrom=from||setFrom||'menu';
+    const cats=$('setCats'),body=$('setBody');if(!cats||!body)return;
+    cats.innerHTML='';
+    for(const c of SET_CATS){
+      const b=document.createElement('button');b.textContent=c.label;b.style.fontWeight='900';
+      if(c.id===setCat)b.classList.add('on');
+      b.addEventListener('click',()=>{setCat=c.id;showSettings(setFrom);});
+      cats.appendChild(b);
+    }
+    body.innerHTML='';
+    const h=document.createElement('h2');h.textContent=SET_CATS.find(c=>c.id===setCat).label;body.appendChild(h);
+    const redraw=()=>showSettings(setFrom);
+    if(setCat==='gfx'){
+      const gn=(typeof GFXN!=='undefined'?GFXN:['HIGH','LOW','PERF']);
+      body.appendChild(setRow('GRAPHICS',gn[GFX|0],()=>{setGfx((GFX+2)%3);redraw();},()=>{setGfx((GFX+1)%3);redraw();},'lSetGfx'));
+      const cap=(typeof OUT!=='undefined'?OUT:(S&&S.sides[0]&&S.sides[0].set.cap)||3000);
+      body.appendChild(setRow('PIXEL LIMIT (CIRCLE OUT)',String(cap),()=>{if(S)setSetting(0,'cap',cap-50);else if(typeof OUT!=='undefined')OUT=Math.max(OUTMIN,OUT-50);redraw();},()=>{if(S)setSetting(0,'cap',cap+50);else if(typeof OUT!=='undefined')OUT=Math.min(OUTMAX,OUT+50);redraw();},'lSetCap'));
+      const fx=(typeof fxLevel==='function'?fxLevel():0);
+      const fxn=(typeof FXN!=='undefined'?FXN:['OFF','LOW','HIGH']);
+      body.appendChild(setRow('EFFECTS',fxn[fx]||String(fx),()=>{if(typeof setFxLevel==='function')setFxLevel(Math.max(0,fx-1));redraw();},()=>{if(typeof setFxLevel==='function')setFxLevel(Math.min(2,fx+1));redraw();},'lSetFx'));
+    }else if(setCat==='game'){
+      const cap=(S&&S.sides[0]&&S.sides[0].set.cap)||(typeof OUT!=='undefined'?OUT:3000);
+      const rel=(S&&S.sides[0]&&S.sides[0].set.release)||0;
+      const cl=(typeof CFG!=='undefined'&&CFG.clumpOn)?'ON':'OFF';
+      body.appendChild(setRow('CIRCLE OUT',String(cap),()=>{if(S)setSetting(0,'cap',cap-50);redraw();},()=>{if(S)setSetting(0,'cap',cap+50);redraw();},'lSetOut'));
+      body.appendChild(setRow('FLOW DEFAULT',String(rel),()=>{if(S)setSetting(0,'release',Math.max(200,rel-50));redraw();},()=>{if(S)setSetting(0,'release',rel+50);redraw();},'lSetFlow'));
+      body.appendChild(setRow('CLUMP',cl,()=>{if(typeof CFG!=='undefined'){CFG.clumpOn=CFG.clumpOn?0:1;if(typeof prefs==='object')prefs.clumpOn=CFG.clumpOn;}redraw();},()=>{if(typeof CFG!=='undefined'){CFG.clumpOn=CFG.clumpOn?0:1;if(typeof prefs==='object')prefs.clumpOn=CFG.clumpOn;}redraw();},'lSetClump'));
+    }else if(setCat==='drop'){
+      const DSv=(typeof DS!=='undefined')?DS:{motion:0,G:150,E:0.22,F:0.28,zoneOn:0,map:1,cap:3000,flow:1,spread:1};
+      const mot=['GRAVITY','FOLLOW PATH','MIX'];
+      body.appendChild(setRow('MOTION',mot[DSv.motion|0],()=>{DS.motion=clamp((DS.motion|0)-1,0,2);if(typeof dropSetWrite==='function')dropSetWrite();redraw();},()=>{DS.motion=clamp((DS.motion|0)+1,0,2);if(typeof dropSetWrite==='function')dropSetWrite();redraw();},'lSetMot'));
+      body.appendChild(setRow('GRAVITY',String(DSv.G),()=>{DS.G=clamp(DS.G-10,0,400);if(typeof dropSetWrite==='function')dropSetWrite();redraw();},()=>{DS.G=clamp(DS.G+10,0,400);if(typeof dropSetWrite==='function')dropSetWrite();redraw();},'lSetG'));
+      body.appendChild(setRow('BOUNCE',(+DSv.E).toFixed(2),()=>{DS.E=clamp(+(DS.E-0.02).toFixed(2),0,1);if(typeof dropSetWrite==='function')dropSetWrite();redraw();},()=>{DS.E=clamp(+(DS.E+0.02).toFixed(2),0,1);if(typeof dropSetWrite==='function')dropSetWrite();redraw();},'lSetE'));
+      body.appendChild(setRow('LINE FRICTION',(+DSv.F).toFixed(2),()=>{DS.F=clamp(+(DS.F-0.02).toFixed(2),0,1);if(typeof dropSetWrite==='function')dropSetWrite();redraw();},()=>{DS.F=clamp(+(DS.F+0.02).toFixed(2),0,1);if(typeof dropSetWrite==='function')dropSetWrite();redraw();},'lSetF'));
+      body.appendChild(setRow('GOAL ZONE',DSv.zoneOn?'ON':'OFF',()=>{DS.zoneOn=DS.zoneOn?0:1;if(typeof dropApplyZone==='function')dropApplyZone();if(typeof dropSetWrite==='function')dropSetWrite();redraw();},()=>{DS.zoneOn=DS.zoneOn?0:1;if(typeof dropApplyZone==='function')dropApplyZone();if(typeof dropSetWrite==='function')dropSetWrite();redraw();},'lSetZone'));
+    }else if(setCat==='pixie'){
+      const diff=(typeof prefs==='object'&&prefs.diff)|0;
+      const dn=(typeof DIFFN!=='undefined'?DIFFN:['EASY','NORMAL','HARD','PIXIE']);
+      body.appendChild(setRow('DIFFICULTY',dn[diff]||String(diff),()=>{if(typeof prefs==='object')prefs.diff=clamp(diff-1,0,dn.length-1);redraw();},()=>{if(typeof prefs==='object')prefs.diff=clamp(diff+1,0,dn.length-1);redraw();},'lSetDiff'));
+      const go=document.createElement('button');go.id='setTeachGo';go.textContent='TEACH PIXIE';go.style.cssText='width:100%;margin:6px 0';go.addEventListener('click',()=>{if(typeof showTeach==='function')showTeach();});body.appendChild(go);
+      const exp=document.createElement('button');exp.id='setExpMem';exp.textContent='EXPORT MEMORY';exp.style.cssText='width:100%;margin:4px 0';exp.addEventListener('click',()=>{if($('mExp'))$('mExp').click();});body.appendChild(exp);
+      const imp=document.createElement('button');imp.id='setImpMem';imp.textContent='IMPORT MEMORY';imp.style.cssText='width:100%;margin:4px 0';imp.addEventListener('click',()=>{if($('mImp'))$('mImp').click();});body.appendChild(imp);
+      const sav=document.createElement('button');sav.id='setSaveAll';sav.textContent='SAVE ALL GAMES TO AI';sav.style.cssText='width:100%;margin:4px 0';sav.addEventListener('click',()=>{if($('mSaveAll'))$('mSaveAll').click();});body.appendChild(sav);
+    }else if(setCat==='controls'){
+      const ui=(typeof prefs==='object'&&prefs.uiSize)|0;
+      const un=['COMPACT','NORMAL','LARGE'];
+      body.appendChild(setRow('UI SIZE',un[ui]||'NORMAL',()=>{setApplyUiSize(ui-1);redraw();},()=>{setApplyUiSize(ui+1);redraw();},'lSetUi'));
+    }else if(setCat==='audio'){
+      const on=!(typeof prefs==='object'&&prefs.sfx===0);
+      body.appendChild(setRow('SOUND',on?'ON':'OFF',()=>{if(typeof prefs==='object'){prefs.sfx=prefs.sfx?0:1;if(typeof sfxLabel==='function')sfxLabel();try{savePrefs();}catch(e){}}redraw();},()=>{if(typeof prefs==='object'){prefs.sfx=prefs.sfx?0:1;if(typeof sfxLabel==='function')sfxLabel();try{savePrefs();}catch(e){}}redraw();},'lSetSfx'));
+    }
+    if(typeof showView==='function')showView('settings');
+  }
+  function hideMenuDups(){
+    for(const id of['mGfx','mFx','mSfx']){const e=$(id);if(e)e.classList.add('dupHid');}
+  }
+  function bindSettings(){
+    hideMenuDups();
+    if($('mSettings'))$('mSettings').addEventListener('click',()=>showSettings('menu'));
+    if($('btnSet'))$('btnSet').addEventListener('click',()=>showSettings('app'));
+    if($('setBack'))$('setBack').addEventListener('click',()=>{if(typeof showView==='function')showView(setFrom==='app'?'app':'menu');});
+    if(typeof prefs==='object'&&prefs.uiSize!=null)setApplyUiSize(prefs.uiSize);
+  }
+  if(typeof document!=='undefined'){
+    if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',bindSettings);
+    else try{bindSettings();}catch(e){}
+  }
+
+  window.__t1269={showSettings,teachCats:TEACH_CATS,teachCat:()=>teachCat,setTeachCat:c=>{teachCat=c;},setCat:()=>setCat,setShowCat:c=>{setCat=c;},teachOpts,catOf,pathBlocked,SET_CATS,extraW,extraD,setApplyUiSize,teachHits,teachDoOne};
+})();
+
 window.__pw={fitSl,clumpMoment,keepMainHalf,MAINDEF,BRDEF,CLUMPHOLD,get clN(){return clN;},get battleAt(){return S.battleAt;},savePrefs,get DEFCFG(){return DEFCFG;},flowSplit,flowTarget,effFlow,clumpShot,clumpReady,clumpLeft,get OUT(){return OUT;},OUTMIN,OUTMAX,BRFMAX,pclp,pdst,get PXB(){return pixieBrain();},get PXB_OFF(){return PXB_OFF;},set PXB_OFF(v){PXB_OFF=!!v;},pixieRead0,get PixieBrain(){return typeof PixieBrain!=='undefined'?PixieBrain:null;},get S(){return S;},get CFG(){return CFG;},set CFG(v){CFG=v;},get ME(){return ME;},set ME(v){ME=v;},get selP(){return selP;},set selP(v){selP=v;},get L(){return{LX:LX,LY:LY,LS:LS};},get view(){return view;},
  C:{W,H,CAPMAX,PSP,CONTACT,STUN,MAXP,MAXSQ,DEFCFG,SHAPES,NSH,MAXCUS,POLYMAX,MX,MY},
  px,py,pvx,pvy,pox,poy,php,pst,pstun,pps,pcd,pwc,pid,psq,pslot,plu,plv,pcnt,pspm,psh,pcap,release,recall,collide,movePixels,tick,startBattle,aiPlan,aiAdapt,placeCircle,pathExtend,pathTrim,wallBegin,wallExtend,wallEnd,eraseAt,eraseStroke,
  branchBegin,branchExtend,rateOf,flowPS,onField,flowRate,clearAiMem,saveAiMem,saveAllGamesToAi,loadAiMem,get clumpVis(){return CLVIS;},get GFX(){return GFX;},setGfx,get OUTPLAY(){return OUTPLAY;},set OUTPLAY(v){OUTPLAY=+v||OUTPLAY;},rebuildLive,get AL(){return AL;},get ALN(){return ALN;},get AIMEM(){return AIMEM;},parseMem,mergeMem,migrateAiMem05,memImportText,memExportObj,memExportFile,get MEMLOG(){return MEMLOG;},memFold,memIsCont,oldMemKeys,KEYAIM,pixMemText,ZSTOPS,snapZ,zIdx,FW,FXS,get spN(){return spN;},get SC32(){return SC32;},FXL,get FXP(){return FXP;},setFxLevel,fxLevel,get VIEWXF(){return{LX,LY,LS,DPR,fw:Math.round(W*LS*DPR),fh:Math.round(H*LS*DPR)};},get scorchLive(){return scorchLive;},fwBurst,aiAdapt,aiOpenBranch,toolDown,toolMove,toolUp,wallSmooth,branchEnd,removeBranch,setSetting,setShape,setLane,laneF,laneOk,LANES,formErr,shock,disband,brLeft,brTotal,brCap,feat,shapeOkS,shName,get PRESETS(){return PRESETS;},set PRESETS(v){PRESETS=v;},addPreset,delPreset,cleanForm,loadForms,saveForms,syncForms,aiDesignForm,buildReview,resultLines,renderResult,startStage,STG,DIFFN,ED,edPoly,edSave,edChips,edLayout,edDraw,edSimplify,areaDef,sdAt,areaSd,sampleArea,lanePoly,pgc,KEYF,KEY,KEYC,setPull,setAt,setShare,pathUsed,brUsed,wallUsed,brCount,draw,laneHW,speedOf,rateOf,fPos,inShape,get stat(){return stat;},sbx,sandboxRefill,sandboxStep,setPathSetting,pfree,freePix,pfade,FADE_T,VFX,vfxStep,pbnc,get vpN(){return vpN;},VPMAX,vAdd,vX,vY,vLife,vKind,prepNeeds,tryStart,autoDefense,aiPrepPlan,wallLen,MINPATH,MINWALL,vkOf,tkOf,PACE_REF,
  setRnd(f){rnd=f;},useShape,shapeLeft,cdTicks,shapeOk,rhoAt,burnPool,loseLife,plife,qN,cntA,nearOwnWall,nearOwnPath,clrOf,cellHP,aiShapes,aiOpenBranch,brCol,BRCOL,pset,selectAt,POOL,get qHead(){return qHead;},newGame,buildWallGrid,wallsLeft,prefs,endMatch,autoStart,startWith,showView,buildCustom,get CUS(){return CUS;},CUSTOM,pathAt,restart,canWall,canDef,canBr,canMain,nearDefense,laneHW,laneHalf,aiRevisePlan,aiOpenBranch,aiBestOpening,aiDefenseRoute,aiPathClash,aiFillDens,aiZoneFoeDom,aiMirror,aiNotePlayer,rebuildSegs,crossesOwnWall,compact,rejoinOf,nearestOnPath,mergeRad,flashConn,FINGER,LOOP_CAP,get ploop(){return ploop;},aiThreats,aiOpenGuard,aiGuardStep,aiHabits,aiGuardW,AISEED,AIR,LANE_SHAPES_ON,SHAPES_OFF,aiMainContest,aiObserve,aiHabitsCommit,aiCounterHabits,aiReserve,aiBudget,KEYAI,KEY,psz,SZ_CNT,SZ_DG,SZ_HP,SZ_DMG,SZ_CT,SZ_IN,SZ_PX,SZ_MASS,DENSITY_OFF,DENS_N,HPQ,densOf,sizeOf,ZL,rebuildSZ,zq,r1,get KEYAI412(){return KEYAI412;},KEY412,get KEYAI413(){return KEYAI413;},KEY413,PIXIE_BOOK,pixieBookLive,pixieRead,pixieSee,pixieMeet,pixieAct,brSlide,aiSizeFor,KEYTEACH,TEACH_WHEN,TEACH_DO,TEACH_PRI,showTeach,teachAdd,teachList,teachPreview,teachLock,teachRemove,teachClear,teachCredit,teachLearn,teachWinRate,teachCompile,teachBook,teachExport,teachImport,teachTest,teachLoad,teachWrite,teachDraw,get KEYAI411(){return KEYAI411;},
-get MODE(){return MODE;},enterDrop,showDropLevels,dropGo,dropRetry,dropReset,dropLoadLevel,dropTick,dropDraw,dropAddLine,dropSetTool,dropEraseAt,dropInkOf,dropStarCount,dropLoadSave,dropWriteSave,get D(){return D;},DROP_LEVELS,get dropSave(){return dropSave;},KEYDROP,dropInSensor,get DN(){return DN;},dx,dy,dvx,dvy,dst,enterDropFlow,enterDropSandbox,dropFlowStart,dropFlowRetry,dropFlowPeek,dropFlowPoke,dropFlowAddLine,dropFlowTick,dropFlowHud,dropFlowActive,DROP_FLOW_LAYOUTS,get DROP_G(){return DROP_G;},get DS(){return DS;},dropSetLoad,dropSetWrite,dropSetBuild,dropSetTab,dropApplyZone,setMapMul,setCam,panCam,get camY(){return camY;},get MH(){return MH;},worldH,dropFreeDraw,inWallZone,wallBegin,wallExtend,wallEnd,KEYDROPF,KEYDROPSET,showDropFlowLayouts,dropFlowLoadLayout,
+maybeSuggestPerf,get t1269(){return window.__t1269;},get MODE(){return MODE;},leaveDropToWar,enterDrop,showDropLevels,dropGo,dropRetry,dropReset,dropLoadLevel,dropTick,dropDraw,dropAddLine,dropSetTool,dropEraseAt,dropInkOf,dropStarCount,dropLoadSave,dropWriteSave,get D(){return D;},DROP_LEVELS,get dropSave(){return dropSave;},KEYDROP,dropInSensor,get DN(){return DN;},dx,dy,dvx,dvy,dst,enterDropFlow,enterDropSandbox,dropFlowStart,dropFlowRetry,dropFlowPeek,dropFlowPoke,dropFlowEraseAt,dropFlowAddLine,dropFlowTick,dropFlowHud,dropFlowActive,DROP_FLOW_LAYOUTS,get DROP_G(){return DROP_G;},get DS(){return DS;},dropSetLoad,dropSetWrite,dropSetBuild,dropSetTab,dropApplyZone,setMapMul,setCam,panCam,get camY(){return camY;},get MH(){return MH;},worldH,dropFreeDraw,inWallZone,wallBegin,wallExtend,wallEnd,KEYDROPF,KEYDROPSET,showDropFlowLayouts,dropFlowLoadLayout,
 dropPeek,dropPoke,dropApplySol(lines){D.lines=(lines||[]).map(L=>({pts:L.pts.slice(),kind:L.kind||'normal',open:false}));dropRebuildInk();dropHud();}};
 
 // ---------- boot
