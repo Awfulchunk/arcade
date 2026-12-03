@@ -69,7 +69,9 @@ button.tab{flex:1;margin:0}button.tab+button.tab{margin-left:4px}
 .view .sub{margin:0 10px 6px;font-size:12px;line-height:15px;color:#aab0e8}
 .view .btns{padding:6px 10px}
 .view .btns button{display:block;width:100%;margin:0 0 8px;min-height:48px;font-size:15px}
-#menu .btns{flex:1}
+#menu .btns{flex:1;overflow-y:auto}
+#menu .btns>button{min-height:44px;margin:0 0 6px;font-size:14px}
+#menu #mTeach{min-height:44px;margin:0 0 6px}
 .hlp{flex:1;overflow:auto;padding:4px 12px;font-size:13px;line-height:18px;font-weight:500}
 .hlp p{margin:0 0 8px}
 #clist{flex:1;overflow-y:auto;padding:0 8px;touch-action:pan-y}
@@ -110,6 +112,21 @@ input.notch::-webkit-slider-runnable-track{height:14px;border-radius:7px;border:
  linear-gradient(#e6e9ff,#e6e9ff) calc(75% - 5.75px) 50%/3px 10px no-repeat,linear-gradient(#e6e9ff,#e6e9ff) calc(100% - 11.5px) 50%/3px 10px no-repeat,linear-gradient(180deg,#080a18,#232a66)}
 input.notch::-webkit-slider-thumb{margin-top:-7px;border-radius:7px;width:26px;background:radial-gradient(circle at 35% 35%,#fff,#ffd27a 45%,#c77a10);border-color:#fff3d6;box-shadow:0 0 8px rgba(255,190,80,.8)}
 .pixmem{margin:2px 0 6px;padding:6px 8px;font-size:11.5px;line-height:14px;color:#cfd5ff;background:#141a44;border:1px solid #333b8a;border-radius:8px;min-height:28px}
+#teach{display:none;flex-direction:column;padding:6px 10px 8px;overflow:hidden}
+#teach h1{margin:4px 0 2px}
+#teach .sub{margin:0 0 6px}
+#teach .teachForm{display:flex;flex-direction:column;gap:5px;margin:0 0 8px;flex-shrink:0}
+#teach .teachRow{display:flex;gap:6px}
+#teach .teachRow label{flex:1;min-width:0}
+#teach .teachForm label{display:flex;flex-direction:column;font:700 11px system-ui,sans-serif;color:#cfd5ff;gap:2px}
+#teach select{min-height:44px;width:100%;font:700 14px system-ui,sans-serif;color:#dfe3ff;background:#23285a;border:2px solid #4a52a8;border-radius:4px;padding:0 8px}
+#teach .teachLine,#teachPreview{margin:2px 0;padding:7px 8px;font:700 12px/15px system-ui,sans-serif;color:#e8ebff;background:#141a44;border:1px solid #333b8a;border-radius:8px}
+#teach .teachRule{margin:0 0 8px;padding:8px;background:#141a44;border:1px solid #333b8a;border-radius:8px}
+#teach .teachMeta{font:12px/16px system-ui,sans-serif;color:#cfd5ff;margin:0 0 6px}
+#teachAddBtn{width:100%;margin:2px 0 0}
+#teachList{flex:1;min-height:0;overflow-y:auto}
+#teach .teachFoot{flex-shrink:0;padding:6px 0 0}
+@media (max-height:600px){#teach .sub{display:none}#teach h1{margin:2px 0 2px;font-size:18px}#teach select{min-height:36px;font-size:12px}#teach .teachLine{font-size:11px;padding:5px 7px}#teach .teachForm{gap:3px;margin:0 0 4px}#teach .btns button,#teach .teachFoot button{min-height:40px;margin-bottom:5px;font-size:13px}#teach .teachRule{margin:0 0 6px;padding:6px}#teach .mrow2 button{min-height:40px!important}}
 .mrow2{display:flex;margin:0 0 8px}.mrow2 button{flex:1;margin:0!important;min-height:44px!important;font-size:12px!important;display:block}.mrow2 button+button{margin-left:6px!important}
 .view{background:radial-gradient(ellipse at 50% 0%,#1a2060,#0b0d1c 70%)}
 .view h1{text-shadow:0 0 12px rgba(120,140,255,.6)}
@@ -164,7 +181,7 @@ input.notch::-webkit-slider-thumb{margin-top:-7px;border-radius:7px;width:26px;b
    <button id="dTool_normal">NORMAL</button><button id="dTool_bouncy">BOUNCY</button><button id="dTool_sticky">STICKY</button><button id="dTool_erase">ERASE</button>
   </div>
   <div id="dropActs">
-   <button id="dGo" class="go">DROP</button><button id="dRetry">RETRY</button><button id="dReset">RESET</button><button id="dLevels">LEVELS</button>
+   <button id="dStart" class="go" style="display:none">START</button><button id="dGo" class="go">DROP</button><button id="dRetry">RETRY</button><button id="dReset">RESET</button><button id="dLevels">LEVELS</button>
   </div>
  </div>
  <div id="dropWin"><h2 id="dropWinTitle">CLEARED</h2><div id="dropWinStars">★★★</div><div id="dropWinSub"></div>
@@ -172,14 +189,16 @@ input.notch::-webkit-slider-thumb{margin-top:-7px;border-radius:7px;width:26px;b
  </div>
 </div>
 <div class="view" id="menu"><h1>PIXEL WAR 2.0</h1><p class="sub">You vs Pixie, the AI. Destroy the enemy circle with streams of pixels.</p>
- <div class="btns"><button id="mResume" class="go">RESUME</button><button id="mQuick">QUICK MATCH</button><button id="mDrop">DROP</button><button id="mSandbox">SANDBOX (test both sides)</button><button id="mDiff" style="display:none">DIFFICULTY: HARD</button><button id="mStages">STAGES</button><button id="mCustom">CUSTOM GAME</button><button id="mForms">SHAPE EDITOR</button><button id="mHelp">HELP</button><div id="mPix" class="pixmem">PIXIE MEMORY</div><div class="mrow2"><button id="mExp">EXPORT MEMORY</button><button id="mImp">IMPORT MEMORY</button><button id="mSfx">SOUND ON</button></div><button id="mFx" style="min-height:44px;font-size:13px;margin-bottom:8px">EFFECTS: LOW</button><button id="mGfx" style="min-height:44px;font-size:13px;margin-bottom:8px">GRAPHICS: HIGH</button><input id="mImpF" type="file" accept=".json,application/json,text/plain" style="display:none"><button id="mSaveAll" style="min-height:44px;font-size:13px;margin-bottom:8px">SAVE ALL GAMES TO AI</button><button id="mAiMem" style="min-height:44px;font-size:13px;margin-bottom:0">DELETE AI MEMORY</button></div></div>
-<div class="view" id="dropLevels"><h1>DROP</h1><p class="sub">A solo gravity puzzle. Draw lines, then tap DROP. Get enough dots in the cup. Short lines score more stars. RETRY keeps your lines; RESET clears them.</p><div class="btns" id="dlList" style="flex:1;overflow-y:auto"></div><div class="btns" style="padding-top:0"><button id="dlBack">BACK</button></div></div>
+ <div class="btns"><button id="mResume" class="go">RESUME</button><button id="mQuick">QUICK MATCH</button><button id="mDrop">DROP</button><button id="mSandbox">SANDBOX (test both sides)</button><button id="mDiff" style="display:none">DIFFICULTY: HARD</button><button id="mStages">STAGES</button><button id="mCustom">CUSTOM GAME</button><button id="mForms">SHAPE EDITOR</button><button id="mHelp">HELP</button><div id="mPix" class="pixmem">PIXIE MEMORY</div><button id="mTeach">TEACH PIXIE</button><div class="mrow2"><button id="mExp">EXPORT MEMORY</button><button id="mImp">IMPORT MEMORY</button><button id="mSfx">SOUND ON</button></div><button id="mFx" style="min-height:44px;font-size:13px;margin-bottom:8px">EFFECTS: LOW</button><button id="mGfx" style="min-height:44px;font-size:13px;margin-bottom:8px">GRAPHICS: HIGH</button><input id="mImpF" type="file" accept=".json,application/json,text/plain" style="display:none"><button id="mSaveAll" style="min-height:44px;font-size:13px;margin-bottom:8px">SAVE ALL GAMES TO AI</button><button id="mAiMem" style="min-height:44px;font-size:13px;margin-bottom:0">DELETE AI MEMORY</button></div></div>
+<div class="view" id="dropLevels"><h1>CLASSIC DROP</h1><p class="sub">The original 15-level DROP puzzle (stars, walls, bouncy and sticky lines). This is kept in Custom Game.</p><div class="btns" id="dlList" style="flex:1;overflow-y:auto"></div><div class="btns" style="padding-top:0"><button id="dlBack">BACK</button></div></div>
+<div class="view" id="dropLayouts"><h1>DROP</h1><p class="sub">Your circle is at the top. Pixels flow out like the original stream, then fall with gravity. Guide them with defense lines into the glowing zone. RETRY keeps your lines.</p><div class="btns" id="flList" style="flex:1;overflow-y:auto"></div><div class="btns" style="padding-top:0"><button id="flClassic" style="display:none">CLASSIC DROP (15 levels)</button><button id="flBack">BACK</button></div></div>
 <div class="view" id="stages"><h1>STAGES</h1><p class="sub">Four stages unlock the mechanics one step at a time. QUICK MATCH and CUSTOM GAME have everything.</p><div class="btns" id="stlist" style="flex:1;overflow-y:auto"></div><div class="btns" style="padding-top:0"><button id="stBack">BACK</button></div></div>
 <div class="view" id="editor"><h1>SHAPE EDITOR</h1><p class="sub">Draw ONE closed outline with your finger; the top edge is the FRONT. The outline is the shape's yellow hitbox: its pixels wander freely inside it. Saved shapes are abilities in the SHAPE tab (the AI designs its own).</p><div id="edwrap"><canvas id="edc"></canvas></div><div id="edmsg"></div><div id="edlist"></div>
  <div class="edrow"><button id="edClear">CLEAR</button><button id="edSave" class="go">SAVE</button><button id="edDel">DELETE</button></div><div class="btns" style="padding:4px 10px 6px"><button id="edBack" style="margin:0">BACK</button></div></div>
 <div class="view" id="custom"><h1>CUSTOM GAME</h1><p class="sub">Every rule and option, yours to change. Saved on this device.</p><div id="clist"></div>
  <div class="btns" style="display:flex"><button id="cPlay" class="go" style="flex:2;margin:0 6px 0 0">PLAY</button><button id="cReset" style="flex:1;margin:0 6px 0 0">RESET</button><button id="cBack" style="flex:1;margin:0">BACK</button></div></div>
 <div class="view" id="help"><h1>HELP</h1><div class="hlp" id="hbody"></div><div class="btns"><button id="hBack">BACK</button></div></div>
+<div class="view" id="teach"><h1>TEACH PIXIE</h1><p class="sub">Dropdowns only. WHEN and DO are required; AND is optional (max 2). Learning can change priority unless you LOCK the rule. Half-filled rules are not saved.</p><div class="teachForm"><div class="teachRow"><label>WHEN <select id="teachWhen"></select></label><label>AND <select id="teachAnd"></select></label></div><div class="teachRow"><label>DO <select id="teachDo"></select></label><label>PRIORITY <select id="teachPri"></select></label></div><div id="teachPreview" class="teachLine">WHEN … DO … PRIORITY …</div><button id="teachAddBtn" class="go">ADD RULE</button></div><div id="teachList"></div><div class="btns teachFoot"><div class="mrow2"><button id="teachExportBtn">EXPORT PACK</button><button id="teachImportBtn">IMPORT PACK</button></div><button id="teachTestBtn">TEST RULE VS PIXIE</button><button id="teachBack">BACK</button><input id="teachImpF" type="file" accept=".json,application/json,text/plain" style="display:none"></div></div>
 <script>
 /* ==== PixieBrain inline: source /workspace/game/tools/pixie-brain/pixie-brain.js (re-run tools/patch05e.py to refresh) ==== */
 /* PixieBrain 1.0 - a small "living AI" you can implant into any game.
@@ -338,7 +357,7 @@ const ZSTOPS=[1,3,5,7.5,10];function snapZ(v){v=+v;if(!fin(v))return 5;let b=ZST
 const DEFCFG={poolSize:POOL,lives:20,burn:20,circleDmg:1,circleR:22,pixHP:2,pixDmg:1,missP:20,ricoP:45,ricoMode:3,leash:108,fadeSec:1.2,shapesOn:0,sbxEnd:0,
  paceMax:41.5,pathMax:640,brMax:400,maxBr:3,wallMax:220,segHP:1000,wallDmg:5,wsp:8,wcell:4,matchSec:300,prepSec:0,zoneH:52,
  sqN:300,tint:0,borrowSec:2,shapeCD:10,armSec:7,sqPull:50,shapeLane:0.8,shapeLen:3,ring:0,rhoRef:10,kSurv:0.9,kPush:0.8,survMax:0.85,pushMax:0.9,aiLevel:4,aiLearn:1,liveBr:1,liveWall:1,converge:0,momentum:0,orient:0,bias:0,autoDist:0,pattern:0,duel:0,halo:1,reveal:1,capDef:OUTMAX,relMul:120,brMode:0,clumpOn:1,clumpN:40,clumpCD:15,clumpHP:2,clumpDmg:1.5,clumpSpd:1.35,clumpAim:0,
- laneDef:0,brWaste:0,koMargin:5,knockK:22,gate:1,arrowFront:60,reformSec:2.5,shockK:3,breakLive:20,kSpeed:100,aiForms:1,aiReview:1,stage:0,stageAll:1,raceOn:0,endless:0,constStream:0,movingTarget:0,inkOn:0,inkMax:280};
+ laneDef:0,brWaste:0,koMargin:5,knockK:22,gate:1,arrowFront:60,reformSec:2.5,shockK:3,breakLive:20,kSpeed:100,aiForms:1,aiReview:1,stage:0,stageAll:1,raceOn:0,endless:0,constStream:0,movingTarget:0,inkOn:0,inkMax:280,classicDrop:0};
 let CFG=Object.assign({},DEFCFG);let OUT=PERFCAP;   // 0.5.2 CIRCLE OUTPUT (pixels on the field per side), default 3000, 500-5000
 const LBL={ricoMode:['RANDOM','ANGLE','HYBRID','FULL HYBRID'],aiLevel:['OFF','EASY','NORMAL','HARD','BRUTAL'],laneDef:LANES,stage:['FREE PLAY','1 FUNDAMENTALS','2 TACTICAL','3 ADVANCED','4 STRATEGIC'],converge:['SEPARATE','MERGE','REFORM'],orient:['TIP FIRST','TIP LAST'],bias:['EVEN','FRONT','REAR'],pattern:['STEADY','PULSE'],brMode:['FLOW ONLY','SHARE ONLY','BOTH (0.5.1)'],clumpAim:['MAIN PATH','TAP TO AIM'],duel:['VS AI','SANDBOX']};
 // [key,label,hint,type(r=range,e=enum,b=bool),min,max,step]
@@ -374,6 +393,8 @@ const CUSTOM=[
  ['movingTarget','Moving target','Pixie\'s circle slowly slides side to side during the match','b'],
  ['inkOn','Limited ink','defense lines have a length budget','b'],
  ['inkMax','Ink budget (units)','used when Limited ink is on','r',80,800,10],
+ ['_','CLASSIC DROP (hidden, not deleted)'],
+ ['classicDrop','Classic DROP puzzles','the old 15-level DROP with walls, stars and bouncy/sticky lines. Off by default; turn on to play it from the DROP layouts screen.','b'],
  ['_','LOOK'],
  ['halo','Show lane halo','','b'],['reveal','Show enemy plan in battle','','b'],
  ['_','COLLISION DENSITY'],
@@ -502,7 +523,7 @@ const wallUsed=sd=>{let n=0;for(const s of sd.strokes)n+=plen(s.pts);return n;};
 const brCount=sd=>{let n=0;for(let k=1;k<sd.paths.length;k++)if(sd.paths[k])n++;return n;};
 const canMain=sd=>sbx()?!S.over:S.phase==='prep'&&!sd.locked&&!S.over;
 const canWall=sd=>!S.over&&(sbx()||(feat('walls')&&((S.phase==='prep'&&!sd.locked)||(S.phase==='battle'&&!!CFG.liveWall))));
-const canDef=sd=>!S.over&&(sbx()||(feat('walls')&&S.phase==='prep'&&!sd.locked&&!sd.defLocked));   // defense line: one committed line per side (Jay t1158); sandbox unrestricted
+const canDef=sd=>!S.over&&(sbx()||(typeof dropFlowActive==='function'&&dropFlowActive())||(feat('walls')&&S.phase==='prep'&&!sd.locked&&!sd.defLocked));   // defense line: one committed line per side (Jay t1158); sandbox unrestricted
 const canBr=sd=>!S.over&&(sbx()||(feat('branch')&&S.phase==='battle'&&!!CFG.liveBr));   // branches are drawn ONLY during the match (Jay t1122)
 function placeCircle(side,x,y){const sd=S.sides[side];if(!canMain(sd)||!fin(x)||!fin(y))return false;
   const z=zoneOf(side);x=clamp(x,CR+6,W-CR-6);y=clamp(y,Math.min(z.y0,z.y1),Math.max(z.y0,z.y1));
@@ -586,7 +607,7 @@ const DEFCLR=8;   // how close a new stroke may come to a committed defense line
 function nearDefense(sd,x,y,clr,skip){for(const st of sd.strokes){if(st===skip||st.gate)continue;const q=st.pts;if(q.length<4){if(q.length>=2&&Math.hypot(x-q[0],y-q[1])<clr)return true;continue;}for(let k=0;k+3<q.length;k+=2)if(distPtSeg(x,y,q[k],q[k+1],q[k+2],q[k+3])<clr)return true;}return false;}
 function wallBegin(side,x,y,gate){const sd=S.sides[side];if(!fin(x)||!fin(y))return null;gate=!!gate;
   // Jay t1164: no defense-line / wall building at all during the match (player and AI). Gates follow liveWall as before. A refused mid-match build is never retried in a loop.
-  if(!gate&&S.phase==='battle'&&!sbx()){sd.wallBlockN=(sd.wallBlockN||0)+1;return null;}if(gate){if(!canWall(sd)||!CFG.gate||!feat('gate'))return null;}else if(!canDef(sd))return null;
+  if(!gate&&S.phase==='battle'&&!sbx()&&!(typeof dropFlowActive==='function'&&dropFlowActive())){sd.wallBlockN=(sd.wallBlockN||0)+1;return null;}if(gate){if(!canWall(sd)||!CFG.gate||!feat('gate'))return null;}else if(!canDef(sd))return null;
   if(sd.strokes.length>=MAX_STROKES||wallUsed(sd)+WST>CFG.wallMax+1e-6||!inWallZone(side,x,y)||(!gate&&nearOwnPath(sd,x,y,clrOf(sd),true))||nearDefense(sd,x,y,DEFCLR,null))return null;
   const st={pts:[x,y],segs:[],hits:0,open:true,gate:gate};sd.strokes.push(st);return st;}
 function wallExtend(side,st,tx,ty){const sd=S.sides[side];if(!st||!fin(tx)||!fin(ty))return 0;if(st.gate){if(!canWall(sd))return 0;}else if(!canDef(sd))return 0;let n=0;
@@ -1107,14 +1128,14 @@ function pixieKey(h){if(h&&h.m&&h.t)return 'P'+h.m.id+'F'+h.t.id;if(h&&h.pid!=nu
 let PXB=null,PXB_A=null,PXB_FAIL=0,PXB_OFF=false;
 function pixieBrain(){if(PXB||PXB_FAIL)return PXB;try{if(typeof PixieBrain==='undefined'||!PixieBrain.create)throw new Error('no PixieBrain');
   PXB=PixieBrain.create({game:'pixelwar',storageKey:KEYAI,habitKeys:HABK,winWeight:3,beatShare:0.45,cooldown:PIXIE_CD,every:1,maxEvals:64,
-    rulebook:PIXIE_BOOK.filter(e=>typeof e.when==='function'&&typeof e.use==='function').map(e=>({id:e.id,cd:e.cd||PIXIE_CD,when:o=>e.when(o),use:(o,h,act)=>{if(PXB_A)PXB_A.e=e;e.use(o,h,act);}})),
+    rulebook:(typeof pixieBookLive==='function'?pixieBookLive():PIXIE_BOOK).filter(e=>typeof e.when==='function'&&typeof e.use==='function').map(e=>({id:e.id,cd:e.cd||PIXIE_CD,score:e.score,when:o=>e.when(o),use:(o,h,act)=>{if(PXB_A)PXB_A.e=e;e.use(o,h,act);}})),
     sense:st=>pixieSee(st.side),actions:(o,st)=>(PXB_A=pixieAct(st.side,o)),hitKey:pixieKey,
     memory:{get:()=>AIMEM,set:m=>{AIMEM=m;},empty:aiMemEmpty,parse:parseMem,merge:(a,b,mode)=>{const m=mergeMem(a,b,mode);delete m.cont;return m;},isCont:memIsCont}});
   try{PXB.hook(window.__tt||(window.__tt={}),'pixieBrain');}catch(e){}}catch(e){PXB_FAIL=1;PXB=null;}return PXB;}
 function pixieRead(side){const ai=S.ai;if(!ai||!AIR.book||S.phase!=='battle')return 0;const B=PXB_OFF?null:pixieBrain();if(!B)return pixieRead0(side);
   const bk=ai.book||(ai.book={reads:0,fired:{},cd:{}});if(B.session!==bk)B.startMatch(bk);try{return B.read({side:side},S.tick);}catch(e){bk.err=(bk.err|0)+1;return 0;}}
 function pixieRead0(side){const ai=S.ai;if(!ai||!AIR.book||S.phase!=='battle')return 0;const bk=ai.book||(ai.book={reads:0,fired:{},cd:{}});bk.reads++;const o=pixieSee(side),a=pixieAct(side,o);let n=0;
-  for(const e of PIXIE_BOOK){if(typeof e.when!=='function'||typeof e.use!=='function')continue;let hits=null;try{hits=e.when(o);}catch(err){bk.err=(bk.err|0)+1;continue;}if(!hits)continue;if(!Array.isArray(hits))hits=[hits];
+  for(const e of (typeof pixieBookLive==='function'?pixieBookLive():PIXIE_BOOK)){if(typeof e.when!=='function'||typeof e.use!=='function')continue;let hits=null;try{hits=e.when(o);}catch(err){bk.err=(bk.err|0)+1;continue;}if(!hits)continue;if(!Array.isArray(hits))hits=[hits];
     for(const h of hits){const key=e.id+':'+pixieKey(h);if(S.tick<(bk.cd[key]||0))continue;a.e=e;a.did=0;try{e.use(o,h,a);}catch(err){bk.err=(bk.err|0)+1;}if(a.did){bk.cd[key]=S.tick+(e.cd||PIXIE_CD);bk.fired[e.id]=(bk.fired[e.id]||0)+1;n++;}}}
   return n;}
 
@@ -1207,7 +1228,7 @@ function saveAllGamesToAi(){const before=AIMEM.matches|0;let cleared=0;try{const
 function clearAiMemOld(){AIMEM=aiMemEmpty();try{localStorage.removeItem(KEYAI);localStorage.removeItem(KEYAI415);localStorage.removeItem(KEYAI414);localStorage.removeItem(KEYAI413);localStorage.removeItem(KEYAI412);localStorage.removeItem(KEYAI411);localStorage.removeItem(KEYAI410);localStorage.removeItem(KEYAI49);localStorage.removeItem(KEYAI48);localStorage.removeItem(KEYAI47);localStorage.removeItem(KEYAI46);localStorage.removeItem(KEYAI45);localStorage.removeItem(KEYAI44);localStorage.removeItem(KEYAI43);}catch(e){}return true;}
 const aiMemForms=()=>AIMEM.forms.map(f=>({name:f.name,poly:f.poly.map(c=>[c[0],c[1]])}));
 function aiLearn(note){const ai=S.ai;if(!ai)return;const L=ai.lessons;if(L.length&&L[L.length-1]===note)return;if(L.length>=60)L.shift();L.push(note);}
-function eraseStroke(sd,st){if(!st||(!st.gate&&!sbx()))return;const i=sd.strokes.indexOf(st);if(i>=0){sd.strokes.splice(i,1);if(S.phase==='battle')rebuildSegs(sd);}}
+function eraseStroke(sd,st){if(!st||(!st.gate&&!sbx()&&!(typeof dropFlowActive==='function'&&dropFlowActive())))return;const i=sd.strokes.indexOf(st);if(i>=0){sd.strokes.splice(i,1);if(S.phase==='battle')rebuildSegs(sd);}}
 function aiAdapt(side){const sd=S.sides[side],ai=S.ai,lv=CFG.aiLevel||0;if(!ai||lv<2)return;ai.last=S.tick;ai.adapts++;
   const c=sd.circle,foe=S.sides[1-side],fb=(1-side)*POOL;
   // observation: only what is visible on screen (foe pixel positions, my own losses/kills, wall states)
@@ -1298,7 +1319,7 @@ function endMatch(w){S.over=true;S.winner=w;S.phase='over';
       AIMEM.tune=t;}
     if(S.ai&&S.ai.opened){for(const o of S.ai.opened)aiMarkOpen(o.kind||'gap',(sd.pathCirc[o.id]||0)>0);}
     aiNotePlayer();aiHabitsCommit();
-    try{const B=PXB_OFF?null:pixieBrain();if(B&&S.ai.book){if(B.session!==S.ai.book)B.startMatch(S.ai.book);B.endMatch({won:w===1?true:w===0?false:null,count:false,save:false});}}catch(e){}   // 0.5 (t1221) rule credit
+    try{const B=PXB_OFF?null:pixieBrain();if(B&&S.ai.book){if(B.session!==S.ai.book)B.startMatch(S.ai.book);B.endMatch({won:w===1?true:w===0?false:null,count:false,save:false});}if(typeof teachLearn==='function'){teachLearn();teachWrite();}}catch(e){}   // 0.5 (t1221) rule credit + teach priority
     saveAiMem();}
   S.ai=null;if(!sd.human){sd.forms=[];}   // the match state is cleared; the AI's memory (AIMEM) is NOT
   if(w===0&&(CFG.stage|0)>0&&!S.sides[1].human&&prefs.stage<CFG.stage){prefs.stage=CFG.stage;}
@@ -1341,6 +1362,7 @@ function release(side,dest,ago){const sd=S.sides[side],DP=sd.paths[dest|0],zd=si
   let bx,by,tx,ty;if(n0>=2){pathAt(p0,fwd0,tmp);bx=tmp[0];by=tmp[1];tx=tmp[2];ty=tmp[3];}else{const d=dirOut(sd);tx=d[0];ty=d[1];bx=c.x+tx*fwd0;by=c.y+ty*fwd0;}
   px[i]=bx-ty*lat;py[i]=by+tx*lat;pvx[i]=tx*sp;pvy[i]=ty*sp;pox[i]=px[i];poy[i]=py[i];
   psz[i]=zq(zs);{const hq=CFG.pixHP*ZL.HP[zq(zs)]/2*HPQ;php[i]=Math.max(1,hq%1?Math.floor(hq+rnd()):hq);}pst[i]=1;pbnc[i]=0;pcnt[i]=Math.min(90,Math.round(EXIT_T*tkOf(speedOf(sd.set))));pps[i]=n0>=2?fwd0:0;poff[i]=po0;pdr[i]=(rnd()-.5)*1.8;pspm[i]=spm;pend[i]=0;pcd[i]=0;pwc[i]=0;pstun[i]=0;pid[i]=0;pcap[i]=0;pdec[i]=0;psh[i]=0;pmom[i]=0;ploop[i]=0;psq[i]=-1;pfade[i]=0;pfree[i]=0;pdst[i]=dest|0;pclp[i]=0;
+  if(typeof dropFlowActive==='function'&&dropFlowActive()){pvx[i]=0;pvy[i]=0;}
   sd.active++;sd.stats.released++;if(sd.dcnt)sd.dcnt[dest|0]++;return true;}
 // 0.5.2 CLUMP SHOT (Jay t1249): ~40 pool pixels leave together as one tight, fast clump straight down the main path (or, Custom TAP TO AIM, straight at a
 // tapped spot). Clump pixels are tougher (clumpHP x HP) and hit harder (clumpDmg x damage on pixels, walls and the circle); same physics otherwise,
@@ -1653,7 +1675,7 @@ function bgLayer(fw,fh){const LL=CFG.halo?laneLayer():null;if(BGC&&BGC.width===f
   if(!BGC||BGC.width!==fw||BGC.height!==fh){BGC=document.createElement('canvas');BGC.width=fw;BGC.height=fh;}
   const x=BGC.getContext('2d');x.setTransform(1,0,0,1,0,0);x.globalAlpha=1;drawBackdrop(x,fw,fh);if(LL){x.imageSmoothingEnabled=false;x.globalAlpha=0.5;x.drawImage(LL,0,0,fw,fh);x.globalAlpha=1;}
   BGSRC=LL;BGC._h=!!CFG.halo;return BGC;}
-function showSide(sd){return sd.id===ME||CFG.duel===1||(S.phase!=='prep'?!!CFG.reveal:!CFG.duel);}
+function showSide(sd){if(typeof dropFlowActive==='function'&&dropFlowActive())return sd.id===ME;return sd.id===ME||CFG.duel===1||(S.phase!=='prep'?!!CFG.reveal:!CFG.duel);}
 const foePrep=sd=>sd.id!==ME&&S.phase==='prep'&&S.aiRev<1;
 let SZD=null,SZDk='';function szdOf(sc){const k=sc+':'+ZL.v;if(k!==SZDk){SZDk=k;SZD=new Uint8Array(101);for(let q=0;q<=100;q++)SZD[q]=Math.max(1,Math.round(Math.round(ZL.PX[q])*sc/2));}return SZD;}   // dot side per size tenth (cached; 2x2 device px at size 5)
 // ---------- 0.5 LOOK (Jay t1216/t1217/t1218). The pixels are drawn exactly as in 0.4.15; everything here is around them.
@@ -1735,7 +1757,7 @@ function draw(){
         ctx.beginPath();ctx.moveTo(X(sg.x1),Y(sg.y1));ctx.lineTo(X(sg.x2),Y(sg.y2));ctx.stroke();}}}
   ctx.setLineDash([]);
   // paths (main black, branches purple, thin) + formation markers
-  for(const sd of S.sides){if(!showSide(sd))continue;
+  if(!(typeof dropFlowActive==='function'&&dropFlowActive()))for(const sd of S.sides){if(!showSide(sd))continue;
     for(const P of sd.paths){if(!P)continue;const p=P.p,n0=p.length>>1;if(n0<2)continue;const fpr=foePrep(sd),n=fpr?Math.max(2,Math.ceil(n0*clamp(S.aiRev/0.6,0,1))):n0;
       ctx.lineCap='round';ctx.lineJoin='round';ctx.strokeStyle=P.id?brCol(P.id):(sd.id!==ME&&S.phase==='prep'?'#7a1f18':'#161616');ctx.lineWidth=Math.max(1,(sd.id===ME&&P.id===selP&&S.phase!=='prep'?2.6:1.6)*sc);ctx.beginPath();ctx.moveTo(X(p[0]),Y(p[1]));for(let k=1;k<n;k++)ctx.lineTo(X(p[k*2]),Y(p[k*2+1]));ctx.stroke();
       if(fpr&&S.aiRev<0.6&&P.id===0){ctx.fillStyle='#e0261c';ctx.beginPath();ctx.arc(X(p[(n-1)*2]),Y(p[(n-1)*2+1]),2.5*sc,0,6.2832);ctx.fill();}
@@ -1746,7 +1768,8 @@ function draw(){
     const fl=S.connFlash;if(fl&&fl.t>0){const a=Math.min(1,fl.t/14);ctx.save();ctx.globalAlpha=a;ctx.strokeStyle=fl.col||'#f4f6ff';ctx.lineWidth=Math.max(1.5,2.2*sc);ctx.beginPath();ctx.arc(X(fl.x),Y(fl.y),(8+(42-fl.t)*0.12)*sc,0,6.2832);ctx.stroke();ctx.fillStyle='#f4f6ff';ctx.font='700 '+Math.max(10,12*sc)+'px system-ui,sans-serif';ctx.textAlign='center';ctx.textBaseline='bottom';ctx.fillText('CONNECTED',X(fl.x),Y(fl.y)-10*sc);ctx.restore();}
   if(S.phase==='prep'&&(S.tool==='main'||S.tool==='branch')){const sd=S.sides[ME],P=S.tool==='main'?sd.paths[0]:(sd.paths[selP]||sd.paths[0]),p=P.p;ctx.strokeStyle=P.id?brCol(P.id):'#161616';ctx.lineWidth=Math.max(1,1.2*sc);ctx.beginPath();ctx.arc(X(p[p.length-2]),Y(p[p.length-1]),6*sc,0,6.2832);ctx.stroke();}
   // circles (ring + hp arc)
-  for(const sd of S.sides)drawCircle05(sd,X(sd.circle.x),Y(sd.circle.y),sc);
+  for(const sd of S.sides)if(showSide(sd))drawCircle05(sd,X(sd.circle.x),Y(sd.circle.y),sc);
+  if(typeof dropFlowDrawZone==='function'&&dropFlowActive())dropFlowDrawZone(X,Y,sc);
   // pixels: written straight into a field-sized Uint32 ImageData (2x2 device px dots), one putImageData + 1:1 drawImage per frame
   fxFrame();
   // 2.0 GRAPHICS: HIGH = full-res pixel layer; LOW = 1 CSS-pixel buffer upscaled (4x less ImageData at DPR 2); PERF = half of that + subsample + no VFX. Sim is unchanged.
@@ -1790,7 +1813,7 @@ let curTab='D',lastPhase='prep',view='app',chipKey='';
 function pixMemText(){const kz=(AIMEM.merged&&AIMEM.merged.keys)||[],old=kz.filter(k=>k!==KEYAI).length;return 'PIXIE MEMORY: '+AIMEM.matches+(AIMEM.matches===1?' match':' matches')+' learned, '+AIMEM.losses+' of your wins absorbed'+(old?' ('+old+' older save'+(old===1?'':'s')+' merged)':'')+(AIMEM.beat&&AIMEM.beat.n?'. Studying how you beat her.':'.');}
 function aiMemLabel(){setT('mPix',memMsg||pixMemText());if(typeof sfxLabel==='function')sfxLabel();setT('mAiMem',aiDelArm?'TAP AGAIN TO DELETE AI MEMORY':'DELETE AI MEMORY ('+AIMEM.matches+(AIMEM.matches===1?' match':' matches')+')');$('mAiMem').style.color=aiDelArm?'#ff8a7a':'';}
 let aiDelArm=0,aiDelTm=0;
-function showView(v){view=v;if(v==='menu'){aiMemLabel();setT('mDiff','DIFFICULTY: '+DIFFN[prefs.diff]);$('mForms').style.display=(CUS.shapesOn&&!SHAPES_OFF)?'block':'none';}for(const id of['menu','custom','help','stages','editor','dropLevels'])$(id).style.display=id===v?'flex':'none';$('app').style.display=v==='app'?'flex':'none';if(v!=='app'&&S&&S.phase==='battle')S.paused=true;if(v!=='app'&&typeof MODE!=='undefined'&&MODE==='drop')D.paused=true;CW=0;}
+function showView(v){view=v;if(v==='menu'){aiMemLabel();setT('mDiff','DIFFICULTY: '+DIFFN[prefs.diff]);$('mForms').style.display=(CUS.shapesOn&&!SHAPES_OFF)?'block':'none';}for(const id of['menu','custom','help','stages','editor','dropLevels','dropLayouts','teach'])$(id).style.display=id===v?'flex':'none';$('app').style.display=v==='app'?'flex':'none';if(v!=='app'&&S&&S.phase==='battle')S.paused=true;if(v!=='app'&&typeof MODE!=='undefined'&&MODE==='drop')D.paused=true;CW=0;}
 const HELP=[
 'GOAL: your pixels flow out of your circle and run along your path. Every pixel that touches the enemy circle takes away some of its health. Wipe out the enemy circle to win.',
 'PREP, STEP 1: draw your ATTACK PATH. Drag from your circle toward the enemy. The enemy draws its own plan at the same time, and you can see it.',
@@ -1902,9 +1925,9 @@ function toolUp(){if(ptr&&ptr.mode==='circle'&&S.phase==='prep'&&!CFG.duel&&S.pl
   if(ptr&&ptr.mode==='wall')wallEnd(ME,ptr.st);if(ptr&&ptr.mode==='branch')branchEnd(ME,ptr.P);const done=ptr&&(ptr.mode==='main'||ptr.mode==='wall');ptr=null;if(done&&S.phase==='prep'&&!CFG.duel&&pathUsed(S.sides[0])>=MINPATH)aiRevisePlan();}
 let tapS=null;
 function selectAt(q){const me=S.sides[ME];let bd=16,bi=-1;for(let i=0;i<me.paths.length;i++){const P=me.paths[i];if(!P)continue;const p=P.p;for(let k=0;k<p.length;k+=2){const d=Math.hypot(p[k]-q.x,p[k+1]-q.y);if(d<bd){bd=d;bi=i;}}}if(bi>=0){selP=bi;chipK='';return true;}return false;}
-canvas.addEventListener('pointerdown',e=>{e.preventDefault();if(MODE==='drop'){if(D.phase!=='draw')return;try{canvas.setPointerCapture(e.pointerId);}catch(_){}ptrId=e.pointerId;dropDown(dropWpt(e));return;}if(S.clumpArm){S.clumpArm=0;if(S.phase==='battle'&&!S.over){const q=wpt(e);clumpShot(ME,q.x,q.y);return;}}tapS={x:e.clientX,y:e.clientY,t:Date.now(),moved:false,q:wpt(e)};if(ptr||S.over)return;try{canvas.setPointerCapture(e.pointerId);}catch(_){}ptr=null;ptrId=e.pointerId;toolDown(wpt(e));});
-canvas.addEventListener('pointermove',e=>{if(e.pointerId!==ptrId)return;if(MODE==='drop'){if(D.drawing)dropMove(dropWpt(e));return;}if(tapS&&Math.hypot(e.clientX-tapS.x,e.clientY-tapS.y)>8)tapS.moved=true;const ev=e.getCoalescedEvents?e.getCoalescedEvents():null;if(ev&&ev.length>1){for(const c of ev)toolMove(wpt(c));}else toolMove(wpt(e));});
-const up=e=>{if(e.pointerId!==ptrId)return;ptrId=-1;if(MODE==='drop'){dropUp();tapS=null;return;}toolUp();if(tapS&&!tapS.moved&&Date.now()-tapS.t<600&&S.tool!=='erase'&&S.tool!=='circle'&&!S.over)selectAt(tapS.q);tapS=null;};
+canvas.addEventListener('pointerdown',e=>{e.preventDefault();if(MODE==='drop'){if(D&&D.mode==='flow'){if(D.phase==='win')return;try{canvas.setPointerCapture(e.pointerId);}catch(_){}ptrId=e.pointerId;dropFlowDown(dropWpt(e));return;}if(D.phase!=='draw')return;try{canvas.setPointerCapture(e.pointerId);}catch(_){}ptrId=e.pointerId;dropDown(dropWpt(e));return;}if(S.clumpArm){S.clumpArm=0;if(S.phase==='battle'&&!S.over){const q=wpt(e);clumpShot(ME,q.x,q.y);return;}}tapS={x:e.clientX,y:e.clientY,t:Date.now(),moved:false,q:wpt(e)};if(ptr||S.over)return;try{canvas.setPointerCapture(e.pointerId);}catch(_){}ptr=null;ptrId=e.pointerId;toolDown(wpt(e));});
+canvas.addEventListener('pointermove',e=>{if(e.pointerId!==ptrId)return;if(MODE==='drop'){if(D&&D.mode==='flow'){dropFlowMovePtr(dropWpt(e));return;}if(D.drawing)dropMove(dropWpt(e));return;}if(tapS&&Math.hypot(e.clientX-tapS.x,e.clientY-tapS.y)>8)tapS.moved=true;const ev=e.getCoalescedEvents?e.getCoalescedEvents():null;if(ev&&ev.length>1){for(const c of ev)toolMove(wpt(c));}else toolMove(wpt(e));});
+const up=e=>{if(e.pointerId!==ptrId)return;ptrId=-1;if(MODE==='drop'){if(D&&D.mode==='flow'){dropFlowUp();tapS=null;return;}dropUp();tapS=null;return;}toolUp();if(tapS&&!tapS.moved&&Date.now()-tapS.t<600&&S.tool!=='erase'&&S.tool!=='circle'&&!S.over)selectAt(tapS.q);tapS=null;};
 canvas.addEventListener('pointerup',up);canvas.addEventListener('pointercancel',up);
 for(const t of['circle','main','branch','wall','gate','erase'])$('t'+t[0].toUpperCase()+t.slice(1)).addEventListener('click',()=>{S.tool=t;S.msg='';});
 $('tLane').addEventListener('click',()=>{const sd=S.sides[ME],P=sd.paths[selP]||sd.paths[0];for(let k=1;k<=5;k++){const c=((P.lane|0)+k)%5;if(laneOk(c)){setLane(ME,P.id,c);break;}}});
@@ -1914,7 +1937,7 @@ $('btnRev').addEventListener('click',()=>{revPane=!revPane;});
 $('tStart').addEventListener('click',()=>{if(S.phase==='prep'&&tryStart())savePrefs();});
 $('tSwap').addEventListener('click',()=>{ME=1-ME;selP=0;ptr=null;S.tool='main';chipKey='';chipK='';});
 $('btnPause').addEventListener('click',()=>{if(MODE==='drop'){D.paused=!D.paused;dropHud();return;}S.paused=!S.paused;});
-const restart=()=>{if(MODE==='drop'){dropReset();return;}newGame((seed*1664525+1013904223)>>>0,true);ptr=null;chipKey='';curTab='D';lastPhase='prep';};
+const restart=()=>{if(MODE==='drop'){if(typeof dropFlowActive==='function'&&dropFlowActive())dropFlowRetry();else dropReset();return;}newGame((seed*1664525+1013904223)>>>0,true);ptr=null;chipKey='';curTab='D';lastPhase='prep';};
 $('btnRestart').addEventListener('click',restart);$('btnAgain').addEventListener('click',restart);
 $('btnMenu').addEventListener('click',()=>showView('menu'));
 $('sDe').addEventListener('input',e=>setPathSetting(ME,selP,'size',ZSTOPS[clamp(Math.round(+e.target.value),1,5)-1]));$('sDe').addEventListener('change',savePrefs);
@@ -2008,12 +2031,14 @@ $('mForms').addEventListener('click',()=>{showView('editor');edChips();edMsg(ED.
 window.addEventListener('resize',()=>{if(view==='editor')edLayout();});
 $('mResume').addEventListener('click',()=>{if(MODE==='drop'){D.paused=false;dropSetUI(true);}showView('app');if(MODE==='drop')dropHud();});
 $('mQuick').addEventListener('click',()=>startWith({aiLevel:prefs.diff}));
-$('mDrop').addEventListener('click',()=>showDropLevels());
+$('mDrop').addEventListener('click',()=>showDropFlowLayouts());
 $('dlBack').addEventListener('click',()=>showView('menu'));
-$('dGo').addEventListener('click',()=>dropGo());$('dRetry').addEventListener('click',()=>{dropWinUI(false);dropRetry();});$('dReset').addEventListener('click',()=>{dropWinUI(false);dropReset();});$('dLevels').addEventListener('click',()=>showDropLevels());
+$('flBack').addEventListener('click',()=>showView('menu'));
+$('flClassic').addEventListener('click',()=>showDropLevels());
+$('dGo').addEventListener('click',()=>dropGo());$('dRetry').addEventListener('click',()=>{dropWinUI(false);if(typeof dropFlowActive==='function'&&dropFlowActive())dropFlowRetry();else dropRetry();});$('dReset').addEventListener('click',()=>{dropWinUI(false);dropReset();});$('dLevels').addEventListener('click',()=>{if(typeof dropFlowActive==='function'&&dropFlowActive())showDropFlowLayouts();else showDropLevels();});$('dStart').addEventListener('click',()=>{if(typeof dropWinUI==='function')dropWinUI(false);dropFlowStart({emit:true});});
 for(const t of['normal','bouncy','sticky','erase'])$('dTool_'+t).addEventListener('click',()=>dropSetTool(t));
-$('dNext').addEventListener('click',()=>{dropWinUI(false);if(D.level+1<DROP_LEVELS.length)enterDrop(D.level+1);});
-$('dWinRetry').addEventListener('click',()=>{dropWinUI(false);dropRetry();});$('dWinMenu').addEventListener('click',()=>{dropWinUI(false);showView('menu');});
+$('dNext').addEventListener('click',()=>{dropWinUI(false);if(typeof dropFlowActive==='function'&&dropFlowActive()){if(D.level+1<DROP_FLOW_LAYOUTS.length)enterDropFlow(D.level+1);}else if(D.level+1<DROP_LEVELS.length)enterDrop(D.level+1);});
+$('dWinRetry').addEventListener('click',()=>{dropWinUI(false);if(typeof dropFlowActive==='function'&&dropFlowActive())dropFlowRetry();else dropRetry();});$('dWinMenu').addEventListener('click',()=>{dropWinUI(false);showView('menu');});
 $('mSandbox').addEventListener('click',()=>startWith({duel:1,aiLevel:0}));
 $('mDiff').addEventListener('click',()=>{prefs.diff=prefs.diff>=4?1:prefs.diff+1;setT('mDiff','DIFFICULTY: '+DIFFN[prefs.diff]);hudCache.mDiff=null;savePrefs();});
 $('mCustom').addEventListener('click',()=>{buildCustom();showView('custom');});
@@ -2050,7 +2075,8 @@ function frame(now){
   if(!last)last=now;let dt=(now-last)/1000;last=now;dt=Math.min(0.1,Math.max(0,dt));
   if(window.__tt&&window.__tt.manual){acc=0;}
   else if(!document.hidden&&view==='app'&&MODE==='drop'){
-    if(!D.paused&&D.phase==='fall'){acc+=dt;let n=0;while(acc>=STEP&&n++<6){dropTick();acc-=STEP;}if(n>=6)acc=0;}}
+    if(D&&D.mode==='flow'){if(!D.paused&&D.phase==='flow'){acc+=dt;let n=0;while(acc>=STEP&&n++<6){dropFlowTick();acc-=STEP;}if(n>=6)acc=0;}}
+    else if(!D.paused&&D.phase==='fall'){acc+=dt;let n=0;while(acc>=STEP&&n++<6){dropTick();acc-=STEP;}if(n>=6)acc=0;}}
   else if(!document.hidden&&!S.paused&&view==='app'&&MODE==='war'){
     if(S.phase==='prep'&&CFG.prepSec>0){S.prepT+=dt;if(S.prepT>=CFG.prepSec)autoStart(true);}
     if(S.phase==='prep'&&S.aiRev<1)S.aiRev=Math.min(1,S.aiRev+dt/3);
@@ -2058,7 +2084,7 @@ function frame(now){
   if(MODE==='war'&&S.over&&!counted){counted=true;if(S.winner===0)prefs.wins++;else if(S.winner===1)prefs.losses++;savePrefs();}
   if(MODE==='war'&&!S.over)counted=false;
   RA=(window.__tt&&window.__tt.manual)||(MODE==='drop')||S.paused||S.phase!=='battle'||document.hidden?1:Math.min(1,acc/STEP);
-  if(view==='app'){if(MODE==='drop')dropDraw();else draw();}
+  if(view==='app'){if(MODE==='drop'&&D&&D.mode!=='flow')dropDraw();else draw();if(MODE==='drop'&&D&&D.mode==='flow'&&typeof dropFlowHud==='function')dropFlowHud();}
 }
 document.addEventListener('visibilitychange',()=>{last=0;acc=0;});
 window.addEventListener('resize',()=>{CW=0;});window.addEventListener('orientationchange',()=>setTimeout(()=>{CW=0;},60));
@@ -2391,12 +2417,14 @@ function dropSetUI(on){
   if(r)r.style.display='none';
   if($('dropWin'))$('dropWin').style.display='none';
   CW=0;if(typeof layout==='function')layout();
+  if(on&&typeof dropFlowTuneUI==='function')dropFlowTuneUI();
 }
 function enterDrop(i){
-  MODE='drop';if(S)S.paused=true;acc=0;
+  MODE='drop';if(S)S.paused=true;acc=0;D.mode='classic';
   dropLoadSave();
   const lv=i==null?dropSave.last||0:i;
-  dropSetUI(true);showView('app');dropLoadLevel(lv,false);
+  dropSetUI(true);if(typeof dropFlowTuneUI==='function')dropFlowTuneUI();
+  showView('app');dropLoadLevel(lv,false);
 }
 function leaveDropToWar(){MODE='war';dropSetUI(false);if(S)S.paused=false;}
 
@@ -2419,7 +2447,7 @@ function dropWinUI(show){
   setT('dropWinTitle',D.L.name+'  CLEARED');
   setT('dropWinStars',n===3?'★★★':n===2?'★★☆':n===1?'★☆☆':'☆☆☆');
   setT('dropWinSub','ink '+Math.round(D.ink)+'  ·  '+(n===3?'short lines!':n===2?'nice path':'it went in')+'  ·  best '+'★★★'.slice(0,dropSave.stars[D.level])+'☆☆☆'.slice(dropSave.stars[D.level]||0));
-  const nx=$('dNext');if(nx)nx.style.display=(D.level+1<DROP_LEVELS.length)?'block':'none';
+  const nx=$('dNext');if(nx){const nmax=(typeof dropFlowActive==='function'&&dropFlowActive())?DROP_FLOW_LAYOUTS.length:DROP_LEVELS.length;nx.style.display=(D.level+1<nmax)?'block':'none';}
 }
 
 function dropDrawLineStroke(ctx,X,Y,sc,pts,kind,open){
@@ -2509,12 +2537,656 @@ function dropWarHooksTick(){
   if(CFG.movingTarget){const c=S.sides[1].circle;if(c._x0==null)c._x0=c.x;c.x=clamp(c._x0+56*Math.sin(S.tick*0.018),c.r+8,W-c.r-8);}
 }
 
+// ---- DROP flow rework (Jay t1262): original stream + defense lines + real gravity + glowing zone.
+// Classic 15-level DROP (stars, walls, bouncy/sticky) stays in Custom Game (classicDrop).
+const DROP_G=150, DROP_VMAX=420, DROP_E=0.22, DROP_F=0.28, DROP_REST=60, KEYDROPF='pixelwar.v05.dropflow';
+const DROP_FLOW_LAYOUTS=[
+  {id:0,name:'THE BASIN',need:40,zone:{x:110,y:400,w:140,h:70},intro:'Draw defense lines if you want, then START. Fill the glowing zone with your stream.'},
+  {id:1,name:'SIDE POCKET',need:55,zone:{x:230,y:400,w:110,h:70},intro:'The zone sits to the right. Build a ramp with a defense line.'},
+  {id:2,name:'HIGH SHELF',need:70,zone:{x:220,y:250,w:120,h:60},intro:'Catch the stream on a shelf above the floor.'},
+  {id:3,name:'THE FUNNEL',need:90,zone:{x:145,y:410,w:70,h:60},intro:'A narrow well. Funnel the stream in.'},
+  {id:4,name:'FAR CORNER',need:110,zone:{x:16,y:400,w:90,h:70},intro:'Guide the stream all the way to the left corner.'},
+  {id:5,name:'THE WELL',need:140,zone:{x:150,y:430,w:60,h:50},intro:'A tight well. Fill it up.'}
+];
+let dropFlowSave={unlocked:1,last:0,cleared:[]};
+function dropFlowLoadSave(){try{const j=JSON.parse(localStorage.getItem(KEYDROPF)||'null');if(j&&typeof j==='object'){dropFlowSave.unlocked=Math.max(1,j.unlocked|0);dropFlowSave.last=j.last|0;dropFlowSave.cleared=Array.isArray(j.cleared)?j.cleared.slice():[];}}catch(e){}}
+function dropFlowWriteSave(){try{localStorage.setItem(KEYDROPF,JSON.stringify(dropFlowSave));}catch(e){}}
+function dropFlowActive(){return MODE==='drop'&&D&&D.mode==='flow';}
+function dropFlowRate(sd){
+  const set=sd.set,sp=Math.max(4,speedOf(set)),len=Math.max(80,H-(sd.circle.y||44)-40);
+  const T=(len+sp*CFG.fadeSec*0.5)/sp;
+  return CFG.relMul/120*onField(sd.set)*ZL.CNT[zq(sizeOf(set))]/T*FILLK;
+}
+function dropFlowClearPixels(){
+  const sd=S.sides[0];
+  for(let i=0;i<POOL;i++){if(pst[i]){pst[i]=0;php[i]=0;pcap[i]=0;pclp[i]=0;}}
+  sd.active=0;if(sd.dcnt)sd.dcnt[0]=0;sd.acc=0;D.filled=0;D.n=0;
+}
+function dropFlowSetupWar(){
+  const cfg={duel:0,sbxEnd:0,clumpOn:0,aiLevel:0,aiLearn:0,gate:0,maxBr:0,shapesOn:0};
+  CFG=Object.assign({},DEFCFG,cfg);
+  if(SHAPES_OFF){CFG.shapesOn=0;CFG.aiForms=0;}
+  newGame(((Math.random()*4294967296)>>>0)||1,true);
+  const sd=S.sides[0],foe=S.sides[1];
+  sd.human=true;sd.dir=1;sd.circle.x=W/2;sd.circle.y=44;sd.circle.r=CR;sd.locked=false;sd.defLocked=false;
+  resetPaths(sd);
+  foe.pool=0;foe.circle.hp=0;foe.circle.y=-400;foe.human=false;foe.locked=true;foe.defLocked=true;resetPaths(foe);
+  S.phase='battle';S.over=false;S.paused=false;S.tool='wall';ME=0;selP=0;
+}
+function dropFlowLoadLayout(i,keepLines){
+  dropFlowLoadSave();
+  const lv=DROP_FLOW_LAYOUTS[clamp(i|0,0,DROP_FLOW_LAYOUTS.length-1)];
+  D.mode='flow';D.level=lv.id;D.L=lv;D.need=lv.need;D.zone={x:lv.zone.x,y:lv.zone.y,w:lv.zone.w,h:lv.zone.h};
+  D.phase='ready';D.paused=false;D.tick=0;D.filled=0;D.emit=false;D.msg=lv.intro||'';D.acc=0;
+  if(!keepLines){S.sides[0].strokes=[];S.sides[0].segs=[];}
+  dropFlowClearPixels();
+  dropFlowSave.last=lv.id;dropFlowWriteSave();
+  dropFlowHud();
+}
+function enterDropFlow(i){
+  MODE='drop';D.mode='flow';acc=0;
+  dropFlowSetupWar();
+  dropFlowLoadSave();
+  const lv=i==null?dropFlowSave.last||0:i;
+  dropSetUI(true);showView('app');dropFlowLoadLayout(lv,false);dropFlowTuneUI();
+}
+function dropFlowStart(opt){
+  opt=opt||{};
+  if(!dropFlowActive()||D.phase==='win')return false;
+  D.phase='flow';D.emit=opt.emit!==false;D.paused=false;D.tick=0;D.acc=0;S.paused=false;S.phase='battle';
+  if(opt.emit===false)D.emit=false;
+  dropFlowHud();return true;
+}
+function dropFlowRetry(){
+  if(!dropFlowActive()||!D.L)return;
+  const keep=true;
+  const lines=S.sides[0].strokes.map(st=>({pts:st.pts.slice(),gate:!!st.gate}));
+  dropFlowLoadLayout(D.level,true);
+  if(keep){S.sides[0].strokes=lines.map(L=>({pts:L.pts.slice(),gate:L.gate,open:false,segs:null}));}
+  D.phase='ready';D.emit=false;dropFlowHud();
+}
+function dropFlowAddLine(pts){
+  if(!pts||pts.length<4||!S)return null;
+  const st={pts:pts.slice(),gate:false,open:false,segs:null};
+  S.sides[0].strokes.push(st);return st;
+}
+function dropFlowTuneUI(){
+  const flow=dropFlowActive();
+  const hide=['dTool_normal','dTool_bouncy','dTool_sticky','dGo','dReset'];
+  for(const id of hide){const e=$(id);if(e)e.style.display=flow?'none':'';}
+  let st=$('dStart');if(!st&&$('dropActs')){st=document.createElement('button');st.id='dStart';st.className='go';st.textContent='START';$('dropActs').insertBefore(st,$('dRetry')||null);st.addEventListener('click',()=>{dropWinUI(false);dropFlowStart({emit:true});});}
+  if(st)st.style.display=flow?'':'none';
+  const er=$('dTool_erase');if(er)er.textContent=flow?'ERASE':'ERASE';
+  let def=$('dTool_def');if(flow&&$('dropTools')){
+    if(!def){def=document.createElement('button');def.id='dTool_def';def.textContent='DEFENSE LINE';$('dropTools').insertBefore(def,$('dTool_erase')||null);def.addEventListener('click',()=>{S.tool='wall';dropFlowHud();});}
+    def.style.display='';
+  }else if(def)def.style.display='none';
+  const lev=$('dLevels');if(lev)lev.textContent=flow?'LAYOUTS':'LEVELS';
+}
+function dropFlowHud(){
+  if(!dropFlowActive())return;dropFlowTuneUI();
+  const lv=D.L,ph=D.phase,nm=lv?((lv.id+1)+'. '+lv.name):'DROP';
+  const st=ph==='ready'?'DRAW lines, then START':ph==='flow'?'FLOWING…':ph==='win'?'ZONE FILLED':'';
+  setT('status',nm+'  ·  '+(D.filled||0)+'/'+(D.need||0)+' in zone  ·  '+st);
+  const info=$('dropInfo');if(info)info.textContent=nm+'   '+(D.filled||0)+'/'+(D.need||0)+' in zone   '+(D.msg||st);
+  const go=$('dStart');if(go)go.textContent=ph==='flow'?'FLOWING…':'START';
+  if($('dTool_def'))$('dTool_def').classList.toggle('on',S&&S.tool==='wall');
+  if($('dTool_erase'))$('dTool_erase').classList.toggle('on',S&&S.tool==='erase');
+}
+function dropFlowRad(i){const pxz=(ZL&&ZL.PX&&ZL.PX[psz[i]])||8;return Math.max(2.2,pxz*0.3);}
+function dropFlowBounce(i,nx,ny,dt){
+  let vx=pvx[i],vy=pvy[i],vn=vx*nx+vy*ny;
+  const tx=-ny,ty=nx;
+  if(vn<0){
+    const e=vn>-DROP_REST?0:DROP_E;
+    vx-=(1+e)*vn*nx;vy-=(1+e)*vn*ny;
+    let vt=(vx*tx+vy*ty)*(1-DROP_F);
+    vt+=DROP_G*ty*dt;
+    const vn2=vx*nx+vy*ny;
+    vx=vn2*nx+vt*tx;vy=vn2*ny+vt*ty;
+  }
+  const sp=Math.hypot(vx,vy);if(sp>DROP_VMAX){vx*=DROP_VMAX/sp;vy*=DROP_VMAX/sp;}
+  pvx[i]=vx;pvy[i]=vy;
+}
+function dropFlowLines(){
+  const out=[];
+  if(!S)return out;
+  for(const st of S.sides[0].strokes){
+    const p=st.pts;if(!p||p.length<4)continue;
+    for(let k=0;k+3<p.length;k+=2)out.push([p[k],p[k+1],p[k+2],p[k+3]]);
+  }
+  return out;
+}
+function dropFlowMove(dt){
+  const lines=dropFlowLines(),sd=S.sides[0],c=sd.circle,zone=D.zone;
+  const radW=WALL_HALF+0.4;
+  for(let i=0;i<POOL;i++){
+    if(!pst[i])continue;
+    if(pcap[i]){
+      // settle inside the zone
+      pvx[i]*=0.8;pvy[i]*=0.8;
+      if(zone){px[i]=clamp(px[i],zone.x+2,zone.x+zone.w-2);py[i]=clamp(py[i],zone.y+2,zone.y+zone.h-2);}
+      pox[i]=px[i];poy[i]=py[i];
+      continue;
+    }
+    const rad=dropFlowRad(i);
+    // substeps so motion stays under ~0.5 radius
+    let vx=pvx[i],vy=pvy[i]+DROP_G*dt;
+    const sp0=Math.hypot(vx,vy);if(sp0>DROP_VMAX){vx*=DROP_VMAX/sp0;vy*=DROP_VMAX/sp0;}
+    pvx[i]=vx;pvy[i]=vy;
+    const dist=Math.hypot(pvx[i],pvy[i])*dt;
+    const steps=Math.max(1,Math.ceil(dist/Math.max(0.4,rad*0.5)));
+    const sdt=dt/steps;
+    for(let s=0;s<steps;s++){
+      pvx[i]+=0; // gravity already applied for the whole dt once (avoid g*steps)
+      let sx=px[i],sy=py[i],svx=pvx[i],svy=pvy[i];
+      let hit=null,bestT=2,hnx=0,hny=0;
+      // bounds as capsules / planes
+      const planes=[[sx,2,sx+svx*sdt,2,0,-1],[sx,H-2,sx+svx*sdt,H-2,0,1],[2,sy,2,sy+svy*sdt,-1,0],[W-2,sy,W-2,sy+svy*sdt,1,0]];
+      // use sweep vs line segments for floor/ceiling/walls too
+      const segs=lines.slice();
+      segs.push([0,0,W,0],[0,H,W,H],[0,0,0,H],[W,0,W,H]);
+      for(const L of segs){
+        const h=dropSweep(sx,sy,svx,svy,sdt,L[0],L[1],L[2],L[3],rad+radW-WALL_HALF);
+        if(h&&h.t<bestT){bestT=h.t;hit=h;hnx=h.nx;hny=h.ny;}
+      }
+      if(hit){
+        const t=hit.t;px[i]=sx+svx*sdt*t+hnx*0.12;py[i]=sy+svy*sdt*t+hny*0.12;
+        dropFlowBounce(i,hnx,hny,sdt);
+      }else{
+        px[i]=sx+svx*sdt;py[i]=sy+svy*sdt;
+      }
+    }
+    // applied gravity once at start of dt; good for 0.5 g t^2
+    if(px[i]<2){px[i]=2;if(pvx[i]<0)pvx[i]*=-DROP_E;}
+    if(px[i]>W-2){px[i]=W-2;if(pvx[i]>0)pvx[i]*=-DROP_E;}
+    if(py[i]<2){py[i]=2;if(pvy[i]<0)pvy[i]*=-DROP_E;}
+    if(py[i]>H-2){py[i]=H-2;if(pvy[i]>0)pvy[i]*=-0.15;pvx[i]*=(1-DROP_F);}
+    pox[i]=px[i];poy[i]=py[i];
+    // zone capture
+    if(zone&&px[i]>=zone.x&&px[i]<=zone.x+zone.w&&py[i]>=zone.y&&py[i]<=zone.y+zone.h){
+      pcap[i]=1;D.filled=(D.filled|0)+1;
+    }
+  }
+}
+function dropFlowTick(){
+  if(!dropFlowActive()||D.paused||D.phase==='win'||D.phase==='ready')return;
+  D.tick=(D.tick|0)+1;S.tick=D.tick;
+  const sd=S.sides[0];
+  if(D.emit){
+    const rpt=STEP*dropFlowRate(sd);
+    if(rpt>0){
+      let acc=(D.acc||0)+rpt,g=0;
+      while(acc>=1&&g++<24){const ago=(acc-1)/rpt;acc-=1;release(0,0,ago);}if(acc>24)acc=24;
+      D.acc=acc;
+    }
+  }
+  dropFlowMove(STEP);
+  if((D.filled|0)>=(D.need|0)&&D.need>0){
+    D.phase='win';D.msg='ZONE FILLED';
+    if(dropFlowSave.cleared.indexOf(D.level)<0)dropFlowSave.cleared.push(D.level);
+    dropFlowSave.unlocked=Math.max(dropFlowSave.unlocked,D.level+2);
+    dropFlowWriteSave();
+    dropWinUI(true);dropFlowWin();
+  }
+  dropFlowHud();
+}
+function dropFlowWin(){
+  const t=$('dropWinTitle'),s=$('dropWinStars'),u=$('dropWinSub');
+  if(t)t.textContent=(D.L?D.L.name:'DROP')+'  FILLED';
+  if(s)s.textContent='';
+  if(u)u.textContent=(D.filled||0)+' / '+(D.need||0)+' pixels in the zone.';
+}
+function dropFlowDrawZone(X,Y,sc){
+  const z=D&&D.zone;if(!z)return;
+  const t=D.tick||0,a=0.20+0.10*Math.sin(t*0.09);
+  ctx.save();
+  ctx.fillStyle='rgba(70,210,255,'+a+')';
+  ctx.fillRect(X(z.x),Y(z.y),z.w*sc,z.h*sc);
+  ctx.strokeStyle='rgba(170,255,255,0.85)';ctx.lineWidth=Math.max(2,2.4*sc);
+  ctx.strokeRect(X(z.x)+0.5,Y(z.y)+0.5,z.w*sc-1,z.h*sc-1);
+  ctx.restore();
+}
+function dropFlowPeek(){
+  const sd=S&&S.sides[0],c=sd&&sd.circle,foe=S&&S.sides[1];
+  const pixels=[];
+  if(S){for(let i=0;i<POOL;i++)if(pst[i])pixels.push({i,x:px[i],y:py[i],vx:pvx[i],vy:pvy[i],st:pst[i],cap:pcap[i]|0,sz:psz[i]});}
+  const paths=sd&&sd.paths?sd.paths.filter(P=>P&&(P.p.length>>1)>=2).length:0;
+  return {
+    mode:D&&D.mode,phase:D&&D.phase,level:D&&D.level,need:D&&D.need,filled:D&&D.filled,n:pixels.length,pixels,
+    zone:D&&D.zone,circle:c?{x:c.x,y:c.y,r:c.r}:null,enemyVisible:!!(foe&&foe.circle&&foe.circle.hp>0&&typeof showSide==='function'&&showSide(foe)),
+    pathN:paths,lineN:sd&&sd.strokes?sd.strokes.length:0,flow:sd&&onField(sd.set),cap:sd&&sd.set&&sd.set.cap,
+    G:DROP_G,tick:D&&D.tick,tools:['wall','erase']
+  };
+}
+function dropFlowPoke(opt){
+  opt=opt||{};
+  if(opt.clear)dropFlowClearPixels();
+  if(opt.phase)D.phase=opt.phase;
+  if(opt.emit!=null)D.emit=!!opt.emit;
+  if(opt.spawn){
+    const sd=S.sides[0];let i=-1;
+    for(let k=0;k<POOL;k++)if(!pst[k]){i=k;break;}
+    if(i>=0){
+      const zs=sizeOf(sd.set);
+      px[i]=opt.spawn.x;py[i]=opt.spawn.y;pvx[i]=opt.spawn.vx||0;pvy[i]=opt.spawn.vy||0;
+      pox[i]=px[i];poy[i]=py[i];psz[i]=zq(zs);php[i]=8;pst[i]=1;pbnc[i]=0;pcnt[i]=0;pps[i]=0;poff[i]=0;pdr[i]=0;pspm[i]=1;
+      pend[i]=0;pcd[i]=0;pwc[i]=0;pstun[i]=0;pid[i]=0;pcap[i]=0;pdec[i]=0;psh[i]=0;pmom[i]=0;ploop[i]=0;psq[i]=-1;pfade[i]=0;pfree[i]=0;pdst[i]=0;pclp[i]=0;
+      sd.active++;
+    }
+  }
+  return dropFlowPeek();
+}
+function dropFlowWpt(e){const r=canvas.getBoundingClientRect();return {x:(e.clientX-r.left-LX)/LS,y:(e.clientY-r.top-LY)/LS};}
+function dropFlowDown(q){
+  if(!dropFlowActive()||D.phase==='win')return;
+  if(S.tool==='erase'){dropFlowEraseAt(q.x,q.y);ptr={mode:'erase'};return;}
+  S.tool='wall';
+  const st=wallBegin(ME,q.x,q.y,false);
+  if(st)ptr={mode:'wall',st:st,px:q.x,py:q.y,rx:q.x,ry:q.y,mx:q.x,my:q.y};
+}
+function dropFlowMovePtr(q){
+  if(!ptr)return;
+  if(ptr.mode==='erase'){dropFlowEraseAt(q.x,q.y);return;}
+  if(ptr.mode==='wall'&&ptr.st)wallExtend(ME,ptr.st,q.x,q.y);
+}
+function dropFlowUp(){
+  if(ptr&&ptr.mode==='wall')wallEnd(ME,ptr.st);
+  ptr=null;
+}
+function dropFlowEraseAt(x,y){
+  const sd=S.sides[0];let bi=-1,bd=14;
+  for(let i=0;i<sd.strokes.length;i++){
+    const p=sd.strokes[i].pts;if(!p)continue;
+    for(let k=0;k+3<p.length;k+=2){const q=dropDistSeg(x,y,p[k],p[k+1],p[k+2],p[k+3]);if(q.d<bd){bd=q.d;bi=i;}}
+  }
+  if(bi>=0){sd.strokes.splice(bi,1);return true;}return false;
+}
+function showDropFlowLayouts(){
+  dropFlowLoadSave();
+  const box=$('flList');if(!box){showView('menu');return;}
+  box.innerHTML='';
+  DROP_FLOW_LAYOUTS.forEach(lv=>{
+    const b=document.createElement('button');
+    const lock=lv.id>=dropFlowSave.unlocked;
+    const done=dropFlowSave.cleared.indexOf(lv.id)>=0;
+    b.textContent=(lv.id+1)+'. '+lv.name+(done?'  ✓':'')+'  —  '+lv.need+' px'+(lock?'  (locked)':'');
+    b.disabled=!!lock;
+    b.addEventListener('click',()=>{if(!lock)enterDropFlow(lv.id);});
+    box.appendChild(b);
+  });
+  const cl=$('flClassic');
+  if(cl)cl.style.display=(CUS&&CUS.classicDrop)?'':'none';
+  showView('dropLayouts');
+}
+
+// TEACH PIXIE (Jay t1266) — dropdown rules in the Pixie memory menu.
+// Saved at pixelwar.v05.teach, compiled into the live Pixie book / PixieBrain.
+const KEYTEACH='pixelwar.v05.teach';
+const TEACH_WHEN=[
+  {id:'behind_hp',label:'Behind on HP'},
+  {id:'ahead_hp',label:'Ahead on HP'},
+  {id:'last_minute',label:'Last minute'},
+  {id:'low_hp',label:'My circle is low'},
+  {id:'threat_branch',label:'Enemy branch heads for my circle'},
+  {id:'threat_main',label:'Enemy main is landing'},
+  {id:'losing_clash',label:'My path is losing a clash'},
+  {id:'free_slot',label:'I have a free branch slot'},
+  {id:'foe_smaller',label:'Enemy pixels are smaller'},
+  {id:'foe_bigger',label:'Enemy pixels are bigger'},
+  {id:'clump_ready',label:'Clump is ready'},
+  {id:'has_branch',label:'I already have a branch'}
+];
+const TEACH_DO=[
+  {id:'surge_flow',label:'Surge main flow'},
+  {id:'cut_flow',label:'Cut flow'},
+  {id:'speed_up',label:'Speed up'},
+  {id:'slow_down',label:'Slow down'},
+  {id:'widen',label:'Widen the lane'},
+  {id:'size_up',label:'Use bigger pixels'},
+  {id:'size_down',label:'Use smaller pixels'},
+  {id:'guard',label:'Guard the threat'},
+  {id:'branch_flank',label:'Open a flank branch'},
+  {id:'branch_punch',label:'Open a punch branch'},
+  {id:'fire_clump',label:'Fire a clump'}
+];
+const TEACH_PRI=['low','med','high'];
+const TEACH_PRI_SCORE={low:-1,med:1,high:3};
+const TEACH_PRI_STEP={low:0,med:1,high:2};
+let teachRules=[];
+let teachSeq=1;
+const teachById=id=>TEACH_WHEN.concat(TEACH_DO).find(x=>x.id===id);
+const teachLabel=id=>{const x=teachById(id);return x?x.label:id||'';};
+function teachResetBrain(){if(typeof PXB!=='undefined')PXB=null;if(typeof PXB_FAIL!=='undefined')PXB_FAIL=0;}
+function teachLoad(){
+  try{
+    const j=JSON.parse(localStorage.getItem(KEYTEACH)||'null');
+    if(j&&Array.isArray(j.rules)){
+      teachRules=j.rules.map(teachSanitize).filter(Boolean);
+      teachSeq=Math.max(teachSeq,1,...teachRules.map(r=>(+String(r.id).replace(/^teach_/,''))||0))+1;
+    }else teachRules=[];
+  }catch(e){teachRules=[];}
+}
+function teachWrite(){
+  try{localStorage.setItem(KEYTEACH,JSON.stringify({kind:'pixelwar-teach-pack',v:1,rules:teachRules.map(teachDump)}));}catch(e){}
+  teachResetBrain();
+  if(typeof teachDraw==='function'&&view==='teach')teachDraw();
+}
+function teachDump(r){return {id:r.id,when:r.when,and:r.and||'',action:r.action,priority:r.priority,locked:!!r.locked,n:r.n|0,w:r.w|0};}
+function teachSanitize(r){
+  if(!r||typeof r!=='object')return null;
+  const when=String(r.when||''),and=String(r.and||''),action=String(r.action||'');
+  const priority=TEACH_PRI.includes(r.priority)?r.priority:'med';
+  if(!TEACH_WHEN.some(x=>x.id===when)||!TEACH_DO.some(x=>x.id===action))return null;
+  if(and&&!TEACH_WHEN.some(x=>x.id===and))return null;
+  if(and&&and===when)return null;
+  const id=typeof r.id==='string'&&/^teach_\d+/.test(r.id)?r.id:('teach_'+teachSeq++);
+  return {id,when,and:and||'',action,priority,locked:!!r.locked,n:r.n|0,w:r.w|0};
+}
+function teachValid(spec){
+  if(!spec||typeof spec!=='object')return {ok:false,err:'empty'};
+  let conds=[];
+  if(Array.isArray(spec.when))conds=spec.when.filter(Boolean);
+  else{
+    if(spec.when)conds.push(spec.when);
+    if(spec.and)conds.push(spec.and);
+  }
+  if(conds.length>2)return {ok:false,err:'max 2 conditions'};
+  if(!conds[0])return {ok:false,err:'WHEN is required'};
+  if(!spec.action)return {ok:false,err:'DO is required'};
+  if(conds.some(c=>!TEACH_WHEN.some(x=>x.id===c)))return {ok:false,err:'unknown trigger'};
+  if(!TEACH_DO.some(x=>x.id===spec.action))return {ok:false,err:'unknown action'};
+  const priority=spec.priority||'med';
+  if(!TEACH_PRI.includes(priority))return {ok:false,err:'priority must be low, med or high'};
+  return {ok:true,when:conds[0],and:conds[1]||'',action:spec.action,priority};
+}
+function teachPreview(spec){
+  const v=teachValid(spec)||{};
+  const when=spec&& (Array.isArray(spec.when)?spec.when[0]:spec.when);
+  const and=spec&& (Array.isArray(spec.when)?spec.when[1]:spec.and);
+  const act=spec&&spec.action,pri=spec&&spec.priority;
+  const bits=['WHEN '+(when?teachLabel(when):'…')];
+  if(and)bits.push('AND '+teachLabel(and));
+  bits.push('DO '+(act?teachLabel(act):'…'));
+  bits.push('PRIORITY '+(TEACH_PRI.includes(pri)?pri:'…'));
+  return bits.join(' ');
+}
+function teachAdd(spec){
+  const v=teachValid(spec);if(!v.ok)return v;
+  const r=teachSanitize({id:'teach_'+teachSeq++,when:v.when,and:v.and,action:v.action,priority:v.priority,locked:!!spec.locked,n:spec.n|0,w:spec.w|0});
+  if(!r)return {ok:false,err:'invalid'};
+  teachRules.push(r);teachWrite();
+  return {ok:true,id:r.id};
+}
+function teachList(){
+  return teachRules.map(r=>{
+    const rec=(typeof AIMEM!=='undefined'&&AIMEM.rules&&AIMEM.rules[r.id])||{n:r.n|0,w:r.w|0};
+    const n=Math.max(r.n|0,rec.n|0),w=Math.max(r.w|0,rec.w|0);
+    const winRate=n?+(w/n).toFixed(3):null;
+    return Object.assign(teachDump(r),{n,w,winRate,preview:teachPreview(r)});
+  });
+}
+function teachLock(id,on){
+  const r=teachRules.find(x=>x.id===id);if(!r)return {ok:false,err:'missing'};
+  r.locked=!!on;teachWrite();return {ok:true,id:r.id,locked:r.locked,priority:r.priority};
+}
+function teachRemove(id){
+  const n=teachRules.length;teachRules=teachRules.filter(x=>x.id!==id);
+  if(teachRules.length===n)return {ok:false,err:'missing'};
+  teachWrite();return {ok:true};
+}
+function teachClear(){teachRules=[];teachWrite();return {ok:true};}
+function teachCredit(id,won){
+  const r=teachRules.find(x=>x.id===id);if(!r)return {ok:false,err:'missing'};
+  r.n=(r.n|0)+1;if(won)r.w=(r.w|0)+1;
+  if(typeof AIMEM!=='undefined'){AIMEM.rules=AIMEM.rules||{};const x=AIMEM.rules[id]||(AIMEM.rules[id]={n:0,w:0});x.n++;if(won)x.w++;}
+  teachWrite();
+  return {ok:true,n:r.n,w:r.w,priority:r.priority};
+}
+function teachLearn(){
+  for(const r of teachRules){
+    if(r.locked)continue;
+    const rec=(typeof AIMEM!=='undefined'&&AIMEM.rules&&AIMEM.rules[r.id])||{n:r.n|0,w:r.w|0};
+    const n=Math.max(r.n|0,rec.n|0),w=Math.max(r.w|0,rec.w|0);
+    r.n=n;r.w=w;
+    if(n<5)continue;
+    const rate=w/n,step=TEACH_PRI_STEP[r.priority]|0;
+    let next=step;
+    if(rate<=0.4&&step>0)next=step-1;
+    else if(rate>=0.6&&step<2)next=step+1;
+    r.priority=TEACH_PRI[next];
+  }
+}
+function teachWinRate(id){
+  const r=teachList().find(x=>x.id===id);if(!r)return null;
+  return {n:r.n|0,w:r.w|0,rate:r.winRate};
+}
+function teachHits(id,o){
+  if(!o)return null;
+  const main=()=>{const m=(o.mine&&o.mine[0])||true;return [m];};
+  switch(id){
+    case 'behind_hp': return o.myHP<o.foeHP?main():null;
+    case 'ahead_hp': return o.myHP>o.foeHP?main():null;
+    case 'last_minute': return o.secLeft<=60?main():null;
+    case 'low_hp': return (o.myHP+o.foeHP)>0&&o.myHP/(o.myHP+o.foeHP)<0.35?main():null;
+    case 'threat_branch':{const h=(o.threats||[]).filter(t=>t.pid>0&&!(o.guarded&&o.guarded[t.pid]));return h.length?h:null;}
+    case 'threat_main':{const h=(o.threats||[]).filter(t=>t.pid===0&&t.hit>=5);return h.length?h:null;}
+    case 'losing_clash':{const h=(o.mine||[]).filter(m=>m.losing);return h.length?h:null;}
+    case 'free_slot': return (o.slots>0)?main():null;
+    case 'foe_smaller':{const h=[];for(const m of o.mine||[])for(const t of o.theirs||[])if(t.size<m.size-0.4)h.push({m,t});return h.length?h:null;}
+    case 'foe_bigger':{const h=[];for(const m of o.mine||[])for(const t of o.theirs||[])if(t.size>m.size+0.4)h.push({m,t});return h.length?h:null;}
+    case 'clump_ready': return (typeof clumpReady==='function'&&clumpReady(o.side))?main():null;
+    case 'has_branch': return (o.mine||[]).some(m=>m.id>0)?main():null;
+    default: return null;
+  }
+}
+function teachWhenFn(rule,o){
+  const a=teachHits(rule.when,o);if(!a)return null;
+  if(!rule.and)return a;
+  const b=teachHits(rule.and,o);if(!b)return null;
+  const spec=xs=>xs.some(h=>h&&(h.pid!=null||h.P||(h.m&&h.t)));
+  if(spec(a)&&!spec(b))return a;
+  if(spec(b)&&!spec(a))return b;
+  return a;
+}
+function teachUseFn(rule,o,h,a){
+  const main=()=>(o.mine||[]).find(m=>m.id===0)||(o.mine&&o.mine[0])||null;
+  const asPath=x=>{if(!x)return null;if(x.P)return x.P;if(x.m&&x.m.P)return x.m.P;return null;};
+  const m=main();const P=asPath(h)|| (m&&m.P);
+  const flow=m&&m.flow||400,pace=m&&m.pace||5,w=m&&m.w||5,sz=m&&m.size||5;
+  const why='taught ['+rule.id+']';
+  switch(rule.action){
+    case 'surge_flow': return P&&a.set(P,'release',Math.min(1000,flow+150),why+': surge flow');
+    case 'cut_flow': return P&&a.set(P,'release',Math.max(200,flow-150),why+': cut flow');
+    case 'speed_up': return P&&a.set(P,'speed',Math.min(9,pace+1),why+': speed up');
+    case 'slow_down': return P&&a.set(P,'speed',Math.max(1,pace-1),why+': slow down');
+    case 'widen': return P&&a.set(P,'width',Math.min(10,w+1),why+': widen');
+    case 'size_up': return P&&a.set(P,'size',Math.min(10,sz+1),why+': bigger pixels');
+    case 'size_down': return P&&a.set(P,'size',Math.max(1,sz-1),why+': smaller pixels');
+    case 'guard':{const t=(h&&h.pid!=null)?h:(o.threats&&o.threats[0]);return t?a.guard(t,why+': guard'):false;}
+    case 'branch_flank': return a.branch('flank',why+': flank');
+    case 'branch_punch': return a.branch('punch',why+': punch');
+    case 'fire_clump': return a.clump(why+': clump');
+    default: return false;
+  }
+}
+function teachScoreFn(rule){
+  return function(){
+    const base=TEACH_PRI_SCORE[rule.priority]!=null?TEACH_PRI_SCORE[rule.priority]:1;
+    if(!rule.locked)return base;
+    const rec=(typeof AIMEM!=='undefined'&&AIMEM.rules&&AIMEM.rules[rule.id])||{n:rule.n|0,w:rule.w|0};
+    const b=(rec.n>=5)?((rec.w+1)/(rec.n+2)-0.5):0;
+    return base-b;
+  };
+}
+function teachCompile(rule){
+  const r=typeof rule==='string'?teachRules.find(x=>x.id===rule):rule;
+  if(!r)return null;
+  const live=teachRules.find(x=>x.id===r.id)||r;
+  return {
+    id:live.id,teach:true,cd:typeof PIXIE_CD!=='undefined'?PIXIE_CD:240,
+    locked:!!live.locked,priority:live.priority,
+    score:teachScoreFn(live),
+    when:o=>teachWhenFn(live,o),
+    use:(o,h,a)=>teachUseFn(live,o,h,a)
+  };
+}
+function teachBook(){return teachRules.map(r=>teachCompile(r)).filter(Boolean);}
+function pixieBookLive(){
+  const base=typeof PIXIE_BOOK!=='undefined'?PIXIE_BOOK:[];
+  return base.concat(teachBook());
+}
+function teachExport(){
+  return JSON.stringify({kind:'pixelwar-teach-pack',v:1,rules:teachRules.map(teachDump)},null,2);
+}
+function teachParseText(text){
+  const out=[];
+  const lines=String(text||'').split(/\n+/);
+  const lab=s=>{
+    const t=String(s||'').trim().toLowerCase();
+    const hit=TEACH_WHEN.concat(TEACH_DO).find(x=>x.id===t||x.label.toLowerCase()===t);
+    return hit?hit.id:null;
+  };
+  for(const line0 of lines){
+    const line=line0.trim();if(!line||line[0]==='#'||line==='{'||line==='}')continue;
+    const m=line.match(/^WHEN\s+(.+?)\s+(?:AND\s+(.+?)\s+)?DO\s+(.+?)\s+PRIORITY\s+(low|med|high)\b(.*)$/i);
+    if(!m)continue;
+    const when=lab(m[1]),and=m[2]?lab(m[2]):'',action=lab(m[3]);
+    if(!when||!action)continue;
+    out.push({when,and,action,priority:m[4].toLowerCase(),locked:/locked/i.test(m[5]||'')});
+  }
+  return out;
+}
+function teachImport(text){
+  if(text==null||text==='')return {ok:false,err:'empty'};
+  let rules=null;
+  if(typeof text==='object'&&text)rules=text.rules||text;
+  else{
+    const raw=String(text).trim();
+    try{
+      const j=JSON.parse(raw);
+      if(j&&(Array.isArray(j.rules)||Array.isArray(j)))rules=j.rules||j;
+    }catch(e){rules=null;}
+    if(!rules)rules=teachParseText(raw);
+  }
+  if(!Array.isArray(rules)||!rules.length)return {ok:false,err:'no rules'};
+  let n=0,skip=0;
+  for(const spec of rules){
+    const v=teachValid(spec);if(!v.ok){skip++;continue;}
+    const existing=teachRules.find(x=>x.when===v.when&&(x.and||'')===(v.and||'')&&x.action===v.action);
+    if(existing){
+      existing.priority=v.priority;
+      if(spec.locked!=null)existing.locked=!!spec.locked;
+      if(spec.n)existing.n=spec.n|0;if(spec.w)existing.w=spec.w|0;
+      n++;continue;
+    }
+    const r=teachAdd(Object.assign({},spec,{when:v.when,and:v.and,action:v.action,priority:v.priority}));
+    if(r.ok)n++;else skip++;
+  }
+  teachWrite();
+  return {ok:n>0,n,skip};
+}
+function teachTest(id){
+  const r=id?teachRules.find(x=>x.id===id):teachRules[0];
+  if(!r)return {ok:false,err:'no rule'};
+  if(typeof startWith==='function')startWith({aiLevel:4,aiLearn:1,clumpOn:1});
+  return {ok:true,started:true,id:r.id,phase:(typeof S!=='undefined'&&S)?S.phase:null};
+}
+function teachFillSelect(sel,items,withNone){
+  if(!sel)return;
+  sel.innerHTML='';
+  if(withNone){const o=document.createElement('option');o.value='';o.textContent='(none)';sel.appendChild(o);}
+  for(const it of items){
+    const o=document.createElement('option');
+    o.value=it.id||it;o.textContent=it.label||it;
+    sel.appendChild(o);
+  }
+}
+function teachReadForm(){
+  const when=$('teachWhen')&&$('teachWhen').value;
+  const and=$('teachAnd')&&$('teachAnd').value;
+  const action=$('teachDo')&&$('teachDo').value;
+  const priority=$('teachPri')&&$('teachPri').value;
+  return {when,and,action,priority};
+}
+function teachSyncPreview(){
+  const prev=teachPreview(teachReadForm());
+  if($('teachPreview'))$('teachPreview').textContent=prev;
+  const v=teachValid(teachReadForm());
+  const btn=$('teachAddBtn');if(btn)btn.disabled=!v.ok;
+}
+function teachDraw(){
+  const list=$('teachList');if(!list)return;
+  list.innerHTML='';
+  const rows=teachList();
+  if(!rows.length){const p=document.createElement('p');p.className='sub';p.textContent='No rules yet. Pick WHEN, DO and PRIORITY, then ADD RULE.';list.appendChild(p);}
+  for(const r of rows){
+    const box=document.createElement('div');box.className='teachRule';
+    const wr=r.n?((r.w|0)+'/'+(r.n|0)+' wins ('+Math.round((r.w/r.n)*100)+'%)'):'no matches yet';
+    const head=document.createElement('div');head.className='teachLine';
+    head.textContent=r.preview+(r.locked?' · LOCKED':'');
+    const meta=document.createElement('div');meta.className='teachMeta';
+    meta.textContent='Win rate: '+wr;
+    const row=document.createElement('div');row.className='mrow2';
+    const bLock=document.createElement('button');bLock.textContent=r.locked?'UNLOCK':'LOCK';
+    bLock.addEventListener('click',()=>{teachLock(r.id,!r.locked);teachDraw();});
+    const bTest=document.createElement('button');bTest.textContent='TEST VS PIXIE';
+    bTest.addEventListener('click',()=>teachTest(r.id));
+    const bDel=document.createElement('button');bDel.textContent='DELETE';
+    bDel.addEventListener('click',()=>{teachRemove(r.id);teachDraw();});
+    row.appendChild(bLock);row.appendChild(bTest);row.appendChild(bDel);
+    box.appendChild(head);box.appendChild(meta);box.appendChild(row);
+    list.appendChild(box);
+  }
+  teachSyncPreview();
+}
+function showTeach(){
+  teachLoad();
+  teachFillSelect($('teachWhen'),TEACH_WHEN,false);
+  teachFillSelect($('teachAnd'),TEACH_WHEN,true);
+  teachFillSelect($('teachDo'),TEACH_DO,false);
+  teachFillSelect($('teachPri'),TEACH_PRI.map(p=>({id:p,label:p.toUpperCase()})),false);
+  if($('teachPri'))$('teachPri').value='med';
+  if($('teachAnd'))$('teachAnd').value='';
+  teachDraw();
+  if(typeof showView==='function')showView('teach');
+}
+function teachBind(){
+  if(teachBind.done)return;teachBind.done=1;
+  const on=id=>{const e=$(id);if(e)e.addEventListener('change',teachSyncPreview);};
+  on('teachWhen');on('teachAnd');on('teachDo');on('teachPri');
+  if($('teachAddBtn'))$('teachAddBtn').addEventListener('click',()=>{
+    const r=teachAdd(teachReadForm());if(r.ok){if($('teachAnd'))$('teachAnd').value='';teachDraw();}
+  });
+  if($('teachBack'))$('teachBack').addEventListener('click',()=>showView('menu'));
+  if($('mTeach'))$('mTeach').addEventListener('click',()=>showTeach());
+  if($('teachExportBtn'))$('teachExportBtn').addEventListener('click',()=>{
+    const text=teachExport();
+    try{const blob=new Blob([text],{type:'application/json'});const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='pixie-teach-pack.json';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),2000);}catch(e){}
+    if(typeof memMsg!=='undefined'){memMsg='Teach pack exported.';if(typeof aiMemLabel==='function')aiMemLabel();}
+  });
+  if($('teachImportBtn')&&$('teachImpF')){
+    $('teachImportBtn').addEventListener('click',()=>$('teachImpF').click());
+    $('teachImpF').addEventListener('change',ev=>{
+      const f=ev.target.files&&ev.target.files[0];ev.target.value='';
+      if(!f)return;const rd=new FileReader();rd.onload=()=>{teachImport(String(rd.result||''));teachDraw();};rd.readAsText(f);
+    });
+  }
+  if($('teachTestBtn'))$('teachTestBtn').addEventListener('click',()=>{
+    const id=teachRules[0]&&teachRules[0].id;teachTest(id);
+  });
+}
+teachLoad();
+if(typeof document!=='undefined'){
+  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',teachBind);
+  else try{teachBind();}catch(e){}
+}
 window.__pw={fitSl,clumpMoment,keepMainHalf,MAINDEF,BRDEF,CLUMPHOLD,get clN(){return clN;},get battleAt(){return S.battleAt;},savePrefs,get DEFCFG(){return DEFCFG;},flowSplit,flowTarget,effFlow,clumpShot,clumpReady,clumpLeft,get OUT(){return OUT;},OUTMIN,OUTMAX,BRFMAX,pclp,pdst,get PXB(){return pixieBrain();},get PXB_OFF(){return PXB_OFF;},set PXB_OFF(v){PXB_OFF=!!v;},pixieRead0,get PixieBrain(){return typeof PixieBrain!=='undefined'?PixieBrain:null;},get S(){return S;},get CFG(){return CFG;},set CFG(v){CFG=v;},get ME(){return ME;},set ME(v){ME=v;},get selP(){return selP;},set selP(v){selP=v;},get L(){return{LX:LX,LY:LY,LS:LS};},get view(){return view;},
  C:{W,H,CAPMAX,PSP,CONTACT,STUN,MAXP,MAXSQ,DEFCFG,SHAPES,NSH,MAXCUS,POLYMAX,MX,MY},
  px,py,pvx,pvy,pox,poy,php,pst,pstun,pps,pcd,pwc,pid,psq,pslot,plu,plv,pcnt,pspm,psh,pcap,release,recall,collide,movePixels,tick,startBattle,aiPlan,aiAdapt,placeCircle,pathExtend,pathTrim,wallBegin,wallExtend,wallEnd,eraseAt,eraseStroke,
  branchBegin,branchExtend,rateOf,flowPS,onField,flowRate,clearAiMem,saveAiMem,saveAllGamesToAi,loadAiMem,get clumpVis(){return CLVIS;},get GFX(){return GFX;},setGfx,get OUTPLAY(){return OUTPLAY;},set OUTPLAY(v){OUTPLAY=+v||OUTPLAY;},rebuildLive,get AL(){return AL;},get ALN(){return ALN;},get AIMEM(){return AIMEM;},parseMem,mergeMem,migrateAiMem05,memImportText,memExportObj,memExportFile,get MEMLOG(){return MEMLOG;},memFold,memIsCont,oldMemKeys,KEYAIM,pixMemText,ZSTOPS,snapZ,zIdx,FW,FXS,get spN(){return spN;},get SC32(){return SC32;},FXL,get FXP(){return FXP;},setFxLevel,fxLevel,get VIEWXF(){return{LX,LY,LS,DPR,fw:Math.round(W*LS*DPR),fh:Math.round(H*LS*DPR)};},get scorchLive(){return scorchLive;},fwBurst,aiAdapt,aiOpenBranch,toolDown,toolMove,toolUp,wallSmooth,branchEnd,removeBranch,setSetting,setShape,setLane,laneF,laneOk,LANES,formErr,shock,disband,brLeft,brTotal,brCap,feat,shapeOkS,shName,get PRESETS(){return PRESETS;},set PRESETS(v){PRESETS=v;},addPreset,delPreset,cleanForm,loadForms,saveForms,syncForms,aiDesignForm,buildReview,resultLines,renderResult,startStage,STG,DIFFN,ED,edPoly,edSave,edChips,edLayout,edDraw,edSimplify,areaDef,sdAt,areaSd,sampleArea,lanePoly,pgc,KEYF,KEY,KEYC,setPull,setAt,setShare,pathUsed,brUsed,wallUsed,brCount,draw,laneHW,speedOf,rateOf,fPos,inShape,get stat(){return stat;},sbx,sandboxRefill,sandboxStep,setPathSetting,pfree,freePix,pfade,FADE_T,VFX,vfxStep,pbnc,get vpN(){return vpN;},VPMAX,vAdd,vX,vY,vLife,vKind,prepNeeds,tryStart,autoDefense,aiPrepPlan,wallLen,MINPATH,MINWALL,vkOf,tkOf,PACE_REF,
- setRnd(f){rnd=f;},useShape,shapeLeft,cdTicks,shapeOk,rhoAt,burnPool,loseLife,plife,qN,cntA,nearOwnWall,nearOwnPath,clrOf,cellHP,aiShapes,aiOpenBranch,brCol,BRCOL,pset,selectAt,POOL,get qHead(){return qHead;},newGame,buildWallGrid,wallsLeft,prefs,endMatch,autoStart,startWith,showView,buildCustom,get CUS(){return CUS;},CUSTOM,pathAt,restart,canWall,canDef,canBr,canMain,nearDefense,laneHW,laneHalf,aiRevisePlan,aiOpenBranch,aiBestOpening,aiDefenseRoute,aiPathClash,aiFillDens,aiZoneFoeDom,aiMirror,aiNotePlayer,rebuildSegs,crossesOwnWall,compact,rejoinOf,nearestOnPath,mergeRad,flashConn,FINGER,LOOP_CAP,get ploop(){return ploop;},aiThreats,aiOpenGuard,aiGuardStep,aiHabits,aiGuardW,AISEED,AIR,LANE_SHAPES_ON,SHAPES_OFF,aiMainContest,aiObserve,aiHabitsCommit,aiCounterHabits,aiReserve,aiBudget,KEYAI,KEY,psz,SZ_CNT,SZ_DG,SZ_HP,SZ_DMG,SZ_CT,SZ_IN,SZ_PX,SZ_MASS,DENSITY_OFF,DENS_N,HPQ,densOf,sizeOf,ZL,rebuildSZ,zq,r1,get KEYAI412(){return KEYAI412;},KEY412,get KEYAI413(){return KEYAI413;},KEY413,PIXIE_BOOK,pixieRead,pixieSee,pixieMeet,pixieAct,brSlide,aiSizeFor,get KEYAI411(){return KEYAI411;},
-get MODE(){return MODE;},enterDrop,showDropLevels,dropGo,dropRetry,dropReset,dropLoadLevel,dropTick,dropDraw,dropAddLine,dropSetTool,dropEraseAt,dropInkOf,dropStarCount,dropLoadSave,dropWriteSave,get D(){return D;},DROP_LEVELS,get dropSave(){return dropSave;},KEYDROP,dropInSensor,get DN(){return DN;},dx,dy,dvx,dvy,dst,
+ setRnd(f){rnd=f;},useShape,shapeLeft,cdTicks,shapeOk,rhoAt,burnPool,loseLife,plife,qN,cntA,nearOwnWall,nearOwnPath,clrOf,cellHP,aiShapes,aiOpenBranch,brCol,BRCOL,pset,selectAt,POOL,get qHead(){return qHead;},newGame,buildWallGrid,wallsLeft,prefs,endMatch,autoStart,startWith,showView,buildCustom,get CUS(){return CUS;},CUSTOM,pathAt,restart,canWall,canDef,canBr,canMain,nearDefense,laneHW,laneHalf,aiRevisePlan,aiOpenBranch,aiBestOpening,aiDefenseRoute,aiPathClash,aiFillDens,aiZoneFoeDom,aiMirror,aiNotePlayer,rebuildSegs,crossesOwnWall,compact,rejoinOf,nearestOnPath,mergeRad,flashConn,FINGER,LOOP_CAP,get ploop(){return ploop;},aiThreats,aiOpenGuard,aiGuardStep,aiHabits,aiGuardW,AISEED,AIR,LANE_SHAPES_ON,SHAPES_OFF,aiMainContest,aiObserve,aiHabitsCommit,aiCounterHabits,aiReserve,aiBudget,KEYAI,KEY,psz,SZ_CNT,SZ_DG,SZ_HP,SZ_DMG,SZ_CT,SZ_IN,SZ_PX,SZ_MASS,DENSITY_OFF,DENS_N,HPQ,densOf,sizeOf,ZL,rebuildSZ,zq,r1,get KEYAI412(){return KEYAI412;},KEY412,get KEYAI413(){return KEYAI413;},KEY413,PIXIE_BOOK,pixieBookLive,pixieRead,pixieSee,pixieMeet,pixieAct,brSlide,aiSizeFor,KEYTEACH,TEACH_WHEN,TEACH_DO,TEACH_PRI,showTeach,teachAdd,teachList,teachPreview,teachLock,teachRemove,teachClear,teachCredit,teachLearn,teachWinRate,teachCompile,teachBook,teachExport,teachImport,teachTest,teachLoad,teachWrite,teachDraw,get KEYAI411(){return KEYAI411;},
+get MODE(){return MODE;},enterDrop,showDropLevels,dropGo,dropRetry,dropReset,dropLoadLevel,dropTick,dropDraw,dropAddLine,dropSetTool,dropEraseAt,dropInkOf,dropStarCount,dropLoadSave,dropWriteSave,get D(){return D;},DROP_LEVELS,get dropSave(){return dropSave;},KEYDROP,dropInSensor,get DN(){return DN;},dx,dy,dvx,dvy,dst,enterDropFlow,dropFlowStart,dropFlowRetry,dropFlowPeek,dropFlowPoke,dropFlowAddLine,dropFlowTick,dropFlowHud,dropFlowActive,DROP_FLOW_LAYOUTS,get DROP_G(){return DROP_G;},KEYDROPF,showDropFlowLayouts,dropFlowLoadLayout,
 dropPeek,dropPoke,dropApplySol(lines){D.lines=(lines||[]).map(L=>({pts:L.pts.slice(),kind:L.kind||'normal',open:false}));dropRebuildInk();dropHud();}};
 
 // ---------- boot
