@@ -1,21 +1,21 @@
 <!doctype html>
 <html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,user-scalable=no">
-<title>PIXEL WAR 0.5.3</title>
+<title>PIXEL WAR 2.0</title>
 <style>
 html,body{margin:0;height:100%;background:#0b0d1c;color:#dfe3ff;font:600 13px/1.2 system-ui,sans-serif;overflow:hidden;touch-action:none;-webkit-user-select:none;user-select:none}
-#app{display:flex;flex-direction:column;height:100%}
+#app{display:flex;flex-direction:column;height:100%;position:relative}
 #top{display:flex;align-items:center;flex:none;height:48px;box-sizing:border-box;padding:2px 6px;background:#131632;border-bottom:2px solid #2c3270}
 #status{flex:1;min-width:0;font-size:12px;line-height:1.1;white-space:normal;margin-right:6px;max-height:44px;overflow:visible}
 #top button{margin-left:5px;min-width:46px}
 #stage{flex:1;position:relative;min-height:0;background:#0b0d1c}
 canvas{display:block;position:absolute;left:0;top:0;touch-action:none}
-#panel{flex:none;height:calc(142px + clamp(92px,19vh,224px));min-height:236px;box-sizing:border-box;padding:2px 6px 2px;background:#131632;border-top:2px solid #2c3270}
-#sl{height:calc(clamp(92px,19vh,224px) - 16px);overflow-y:auto;scroll-snap-type:y mandatory;touch-action:pan-y;-webkit-overflow-scrolling:touch;overscroll-behavior:contain}
-#slh{height:16px;font-size:11px;line-height:16px;font-weight:800;white-space:nowrap;overflow:hidden;flex:none;background:#151a44}
-.box{display:flex;align-items:center;height:46px;margin:0 0 2px;scroll-snap-align:start;background:#1a1f4a;border:1px solid #2c3270;border-radius:5px;box-sizing:border-box;padding:0 2px}
-.lab2{flex:none;width:72px;font-size:10px;line-height:12px;font-weight:700;white-space:pre-line;overflow:hidden;margin-right:2px}
-.pm{flex:none;width:44px;min-width:44px;height:44px;margin:0;font-size:22px;line-height:22px;padding:0;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
-.box input{flex:1;min-width:0;height:44px;margin:0 2px;touch-action:pan-y}
+#panel{flex:none;display:flex;flex-direction:column;height:52vh;max-height:52vh;min-height:200px;overflow:hidden;box-sizing:border-box;padding:2px 6px 4px;background:#131632;border-top:2px solid #2c3270}#panel>:not(#sl){flex:none}
+#sl{flex:1 1 0%;min-height:0;height:0;overflow-y:auto;scroll-snap-type:y mandatory;touch-action:pan-y;-webkit-overflow-scrolling:touch;overscroll-behavior:contain}
+#slh{flex:none;min-height:22px;font-size:14px;line-height:20px;font-weight:800;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;padding:3px 4px 2px;background:#151a44;letter-spacing:.3px}
+.box{display:flex;flex-direction:column;align-items:stretch;height:auto;min-height:64px;margin:0 0 6px;scroll-snap-align:start;background:#1a1f4a;border:1px solid #2c3270;border-radius:8px;box-sizing:border-box;padding:4px 6px 3px}
+.lab2{flex:none;width:auto;font-size:13px;line-height:16px;font-weight:800;white-space:pre-line;overflow:hidden;margin:0 0 2px}
+.pm{flex:none;width:48px;min-width:48px;height:48px;margin:0;font-size:26px;line-height:26px;padding:0;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+.box .srow{display:flex;align-items:center;height:48px;width:100%}.box input{flex:1;min-width:0;height:48px;margin:0 4px;touch-action:pan-y}
 #sl input[type=range],#clist input[type=range]{touch-action:pan-y}
 #chips{flex:1;margin-left:0}
 .chip{position:relative;overflow:hidden;flex:1;margin:0 0 0 3px;min-width:0;font-size:10.5px;border-width:3px}.chip i{position:absolute;left:0;bottom:0;height:5px;width:0;background:currentColor;opacity:.9}
@@ -81,6 +81,8 @@ button.tab{flex:1;margin:0}button.tab+button.tab{margin-left:4px}
 .crow .cv{width:52px;text-align:right;font-size:11px;padding-left:4px;box-sizing:border-box}
 .crow button{width:150px}
 .cgrp{padding:8px 2px 2px;font-size:11px;color:#9aa4ff;letter-spacing:.5px}
+@media (max-height:600px){#panel{height:50vh;max-height:50vh;min-height:190px}#top{height:44px;overflow:visible}#status{max-height:40px;overflow:hidden}#slh{font-size:13px;min-height:20px;line-height:16px;padding:2px 4px 1px}.box{min-height:56px;margin:0 0 3px;padding:2px 5px 2px}.lab2{font-size:12px;line-height:16px;margin:0 0 1px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.box .srow{height:44px}.box input{height:44px}.pm{width:44px;min-width:44px;height:44px;font-size:22px}}
+@media (max-width:340px){.lab2{font-size:12px}.pm{width:44px;min-width:44px;height:44px;font-size:22px}#panel{padding:2px 4px 3px}}
 /* ---- 0.5 look (Jay t1216/t1218): same layout and sizes, cleaner surfaces; DENSITY is a 5-notch slider (t1219) */
 #top{background:linear-gradient(180deg,#1b2050,#11143a);border-bottom:2px solid #3a43a0;box-shadow:0 2px 8px rgba(0,0,0,.45)}
 #status{font-weight:800;letter-spacing:.2px;text-shadow:0 1px 0 #000}
@@ -102,7 +104,7 @@ button.wait{background:#3a3a55;border-color:#7a7a99;box-shadow:none}
 input[type=range]{-webkit-appearance:none;appearance:none;background:transparent}
 input[type=range]:focus{outline:none}
 input[type=range]::-webkit-slider-runnable-track{height:8px;border-radius:4px;background:linear-gradient(180deg,#080a18,#232a66);border:1px solid #4a52a8}
-input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:26px;height:26px;margin-top:-10px;border-radius:50%;background:radial-gradient(circle at 35% 35%,#ffffff,#a9b2ff 45%,#3a44c8);border:2px solid #e6e9ff;box-shadow:0 0 7px rgba(120,135,255,.8)}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:32px;height:32px;margin-top:-13px;border-radius:50%;background:radial-gradient(circle at 35% 35%,#ffffff,#a9b2ff 45%,#3a44c8);border:2px solid #e6e9ff;box-shadow:0 0 7px rgba(120,135,255,.8)}
 input.notch::-webkit-slider-runnable-track{height:14px;border-radius:7px;border:1px solid #5a63c0;background:
  linear-gradient(#e6e9ff,#e6e9ff) 11.5px 50%/3px 10px no-repeat,linear-gradient(#e6e9ff,#e6e9ff) calc(25% + 5.75px) 50%/3px 10px no-repeat,linear-gradient(#e6e9ff,#e6e9ff) 50% 50%/3px 10px no-repeat,
  linear-gradient(#e6e9ff,#e6e9ff) calc(75% - 5.75px) 50%/3px 10px no-repeat,linear-gradient(#e6e9ff,#e6e9ff) calc(100% - 11.5px) 50%/3px 10px no-repeat,linear-gradient(180deg,#080a18,#232a66)}
@@ -114,6 +116,17 @@ input.notch::-webkit-slider-thumb{margin-top:-7px;border-radius:7px;width:26px;b
 #tClump{flex:none!important;min-width:70px;margin:0 0 0 3px!important;display:flex;align-items:center;justify-content:center;border-color:#ffd27a;color:#ffe9b8;font-weight:800}
 #tClump.cd{color:#8a8fb8;border-color:#4a52a8}#tClump.arm{background:#5a3a08}
 .cring{flex:none;width:15px;height:15px;margin-right:4px;border-radius:50%;-webkit-mask:radial-gradient(circle,transparent 4px,#000 5px);mask:radial-gradient(circle,transparent 4px,#000 5px)}
+#dropPanel{flex:none;display:none;flex-direction:column;height:auto;max-height:42vh;overflow:hidden;box-sizing:border-box;padding:4px 6px 6px;background:#131632;border-top:2px solid #2c3270}
+#dropInfo{flex:none;font-size:12px;line-height:16px;font-weight:800;padding:2px 2px 4px;color:#e8e8f0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#dropMsg{flex:none;font-size:11px;line-height:14px;color:#c8cce8;min-height:14px;padding:0 2px 4px}
+#dropTools,#dropActs{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 6px}
+#dropTools button,#dropActs button{flex:1;min-width:64px;min-height:44px;margin:0;font-size:13px}
+#dropTools button.on{outline:2px solid #ffe27a;background:#3a44c8}
+#dTool_normal.on{outline-color:#8ec8ff}#dTool_bouncy.on{outline-color:#ff7ad9}#dTool_sticky.on{outline-color:#ffc14a}
+#dropWin{display:none;position:absolute;left:0;right:0;bottom:0;top:auto;flex-direction:column;align-items:center;background:rgba(10,12,28,.94);padding:12px 10px 14px;z-index:5}
+#dropWin h2{margin:0 0 4px;font-size:18px}#dropWinStars{font-size:28px;line-height:32px;color:#ffc14a;margin:4px 0}#dropWinSub{font-size:12px;color:#c8cce8;margin:0 0 10px}
+#dropWin .rb{display:flex;gap:8px;width:100%}#dropWin .rb button{flex:1;min-height:48px;margin:0}
+@media (max-height:600px){#dropPanel{max-height:46vh}#dropTools button,#dropActs button{min-height:44px;font-size:12px}#dropInfo{font-size:11px}}
 </style></head><body>
 <div id="app">
  <div id="top"><div id="status">PIXEL WAR</div><button id="btnPause">PAUSE</button><button id="btnStep" style="display:none">STEP</button><button id="btnRestart">NEW</button><button id="btnMenu">MENU</button></div>
@@ -126,14 +139,14 @@ input.notch::-webkit-slider-thumb{margin-top:-7px;border-radius:7px;width:26px;b
    <div class="row trow" id="r2"><button id="tStart" class="go" style="flex:2">START</button><button id="tSwap" style="display:none">SIDE</button><button id="tRefill" style="display:none">REFILL</button><div class="row" id="chips"></div><button id="tClump" style="display:none" aria-label="clump shot"><i class="cring" id="cRing"></i><span id="cLab">CLUMP</span></button></div>
    <div id="slh"></div>
    <div id="sl">
-    <div class="box"><span class="lab2" id="lSp"></span><button class="pm" data-d="-1" data-for="sSp" aria-label="pace down">&minus;</button><input id="sSp" type="range" min="1" max="10" step="0.1" value="5" aria-label="pace"><button class="pm" data-d="1" data-for="sSp" aria-label="pace up">+</button></div>
-    <div class="box"><span class="lab2" id="lDe"></span><button class="pm" data-d="-1" data-for="sDe" aria-label="pixel size down">&minus;</button><input id="sDe" class="notch" type="range" min="1" max="5" step="1" value="3" aria-label="density (pixel size), 5 stops"><button class="pm" data-d="1" data-for="sDe" aria-label="pixel size up">+</button></div>
-    <div class="box" id="boxSpc" style="display:none"><span class="lab2" id="lSpc"></span><button class="pm" data-d="-1" data-for="sSpc" aria-label="spacing down">&minus;</button><input id="sSpc" type="range" min="1" max="10" step="1" value="5" aria-label="spacing"><button class="pm" data-d="1" data-for="sSpc" aria-label="spacing up">+</button></div>
-    <div class="box"><span class="lab2" id="lWd"></span><button class="pm" data-d="-1" data-for="sWd" aria-label="lane width down">&minus;</button><input id="sWd" type="range" min="1" max="10" step="0.1" value="5" aria-label="lane width"><button class="pm" data-d="1" data-for="sWd" aria-label="lane width up">+</button></div>
-    <div class="box"><span class="lab2" id="lRe"></span><button class="pm" data-d="-1" data-for="sRe" aria-label="flow down">&minus;</button><input id="sRe" type="range" min="200" max="1000" step="5" value="290" aria-label="flow"><button class="pm" data-d="1" data-for="sRe" aria-label="flow up">+</button></div>
-    <div class="box" id="boxOut"><span class="lab2" id="lOut"></span><button class="pm" data-d="-1" data-for="sOut" aria-label="circle output down">&minus;</button><input id="sOut" type="range" min="500" max="5000" step="50" value="3000" aria-label="circle output"><button class="pm" data-d="1" data-for="sOut" aria-label="circle output up">+</button></div>
-    <div class="box" id="boxLn" style="display:none"><span class="lab2" id="lLn">LANE SHAPE</span><button id="tLane" style="flex:1;margin:0 0 0 4px">NORMAL</button></div><!-- 0.4.11 (Jay t1196): lane shape button hidden; width is the LANE WIDTH slider only -->
-    <div class="box" id="boxSh" style="display:none"><span class="lab2" id="lSh2"></span><button class="pm" data-d="-1" data-for="sSh2" aria-label="share down">&minus;</button><input id="sSh2" type="range" min="0" max="100" step="1" value="40" aria-label="branch share"><button class="pm" data-d="1" data-for="sSh2" aria-label="share up">+</button><button id="tAuto" style="flex:none;margin:0 0 0 4px;min-width:74px">AUTO SHARE</button></div>
+    <div class="box"><span class="lab2" id="lSp"></span><div class="srow"><button class="pm" data-d="-1" data-for="sSp" aria-label="pace down">&minus;</button><input id="sSp" type="range" min="1" max="10" step="0.1" value="5" aria-label="pace"><button class="pm" data-d="1" data-for="sSp" aria-label="pace up">+</button></div></div>
+    <div class="box"><span class="lab2" id="lDe"></span><div class="srow"><button class="pm" data-d="-1" data-for="sDe" aria-label="pixel size down">&minus;</button><input id="sDe" class="notch" type="range" min="1" max="5" step="1" value="3" aria-label="density (pixel size), 5 stops"><button class="pm" data-d="1" data-for="sDe" aria-label="pixel size up">+</button></div></div>
+    <div class="box" id="boxSpc" style="display:none"><span class="lab2" id="lSpc"></span><div class="srow"><button class="pm" data-d="-1" data-for="sSpc" aria-label="spacing down">&minus;</button><input id="sSpc" type="range" min="1" max="10" step="1" value="5" aria-label="spacing"><button class="pm" data-d="1" data-for="sSpc" aria-label="spacing up">+</button></div></div>
+    <div class="box"><span class="lab2" id="lWd"></span><div class="srow"><button class="pm" data-d="-1" data-for="sWd" aria-label="lane width down">&minus;</button><input id="sWd" type="range" min="1" max="10" step="0.1" value="5" aria-label="lane width"><button class="pm" data-d="1" data-for="sWd" aria-label="lane width up">+</button></div></div>
+    <div class="box"><span class="lab2" id="lRe"></span><div class="srow"><button class="pm" data-d="-1" data-for="sRe" aria-label="flow down">&minus;</button><input id="sRe" type="range" min="200" max="1000" step="5" value="290" aria-label="flow"><button class="pm" data-d="1" data-for="sRe" aria-label="flow up">+</button></div></div>
+    <div class="box" id="boxOut"><span class="lab2" id="lOut"></span><div class="srow"><button class="pm" data-d="-1" data-for="sOut" aria-label="circle output down">&minus;</button><input id="sOut" type="range" min="500" max="5000" step="50" value="3000" aria-label="circle output"><button class="pm" data-d="1" data-for="sOut" aria-label="circle output up">+</button></div></div>
+    <div class="box" id="boxLn" style="display:none"><span class="lab2" id="lLn">LANE SHAPE</span><div class="srow"><button id="tLane" style="flex:1;margin:0 0 0 4px">NORMAL</button></div></div><!-- 0.4.11 (Jay t1196): lane shape button hidden; width is the LANE WIDTH slider only -->
+    <div class="box" id="boxSh" style="display:none"><span class="lab2" id="lSh2"></span><div class="srow"><button class="pm" data-d="-1" data-for="sSh2" aria-label="share down">&minus;</button><input id="sSh2" type="range" min="0" max="100" step="1" value="40" aria-label="branch share"><button class="pm" data-d="1" data-for="sSh2" aria-label="share up">+</button><button id="tAuto" style="flex:none;margin:0 0 0 4px;min-width:74px">AUTO SHARE</button></div></div>
     <div id="legacy" style="display:none">
      <div class="row" id="chipsL"></div><div class="row" id="shbtns"></div>
      <div class="row srow"><div class="cell"><span class="lab" id="lSh">SHARE</span><input id="sSh" type="range" min="0" max="100" step="5" value="40" aria-label="branch share"></div><div class="cell"><span class="lab" id="lAt">FORM AT</span><input id="sAt" type="range" min="0" max="100" step="5" value="0" aria-label="form at"></div></div>
@@ -145,9 +158,22 @@ input.notch::-webkit-slider-thumb{margin-top:-7px;border-radius:7px;width:26px;b
   </div>
   <div id="result"><h2 id="rTitle">-</h2><div id="rBody"></div><div class="rb"><button id="btnRev">AI REVIEW</button><button id="btnAgain" class="go">PLAY AGAIN</button></div></div>
  </div>
+ <div id="dropPanel">
+  <div id="dropInfo">DROP</div><div id="dropMsg"></div>
+  <div id="dropTools">
+   <button id="dTool_normal">NORMAL</button><button id="dTool_bouncy">BOUNCY</button><button id="dTool_sticky">STICKY</button><button id="dTool_erase">ERASE</button>
+  </div>
+  <div id="dropActs">
+   <button id="dGo" class="go">DROP</button><button id="dRetry">RETRY</button><button id="dReset">RESET</button><button id="dLevels">LEVELS</button>
+  </div>
+ </div>
+ <div id="dropWin"><h2 id="dropWinTitle">CLEARED</h2><div id="dropWinStars">★★★</div><div id="dropWinSub"></div>
+  <div class="rb"><button id="dNext" class="go">NEXT</button><button id="dWinRetry">RETRY</button><button id="dWinMenu">MENU</button></div>
+ </div>
 </div>
-<div class="view" id="menu"><h1>PIXEL WAR 0.5.3</h1><p class="sub">You vs Pixie, the AI. Destroy the enemy circle with streams of pixels.</p>
- <div class="btns"><button id="mResume" class="go">RESUME</button><button id="mQuick">QUICK MATCH</button><button id="mSandbox">SANDBOX (test both sides)</button><button id="mDiff" style="display:none">DIFFICULTY: HARD</button><button id="mStages">STAGES</button><button id="mCustom">CUSTOM GAME</button><button id="mForms">SHAPE EDITOR</button><button id="mHelp">HELP</button><div id="mPix" class="pixmem">PIXIE MEMORY</div><div class="mrow2"><button id="mExp">EXPORT MEMORY</button><button id="mImp">IMPORT MEMORY</button><button id="mSfx">SOUND ON</button></div><button id="mFx" style="min-height:44px;font-size:13px;margin-bottom:8px">EFFECTS: LOW</button><input id="mImpF" type="file" accept=".json,application/json,text/plain" style="display:none"><button id="mSaveAll" style="min-height:44px;font-size:13px;margin-bottom:8px">SAVE ALL GAMES TO AI</button><button id="mAiMem" style="min-height:44px;font-size:13px;margin-bottom:0">DELETE AI MEMORY</button></div></div>
+<div class="view" id="menu"><h1>PIXEL WAR 2.0</h1><p class="sub">You vs Pixie, the AI. Destroy the enemy circle with streams of pixels.</p>
+ <div class="btns"><button id="mResume" class="go">RESUME</button><button id="mQuick">QUICK MATCH</button><button id="mDrop">DROP</button><button id="mSandbox">SANDBOX (test both sides)</button><button id="mDiff" style="display:none">DIFFICULTY: HARD</button><button id="mStages">STAGES</button><button id="mCustom">CUSTOM GAME</button><button id="mForms">SHAPE EDITOR</button><button id="mHelp">HELP</button><div id="mPix" class="pixmem">PIXIE MEMORY</div><div class="mrow2"><button id="mExp">EXPORT MEMORY</button><button id="mImp">IMPORT MEMORY</button><button id="mSfx">SOUND ON</button></div><button id="mFx" style="min-height:44px;font-size:13px;margin-bottom:8px">EFFECTS: LOW</button><button id="mGfx" style="min-height:44px;font-size:13px;margin-bottom:8px">GRAPHICS: HIGH</button><input id="mImpF" type="file" accept=".json,application/json,text/plain" style="display:none"><button id="mSaveAll" style="min-height:44px;font-size:13px;margin-bottom:8px">SAVE ALL GAMES TO AI</button><button id="mAiMem" style="min-height:44px;font-size:13px;margin-bottom:0">DELETE AI MEMORY</button></div></div>
+<div class="view" id="dropLevels"><h1>DROP</h1><p class="sub">A solo gravity puzzle. Draw lines, then tap DROP. Get enough dots in the cup. Short lines score more stars. RETRY keeps your lines; RESET clears them.</p><div class="btns" id="dlList" style="flex:1;overflow-y:auto"></div><div class="btns" style="padding-top:0"><button id="dlBack">BACK</button></div></div>
 <div class="view" id="stages"><h1>STAGES</h1><p class="sub">Four stages unlock the mechanics one step at a time. QUICK MATCH and CUSTOM GAME have everything.</p><div class="btns" id="stlist" style="flex:1;overflow-y:auto"></div><div class="btns" style="padding-top:0"><button id="stBack">BACK</button></div></div>
 <div class="view" id="editor"><h1>SHAPE EDITOR</h1><p class="sub">Draw ONE closed outline with your finger; the top edge is the FRONT. The outline is the shape's yellow hitbox: its pixels wander freely inside it. Saved shapes are abilities in the SHAPE tab (the AI designs its own).</p><div id="edwrap"><canvas id="edc"></canvas></div><div id="edmsg"></div><div id="edlist"></div>
  <div class="edrow"><button id="edClear">CLEAR</button><button id="edSave" class="go">SAVE</button><button id="edDel">DELETE</button></div><div class="btns" style="padding:4px 10px 6px"><button id="edBack" style="margin:0">BACK</button></div></div>
@@ -312,7 +338,7 @@ const ZSTOPS=[1,3,5,7.5,10];function snapZ(v){v=+v;if(!fin(v))return 5;let b=ZST
 const DEFCFG={poolSize:POOL,lives:20,burn:20,circleDmg:1,circleR:22,pixHP:2,pixDmg:1,missP:20,ricoP:45,ricoMode:3,leash:108,fadeSec:1.2,shapesOn:0,sbxEnd:0,
  paceMax:41.5,pathMax:640,brMax:400,maxBr:3,wallMax:220,segHP:1000,wallDmg:5,wsp:8,wcell:4,matchSec:300,prepSec:0,zoneH:52,
  sqN:300,tint:0,borrowSec:2,shapeCD:10,armSec:7,sqPull:50,shapeLane:0.8,shapeLen:3,ring:0,rhoRef:10,kSurv:0.9,kPush:0.8,survMax:0.85,pushMax:0.9,aiLevel:4,aiLearn:1,liveBr:1,liveWall:1,converge:0,momentum:0,orient:0,bias:0,autoDist:0,pattern:0,duel:0,halo:1,reveal:1,capDef:OUTMAX,relMul:120,brMode:0,clumpOn:1,clumpN:40,clumpCD:15,clumpHP:2,clumpDmg:1.5,clumpSpd:1.35,clumpAim:0,
- laneDef:0,brWaste:0,koMargin:5,knockK:22,gate:1,arrowFront:60,reformSec:2.5,shockK:3,breakLive:20,kSpeed:100,aiForms:1,aiReview:1,stage:0,stageAll:1};
+ laneDef:0,brWaste:0,koMargin:5,knockK:22,gate:1,arrowFront:60,reformSec:2.5,shockK:3,breakLive:20,kSpeed:100,aiForms:1,aiReview:1,stage:0,stageAll:1,raceOn:0,endless:0,constStream:0,movingTarget:0,inkOn:0,inkMax:280};
 let CFG=Object.assign({},DEFCFG);let OUT=PERFCAP;   // 0.5.2 CIRCLE OUTPUT (pixels on the field per side), default 3000, 500-5000
 const LBL={ricoMode:['RANDOM','ANGLE','HYBRID','FULL HYBRID'],aiLevel:['OFF','EASY','NORMAL','HARD','BRUTAL'],laneDef:LANES,stage:['FREE PLAY','1 FUNDAMENTALS','2 TACTICAL','3 ADVANCED','4 STRATEGIC'],converge:['SEPARATE','MERGE','REFORM'],orient:['TIP FIRST','TIP LAST'],bias:['EVEN','FRONT','REAR'],pattern:['STEADY','PULSE'],brMode:['FLOW ONLY','SHARE ONLY','BOTH (0.5.1)'],clumpAim:['MAIN PATH','TAP TO AIM'],duel:['VS AI','SANDBOX']};
 // [key,label,hint,type(r=range,e=enum,b=bool),min,max,step]
@@ -341,6 +367,13 @@ const CUSTOM=[
  ['aiLevel','AI difficulty','decision quality, planning and adaptation only, never stats','e'],['aiLearn','AI learns during match','memory is KEPT between matches (DELETE AI MEMORY in the menu)','b'],['aiForms','AI designs custom formations','same cooldowns and rules as yours','b'],['aiReview','AI match review at the end','shown on the result screen; its tactical memory is wiped','b'],
  ['_','PROGRESSION'],
  ['stage','Stage','FREE PLAY has every mechanic; stages unlock them gradually (1 Fundamentals, 2 Tactical, 3 Advanced, 4 Strategic)','e'],['stageAll','All stages selectable','test build: start any stage without winning the previous one','b'],
+ ['_','MORE (from DROP)'],
+ ['raceOn','Vs-Pixie race','a race clock (90 s, or your time limit if shorter); if time runs out the side with more circle HP wins','b'],
+ ['endless','Endless','circles never empty; play until you open the menu','b'],
+ ['constStream','Constant stream','fallen pixels return to the pool at once so the stream never thins','b'],
+ ['movingTarget','Moving target','Pixie\'s circle slowly slides side to side during the match','b'],
+ ['inkOn','Limited ink','defense lines have a length budget','b'],
+ ['inkMax','Ink budget (units)','used when Limited ink is on','r',80,800,10],
  ['_','LOOK'],
  ['halo','Show lane halo','','b'],['reveal','Show enemy plan in battle','','b'],
  ['_','COLLISION DENSITY'],
@@ -559,7 +592,7 @@ function wallBegin(side,x,y,gate){const sd=S.sides[side];if(!fin(x)||!fin(y))ret
 function wallExtend(side,st,tx,ty){const sd=S.sides[side];if(!st||!fin(tx)||!fin(ty))return 0;if(st.gate){if(!canWall(sd))return 0;}else if(!canDef(sd))return 0;let n=0;
   tx=clamp(tx,0,W);ty=sbx()?clamp(ty,0,H):side===0?clamp(ty,H/2+8,H):clamp(ty,0,H/2-8);   // a finger past the edge still draws right to the edge
   for(let g=0;g<400;g++){const L=st.pts.length,lx=st.pts[L-2],ly=st.pts[L-1],dx=tx-lx,dy=ty-ly,d=Math.hypot(dx,dy);
-    if(d<0.5)break;const stp=Math.min(WST,d);if(wallUsed(sd)+stp>CFG.wallMax+1e-6)break;const nx=lx+dx/d*stp,ny=ly+dy/d*stp;if(!inWallZone(side,nx,ny)||(!st.gate&&nearOwnPath(sd,nx,ny,clrOf(sd),true))||nearDefense(sd,nx,ny,DEFCLR,st))break;st.pts.push(nx,ny);n++;}
+    if(d<0.5)break;const stp=Math.min(WST,d);if(wallUsed(sd)+stp>CFG.wallMax+1e-6)break;if(!st.gate&&CFG.inkOn&&wallUsed(sd)+stp>CFG.inkMax+1e-6)break;const nx=lx+dx/d*stp,ny=ly+dy/d*stp;if(!inWallZone(side,nx,ny)||(!st.gate&&nearOwnPath(sd,nx,ny,clrOf(sd),true))||nearDefense(sd,nx,ny,DEFCLR,st))break;st.pts.push(nx,ny);n++;}
   return n;}
 function wallEnd(side,st){const sd=S.sides[side];if(!st)return;st.open=false;if(st.pts.length<4){const i=sd.strokes.indexOf(st);if(i>=0)sd.strokes.splice(i,1);return;}
   if(S.phase==='battle'){sealStroke(sd,st);rebuildSegs(sd);}}
@@ -1293,7 +1326,7 @@ function recall(i){const side=i<POOL?0:1,sd=S.sides[side];unlink(i,sd);
 // died in a collision: costs one life; goes back to the circle and re-enters the path, or is gone for good at 0 lives
 function loseLife(i){const side=i<POOL?0:1,sd=S.sides[side];unlink(i,sd);pst[i]=0;php[i]=0;sd.active--;sd.stats.livesUsed++;if(pclp[i])pclp[i]=0;else if(sd.dcnt[pdst[i]]>0)sd.dcnt[pdst[i]]--;
   if(plife[i]>0)plife[i]--;
-  if(plife[i]===0){sd.pool=Math.max(0,sd.pool-1);sd.stats.lostForGood++;syncHP(sd);if(sd.debt>0)sd.debt--;}
+  if(plife[i]===0){if(CFG.constStream){plife[i]=Math.max(1,CFG.lives|0);}else{sd.pool=Math.max(0,sd.pool-1);sd.stats.lostForGood++;syncHP(sd);if(sd.debt>0)sd.debt--;}}
   else if(sd.debt>0){sd.debt--;plife[i]=0;}else qPush(side,i);}
 // an enemy pixel reached this circle: burn `n` pixels out of the pool (ready ones first, the rest as debt paid by the next recalls)
 function burnPool(sd,n){n=Math.min(n,sd.pool);sd.pool-=n;sd.stats.burned+=n;syncHP(sd);const side=sd.id;
@@ -1380,14 +1413,19 @@ function spreadIntoLane(i,P,sd,along,spd){if(!P||pathN(P)<2)return;const s=clamp
 let paP=null,paS=-1;const tmpF=new Float64Array(4);
 function freeFwd(i,p,s,lw,spd,stun,vx,vy,wob){pathAt(p,s,tmp);paP=p;paS=s;tmpF[0]=tmp[0];tmpF[1]=tmp[1];tmpF[2]=tmp[2];tmpF[3]=tmp[3];const tx=tmp[2],ty=tmp[3],lat=-(px[i]-tmp[0])*ty+(py[i]-tmp[1])*tx;let vt=vx*tx+vy*ty,vn=-vx*ty+vy*tx;if(!stun){const kk=Math.min(1,2.2*STEP);vt+=(spd-vt)*kk;vn+=pdr[i]*spd*0.55*STEP+(rnd()-.5)*spd*wob*STEP;}if((lat>lw&&vn>0)||(lat<-lw&&vn<0)){vn*=-0.35;vn+=(lat>0?-1:1)*spd*0.05;}if((lat>lw||lat<-lw)&&pdr[i]*lat>0)pdr[i]=(lat>0?-1:1)*(0.2+rnd()*0.7);fv[0]=vt*tx-vn*ty;fv[1]=vt*ty+vn*tx;}   // gentle tangent field only; pixels keep going mostly straight and wander; no pull toward the path line. 0.4.13 (t1204): a pixel that reaches the lane edge turns its own drift around, so it wanders back across the road instead of riding the edge (0.4.8-0.4.12 drift pinned ~60% of a lane to its two edges: a wide lane looked like two thin rails with an empty middle)
 function holdLane(i,p,s,lw){if(p===paP&&s===paS){tmp[0]=tmpF[0];tmp[1]=tmpF[1];tmp[2]=tmpF[2];tmp[3]=tmpF[3];}else pathAt(p,s,tmp);const tx=tmp[2],ty=tmp[3],lat=-(px[i]-tmp[0])*ty+(py[i]-tmp[1])*tx;if(lat<=lw&&lat>=-lw)return;const over=lat>0?lat-lw:lat+lw,k=over>lw?0.7:0.32;px[i]+=ty*over*k;py[i]-=tx*over*k;let vt=pvx[i]*tx+pvy[i]*ty,vn=-pvx[i]*ty+pvy[i]*tx;if((lat>0&&vn>0)||(lat<0&&vn<0))vn*=-0.4;vn+=(lat>0?-1:1)*Math.max(2,Math.hypot(pvx[i],pvy[i])*0.05);pvx[i]=vt*tx-vn*ty;pvy[i]=vt*ty+vn*tx;}   // inside the hitbox: do nothing. Soft edge only when a pixel actually leaves. Thinning pushes inward; widening does not remap.
-function movePixels(){const dt=STEP,L2=CFG.leash*CFG.leash,mom=CFG.momentum;
+const AL=new Int32Array(NP),ALN=new Int32Array(2);
+function rebuildLive(){ALN[0]=ALN[1]=0;for(let i=0;i<NP;i++)if(pst[i]){const s=i<POOL?0:1;AL[s*POOL+ALN[s]++]=i;}}
+const MPX=MAXP+2,pnA=new Int32Array(MPX),pexA=new Float32Array(MPX),peyA=new Float32Array(MPX),pFA=new Float32Array(MPX),pLA=new Float32Array(MPX),pTxA=new Float32Array(MPX),pTyA=new Float32Array(MPX),pSpdA=new Float32Array(MPX),pHwA=new Float32Array(MPX),pRevA=new Float32Array(MPX),pSpcA=new Float32Array(MPX),pLHA=new Float32Array(MPX),pWobA=new Float32Array(MPX);
+const GFXN=['HIGH','LOW','PERF'];let GFX=0,OUTPLAY=OUTMAX;
+function setGfx(n){GFX=clamp(n|0,0,2);prefs.gfx=GFX;}
+function movePixels(){rebuildLive();const dt=STEP,L2=CFG.leash*CFG.leash,mom=CFG.momentum;
   for(let side=0;side<2;side++){const sd=S.sides[side],set=sd.set,spd0=speedOf(set),hw=laneHW(set),cc=sd.circle,base=side*POOL,end=base+POOL,paths=sd.paths,np=paths.length;
-    const pn=[],pex=[],pey=[],pF=[],pL=[],pTx=[],pTy=[];for(let k=0;k<np;k++){const P=paths[k];if(!P){pn.push(0);pex.push(0);pey.push(0);pF.push(0);pL.push(1);pTx.push(0);pTy.push(1);continue;}const n=P.p.length>>1;pn.push(n);{const q=P.p,a=n>=4?n-4:0,ex=n>=2?q[(n-1)*2]-q[a*2]:0,ey=n>=2?q[(n-1)*2+1]-q[a*2+1]:1,dd=Math.hypot(ex,ey)||1;pTx.push(ex/dd);pTy.push(ey/dd);}pL.push(Math.max(1,(n-1)*PSP));pex.push(P.p[(n-1)*2]);pey.push(P.p[(n-1)*2+1]);pF.push(P.arm?fPos(P):1e9);}
+    const pn=pnA,pex=pexA,pey=peyA,pF=pFA,pL=pLA,pTx=pTxA,pTy=pTyA;for(let k=0;k<np;k++){const P=paths[k];if(!P){pn[k]=0;pex[k]=0;pey[k]=0;pF[k]=0;pL[k]=1;pTx[k]=0;pTy[k]=1;continue;}const n=P.p.length>>1;pn[k]=n;{const q=P.p,a=n>=4?n-4:0,ex=n>=2?q[(n-1)*2]-q[a*2]:0,ey=n>=2?q[(n-1)*2+1]-q[a*2+1]:1,dd=Math.hypot(ex,ey)||1;pTx[k]=ex/dd;pTy[k]=ey/dd;}pL[k]=Math.max(1,(n-1)*PSP);pex[k]=P.p[(n-1)*2];pey[k]=P.p[(n-1)*2+1];pF[k]=P.arm?fPos(P):1e9;}
     const hwEx=Math.min(cc.r*0.95,laneHalf(set,paths[0].lane,0)),compactK=1.2+0.9*set.compact,vk=vkOf(spd0),jit=(11-set.compact)*2.2*vk,conv=CFG.converge,rev=0.04*densOf(set),spc=(set.spacing-1)/9*0.25,spcOn=spc>0&&S.phase==='battle';
-    const pSpd=[],pHw=[],pRev=[],pSpc=[],pLH=[],pWob=[];for(let k=0;k<np;k++){const P=paths[k];if(!P){pSpd.push(0);pHw.push(1);pRev.push(0);pSpc.push(0);pLH.push(-1);pWob.push(0);continue;}const ps=pset(sd,P);pSpd.push(speedOf(ps));pHw.push(laneHW(ps));pLH.push((!LANE_SHAPES_ON||!P.lane)?laneHalf(ps,P.lane,0):-1);{const th0=clamp((5-ps.width)/4,0,1);pWob.push((0.90-(densOf(ps)-1)/9*0.56)*(1-0.55*th0));}   // 0.5 perf: per-path lane half-width + wander, once per tick (same numbers as the per-pixel calls)
-{const th=clamp((5-ps.width)/4,0,1);pRev.push(0.006*densOf(ps)*(1+0.6*th));pSpc.push((ps.spacing-1)/9*0.25*(1-0.35*th));}}  // hybrid pack: half of 0.4.3's thin-lane squeeze so the hitbox still fills like 0.4.2
+    const pSpd=pSpdA,pHw=pHwA,pRev=pRevA,pSpc=pSpcA,pLH=pLHA,pWob=pWobA;for(let k=0;k<np;k++){const P=paths[k];if(!P){pSpd[k]=0;pHw[k]=1;pRev[k]=0;pSpc[k]=0;pLH[k]=-1;pWob[k]=0;continue;}const ps=pset(sd,P);pSpd[k]=speedOf(ps);pHw[k]=laneHW(ps);pLH[k]=(!LANE_SHAPES_ON||!P.lane)?laneHalf(ps,P.lane,0):-1;{const th0=clamp((5-ps.width)/4,0,1);pWob[k]=(0.90-(densOf(ps)-1)/9*0.56)*(1-0.55*th0);}   // 0.5 perf: per-path lane half-width + wander, once per tick (same numbers as the per-pixel calls)
+{const th=clamp((5-ps.width)/4,0,1);pRev[k]=0.006*densOf(ps)*(1+0.6*th);pSpc[k]=(ps.spacing-1)/9*0.25*(1-0.35*th);}}  // hybrid pack: half of 0.4.3's thin-lane squeeze so the hitbox still fills like 0.4.2
     squadTick(sd,spd0,dt);
-    for(let i=base;i<end;i++){const st=pst[i];if(!st)continue;paP=null;
+    for(let u=0,nL=ALN[side];u<nL;u++){const i=AL[base+u],st=pst[i];if(!st)continue;paP=null;
       let pi=pid[i];if(!paths[pi]){pi=0;pid[i]=0;}const P=paths[pi],p=P.p,n=pn[pi];let spd=pSpd[pi]*pspm[i];
       if(mom){if(pmom[i]<255)pmom[i]++;spd*=1+0.3*Math.min(1,pmom[i]/180);}
       pox[i]=px[i];poy[i]=py[i];
@@ -1494,13 +1532,13 @@ function rhoAt(side,x,y){let cx=(x/CELL)|0,cy=(y/CELL)|0;if(cx<1)cx=1;else if(cx
   return c[k-GW-1]+c[k-GW]+c[k-GW+1]+c[k-1]+c[k]+c[k+1]+c[k+GW-1]+c[k+GW]+c[k+GW+1];}
 function knock(i,nx,ny){const K=CFG.knockK*vkOf(speedOf(S.sides[i<POOL?0:1].set));if(K>0){pvx[i]+=nx*K;pvy[i]+=ny*K;}}
 function shock(side,i){const k=psq[i];if(k>=0){const q=S.sides[side].sq[k];if(q)q.hits++;}}
-function collide(){
+function collide(){if(S&&S.phase==='battle')rebuildLive();
   gHead.fill(-1);const s0=S.sides[0],s1=S.sides[1];const RR=Math.max(1,CFG.rhoRef),KS=CFG.kSurv,KP=CFG.kPush,SM=CFG.survMax,PM=CFG.pushMax;
   cntA[0].fill(0);cntA[1].fill(0);
-  for(let side=0;side<2;side++){const sdd=S.sides[side];if(sdd.active>0){const ca=cntA[side],b0=side*POOL;for(let i=b0;i<b0+POOL;i++){if(!pst[i])continue;let cx=(px[i]/CELL)|0,cy=(py[i]/CELL)|0;if(cx<0)cx=0;else if(cx>GW-1)cx=GW-1;if(cy<0)cy=0;else if(cy>GH-1)cy=GH-1;ca[cy*GW+cx]+=ZL.MASS[psz[i]];}}}   // 0.4.15 (t1212): packing counts MASS (flow), not pixel count, so fewer-but-bigger pixels are not read as 'loose' and lose the packing roll
+  for(let side=0;side<2;side++){const sdd=S.sides[side];if(sdd.active>0){const ca=cntA[side],b0=side*POOL;for(let u=0,nL=ALN[side];u<nL;u++){const i=AL[b0+u];if(!pst[i])continue;let cx=(px[i]/CELL)|0,cy=(py[i]/CELL)|0;if(cx<0)cx=0;else if(cx>GW-1)cx=GW-1;if(cy<0)cy=0;else if(cy>GH-1)cy=GH-1;ca[cy*GW+cx]+=ZL.MASS[psz[i]];}}}   // 0.4.15 (t1212): packing counts MASS (flow), not pixel count, so fewer-but-bigger pixels are not read as 'loose' and lose the packing roll
   const FT=FADE_T(),pHP=CFG.pixDmg,mode=((CFG.stage|0)>0&&!feat('rico3')?Math.min(CFG.ricoMode,(CFG.stage|0)>=3?2:0):CFG.ricoMode),mp=CFG.missP/100,rp=CFG.ricoP/100,KSP=CFG.kSpeed/100,RSP=speedOf(s0.set)+speedOf(s1.set),cdh=clamp(Math.round(CD_HIT*2*PACE_REF/RSP),CD_HIT,60);
-  if(s1.active>0)for(let i=CAPMAX;i<NP;i++){if(!pst[i])continue;let cx=(px[i]/CELL)|0,cy=(py[i]/CELL)|0;if(cx<0)cx=0;else if(cx>GW-1)cx=GW-1;if(cy<0)cy=0;else if(cy>GH-1)cy=GH-1;const k=cy*GW+cx;gNext[i]=gHead[k];gHead[k]=i;}
-  if(s1.active>0&&s0.active>0)for(let i=0;i<CAPMAX;i++){if(!pst[i]||pcd[i]>0)continue;if(pfade[i]>0&&rnd()*FT>pfade[i])continue;
+  if(s1.active>0)for(let u=0,nL=ALN[1];u<nL;u++){const i=AL[POOL+u];if(!pst[i])continue;let cx=(px[i]/CELL)|0,cy=(py[i]/CELL)|0;if(cx<0)cx=0;else if(cx>GW-1)cx=GW-1;if(cy<0)cy=0;else if(cy>GH-1)cy=GH-1;const k=cy*GW+cx;gNext[i]=gHead[k];gHead[k]=i;}
+  if(s1.active>0&&s0.active>0)for(let u=0,nL=ALN[0];u<nL;u++){const i=AL[u];if(!pst[i]||pcd[i]>0)continue;if(pfade[i]>0&&rnd()*FT>pfade[i])continue;
     let cx=(px[i]/CELL)|0,cy=(py[i]/CELL)|0;if(cx<0)cx=0;else if(cx>GW-1)cx=GW-1;if(cy<0)cy=0;else if(cy>GH-1)cy=GH-1;
     const gy0=cy>0?cy-1:0,gy1=cy<GH-1?cy+1:GH-1,gx0=cx>0?cx-1:0,gx1=cx<GW-1?cx+1:GW-1,xi=px[i],yi=py[i];let hit=false;
     for(let gy=gy0;gy<=gy1&&!hit;gy++)for(let gx=gx0;gx<=gx1&&!hit;gx++){
@@ -1564,9 +1602,11 @@ function tick(){
   movePixels();collide();vfxStep();for(const sd of S.sides)if(!sd.human){aiShapes(sd.id);if(!sd.aiBr&&S.tick>=180){sd.aiBr=1;if(brCount(sd)<CFG.maxBr-aiReserve(sd.id))aiOpenBranch(sd.id);}}
   if(S.ai&&CFG.aiLearn&&S.tick-S.ai.last>=aiEvery(CFG.aiLevel))aiAdapt(1);
   const a=S.sides[0].circle.hp,b=S.sides[1].circle.hp;
+  if(typeof dropWarHooksTick==='function')dropWarHooksTick();
   if(sbx()&&!CFG.sbxEnd){/* sandbox: nothing ends */}
+  else if(CFG.endless){/* endless: never ends */}
   else if(a<=0||b<=0){endMatch(a<=0&&b<=0?(a>b?0:b>a?1:-1):(b<=0?0:1));}
-  else if(S.tick>=CFG.matchSec*60){endMatch(a>b?0:b>a?1:-1);}
+  else if(S.tick>=(CFG.raceOn?Math.min(CFG.matchSec,90):CFG.matchSec)*60){endMatch(a>b?0:b>a?1:-1);}
   const ms=performance.now()-t0;stat.ticks++;stat.ms+=ms;if(ms>stat.maxMs)stat.maxMs=ms;
 }
 // ---------- RENDER (Swarm-style: DPR-native canvas, imageSmoothing off, integer-snapped, no blur)
@@ -1579,28 +1619,10 @@ function layout(){const w=stage.clientWidth,h=stage.clientHeight;if(!w||!h)retur
   LS=Math.min(w/W,h/H);LX=(w-W*LS)/2;LY=(h-H*LS)/2;return true;}
 const C_BLUE=['#1c2fd6','#7c88ee'],C_RED=['#cf2118','#ee8f89'];
 const rgba=h=>{const n=parseInt(h.slice(1),16);return((255<<24)|((n&255)<<16)|(n&0xff00)|(n>>16&255))>>>0;};const K_BLUE=C_BLUE.map(rgba),K_RED=C_RED.map(rgba);const K_SQB=rgba('#00c2e8'),K_SQR=rgba('#ff9a1a'),K_CLB=rgba('#3ff4ff'),K_CLR=rgba('#ffd21a');let PL=null,PLc=null,PI=null,P32=null,PLdirty=false;
-// 0.5.3 (t1255): clump look. The pixel pass records where clump pixels were drawn; this draws a soft glow halo and a short comet tail behind each,
-// on the main canvas, over the pixel layer. Look only: hits, HP, damage and speed are unchanged.
-const CLMAX=420,CLX=new Float32Array(CLMAX),CLY=new Float32Array(CLMAX),CLU=new Float32Array(CLMAX),CLV=new Float32Array(CLMAX),CLS=new Uint8Array(CLMAX);let clN=0;
-const CLTR=[[],[]];let clTrT=-1,CLVIS=null;
-function drawClumpFx(fx,fy,sc){if(!S||S.phase!=='battle'){CLTR[0].length=0;CLTR[1].length=0;return;}const newT=S.tick!==clTrT;clTrT=S.tick;const pul=0.85+0.15*Math.sin(S.tick*0.3);ctx.save();ctx.lineCap='round';
-  for(let sd=0;sd<2;sd++){const glow=sd?'255,210,26':'63,244,255';let n=0,mx=0,my=0;for(let k=0;k<clN;k++)if(CLS[k]===sd){n++;mx+=CLX[k];my+=CLY[k];}const tr=CLTR[sd];
-    if(!n){tr.length=0;continue;}mx/=n;my/=n;let core=0,rr=0;const R0=26*sc;for(let k=0;k<clN;k++)if(CLS[k]===sd){const d=Math.hypot(CLX[k]-mx,CLY[k]-my);if(d<R0){core++;if(d>rr)rr=d;}}
-    const grp=core>=Math.max(6,n*0.5);
-    if(grp){if(newT){tr.push(mx,my);if(tr.length>90)tr.splice(0,2);}
-      // 0.5.3 t1257: the whole clump (glow + ring) is 1.7x the 0.5.2 cluster, and not bigger. Look only.
-      const vis052=rr+2,tR=vis052*1.7,R=tR*pul,r1=tR*0.72,x=fx+mx,y=fy+my;CLVIS={sd,n,rr,vis052,tR,R,r1,sc,k:1.7};
-      for(let k=2;k<tr.length;k+=2){const f=k/tr.length;ctx.globalAlpha=0.75*f;ctx.strokeStyle='rgb('+glow+')';ctx.lineWidth=Math.max(1.2,(1.1+3.2*f)*sc);ctx.beginPath();ctx.moveTo(fx+tr[k-2],fy+tr[k-1]);ctx.lineTo(fx+tr[k],fy+tr[k+1]);ctx.stroke();}
-      const gr=ctx.createRadialGradient(x,y,0,x,y,R);gr.addColorStop(0,'rgba('+glow+',0.55)');gr.addColorStop(0.55,'rgba('+glow+',0.28)');gr.addColorStop(1,'rgba('+glow+',0)');
-      ctx.globalAlpha=1;ctx.fillStyle=gr;ctx.beginPath();ctx.arc(x,y,R,0,6.2832);ctx.fill();
-      ctx.globalAlpha=0.35;ctx.fillStyle='rgb('+glow+')';ctx.beginPath();ctx.arc(x,y,r1,0,6.2832);ctx.fill();ctx.globalAlpha=0.85;ctx.strokeStyle='#0b0d1c';ctx.lineWidth=Math.max(1.6,1.6*sc);ctx.beginPath();ctx.arc(x,y,r1,0,6.2832);ctx.stroke();ctx.globalAlpha=1;ctx.strokeStyle='#ffffff';ctx.lineWidth=Math.max(1.1,0.9*sc);ctx.beginPath();ctx.arc(x,y,r1,0,6.2832);ctx.stroke();ctx.globalAlpha=0.9;ctx.strokeStyle='rgb('+glow+')';ctx.lineWidth=Math.max(1.1,0.9*sc);ctx.beginPath();ctx.arc(x,y,Math.min(tR,(r1+2*sc))*pul,0,6.2832);ctx.stroke();}
-    else tr.length=0;
-    // per pixel: short comet tail + soft halo + white core (also when the clump has broken up)
-    ctx.beginPath();for(let k=0;k<clN;k++){if(CLS[k]!==sd)continue;const x=fx+CLX[k],y=fy+CLY[k],sp=Math.hypot(CLU[k],CLV[k])||1,L=Math.min(10,4+sp*2)*sc;ctx.moveTo(x,y);ctx.lineTo(x-CLU[k]/sp*L,y-CLV[k]/sp*L);}
-    ctx.globalAlpha=0.5;ctx.strokeStyle='rgb('+glow+')';ctx.lineWidth=Math.max(1.2,1.2*sc);ctx.stroke();
-    if(!grp){ctx.globalAlpha=0.25*pul;ctx.fillStyle='rgb('+glow+')';ctx.beginPath();const r=Math.max(2.4,2.5*sc);for(let k=0;k<clN;k++){if(CLS[k]!==sd)continue;const x=fx+CLX[k],y=fy+CLY[k];ctx.moveTo(x+r,y);ctx.arc(x,y,r,0,6.2832);}ctx.fill();}
-    ctx.globalAlpha=0.95;ctx.fillStyle='#ffffff';ctx.beginPath();const r2=Math.max(0.8,0.6*sc);for(let k=0;k<clN;k++){if(CLS[k]!==sd)continue;const x=fx+CLX[k],y=fy+CLY[k];ctx.moveTo(x+r2,y);ctx.arc(x,y,r2,0,6.2832);}ctx.fill();}
-  ctx.restore();}
+// 2.0 / t1261: clump-loop removal. No orb/ring/glow/shield pass and no per-pixel CL* collection in the draw loop.
+// Clumps are only the packed stream pixels (gold for Pixie). Physics unchanged.
+let clN=0,CLVIS=null;
+
 const BRCOL=['#7a2fd0','#e07a00','#0a9a5a','#d6307a','#1a8fd0'],BRT=['rgb(205,180,240)','rgb(255,205,150)','rgb(165,225,195)','rgb(245,185,210)','rgb(170,215,245)'];
 const brCol=id=>BRCOL[(id-1)%5];
 const K_BITB=[rgba('#1c2fd6'),rgba('#7c88ee')],K_BITR=[rgba('#cf2118'),rgba('#ee8f89')],K_BNC=rgba('#ff8c00');
@@ -1690,8 +1712,8 @@ function drawFinale(fx,fy,fw,fh,sc){if(!S.over){FXS.fin=-1;return;}if(FXS.fin<0)
     ctx.save();ctx.globalAlpha=a;ctx.font='900 '+fs+'px system-ui,sans-serif';ctx.textAlign='center';ctx.textBaseline='middle';ctx.lineJoin='round';ctx.lineWidth=Math.max(3,6*sc);ctx.strokeStyle='rgba(11,13,28,0.85)';ctx.strokeText(txt,fx+fw/2,fy+fh/2);ctx.fillStyle='rgb('+col+')';ctx.fillText(txt,fx+fw/2,fy+fh/2);
     ctx.font='700 '+Math.round(13*sc)+'px system-ui,sans-serif';ctx.lineWidth=Math.max(2,3*sc);const sub=fmtT(S.tick)+'  ·  pools '+Math.max(0,S.sides[0].pool)+' / '+Math.max(0,S.sides[1].pool);ctx.strokeText(sub,fx+fw/2,fy+fh/2+fs*0.75);ctx.fillStyle='#f4f6ff';ctx.fillText(sub,fx+fw/2,fy+fh/2+fs*0.75);ctx.restore();}}
 function draw(){
-  if(!layout())return;
-  fxHits();const shk=FXS.shake>0.05?FXS.shake:0;const sc=LS*DPR,fx=Math.round(LX*DPR+(shk?(Math.random()-.5)*5*shk:0)),fy=Math.round(LY*DPR+(shk?(Math.random()-.5)*5*shk:0)),fw=Math.round(W*sc),fh=Math.round(H*sc);
+  if(!layout())return;if(S&&S.phase==='battle')rebuildLive();
+  fxHits();const shk=(GFX<2&&FXS.shake>0.05)?FXS.shake:0;const sc=LS*DPR,fx=Math.round(LX*DPR+(shk?(Math.sin(S.tick*1.17)*.5)*5*shk:0)),fy=Math.round(LY*DPR+(shk?(Math.cos(S.tick*0.93)*.5)*5*shk:0)),fw=Math.round(W*sc),fh=Math.round(H*sc);
   ctx.setTransform(1,0,0,1,0,0);ctx.imageSmoothingEnabled=false;
   ctx.fillStyle='#0b0d1c';{const cw=canvas.width,chh=canvas.height;if(fy>0)ctx.fillRect(0,0,cw,fy);if(fy+fh<chh)ctx.fillRect(0,fy+fh,cw,chh-fy-fh);if(fx>0)ctx.fillRect(0,fy,fx,fh);if(fx+fw<cw)ctx.fillRect(fx+fw,fy,cw-fx-fw,fh);}   // 0.5 perf: only the margins (the opaque field image covers the rest)
   ctx.drawImage(bgLayer(fw,fh),fx,fy);
@@ -1701,7 +1723,7 @@ function draw(){
     if(ME===0){ctx.fillStyle='rgba(20,40,120,0.06)';ctx.fillRect(fx,zy,fw,fy+fh-zy);}
     else{ctx.fillStyle='rgba(120,20,20,0.05)';ctx.fillRect(fx,fy,fw,Math.round(Y(CFG.zoneH+8+CR))-fy);}}
   // the yellow HITBOX: lane bands (one soft half-res layer) and the shape areas (soft sprites riding the path), both BEHIND the dots
-  if(CFG.halo){ctx.imageSmoothingEnabled=false;ctx.globalAlpha=1;for(const sd of S.sides){if(!showSide(sd))continue;for(let qi=0;qi<MAXSQ;qi++){const q=sd.sq[qi];if(!q)continue;const D=q.def,spr=areaSprite(D),k=sc/RS;
+  if(CFG.halo&&GFX<2){ctx.imageSmoothingEnabled=false;ctx.globalAlpha=1;for(const sd of S.sides){if(!showSide(sd))continue;for(let qi=0;qi<MAXSQ;qi++){const q=sd.sq[qi];if(!q)continue;const D=q.def,spr=areaSprite(D),k=sc/RS;
       if(D.rot){ctx.save();ctx.translate(X(q.cx),Y(q.cy));ctx.rotate(Math.atan2(q.ty,q.tx));ctx.translate(D.rc*sc,0);ctx.rotate(q.ra);ctx.translate(-D.rc*sc,0);ctx.scale(k,k);ctx.drawImage(spr,-(D.Lu+APAD)*RS,-(D.rad+APAD)*RS);ctx.restore();}
       else{ctx.setTransform(q.tx*k,q.ty*k,-q.ty*k,q.tx*k,X(q.cx),Y(q.cy));ctx.drawImage(spr,-(D.Lu+APAD)*RS,-(D.rad+APAD)*RS);ctx.setTransform(1,0,0,1,0,0);}}}
     ctx.globalAlpha=1;ctx.imageSmoothingEnabled=false;}
@@ -1726,21 +1748,32 @@ function draw(){
   // circles (ring + hp arc)
   for(const sd of S.sides)drawCircle05(sd,X(sd.circle.x),Y(sd.circle.y),sc);
   // pixels: written straight into a field-sized Uint32 ImageData (2x2 device px dots), one putImageData + 1:1 drawImage per frame
-  fxFrame();const anyPx=S.sides[0].active+S.sides[1].active+vpN+spN+stN>0||scorchLive>0;
-  if(anyPx||PLdirty||!PL||PL.width!==fw||PL.height!==fh){PLdirty=anyPx;
-    if(!PL||PL.width!==fw||PL.height!==fh){PL=document.createElement('canvas');PL.width=fw;PL.height=fh;PLc=PL.getContext('2d');PI=PLc.createImageData(fw,fh);P32=new Uint32Array(PI.data.buffer);SC32=new Uint32Array(fw*fh);scRow=0;dN=0;}
-    else{for(let k=0;k<dN;k++){const o0=DO[k],z=DZ[k];if(z===1)P32[o0]=SC32[o0];else for(let yy=0,o=o0;yy<z;yy++,o+=fw)for(let xx=0;xx<z;xx++)P32[o+xx]=SC32[o+xx];}}dN=0;   // 0.5 perf: put back only what last frame drew (scorch under it, or clear) instead of clearing the whole 2.9 MB layer
-    scorchBake(sc,fw,fh);const spOver=FXP.over||S.over;if(!spOver)sparksDraw(sc,fw,fh);
-    const hh=CFG.pixHP*0.25,szd=szdOf(sc);   // 0.4.12: dot side per size (2x2 device px at size 5, like 0.4.11)
-    for(let k=0;k<vpN;k++){const x=(vX[k]*sc)|0,y=(vY[k]*sc)|0;if(x<0||y<0||x>fw-2||y>fh-2)continue;const a=vKind[k]===0?Math.min(255,Math.round(255*vLife[k]/vTot[k]*1.25)):Math.round(200*vLife[k]/vTot[k]);const o1=y*fw+x;P32[o1]=((a<<24)|(vCol[k]&0xffffff))>>>0;if(dN<DMAX){DO[dN]=o1;DZ[dN++]=1;}}
+  fxFrame();
+  // 2.0 GRAPHICS: HIGH = full-res pixel layer; LOW = 1 CSS-pixel buffer upscaled (4x less ImageData at DPR 2); PERF = half of that + subsample + no VFX. Sim is unchanged.
+  const psc=GFX===2?LS*0.5:GFX===1?LS:sc, pfw=Math.max(2,Math.round(W*psc)), pfh=Math.max(2,Math.round(H*psc));
+  const doFx=GFX<2, doTrail=GFX===0;
+  const anyPx=S.sides[0].active+S.sides[1].active+vpN+spN+stN>0||scorchLive>0;
+  if(anyPx||PLdirty||!PL||PL.width!==pfw||PL.height!==pfh){PLdirty=anyPx;
+    if(!PL||PL.width!==pfw||PL.height!==pfh){PL=document.createElement('canvas');PL.width=pfw;PL.height=pfh;PLc=PL.getContext('2d');PI=PLc.createImageData(pfw,pfh);P32=new Uint32Array(PI.data.buffer);SC32=new Uint32Array(pfw*pfh);scRow=0;dN=0;}
+    else{for(let k=0;k<dN;k++){const o0=DO[k],z=DZ[k];if(z===1)P32[o0]=SC32[o0];else for(let yy=0,o=o0;yy<z;yy++,o+=pfw)for(let xx=0;xx<z;xx++)P32[o+xx]=SC32[o+xx];}}dN=0;
+    if(doFx)scorchBake(psc,pfw,pfh);const spOver=doFx&&(FXP.over||S.over);if(doFx&&!spOver)sparksDraw(psc,pfw,pfh);
+    const hh=CFG.pixHP*0.25,szd=szdOf(psc);
+    for(let k=0;k<vpN;k++){const x=(vX[k]*psc)|0,y=(vY[k]*psc)|0;if(x<0||y<0||x>pfw-2||y>pfh-2)continue;const a=vKind[k]===0?Math.min(255,Math.round(255*vLife[k]/vTot[k]*1.25)):Math.round(200*vLife[k]/vTot[k]);const o1=y*pfw+x;P32[o1]=((a<<24)|(vCol[k]&0xffffff))>>>0;if(dN<DMAX){DO[dN]=o1;DZ[dN++]=1;}}
     clN=0;
-    for(let sidx=0;sidx<2;sidx++){const cols=sidx===0?K_BLUE:K_RED,b=sidx*CAPMAX,e=b+CAPMAX;
-      for(let i=b;i<e;i++){if(!pst[i])continue;const cl=pclp[i],col=cl?(sidx?K_CLR:K_CLB):pbnc[i]>0?K_BNC:(CFG.tint&&pst[i]>=4)?(sidx?K_SQR:K_SQB):cols[php[i]>hh*ZL.HP[psz[i]]?0:1],big=false,dz=szd[psz[i]]+(cl?1:0),ho=dz>>1,x=((pox[i]+(px[i]-pox[i])*RA)*sc-ho)|0,y=((poy[i]+(py[i]-poy[i])*RA)*sc-ho)|0,cf=pfade[i]>0?(((40+215*pfade[i]/FADE_T())<<24)|(col&0xffffff))>>>0:col;
-        if(x<0||y<0||x>fw-1-dz||y>fh-1-dz)continue;if(cl&&clN<CLMAX){CLX[clN]=x+ho;CLY[clN]=y+ho;CLU[clN]=pvx[i];CLV[clN]=pvy[i];CLS[clN++]=sidx;}let o=y*fw+x;if(dN<DMAX){DO[dN]=o;DZ[dN++]=dz;}if(dz===2){P32[o]=cf;P32[o+1]=cf;o+=fw;P32[o]=cf;P32[o+1]=cf;}else for(let yy=0;yy<dz;yy++,o+=fw)for(let xx=0;xx<dz;xx++)P32[o+xx]=cf;
-        if(big){P32[o+2]=col;P32[o+fw]=col;P32[o+fw+1]=col;P32[o+fw+2]=col;P32[o-fw+2]=col;}}}
-    if(spOver)sparksDraw(sc,fw,fh);   // HIGH (0.5.0 look) and the finale draw sparks over the stream; LOW/OFF under it (t1233)
+    for(let sidx=0;sidx<2;sidx++){const cols=sidx===0?K_BLUE:K_RED,b=sidx*POOL,nL=ALN[sidx];
+      for(let u=0;u<nL;u++){const i=AL[b+u];if(!pst[i])continue;const cl=pclp[i];
+        if(GFX===2&&!cl&&(i&1))continue;   // PERF: cheaper, fewer stream dots; clumps stay; sim unchanged
+        const col=cl?(sidx?K_CLR:cols[0]):pbnc[i]>0?K_BNC:(CFG.tint&&pst[i]>=4)?(sidx?K_SQR:K_SQB):cols[php[i]>hh*ZL.HP[psz[i]]?0:1],dz=szd[psz[i]]+(cl?1:0),ho=dz>>1;
+        // 2.0 clump look: real packed pixels in the side's color (gold for Pixie), slight jiggle, no orb/ring/glow/shield
+        const jg=(cl&&GFX<2)?((Math.sin((S.tick+i)*0.87)*0.7*psc)|0):0,jg2=(cl&&GFX<2)?((Math.cos((S.tick+i)*0.71)*0.7*psc)|0):0;
+        const x=((pox[i]+(px[i]-pox[i])*RA)*psc-ho+jg)|0,y=((poy[i]+(py[i]-poy[i])*RA)*psc-ho+jg2)|0,cf=pfade[i]>0?(((40+215*pfade[i]/FADE_T())<<24)|(col&0xffffff))>>>0:col;
+        if(x<0||y<0||x>pfw-1-dz||y>pfh-1-dz)continue;if(cl)clN++;
+        let o=y*pfw+x;if(dN<DMAX){DO[dN]=o;DZ[dN++]=dz;}if(dz===2){P32[o]=cf;P32[o+1]=cf;o+=pfw;P32[o]=cf;P32[o+1]=cf;}else for(let yy=0;yy<dz;yy++,o+=pfw)for(let xx=0;xx<dz;xx++)P32[o+xx]=cf;
+        if(doTrail&&cl){const sp=Math.hypot(pvx[i],pvy[i])||1,tx=(x+ho-(pvx[i]/sp)*4*psc)|0,ty=(y+ho-(pvy[i]/sp)*4*psc)|0;if(tx>=0&&ty>=0&&tx<pfw&&ty<pfh){const o2=ty*pfw+tx,tf=((90<<24)|(col&0xffffff))>>>0;if(!P32[o2]){P32[o2]=tf;if(dN<DMAX){DO[dN]=o2;DZ[dN++]=1;}}}}}}
+    if(doFx&&spOver)sparksDraw(psc,pfw,pfh);
     PLc.putImageData(PI,0,0);}
-  ctx.drawImage(PL,fx,fy);drawClumpFx(fx,fy,sc);
+  CLVIS=clN?{n:clN,orb:false,ring:false,glow:false,shield:false,blob:true,jiggle:GFX<2,trail:GFX===0,psc,scale:1}:null;
+  ctx.imageSmoothingEnabled=false;ctx.drawImage(PL,fx,fy,fw,fh);
   drawEdgeFlash(fx,fy,fw,fh,sc);drawFinale(fx,fy,fw,fh,sc);
   hud();
 }
@@ -1757,13 +1790,13 @@ let curTab='D',lastPhase='prep',view='app',chipKey='';
 function pixMemText(){const kz=(AIMEM.merged&&AIMEM.merged.keys)||[],old=kz.filter(k=>k!==KEYAI).length;return 'PIXIE MEMORY: '+AIMEM.matches+(AIMEM.matches===1?' match':' matches')+' learned, '+AIMEM.losses+' of your wins absorbed'+(old?' ('+old+' older save'+(old===1?'':'s')+' merged)':'')+(AIMEM.beat&&AIMEM.beat.n?'. Studying how you beat her.':'.');}
 function aiMemLabel(){setT('mPix',memMsg||pixMemText());if(typeof sfxLabel==='function')sfxLabel();setT('mAiMem',aiDelArm?'TAP AGAIN TO DELETE AI MEMORY':'DELETE AI MEMORY ('+AIMEM.matches+(AIMEM.matches===1?' match':' matches')+')');$('mAiMem').style.color=aiDelArm?'#ff8a7a':'';}
 let aiDelArm=0,aiDelTm=0;
-function showView(v){view=v;if(v==='menu'){aiMemLabel();setT('mDiff','DIFFICULTY: '+DIFFN[prefs.diff]);$('mForms').style.display=(CUS.shapesOn&&!SHAPES_OFF)?'block':'none';}for(const id of['menu','custom','help','stages','editor'])$(id).style.display=id===v?'flex':'none';$('app').style.display=v==='app'?'flex':'none';if(v!=='app'&&S&&S.phase==='battle')S.paused=true;CW=0;}
+function showView(v){view=v;if(v==='menu'){aiMemLabel();setT('mDiff','DIFFICULTY: '+DIFFN[prefs.diff]);$('mForms').style.display=(CUS.shapesOn&&!SHAPES_OFF)?'block':'none';}for(const id of['menu','custom','help','stages','editor','dropLevels'])$(id).style.display=id===v?'flex':'none';$('app').style.display=v==='app'?'flex':'none';if(v!=='app'&&S&&S.phase==='battle')S.paused=true;if(v!=='app'&&typeof MODE!=='undefined'&&MODE==='drop')D.paused=true;CW=0;}
 const HELP=[
 'GOAL: your pixels flow out of your circle and run along your path. Every pixel that touches the enemy circle takes away some of its health. Wipe out the enemy circle to win.',
 'PREP, STEP 1: draw your ATTACK PATH. Drag from your circle toward the enemy. The enemy draws its own plan at the same time, and you can see it.',
 'PREP, STEP 2: draw a DEFENSE LINE of walls across your side. You need both before START lights up. Leave a gap if you want your own pixels to get through. You can place more than one piece for a gap. If you MOVE CIRCLE in prep, the defense line is cleared and the wall meter is refunded so you can redraw it. Once START is pressed the line is locked: ERASE ignores it, you cannot draw over it, and you cannot redraw it. Walls can go all the way to the screen edge.',
 'The match is slow on purpose. Pixels flow like a river, so there is time to think and change things.',
-'CLUMP SHOT (the small CLUMP button during the match): fires about 40 of your pool pixels straight down your main path as one tight, fast clump. Clump pixels are tougher (2x HP) and hit harder (1.5x on pixels, walls and the circle), but it is still only 40 pixels and they follow the same physics. The clump glows and leaves a short tail so you can follow it (cyan for you, gold for Pixie), about 1.7 times the size of the 0.5.2 clump and no bigger. The ring on the button fills while it cools down (15 seconds); the button shows the seconds left. Pixie has the same button with the same size and cooldown. She saves hers for a good moment: when your push reaches her circle, when lots of your pixels sit on her main path, or when your circle is left open. Custom Game can change the size, cooldown or let you aim it with a tap.',
+'CLUMP SHOT (the small CLUMP button during the match): fires about 40 of your pool pixels straight down your main path as one tight, fast clump. Clump pixels are tougher (2x HP) and hit harder (1.5x on pixels, walls and the circle), but it is still only 40 pixels and they follow the same physics. The clump is a tight, slightly jiggling blob of about 40 real pixels in your color (gold for Pixie), packed together like the stream, with a faint trail at most — no orb, ring, glow or shield. GRAPHICS (menu): HIGH is the full draw, LOW is a lighter draw, PERF is a cheaper draw that keeps the same simulation so 5000 CIRCLE OUT stays playable. Gameplay is identical across those modes. The ring on the button fills while it cools down (15 seconds); the button shows the seconds left. Pixie has the same button with the same size and cooldown. She saves hers for a good moment: when your push reaches her circle, when lots of your pixels sit on her main path, or when your circle is left open. Custom Game can change the size, cooldown or let you aim it with a tap.',
 'IN THE MATCH you can add BRANCHES. Press BRANCH, then drag out from your main path. Every branch has its own color and its own meter. ERASE is free for branches, so try and redraw those as often as you like. Every branch has enough meter to wrap around a wall end. If you draw a branch back into your main path — anywhere inside the lane, not just on the black line, including back upstream for a loop — the two CONNECT (a short flash says so). Pixels at the end rejoin and keep going, so you can detour or loop without losing that flow. A loop will not recirculate forever. A small marker shows the junction. The defense line cannot be built or rebuilt once the match starts — the button is gone, and the AI follows the same rule.',
 'TAP any path (the main path or a branch) and its SLIDERS open. Each path keeps its own settings: PACE (how fast), DENSITY (pixel size: 5 notches, 1 tiny, 3 small, 5 medium, 7.5 big, 10 huge; tap or drag to a notch. Big pixels win straight head-on fights: they are tougher, hit harder and hit the circle harder, but fewer come out for the same FLOW and fewer fit across a lane. Small pixels lose head-on, but more of them come out and they cover the lane, so they win by flanking, branches and coverage), LANE WIDTH (1 thin, 10 = the circle diameter; the stream fills that hitbox; this slider is the only lane control. A branch follows the main path width until you give that branch its own width) and FLOW (how many are on the field at once, a steady stream). On the MAIN path, FLOW (200 to 5000) is everything your circle sends out: the main lane plus all your branches. On a BRANCH, FLOW (200 to 1000) is exactly how many pixels that branch has, and they come OUT of the main: main lane = main FLOW minus your branch FLOWs. If your branches ask for more than the main FLOW, they all shrink by the same amount (the first branch you drew gets no extra) and the main lane is empty. The main FLOW starts at 1000 and a new branch starts at 250. When you draw a branch, the main FLOW goes up if it needs to (up to CIRCLE OUT) so the main lane keeps at least half of it. There is no SHARE any more (Custom Game can bring it back). CIRCLE OUT (500 to 5000, default 3000) is the most pixels your circle can have on the field; FLOW never goes above it. Pixie gets the same CIRCLE OUT. Turn it down if your phone slows down. Every slider moves in fine steps (0.1, FLOW 5): drag it smoothly, tap the track to jump there, or use the big - and + buttons for one fine step; hold - or + to keep going (it speeds up). A vertical swipe on the slider panel scrolls it and will not move a slider; only a sideways drag or a tap on the track changes the value.',
 'When pixels from both sides touch, they bounce or get destroyed. A destroyed pixel breaks into tiny bits that fade away. A bounced pixel keeps flying straight and does not turn back.',
@@ -1772,7 +1805,9 @@ const HELP=[
 'SANDBOX (in the menu): a free play area. Both sides are yours to edit at any time: move circles, draw paths and walls, change the sliders. Use SIDE to switch sides, STEP to move forward a little, REFILL to reset the pixels. Nobody wins or loses.',
 'Kills and ricochets throw small firework sparks in that side\'s colours and leave scorch marks on the field that slowly fade. Your circle glows, cracks as it loses health and pulses when it is hit; the screen nudges when YOUR circle takes a hit. SOUND in the menu turns the little pops on or off.',
 'PIXIE MEMORY (menu): Pixie remembers every match on this phone, including all older versions (merged in 0.5). Matches you win teach her the most. EXPORT MEMORY saves her brain to a file (Downloads/ToughAndJs in the app); IMPORT MEMORY merges a saved file back in. SAVE ALL GAMES TO AI writes every played match\'s learning into Pixie\'s memory and confirms it (older version saves are folded in; after DELETE they stay backups and are not pulled back). DELETE AI MEMORY (tap twice) empties her brain; older version saves stay on the phone as backups.',
-'Shapes (arrows, blocks and so on) and lane shapes are removed for now. The code is kept for later.'];
+'Shapes (arrows, blocks and so on) and lane shapes are removed for now. The code is kept for later.',
+'DROP is a solo gravity puzzle (menu: DROP). Dots wait at the top. Draw lines with the same stroke as a defense line — NORMAL, BOUNCY or STICKY, from the toolbar — then tap DROP and they fall under gravity. Get enough into the cup to clear the level. You may draw as many lines as you want, and ERASE any of them, but only before you DROP (not while they fall). RETRY drops them again and keeps your lines; RESET clears the lines. Stars (3 / 2 / 1) reward a shorter total line length and are saved per level. Walls already in a level stay put.',
+'CUSTOM GAME also keeps a few extra flags that were not used for DROP itself: vs-Pixie race (a 90 s race clock), endless (circles never empty), constant stream (fallen pixels return to the pool at once), moving target (Pixie\'s circle slides), and limited ink (a length budget on defense lines). They default to off.'];
 const PW=['crawl','very slow','slow','easy','steady','steady','brisk','brisk','quick','top'],DW=v=>v<=3?'loose':v<=7?'medium':'tight',ZW=v=>v<=2?'tiny':v<=4?'small':v<=6?'medium':v<=8?'big':'huge',SW=v=>v<=3?'close':v<=7?'medium':'far',WW=v=>v>=10?'circle':v<=3?'narrow':v<=7?'medium':'wide';
 let chipK='';
 function hud(){const me=S.sides[ME],foe=S.sides[1-ME],prep=S.phase==='prep',sb=sbx();
@@ -1802,11 +1837,11 @@ function hud(){const me=S.sides[ME],foe=S.sides[1-ME],prep=S.phase==='prep',sb=s
   if(showChips){const ck=ME+':'+me.paths.map((P,i)=>P?i:'-').join('')+':'+selP;if(ck!==chipK){chipK=ck;const h=$('chips');h.innerHTML='';me.paths.forEach((P,i)=>{if(!P)return;const b=document.createElement('button');b.className='chip'+(i===selP?' on':'');b.dataset.id=i;b.textContent=i?'BRANCH '+i:'MAIN';b.style.borderColor=i?brCol(i):'#e8e8f0';b.style.color=i&&i!==selP?brCol(i):'';const m=document.createElement('i');b.appendChild(m);b.addEventListener('click',()=>{selP=i;});h.appendChild(b);});}
     for(const b of $('chips').children){const i=+b.dataset.id,P=me.paths[i];if(!P)continue;const f=i?brLeft(me,P)/CFG.brMax:(CFG.pathMax-pathUsed(me))/CFG.pathMax,w=Math.round(clamp(f,0,1)*100)+'%';if(b.firstElementChild.style.width!==w)b.firstElementChild.style.width=w;}}
   // slider rows: they change the selected path only
-  const nm=selP?'BRANCH '+selP:'MAIN PATH';setT('slh','Sliders: '+nm+(selP?'':'  (tap a path to switch)'));$('slh').style.color=selP?brCol(selP):'#e8e8f0';
+  const nm=selP?'BRANCH '+selP:'MAIN PATH';setT('slh','PATH  ·  '+nm+(selP?'':'  ·  tap a path to switch'));$('slh').style.color=selP?brCol(selP):'#e8e8f0';
   setT('lSp','PACE\n'+(+ps.speed).toFixed(1)+' '+PW[clamp(Math.round(ps.speed),1,10)-1]);setT('lDe','DENSITY\nSIZE '+zIdx(sizeOf(ps))+'/5 '+ZW(sizeOf(ps)));setT('lWd','LANE WIDTH\n'+(+ps.width).toFixed(1)+' '+WW(ps.width));
   const rm=$('sRe'),rmx=String(selP?BRFMAX:OUTMAX);if(rm.min!=='200'||rm.step!=='5'||rm.max!==rmx){rm.min=200;rm.max=rmx;rm.step=5;}rm.dataset.m='flow';
   {const fs=pset(me,sP);setT('lRe','FLOW\n'+onField(fs)+(selP?' out':' total'));}rm.disabled=false;
-  {const om=String(Math.max(OUTMIN,Math.min(OUTMAX,CFG.capDef))),so=$('sOut');if(so.max!==om)so.max=om;setT('lOut','CIRCLE OUT\n'+me.set.cap);}
+  {const om=String(Math.max(OUTMIN,Math.max(OUTMAX,me.set.cap||0)));const so=$('sOut');if(so.max!==om)so.max=om;so.min=OUTMIN;setT('lOut','CIRCLE OUT\n'+me.set.cap);}
   {const showC=!prep&&!S.over&&!!CFG.clumpOn;setD('tClump',showC?'flex':'none');if(showC){const L=clumpLeft(ME),f=L>0?1-L/Math.max(0.1,CFG.clumpCD):1,deg=Math.round(f*360),rk=deg+':'+(S.clumpArm?1:0);
     if(hudCache.ck!==rk){hudCache.ck=rk;$('cRing').style.background='conic-gradient(#ffd27a '+deg+'deg,#2a3070 '+deg+'deg)';$('tClump').classList.toggle('cd',L>0);$('tClump').classList.toggle('arm',!!S.clumpArm);}
     setT('cLab',S.clumpArm?'TAP!':L>0?Math.ceil(L)+'s':'CLUMP');}}
@@ -1867,9 +1902,9 @@ function toolUp(){if(ptr&&ptr.mode==='circle'&&S.phase==='prep'&&!CFG.duel&&S.pl
   if(ptr&&ptr.mode==='wall')wallEnd(ME,ptr.st);if(ptr&&ptr.mode==='branch')branchEnd(ME,ptr.P);const done=ptr&&(ptr.mode==='main'||ptr.mode==='wall');ptr=null;if(done&&S.phase==='prep'&&!CFG.duel&&pathUsed(S.sides[0])>=MINPATH)aiRevisePlan();}
 let tapS=null;
 function selectAt(q){const me=S.sides[ME];let bd=16,bi=-1;for(let i=0;i<me.paths.length;i++){const P=me.paths[i];if(!P)continue;const p=P.p;for(let k=0;k<p.length;k+=2){const d=Math.hypot(p[k]-q.x,p[k+1]-q.y);if(d<bd){bd=d;bi=i;}}}if(bi>=0){selP=bi;chipK='';return true;}return false;}
-canvas.addEventListener('pointerdown',e=>{e.preventDefault();if(S.clumpArm){S.clumpArm=0;if(S.phase==='battle'&&!S.over){const q=wpt(e);clumpShot(ME,q.x,q.y);return;}}tapS={x:e.clientX,y:e.clientY,t:Date.now(),moved:false,q:wpt(e)};if(ptr||S.over)return;try{canvas.setPointerCapture(e.pointerId);}catch(_){}ptr=null;ptrId=e.pointerId;toolDown(wpt(e));});
-canvas.addEventListener('pointermove',e=>{if(e.pointerId!==ptrId)return;if(tapS&&Math.hypot(e.clientX-tapS.x,e.clientY-tapS.y)>8)tapS.moved=true;const ev=e.getCoalescedEvents?e.getCoalescedEvents():null;if(ev&&ev.length>1){for(const c of ev)toolMove(wpt(c));}else toolMove(wpt(e));});
-const up=e=>{if(e.pointerId!==ptrId)return;ptrId=-1;toolUp();if(tapS&&!tapS.moved&&Date.now()-tapS.t<600&&S.tool!=='erase'&&S.tool!=='circle'&&!S.over)selectAt(tapS.q);tapS=null;};
+canvas.addEventListener('pointerdown',e=>{e.preventDefault();if(MODE==='drop'){if(D.phase!=='draw')return;try{canvas.setPointerCapture(e.pointerId);}catch(_){}ptrId=e.pointerId;dropDown(dropWpt(e));return;}if(S.clumpArm){S.clumpArm=0;if(S.phase==='battle'&&!S.over){const q=wpt(e);clumpShot(ME,q.x,q.y);return;}}tapS={x:e.clientX,y:e.clientY,t:Date.now(),moved:false,q:wpt(e)};if(ptr||S.over)return;try{canvas.setPointerCapture(e.pointerId);}catch(_){}ptr=null;ptrId=e.pointerId;toolDown(wpt(e));});
+canvas.addEventListener('pointermove',e=>{if(e.pointerId!==ptrId)return;if(MODE==='drop'){if(D.drawing)dropMove(dropWpt(e));return;}if(tapS&&Math.hypot(e.clientX-tapS.x,e.clientY-tapS.y)>8)tapS.moved=true;const ev=e.getCoalescedEvents?e.getCoalescedEvents():null;if(ev&&ev.length>1){for(const c of ev)toolMove(wpt(c));}else toolMove(wpt(e));});
+const up=e=>{if(e.pointerId!==ptrId)return;ptrId=-1;if(MODE==='drop'){dropUp();tapS=null;return;}toolUp();if(tapS&&!tapS.moved&&Date.now()-tapS.t<600&&S.tool!=='erase'&&S.tool!=='circle'&&!S.over)selectAt(tapS.q);tapS=null;};
 canvas.addEventListener('pointerup',up);canvas.addEventListener('pointercancel',up);
 for(const t of['circle','main','branch','wall','gate','erase'])$('t'+t[0].toUpperCase()+t.slice(1)).addEventListener('click',()=>{S.tool=t;S.msg='';});
 $('tLane').addEventListener('click',()=>{const sd=S.sides[ME],P=sd.paths[selP]||sd.paths[0];for(let k=1;k<=5;k++){const c=((P.lane|0)+k)%5;if(laneOk(c)){setLane(ME,P.id,c);break;}}});
@@ -1878,8 +1913,8 @@ $('sSh2').addEventListener('input',e=>setShare(ME,selP,+e.target.value));
 $('btnRev').addEventListener('click',()=>{revPane=!revPane;});
 $('tStart').addEventListener('click',()=>{if(S.phase==='prep'&&tryStart())savePrefs();});
 $('tSwap').addEventListener('click',()=>{ME=1-ME;selP=0;ptr=null;S.tool='main';chipKey='';chipK='';});
-$('btnPause').addEventListener('click',()=>{S.paused=!S.paused;});
-const restart=()=>{newGame((seed*1664525+1013904223)>>>0,true);ptr=null;chipKey='';curTab='D';lastPhase='prep';};
+$('btnPause').addEventListener('click',()=>{if(MODE==='drop'){D.paused=!D.paused;dropHud();return;}S.paused=!S.paused;});
+const restart=()=>{if(MODE==='drop'){dropReset();return;}newGame((seed*1664525+1013904223)>>>0,true);ptr=null;chipKey='';curTab='D';lastPhase='prep';};
 $('btnRestart').addEventListener('click',restart);$('btnAgain').addEventListener('click',restart);
 $('btnMenu').addEventListener('click',()=>showView('menu'));
 $('sDe').addEventListener('input',e=>setPathSetting(ME,selP,'size',ZSTOPS[clamp(Math.round(+e.target.value),1,5)-1]));$('sDe').addEventListener('change',savePrefs);
@@ -1937,7 +1972,7 @@ function buildCustom(){const L=$('clist');L.innerHTML='';hideGrp411=false;
       inp.addEventListener('input',()=>{CUS[k]=clampCus(k,+inp.value);val.textContent=fmtCus(k,CUS[k]);saveCustom();});cc.appendChild(inp);cc.appendChild(val);}
     else{const b=document.createElement('button');b.textContent=fmtCus(k,CUS[k]);b.setAttribute('aria-label',r[1]);const n=r[3]==='b'?2:LBL[k].length;b.addEventListener('click',()=>{CUS[k]=(CUS[k]+1)%n;b.textContent=fmtCus(k,CUS[k]);saveCustom();});cc.appendChild(b);}
     row.appendChild(lab);row.appendChild(cc);L.appendChild(row);}}
-function startWith(cfg){CFG=Object.assign({},DEFCFG,cfg);if(SHAPES_OFF){CFG.shapesOn=0;CFG.aiForms=0;}if(!LANE_SHAPES_ON)CFG.laneDef=0;if(!CFG.duel){CFG.aiLevel=4;CFG.aiLearn=1;}newGame(((Math.random()*4294967296)>>>0)||1,true);ptr=null;chipKey='';curTab='D';lastPhase='prep';showView('app');}
+function startWith(cfg){MODE='war';if(typeof dropSetUI==='function')dropSetUI(false);CFG=Object.assign({},DEFCFG,cfg);if(SHAPES_OFF){CFG.shapesOn=0;CFG.aiForms=0;}if(!LANE_SHAPES_ON)CFG.laneDef=0;if(!CFG.duel){CFG.aiLevel=4;CFG.aiLearn=1;}newGame(((Math.random()*4294967296)>>>0)||1,true);ptr=null;chipKey='';curTab='D';lastPhase='prep';showView('app');}
 const STG_SHAPES=[['1 FUNDAMENTALS','Path, density, pace, flow, pool and lives. EASY AI.'],['2 TACTICAL','+ walls, branches (erase and redraw), LINE / ARROW / WEDGE abilities, wide and narrow lanes. NORMAL AI.'],['3 ADVANCED','+ every shape, gates, tapered and arrow lanes, your own outlines, angle ricochet. HARD AI.'],['4 STRATEGIC','+ full hybrid ricochet, AI custom shapes and its match review. BRUTAL AI.']];
 const STG=SHAPES_OFF?[['1 FUNDAMENTALS','Path, density, pace, flow, pool and lives. EASY AI.'],['2 TACTICAL','+ walls and branches (erase and redraw). NORMAL AI.'],['3 ADVANCED','+ gates and angle ricochet. HARD AI.'],['4 STRATEGIC','+ full hybrid ricochet and the AI match review. BRUTAL AI.']]:STG_SHAPES;   // 0.4.11: shapes / lane shapes removed for now, so the stage text no longer lists them (the old text is kept in STG_SHAPES)
 function startStage(n){n=clamp(Math.floor(n),0,4);startWith(n?{stage:n,aiLevel:n}:{aiLevel:prefs.diff});}
@@ -1971,16 +2006,23 @@ $('edSave').addEventListener('click',edSave);
 $('edDel').addEventListener('click',()=>{if(ED.sel>=0&&delPreset(ED.sel)){ED.pts=[];ED.poly=null;ED.sel=-1;edChips();edDraw();edMsg('Deleted.');}else edMsg('Load a saved shape first.');});
 $('mForms').addEventListener('click',()=>{showView('editor');edChips();edMsg(ED.poly?'Outline ready.':'Draw one closed outline.');requestAnimationFrame(edLayout);});$('edBack').addEventListener('click',()=>showView('menu'));
 window.addEventListener('resize',()=>{if(view==='editor')edLayout();});
-$('mResume').addEventListener('click',()=>{showView('app');});
+$('mResume').addEventListener('click',()=>{if(MODE==='drop'){D.paused=false;dropSetUI(true);}showView('app');if(MODE==='drop')dropHud();});
 $('mQuick').addEventListener('click',()=>startWith({aiLevel:prefs.diff}));
+$('mDrop').addEventListener('click',()=>showDropLevels());
+$('dlBack').addEventListener('click',()=>showView('menu'));
+$('dGo').addEventListener('click',()=>dropGo());$('dRetry').addEventListener('click',()=>{dropWinUI(false);dropRetry();});$('dReset').addEventListener('click',()=>{dropWinUI(false);dropReset();});$('dLevels').addEventListener('click',()=>showDropLevels());
+for(const t of['normal','bouncy','sticky','erase'])$('dTool_'+t).addEventListener('click',()=>dropSetTool(t));
+$('dNext').addEventListener('click',()=>{dropWinUI(false);if(D.level+1<DROP_LEVELS.length)enterDrop(D.level+1);});
+$('dWinRetry').addEventListener('click',()=>{dropWinUI(false);dropRetry();});$('dWinMenu').addEventListener('click',()=>{dropWinUI(false);showView('menu');});
 $('mSandbox').addEventListener('click',()=>startWith({duel:1,aiLevel:0}));
 $('mDiff').addEventListener('click',()=>{prefs.diff=prefs.diff>=4?1:prefs.diff+1;setT('mDiff','DIFFICULTY: '+DIFFN[prefs.diff]);hudCache.mDiff=null;savePrefs();});
 $('mCustom').addEventListener('click',()=>{buildCustom();showView('custom');});
 $('mHelp').addEventListener('click',()=>showView('help'));
 let memMsg='';const memSay=t=>{memMsg=t;aiMemLabel();setTimeout(()=>{memMsg='';aiMemLabel();},5000);};
-const FXN=['OFF','LOW','HIGH'];const fxLabel=()=>setT('mFx','EFFECTS: '+FXN[fxLevel()]+(fxLevel()===1?' (clear collisions)':fxLevel()===2?' (fireworks + scorch)':' (no sparks or burns)'));
+const FXN=['OFF','LOW','HIGH'];const fxLabel=()=>setT('mFx','EFFECTS: '+FXN[fxLevel()]+(fxLevel()===1?' (clear collisions)':fxLevel()===2?' (fireworks + scorch)':' (no sparks or burns)'));const gfxLabel=()=>setT('mGfx','GRAPHICS: '+GFXN[GFX]+(GFX===2?' (cheap draw, full sim)':GFX===1?' (lighter draw)':' (full draw)'));
 $('mFx').addEventListener('click',()=>{setFxLevel((fxLevel()+1)%3);fxLabel();try{savePrefs();}catch(e){}});
-const sfxLabel=()=>{setT('mSfx',prefs.sfx?'SOUND ON':'SOUND OFF');fxLabel();};$('mSfx').addEventListener('click',()=>{prefs.sfx=prefs.sfx?0:1;sfxLabel();try{savePrefs();}catch(e){}});
+$('mGfx').addEventListener('click',()=>{setGfx((GFX+1)%3);gfxLabel();try{savePrefs();}catch(e){}});
+const sfxLabel=()=>{setT('mSfx',prefs.sfx?'SOUND ON':'SOUND OFF');fxLabel();if(typeof gfxLabel==='function')gfxLabel();};$('mSfx').addEventListener('click',()=>{prefs.sfx=prefs.sfx?0:1;sfxLabel();try{savePrefs();}catch(e){}});
 $('mExp').addEventListener('click',()=>{const r=memExportFile();memSay(r==='ok'||r===true?'Memory file saved ('+AIMEM.matches+' matches).':r==='busy'?'Another save is still writing, try again.':'Could not save the file: '+r);});
 $('mImp').addEventListener('click',()=>{const f=$('mImpF');f.value='';f.click();});
 $('mImpF').addEventListener('change',e=>{const fl=e.target.files&&e.target.files[0];if(!fl)return;const rd=new FileReader();rd.onload=()=>{const r=memImportText(String(rd.result||''));memSay(r.ok?'Imported: +'+r.added+' matches, '+r.matches+' total.':'Import failed: '+r.why);};rd.readAsText(fl);});
@@ -1991,15 +2033,15 @@ $('cReset').addEventListener('click',()=>{CUS=Object.assign({},DEFCFG);saveCusto
 $('cBack').addEventListener('click',()=>showView('menu'));$('hBack').addEventListener('click',()=>showView('menu'));
 $('hbody').innerHTML=HELP.map(t=>'<p>'+t+'</p>').join('');
 // ---------- prefs (validated, never throws)
-const prefs={wins:0,losses:0,stage:0,diff:3,autoDist:0,sfx:1,fx:1};
+const prefs={wins:0,losses:0,stage:0,diff:3,autoDist:0,sfx:1,fx:1,gfx:0};
 function loadPrefs(){try{const v=JSON.parse(localStorage.getItem(KEY)||localStorage.getItem(KEY415)||localStorage.getItem(KEY414)||localStorage.getItem(KEY413)||localStorage.getItem(KEY412)||localStorage.getItem(KEY411)||localStorage.getItem(KEY410)||localStorage.getItem(KEY49)||localStorage.getItem(KEY48)||localStorage.getItem(KEY47)||localStorage.getItem(KEY46)||localStorage.getItem(KEY45)||localStorage.getItem(KEY44)||localStorage.getItem(KEY43)||localStorage.getItem(KEY41)||localStorage.getItem(KEY4)||localStorage.getItem(KEY3)||'null');if(v&&typeof v==='object'&&!Array.isArray(v)){
   for(const k of['speed','sdens','compact','width'])if(fin(+v[k])&&v[k]!==null&&typeof v[k]!=='boolean')setSetting(0,k,+v[k]);
   if(!DENSITY_OFF&&(fin(+v.density)||fin(+v.spacing)))setSetting(0,'density',migDensity(v.density,v.spacing));   // 0.4.12: old density is never loaded
   if(fin(+v.size)&&v.size!==null&&typeof v.size!=='boolean')setSetting(0,'size',+v.size);   // pixel size (0.4.12 saves only; older saves have none, so 5)
   if(fin(+v.release))setSetting(0,'release',(!v.v053&&Math.round(+v.release)===289)?MAINDEF:migRelease(v.release));   // 0.5.3: the old default 289 -> 1000 once
   if(fin(+v.out))setSetting(0,'cap',+v.out);   // 0.5.2 CIRCLE OUTPUT; older saves keep the default 3000
-  prefs.wins=fin(+v.wins)?clamp(Math.floor(+v.wins),0,1e6):0;prefs.losses=fin(+v.losses)?clamp(Math.floor(+v.losses),0,1e6):0;prefs.stage=fin(+v.stage)?clamp(Math.floor(+v.stage),0,4):0;prefs.diff=fin(+v.diff)?clamp(Math.floor(+v.diff),1,4):3;prefs.autoDist=v.autoDist?1:0;CFG.autoDist=prefs.autoDist;prefs.sfx=v.sfx===0?0:1;prefs.fx=v.fx===0||v.fx===2?v.fx:1;}}catch(e){}setFxLevel(prefs.fx);}
-function savePrefs(){try{const s=S.sides[0].set;localStorage.setItem(KEY,JSON.stringify({v053:1,speed:s.speed,size:sizeOf(s),release:s.release,cap:s.cap,out:OUT,sdens:s.sdens,compact:s.compact,width:s.width,wins:prefs.wins,losses:prefs.losses,stage:prefs.stage,diff:prefs.diff,autoDist:prefs.autoDist|0,sfx:prefs.sfx?1:0,fx:fxLevel()}));}catch(e){}}
+  prefs.wins=fin(+v.wins)?clamp(Math.floor(+v.wins),0,1e6):0;prefs.losses=fin(+v.losses)?clamp(Math.floor(+v.losses),0,1e6):0;prefs.stage=fin(+v.stage)?clamp(Math.floor(+v.stage),0,4):0;prefs.diff=fin(+v.diff)?clamp(Math.floor(+v.diff),1,4):3;prefs.autoDist=v.autoDist?1:0;CFG.autoDist=prefs.autoDist;prefs.sfx=v.sfx===0?0:1;prefs.fx=v.fx===0||v.fx===2?v.fx:1;prefs.gfx=(v.gfx===1||v.gfx===2)?v.gfx:0;}}catch(e){}setFxLevel(prefs.fx);setGfx(prefs.gfx);}
+function savePrefs(){try{const s=S.sides[0].set;localStorage.setItem(KEY,JSON.stringify({v053:1,speed:s.speed,size:sizeOf(s),release:s.release,cap:s.cap,out:OUT,sdens:s.sdens,compact:s.compact,width:s.width,wins:prefs.wins,losses:prefs.losses,stage:prefs.stage,diff:prefs.diff,autoDist:prefs.autoDist|0,sfx:prefs.sfx?1:0,fx:fxLevel(),gfx:GFX|0}));}catch(e){}}
 // ---------- loop
 let last=0,acc=0,counted=false,RA=1;   // RA: render alpha (0..1) between the previous and the current sim tick
 
@@ -2007,14 +2049,16 @@ function frame(now){
   requestAnimationFrame(frame);
   if(!last)last=now;let dt=(now-last)/1000;last=now;dt=Math.min(0.1,Math.max(0,dt));
   if(window.__tt&&window.__tt.manual){acc=0;}
-  else if(!document.hidden&&!S.paused&&view==='app'){
+  else if(!document.hidden&&view==='app'&&MODE==='drop'){
+    if(!D.paused&&D.phase==='fall'){acc+=dt;let n=0;while(acc>=STEP&&n++<6){dropTick();acc-=STEP;}if(n>=6)acc=0;}}
+  else if(!document.hidden&&!S.paused&&view==='app'&&MODE==='war'){
     if(S.phase==='prep'&&CFG.prepSec>0){S.prepT+=dt;if(S.prepT>=CFG.prepSec)autoStart(true);}
     if(S.phase==='prep'&&S.aiRev<1)S.aiRev=Math.min(1,S.aiRev+dt/3);
     acc+=dt;let n=0;while(acc>=STEP&&n++<6){tick();acc-=STEP;}if(n>=6)acc=0;}
-  if(S.over&&!counted){counted=true;if(S.winner===0)prefs.wins++;else if(S.winner===1)prefs.losses++;savePrefs();}
-  if(!S.over)counted=false;
-  RA=(window.__tt&&window.__tt.manual)||S.paused||S.phase!=='battle'||document.hidden?1:Math.min(1,acc/STEP);
-  if(view==='app')draw();
+  if(MODE==='war'&&S.over&&!counted){counted=true;if(S.winner===0)prefs.wins++;else if(S.winner===1)prefs.losses++;savePrefs();}
+  if(MODE==='war'&&!S.over)counted=false;
+  RA=(window.__tt&&window.__tt.manual)||(MODE==='drop')||S.paused||S.phase!=='battle'||document.hidden?1:Math.min(1,acc/STEP);
+  if(view==='app'){if(MODE==='drop')dropDraw();else draw();}
 }
 document.addEventListener('visibilitychange',()=>{last=0;acc=0;});
 window.addEventListener('resize',()=>{CW=0;});window.addEventListener('orientationchange',()=>setTimeout(()=>{CW=0;},60));
@@ -2075,14 +2119,407 @@ window.__tt={version:1,manual:false,
 // test/debug internals (engine only; harmless)
 function fitSl(){const s=$('sl');if(!s)return;s.style.height='';const h=s.clientHeight,bx=[...s.querySelectorAll('.box')].filter(e=>e.offsetParent);let pit=48;if(bx.length>1){const d=bx[1].offsetTop-bx[0].offsetTop;if(d>20&&d<120)pit=d;}const nh=Math.max(pit*2,Math.floor(h/pit)*pit);if(nh!==h)s.style.height=nh+'px';}
 addEventListener('resize',()=>setTimeout(fitSl,50));setTimeout(fitSl,0);
+// ========== PIXEL WAR 2.0 DROP (Jay t1259): solo gravity puzzle ==========
+let MODE='war';
+const KEYDROP='pixelwar.v05.drop';
+const DG=760, DR=2.4, DLW=3.6, DPOOL=120, STICK_HOLD=0.7, STICK_ARM=18, STICK_CD=0.85, FALL_MAX=30*60, VMAX=820;
+const DK={normal:{e:0.16,f:0.1,col:'#8ec8ff',fill:'#3a7cff'},bouncy:{e:0.82,f:0.1,col:'#ff7ad9',fill:'#e03aa8'},sticky:{e:0.04,f:0.92,col:'#ffc14a',fill:'#d99810'},solid:{e:0.18,f:0.16,col:'#5a6288',fill:'#2a3058'}};
+const dx=new Float32Array(DPOOL),dy=new Float32Array(DPOOL),dvx=new Float32Array(DPOOL),dvy=new Float32Array(DPOOL);
+const dst=new Uint8Array(DPOOL),dhold=new Float32Array(DPOOL),dstill=new Float32Array(DPOOL),dstick=new Int16Array(DPOOL);
+let DN=0;
+const D={level:0,phase:'draw',lines:[],drawing:null,tool:'normal',inCup:0,need:0,tick:0,paused:false,ink:0,stars:0,best:0,msg:'',L:null,nDots:0,failWait:0};
+
+function cupOf(cx,cy,cw,ch){
+  const x0=cx-cw/2,x1=cx+cw/2,y0=cy-ch,y1=cy;
+  return {walls:[{pts:[x0,y0,x0,y1,x1,y1,x1,y0],kind:'solid'}],sensor:{x:x0+6,y:y0+10,w:cw-12,h:ch-12},cx,cy,cw,ch};
+}
+function wallH(x0,y,x1){return {pts:[x0,y,x1,y],kind:'solid'};}
+function wallV(x,y0,y1){return {pts:[x,y0,x,y1],kind:'solid'};}
+function wallS(pts){return {pts:pts,kind:'solid'};}
+
+const DROP_LEVELS=[
+ {id:0,name:'THE CUP',need:12,n:16,spawn:{x:150,y:24,w:60,h:28},cup:cupOf(180,470,90,54),walls:[],
+  intro:'Draw lines to guide the dots into the cup, then tap DROP. Unlimited lines. ERASE, RESET (clear lines) and RETRY (keep lines) are yours.',
+  stars:[920,1280],
+  sol:[{kind:'normal',pts:[80,50, 145,430, 145,455]},{kind:'normal',pts:[280,50, 215,430, 215,455]}]},
+ {id:1,name:'SIDE DOOR',need:12,n:16,spawn:{x:30,y:24,w:54,h:28},cup:cupOf(292,470,100,58),walls:[],
+  intro:'The cup is over to the side. Build a ramp.',
+  stars:[1080,1490],
+  sol:[{kind:'normal',pts:[16,70, 16,180, 250,390, 262,450]},{kind:'normal',pts:[100,70, 100,160, 325,390, 325,450]}]},
+ {id:2,name:'THE BLOCK',need:12,n:16,spawn:{x:40,y:24,w:60,h:28},cup:cupOf(292,470,100,58),
+  walls:[wallV(180,90,260)],
+  intro:'A wall is in the way. Steer around it.',
+  stars:[1080,1490],
+  sol:[{kind:'normal',pts:[16,70, 16,180, 250,390, 262,450]},{kind:'normal',pts:[100,70, 100,160, 325,390, 325,450]}]},
+ {id:3,name:'THE GAP',need:12,n:16,spawn:{x:40,y:24,w:54,h:28},cup:cupOf(180,470,96,58),
+  walls:[wallH(8,250,148),wallH(212,250,352)],
+  intro:'There is a gap in the floor. Guide them through it.',
+  stars:[910,1250],
+  sol:[{kind:'normal',pts:[20,70, 155,230, 160,248]},{kind:'normal',pts:[110,70, 200,230, 200,248]},
+       {kind:'normal',pts:[125,270, 155,440, 155,455]},{kind:'normal',pts:[235,270, 205,440, 205,455]}]},
+ {id:4,name:'FIRST BOUNCE',need:10,n:14,spawn:{x:40,y:24,w:54,h:28},cup:cupOf(292,310,100,58),
+  walls:[wallH(230,310,352),wallV(230,250,310),wallV(352,180,310)],
+  intro:'Pick BOUNCY on the toolbar. A springy line can toss dots up into a high cup.',
+  stars:[210,290],
+  sol:[{kind:'bouncy',pts:[40,380, 220,410]}]},
+ {id:5,name:'BOUNCE OVER',need:10,n:14,spawn:{x:40,y:24,w:54,h:28},cup:cupOf(300,470,96,58),
+  walls:[wallV(200,340,499)],
+  intro:'Bounce them over the wall.',
+  stars:[200,280],
+  sol:[{kind:'bouncy',pts:[40,360, 200,430]}]},
+ {id:6,name:'STICKY INTRO',need:10,n:14,spawn:{x:40,y:24,w:50,h:28},cup:cupOf(300,470,90,54),
+  walls:[wallH(8,200,250),wallV(250,200,499)],
+  intro:'Pick STICKY. A sticky line holds a dot, then lets go. Use it to drop them into the cup instead of overshooting.',
+  stars:[820,1130],
+  sol:[{kind:'normal',pts:[16,50, 16,90, 252,188, 258,220]},{kind:'normal',pts:[110,50, 200,80, 250,188, 262,220]},{kind:'normal',pts:[200,170, 258,200]},{kind:'sticky',pts:[258,280, 342,280]}]},
+ {id:7,name:'HOLD AND DROP',need:10,n:14,spawn:{x:148,y:24,w:64,h:28},cup:cupOf(180,470,86,54),walls:[],
+  intro:'A sticky shelf over the cup: catch, hold, then drop in.',
+  stars:[160,220],
+  sol:[{kind:'sticky',pts:[110,280, 250,280]}]},
+ {id:8,name:'TWO ROOMS',need:12,n:16,spawn:{x:30,y:24,w:50,h:28},cup:cupOf(300,470,90,54),
+  walls:[wallV(180,0,200),wallV(180,280,500),wallH(8,280,180)],
+  intro:'Two rooms, one doorway. Thread the opening.',
+  stars:[1040,1440],
+  sol:[{kind:'normal',pts:[16,60, 16,190, 200,265]},{kind:'normal',pts:[110,60, 110,180, 200,255]},
+       {kind:'normal',pts:[190,300, 260,440, 260,455]},{kind:'normal',pts:[250,280, 315,440, 315,455]}]},
+ {id:9,name:'SHELVES',need:10,n:14,spawn:{x:40,y:24,w:50,h:28},cup:cupOf(80,470,90,54),
+  walls:[wallH(8,160,200),wallH(160,280,352),wallH(160,380,352)],
+  intro:'Staggered shelves. Mix of ramps is fine; bounce helps on the last hop.',
+  stars:[940,1300],
+  sol:[{kind:'normal',pts:[16,70, 220,150]},{kind:'normal',pts:[340,180, 340,260, 140,272]},
+       {kind:'normal',pts:[20,300, 20,430, 60,455]},{kind:'normal',pts:[145,300, 120,430, 110,455]}]},
+ {id:10,name:'ZIGZAG',need:10,n:14,spawn:{x:150,y:20,w:60,h:24},cup:cupOf(180,470,90,54),
+  walls:[wallH(0,140,250),wallH(110,250,360),wallH(0,360,120)],
+  intro:'Zigzag down the baffles into the cup.',
+  stars:[1090,1510],
+  sol:[{kind:'normal',pts:[20,60, 270,125]},{kind:'normal',pts:[340,155, 340,200, 95,240]},
+       {kind:'normal',pts:[20,270, 130,350, 155,450]},{kind:'normal',pts:[150,270, 165,450]}]},
+ {id:11,name:'TIGHT FUNNEL',need:14,n:16,spawn:{x:40,y:24,w:280,h:24},cup:cupOf(180,470,64,50),walls:[],
+  intro:'A narrow cup. Short, tidy lines score more stars.',
+  stars:[900,1240],
+  sol:[{kind:'normal',pts:[24,70, 155,445]},{kind:'normal',pts:[336,70, 205,445]}]},
+ {id:12,name:'SPLIT SPAWN',need:16,n:20,spawn:[{x:24,y:24,w:50,h:28},{x:286,y:24,w:50,h:28}],cup:cupOf(180,470,96,58),
+  walls:[wallV(180,0,280)],
+  intro:'Dots start on both sides. Bring both groups in.',
+  stars:[1810,2500],
+  sol:[{kind:'normal',pts:[16,70, 155,410, 155,455]},{kind:'normal',pts:[90,70, 168,410, 168,455]},
+       {kind:'normal',pts:[344,70, 205,410, 205,455]},{kind:'normal',pts:[270,70, 192,410, 192,455]}]},
+ {id:13,name:'GAUNTLET',need:10,n:14,spawn:{x:30,y:24,w:50,h:28},cup:cupOf(300,320,100,58),
+  walls:[wallV(200,300,430),wallH(230,320,352),wallV(352,200,320)],
+  intro:'A bouncy line can toss them into this high cup. A sticky can help set up the drop.',
+  stars:[210,290],
+  sol:[{kind:'bouncy',pts:[40,380, 220,410]}]},
+ {id:14,name:'THE EXAM',need:12,n:16,spawn:{x:24,y:20,w:50,h:26},cup:cupOf(300,320,100,58),
+  walls:[wallV(200,300,430),wallH(230,320,352),wallV(352,200,320),wallV(240,0,90)],
+  intro:'All three line types are fair game. Spend less ink for more stars.',
+  stars:[260,350],
+  sol:[{kind:'bouncy',pts:[10,370, 230,415]}]}
+];
+
+let dropSave={stars:new Array(DROP_LEVELS.length).fill(0),unlocked:1,last:0};
+function dropLoadSave(){try{const v=JSON.parse(localStorage.getItem(KEYDROP)||'null');if(v&&typeof v==='object'){if(Array.isArray(v.stars)){for(let i=0;i<DROP_LEVELS.length;i++)dropSave.stars[i]=clamp(v.stars[i]|0,0,3);}dropSave.unlocked=clamp(v.unlocked|0,1,DROP_LEVELS.length);dropSave.last=clamp(v.last|0,0,DROP_LEVELS.length-1);}}catch(e){}}
+function dropWriteSave(){try{localStorage.setItem(KEYDROP,JSON.stringify(dropSave));}catch(e){}}
+
+function dropInkOf(lines){let n=0;for(const L of lines){const p=L.pts;for(let i=2;i<p.length;i+=2)n+=Math.hypot(p[i]-p[i-2],p[i+1]-p[i-1]);}return n;}
+function dropStarCount(ink,lv){const s=lv.stars||[0,0];if(ink<=s[0])return 3;if(ink<=s[1])return 2;return 1;}
+
+function dropSpawns(lv){return Array.isArray(lv.spawn)?lv.spawn:[lv.spawn];}
+function dropPlaceDots(lv){
+  DN=0;const sps=dropSpawns(lv);let left=lv.n;
+  for(let s=0;s<sps.length;s++){const sp=sps[s],k=s===sps.length-1?left:Math.floor(lv.n/sps.length);left-=k;
+    const cols=Math.max(1,Math.ceil(Math.sqrt(k*sp.w/Math.max(8,sp.h))));
+    for(let i=0;i<k&&DN<DPOOL;i++){const c=i%cols,r=(i/cols)|0;
+      dx[DN]=sp.x+6+(c+0.5)*(sp.w-12)/cols+(i%3-1)*0.4;
+      dy[DN]=sp.y+4+r*6.2;dvx[DN]=0;dvy[DN]=0;dst[DN]=0;dhold[DN]=0;dstill[DN]=0;dstick[DN]=-1;DN++;}}
+  D.nDots=DN;
+}
+function dropRebuildInk(){D.ink=dropInkOf(D.lines);}
+function dropPeek(i){return {x:dx[i],y:dy[i],vx:dvx[i],vy:dvy[i],st:dst[i],hold:dhold[i]};}
+function dropPoke(i,o){if(!o)return;if(o.x!=null)dx[i]=o.x;if(o.y!=null)dy[i]=o.y;if(o.vx!=null)dvx[i]=o.vx;if(o.vy!=null)dvy[i]=o.vy;if(o.st!=null)dst[i]=o.st;if(o.hold!=null)dhold[i]=o.hold;if(o.still!=null)dstill[i]=o.still;if(o.stick!=null)dstick[i]=o.stick;}
+
+
+function dropAllSegs(){
+  const out=[];
+  const push=(pts,kind,player,id)=>{if(!pts||pts.length<4)return;for(let i=0;i+3<pts.length;i+=2)out.push({ax:pts[i],ay:pts[i+1],bx:pts[i+2],by:pts[i+3],kind:kind||'solid',player:!!player,id:id|0});};
+  // field bounds (open? no — boxed, top included so hopper stays)
+  push([2,2, W-2,2, W-2,H-2, 2,H-2, 2,2],'solid',0,-2);
+  const lv=D.L;if(lv){for(const w of (lv.walls||[]))push(w.pts,w.kind||'solid',0,-1);for(const w of (lv.cup&&lv.cup.walls)||[])push(w.pts,'solid',0,-1);}
+  D.lines.forEach((L,id)=>push(L.pts,L.kind||'normal',1,id));
+  if(D.drawing&&D.drawing.pts.length>=4)push(D.drawing.pts,D.drawing.kind,1,-3);
+  return out;
+}
+
+function dropLoadLevel(i,keepLines){
+  const lv=DROP_LEVELS[clamp(i|0,0,DROP_LEVELS.length-1)];
+  D.level=lv.id;D.L=lv;D.need=lv.need;D.phase='draw';D.paused=false;D.tick=0;D.inCup=0;D.stars=0;D.failWait=0;D.drawing=null;D.msg=lv.intro||'';
+  D.best=dropSave.stars[lv.id]||0;D.tool=D.tool||'normal';
+  if(!keepLines)D.lines=[];
+  dropPlaceDots(lv);dropRebuildInk();dropSave.last=lv.id;dropWriteSave();dropHud();
+}
+function dropGo(){if(D.phase!=='draw'||!D.L)return false;D.phase='fall';D.tick=0;D.inCup=0;D.failWait=0;D.msg='DROP!';
+  for(let i=0;i<DN;i++){if(dst[i]===0){dst[i]=1;dvx[i]=(i%5-2)*2;dvy[i]=8;}}dropHud();return true;}
+function dropRetry(){if(!D.L)return;dropLoadLevel(D.level,true);D.msg='RETRY: your lines are still here.';dropHud();}
+function dropReset(){if(!D.L)return;dropLoadLevel(D.level,false);D.msg='RESET: lines cleared.';dropHud();}
+
+function dropAddLine(kind,pts){if(!pts||pts.length<4)return null;const L={pts:pts.slice(),kind:kind||'normal',open:false};D.lines.push(L);dropRebuildInk();return L;}
+function dropEraseAt(x,y){
+  let bi=-1,bd=16;
+  for(let i=0;i<D.lines.length;i++){const p=D.lines[i].pts;for(let k=0;k+3<p.length;k+=2){const q=dropDistSeg(x,y,p[k],p[k+1],p[k+2],p[k+3]);if(q.d<bd){bd=q.d;bi=i;}}}
+  if(bi>=0){D.lines.splice(bi,1);dropRebuildInk();return true;}return false;
+}
+
+function dropDistSeg(px,py,ax,ay,bx,by){
+  const abx=bx-ax,aby=by-ay,l2=abx*abx+aby*aby;
+  let t=l2<1e-8?0:((px-ax)*abx+(py-ay)*aby)/l2;t=t<0?0:t>1?1:t;
+  const cx=ax+abx*t,cy=ay+aby*t,nx=px-cx,ny=py-cy,d=Math.hypot(nx,ny);
+  return {d,t,cx,cy,nx,ny};
+}
+function dropRayCirc(ox,oy,rx,ry,cx,cy,r){
+  const fx=ox-cx,fy=oy-cy,a=rx*rx+ry*ry;if(a<1e-16)return -1;
+  const b=2*(fx*rx+fy*ry),c=fx*fx+fy*fy-r*r,disc=b*b-4*a*c;if(disc<0)return -1;
+  const t=(-b-Math.sqrt(disc))/(2*a);return t;
+}
+function dropSweep(px,py,vx,vy,dt,ax,ay,bx,by,rad){
+  const rx=vx*dt,ry=vy*dt,spd2=rx*rx+ry*ry;
+  let best=null,bestT=2;
+  const consider=(t,nx,ny)=>{if(t>=-1e-4&&t<=1&&t<bestT){const n=Math.hypot(nx,ny)||1;bestT=t;best={t:t<0?0:t,nx:nx/n,ny:ny/n};}};
+  if(spd2<1e-12){const q=dropDistSeg(px,py,ax,ay,bx,by);if(q.d<rad)consider(0,q.nx,q.ny);return best;}
+  // caps
+  let t=dropRayCirc(px,py,rx,ry,ax,ay,rad);if(t>=0){const hx=px+rx*t-ax,hy=py+ry*t-ay;consider(t,hx,hy);}
+  t=dropRayCirc(px,py,rx,ry,bx,by,rad);if(t>=0){const hx=px+rx*t-bx,hy=py+ry*t-by;consider(t,hx,hy);}
+  // body
+  const abx=bx-ax,aby=by-ay,abL=Math.hypot(abx,aby)||1,ux=abx/abL,uy=aby/abL,nx=-uy,ny=ux;
+  const d0=(px-ax)*nx+(py-ay)*ny, vn=rx*nx+ry*ny;
+  for(const sign of [1,-1]){
+    let a;
+    if(Math.abs(vn)<1e-12){if(Math.abs(d0)<rad)a=0;else continue;}
+    else a=(sign*rad-d0)/vn;
+    if(a>=-1e-4&&a<=1+1e-4){
+      const tt=a<0?0:a>1?1:a,hx=px+rx*tt,hy=py+ry*tt,u=(hx-ax)*ux+(hy-ay)*uy;
+      if(u>=0&&u<=abL)consider(tt,nx*(((d0+vn*tt)>=0)?1:-1),ny*(((d0+vn*tt)>=0)?1:-1));
+    }
+  }
+  // already overlapping: t=0
+  const q0=dropDistSeg(px,py,ax,ay,bx,by);if(q0.d<rad-0.05)consider(0,q0.nx||nx,q0.ny||ny);
+  return best;
+}
+
+function dropBounce(i,nx,ny,kind,segId,dt){
+  const k=DK[kind]||DK.normal;
+  let vx=dvx[i],vy=dvy[i],vn=vx*nx+vy*ny;
+  const tx=-ny,ty=nx;
+  if(vn<0){
+    // Resting contact: no restitution so dots slide down shallow ramps instead of jitter-parking.
+    const e=(kind==='bouncy'||vn<-90)?k.e:0;
+    vx-=(1+e)*vn*nx;vy-=(1+e)*vn*ny;
+    let vt=(vx*tx+vy*ty)*(1-k.f);
+    if(kind!=='bouncy'&&kind!=='sticky') vt+=DG*ty*dt;
+    const vn2=vx*nx+vy*ny;
+    vx=vn2*nx+vt*tx;vy=vn2*ny+vt*ty;
+  }
+  {const sp=Math.hypot(vx,vy);if(sp>VMAX){vx*=VMAX/sp;vy*=VMAX/sp;}}dvx[i]=vx;dvy[i]=vy;
+  if(kind==='sticky'&&dst[i]===1&&dhold[i]>=0){
+    const sp=Math.hypot(vx,vy);
+    if(sp<STICK_ARM){dst[i]=3;dvx[i]=0;dvy[i]=0;dhold[i]=STICK_HOLD;dstick[i]=segId;}}
+}
+
+function dropInSensor(x,y){const s=D.L&&D.L.cup&&D.L.cup.sensor;if(!s)return false;return x>=s.x&&x<=s.x+s.w&&y>=s.y&&y<=s.y+s.h;}
+
+function dropTick(){
+  if(!D.L||D.phase!=='fall'||D.paused)return;
+  D.tick++;
+  const segs=dropAllSegs(), dt=STEP;
+  for(let i=0;i<DN;i++){
+    if(dst[i]!==1&&dst[i]!==3)continue;
+    if(dst[i]===3){dhold[i]-=dt;if(dhold[i]>0)continue;dst[i]=1;dhold[i]=-STICK_CD;dvx[i]+=(i%3-1)*6;dvy[i]=40;}
+    else if(dhold[i]<0){dhold[i]+=dt;if(dhold[i]>0)dhold[i]=0;}
+    dvy[i]+=DG*dt;
+    const sp0=Math.hypot(dvx[i],dvy[i]);
+    const nsub=Math.max(1,Math.min(12,Math.ceil(sp0*dt/(DR*0.5))));
+    const sdt=dt/nsub;
+    for(let s=0;s<nsub;s++){
+      let hit=null,ht=2,hnx=0,hny=0,hk='solid',hid=-1;
+      for(let g=0;g<segs.length;g++){
+        const S=segs[g];if((dst[i]===3||dhold[i]<0)&&S.id===dstick[i]&&S.player)continue;
+        const h=dropSweep(dx[i],dy[i],dvx[i],dvy[i],sdt,S.ax,S.ay,S.bx,S.by,DR+DLW);
+        if(h&&h.t<ht){ht=h.t;hit=h;hnx=h.nx;hny=h.ny;hk=S.kind;hid=S.id;}
+      }
+      if(hit&&ht<=1){
+        const t=Math.max(0,ht-0.001);
+        dx[i]+=dvx[i]*sdt*t;dy[i]+=dvy[i]*sdt*t;
+        // push out
+        dx[i]+=hnx*0.15;dy[i]+=hny*0.15;
+        dropBounce(i,hnx,hny,hk,hid,sdt);
+        if(dst[i]!==1)break;
+      }else{dx[i]+=dvx[i]*sdt;dy[i]+=dvy[i]*sdt;}
+    }
+    dvx[i]*=0.9985;dvy[i]*=0.9985;
+    {const sp=Math.hypot(dvx[i],dvy[i]);if(sp>VMAX){dvx[i]*=VMAX/sp;dvy[i]*=VMAX/sp;}}
+    if(dx[i]<DR+1){dx[i]=DR+1;if(dvx[i]<0)dvx[i]*=-0.25;}
+    if(dx[i]>W-DR-1){dx[i]=W-DR-1;if(dvx[i]>0)dvx[i]*=-0.25;}
+    if(dy[i]<DR+1){dy[i]=DR+1;if(dvy[i]<0)dvy[i]*=-0.2;}
+    if(dy[i]>H-DR-1){dy[i]=H-DR-1;if(dvy[i]>0)dvy[i]*=-0.18;}
+    if(dst[i]===1&&dropInSensor(dx[i],dy[i])&&dvy[i]>=-40){
+      dst[i]=2;D.inCup++;dvx[i]*=0.2;dvy[i]=Math.min(dvy[i],30);
+    }
+    const sp=Math.hypot(dvx[i],dvy[i]);
+    if(dst[i]===1&&sp<8)dstill[i]+=dt;else dstill[i]=0;
+  }
+  // light separation (cup packing + clumps)
+  for(let i=0;i<DN;i++)if(dst[i]===1||dst[i]===2){
+    for(let j=i+1;j<DN;j++)if(dst[j]===1||dst[j]===2){
+      const ex=dx[j]-dx[i],ey=dy[j]-dy[i],d2=ex*ex+ey*ey,min=DR*2.1;
+      if(d2>0&&d2<min*min){const d=Math.sqrt(d2),u=(min-d)*0.5/d;dx[i]-=ex*u;dy[i]-=ey*u;dx[j]+=ex*u;dy[j]+=ey*u;}
+    }
+  }
+  if(D.inCup>=D.need&&D.phase==='fall'){
+    D.phase='win';D.stars=dropStarCount(D.ink,D.L);
+    if(D.stars>(dropSave.stars[D.level]|0))dropSave.stars[D.level]=D.stars;
+    if(dropSave.unlocked<D.level+2)dropSave.unlocked=Math.min(DROP_LEVELS.length,D.level+2);
+    dropWriteSave();D.msg='CUP!  '+D.stars+' star'+(D.stars===1?'':'s')+'.';dropWinUI(true);dropHud();
+  }else{
+    let moving=0;for(let i=0;i<DN;i++)if(dst[i]===3||(dst[i]===1&&(dstill[i]<1.2||Math.hypot(dvx[i],dvy[i])>8)))moving++;
+    if(D.phase==='fall'&&(moving===0||D.tick>=FALL_MAX)){D.failWait+=dt;if(D.failWait>0.8||D.tick>=FALL_MAX){D.phase='fail';D.msg='Not enough in the cup. RETRY keeps your lines.';dropHud();}}
+  }
+  if((D.tick&7)===0)dropHud();
+}
+
+function dropSetUI(on){
+  const p=$('panel'),d=$('dropPanel'),r=$('result');
+  if(p)p.style.display=on?'none':'flex';
+  if(d)d.style.display=on?'flex':'none';
+  if(r)r.style.display='none';
+  if($('dropWin'))$('dropWin').style.display='none';
+  CW=0;if(typeof layout==='function')layout();
+}
+function enterDrop(i){
+  MODE='drop';if(S)S.paused=true;acc=0;
+  dropLoadSave();
+  const lv=i==null?dropSave.last||0:i;
+  dropSetUI(true);showView('app');dropLoadLevel(lv,false);
+}
+function leaveDropToWar(){MODE='war';dropSetUI(false);if(S)S.paused=false;}
+
+function dropHud(){
+  if(MODE!=='drop')return;
+  const lv=D.L,ph=D.phase,nm=lv?((lv.id+1)+'. '+lv.name):'DROP';
+  const st=ph==='draw'?'DRAW, then DROP':ph==='fall'?'DROPPING…':ph==='win'?'CLEARED': 'TRY AGAIN';
+  setT('status',nm+'  ·  '+(D.inCup||0)+'/'+(D.need||0)+' in cup  ·  ink '+Math.round(D.ink)+'  ·  '+st);
+  const info=$('dropInfo');if(info){const stars='★★★'.slice(0,D.best)+'☆☆☆'.slice(D.best);
+    info.textContent=nm+'   '+D.inCup+'/'+D.need+' in cup   ink '+Math.round(D.ink)+'   best '+stars;}
+  const msg=$('dropMsg');if(msg)msg.textContent=D.msg||'';
+  for(const t of['normal','bouncy','sticky','erase']){const b=$('dTool_'+t);if(b)b.classList.toggle('on',D.tool===t);}
+  const go=$('dGo');if(go){go.disabled=ph!=='draw';go.textContent=ph==='draw'?'DROP':ph==='fall'?'FALLING…':ph==='win'?'CLEARED':'DROP';}
+  if($('btnPause'))setT('btnPause', (ph==='fall'&&D.paused)?'PLAY':'PAUSE');
+}
+function dropWinUI(show){
+  const w=$('dropWin');if(!w)return;w.style.display=show?'flex':'none';
+  if(!show)return;
+  const n=D.stars|0;
+  setT('dropWinTitle',D.L.name+'  CLEARED');
+  setT('dropWinStars',n===3?'★★★':n===2?'★★☆':n===1?'★☆☆':'☆☆☆');
+  setT('dropWinSub','ink '+Math.round(D.ink)+'  ·  '+(n===3?'short lines!':n===2?'nice path':'it went in')+'  ·  best '+'★★★'.slice(0,dropSave.stars[D.level])+'☆☆☆'.slice(dropSave.stars[D.level]||0));
+  const nx=$('dNext');if(nx)nx.style.display=(D.level+1<DROP_LEVELS.length)?'block':'none';
+}
+
+function dropDrawLineStroke(ctx,X,Y,sc,pts,kind,open){
+  if(!pts||pts.length<2)return;
+  const k=DK[kind]||DK.normal;
+  ctx.strokeStyle=k.col;ctx.fillStyle=k.fill;
+  ctx.lineWidth=Math.max(2,DLW*2*sc);ctx.lineCap='round';ctx.lineJoin='round';
+  ctx.beginPath();ctx.moveTo(X(pts[0]),Y(pts[1]));
+  for(let i=2;i<pts.length;i+=2)ctx.lineTo(X(pts[i]),Y(pts[i+1]));
+  ctx.stroke();
+  if(kind==='bouncy'||kind==='sticky'){
+    ctx.lineWidth=Math.max(1,1.2*sc);ctx.setLineDash(kind==='sticky'?[4*sc,4*sc]:[2*sc,5*sc]);
+    ctx.stroke();ctx.setLineDash([]);}
+}
+function dropDraw(){
+  if(!layout())return;
+  const sc=LS*DPR,fx=Math.round(LX*DPR),fy=Math.round(LY*DPR),fw=Math.round(W*sc),fh=Math.round(H*sc);
+  ctx.setTransform(1,0,0,1,0,0);ctx.imageSmoothingEnabled=false;
+  ctx.fillStyle='#0b0d1c';ctx.fillRect(0,0,canvas.width,canvas.height);
+  ctx.fillStyle='#10142a';ctx.fillRect(fx,fy,fw,fh);
+  // light grid
+  ctx.strokeStyle='rgba(80,90,140,0.18)';ctx.lineWidth=1;
+  ctx.beginPath();for(let x=0;x<=W;x+=40){ctx.moveTo(fx+x*sc+0.5,fy);ctx.lineTo(fx+x*sc+0.5,fy+fh);}for(let y=0;y<=H;y+=40){ctx.moveTo(fx,fy+y*sc+0.5);ctx.lineTo(fx+fw,fy+y*sc+0.5);}ctx.stroke();
+  const X=x=>fx+x*sc,Y=y=>fy+y*sc;
+  // cup fill
+  if(D.L&&D.L.cup){const c=D.L.cup,s=c.sensor;ctx.fillStyle='rgba(255,196,70,0.16)';ctx.fillRect(X(s.x),Y(s.y),s.w*sc,s.h*sc);
+    ctx.strokeStyle='#ffc14a';ctx.lineWidth=Math.max(2,2.2*sc);ctx.strokeRect(X(c.cx-c.cw/2),Y(c.cy-c.ch),c.cw*sc,c.ch*sc);}
+  if(D.L)for(const w of (D.L.walls||[]))dropDrawLineStroke(ctx,X,Y,sc,w.pts,'solid',false);
+  for(const L of D.lines)dropDrawLineStroke(ctx,X,Y,sc,L.pts,L.kind,false);
+  if(D.drawing)dropDrawLineStroke(ctx,X,Y,sc,D.drawing.pts,D.drawing.kind,true);
+  // dots via ImageData, same GRAPHICS scale as war
+  const psc=GFX===2?LS*0.5:GFX===1?LS:sc, pfw=Math.max(2,Math.round(W*psc)), pfh=Math.max(2,Math.round(H*psc));
+  if(!PL||PL.width!==pfw||PL.height!==pfh){PL=document.createElement('canvas');PL.width=pfw;PL.height=pfh;PLc=PL.getContext('2d');PI=PLc.createImageData(pfw,pfh);P32=new Uint32Array(PI.data.buffer);SC32=new Uint32Array(pfw*pfh);dN=0;}
+  else{for(let k=0;k<dN;k++){const o0=DO[k],z=DZ[k];if(z===1)P32[o0]=0;else for(let yy=0,o=o0;yy<z;yy++,o+=pfw)for(let xx=0;xx<z;xx++)P32[o+xx]=0;}}dN=0;
+  const colLive=K_BLUE[0],colCup=K_CLR,colWait=K_BLUE[1],colDead=rgba('#5a6288');
+  const sz=Math.max(2,Math.round(2.2*psc/Math.max(0.5,LS)));
+  for(let i=0;i<DN;i++){
+    if(GFX===2&&(i&1)&&dst[i]!==2)continue;
+    const st=dst[i];if(st===4)continue;
+    const col=st===2?colCup:st===0?colWait:st===3?rgba('#ffc14a'):colLive;
+    const x=(dx[i]*psc-(sz>>1))|0,y=(dy[i]*psc-(sz>>1))|0;if(x<0||y<0||x>pfw-sz||y>pfh-sz)continue;
+    let o=y*pfw+x;if(dN<DMAX){DO[dN]=o;DZ[dN++]=sz;}
+    for(let yy=0;yy<sz;yy++,o+=pfw)for(let xx=0;xx<sz;xx++)P32[o+xx]=col;
+  }
+  PLc.putImageData(PI,0,0);
+  ctx.imageSmoothingEnabled=false;ctx.drawImage(PL,fx,fy,fw,fh);
+  // need label on cup
+  if(D.L){ctx.fillStyle='#ffe9a6';ctx.font='700 '+Math.max(10,11*sc)+'px system-ui,sans-serif';ctx.textAlign='center';ctx.textBaseline='middle';
+    const c=D.L.cup;ctx.fillText(D.inCup+'/'+D.need,X(c.cx),Y(c.cy-c.ch/2));}
+}
+
+function dropWpt(e){const r=canvas.getBoundingClientRect();return {x:(e.clientX-r.left-LX)/LS,y:(e.clientY-r.top-LY)/LS};}
+function dropDown(q){
+  if(D.phase!=='draw')return;
+  if(D.tool==='erase'){dropEraseAt(q.x,q.y);dropHud();return;}
+  D.drawing={pts:[clamp(q.x,2,W-2),clamp(q.y,2,H-2)],kind:D.tool==='erase'?'normal':D.tool,open:true};
+}
+function dropMove(q){
+  if(!D.drawing)return;
+  const p=D.drawing.pts,x=clamp(q.x,2,W-2),y=clamp(q.y,2,H-2),L=p.length;
+  if(Math.hypot(x-p[L-2],y-p[L-1])>=6)p.push(x,y);
+}
+function dropUp(){
+  if(!D.drawing)return;
+  const L=D.drawing;D.drawing=null;if(L.pts.length>=4)D.lines.push({pts:L.pts,kind:L.kind,open:false});
+  dropRebuildInk();dropHud();
+}
+
+function dropSetTool(t){D.tool=t;dropHud();}
+function buildDropLevels(){
+  const L=$('dlList');if(!L)return;L.innerHTML='';
+  dropLoadSave();
+  for(let i=0;i<DROP_LEVELS.length;i++){
+    const lv=DROP_LEVELS[i],open=i<dropSave.unlocked,st=dropSave.stars[i]|0;
+    const b=document.createElement('button');
+    b.textContent=(i+1)+'. '+lv.name+(open?('   '+('★★★'.slice(0,st)+'☆☆☆'.slice(st))):'   locked');
+    b.disabled=!open;b.style.minHeight='48px';
+    if(open)b.addEventListener('click',()=>enterDrop(i));
+    L.appendChild(b);
+  }
+}
+function showDropLevels(){dropLoadSave();buildDropLevels();showView('dropLevels');}
+
+// war hooks for parked Custom Game options
+function dropWarHooksTick(){
+  if(MODE!=='war'||!S||S.phase!=='battle')return;
+  if(CFG.movingTarget){const c=S.sides[1].circle;if(c._x0==null)c._x0=c.x;c.x=clamp(c._x0+56*Math.sin(S.tick*0.018),c.r+8,W-c.r-8);}
+}
+
 window.__pw={fitSl,clumpMoment,keepMainHalf,MAINDEF,BRDEF,CLUMPHOLD,get clN(){return clN;},get battleAt(){return S.battleAt;},savePrefs,get DEFCFG(){return DEFCFG;},flowSplit,flowTarget,effFlow,clumpShot,clumpReady,clumpLeft,get OUT(){return OUT;},OUTMIN,OUTMAX,BRFMAX,pclp,pdst,get PXB(){return pixieBrain();},get PXB_OFF(){return PXB_OFF;},set PXB_OFF(v){PXB_OFF=!!v;},pixieRead0,get PixieBrain(){return typeof PixieBrain!=='undefined'?PixieBrain:null;},get S(){return S;},get CFG(){return CFG;},set CFG(v){CFG=v;},get ME(){return ME;},set ME(v){ME=v;},get selP(){return selP;},set selP(v){selP=v;},get L(){return{LX:LX,LY:LY,LS:LS};},get view(){return view;},
  C:{W,H,CAPMAX,PSP,CONTACT,STUN,MAXP,MAXSQ,DEFCFG,SHAPES,NSH,MAXCUS,POLYMAX,MX,MY},
  px,py,pvx,pvy,pox,poy,php,pst,pstun,pps,pcd,pwc,pid,psq,pslot,plu,plv,pcnt,pspm,psh,pcap,release,recall,collide,movePixels,tick,startBattle,aiPlan,aiAdapt,placeCircle,pathExtend,pathTrim,wallBegin,wallExtend,wallEnd,eraseAt,eraseStroke,
- branchBegin,branchExtend,rateOf,flowPS,onField,flowRate,clearAiMem,saveAiMem,saveAllGamesToAi,loadAiMem,get clumpVis(){return CLVIS;},get AIMEM(){return AIMEM;},parseMem,mergeMem,migrateAiMem05,memImportText,memExportObj,memExportFile,get MEMLOG(){return MEMLOG;},memFold,memIsCont,oldMemKeys,KEYAIM,pixMemText,ZSTOPS,snapZ,zIdx,FW,FXS,get spN(){return spN;},get SC32(){return SC32;},FXL,get FXP(){return FXP;},setFxLevel,fxLevel,get VIEWXF(){return{LX,LY,LS,DPR,fw:Math.round(W*LS*DPR),fh:Math.round(H*LS*DPR)};},get scorchLive(){return scorchLive;},fwBurst,aiAdapt,aiOpenBranch,toolDown,toolMove,toolUp,wallSmooth,branchEnd,removeBranch,setSetting,setShape,setLane,laneF,laneOk,LANES,formErr,shock,disband,brLeft,brTotal,brCap,feat,shapeOkS,shName,get PRESETS(){return PRESETS;},set PRESETS(v){PRESETS=v;},addPreset,delPreset,cleanForm,loadForms,saveForms,syncForms,aiDesignForm,buildReview,resultLines,renderResult,startStage,STG,DIFFN,ED,edPoly,edSave,edChips,edLayout,edDraw,edSimplify,areaDef,sdAt,areaSd,sampleArea,lanePoly,pgc,KEYF,KEY,KEYC,setPull,setAt,setShare,pathUsed,brUsed,wallUsed,brCount,draw,laneHW,speedOf,rateOf,fPos,inShape,get stat(){return stat;},sbx,sandboxRefill,sandboxStep,setPathSetting,pfree,freePix,pfade,FADE_T,VFX,vfxStep,pbnc,get vpN(){return vpN;},VPMAX,vAdd,vX,vY,vLife,vKind,prepNeeds,tryStart,autoDefense,aiPrepPlan,wallLen,MINPATH,MINWALL,vkOf,tkOf,PACE_REF,
- setRnd(f){rnd=f;},useShape,shapeLeft,cdTicks,shapeOk,rhoAt,burnPool,loseLife,plife,qN,cntA,nearOwnWall,nearOwnPath,clrOf,cellHP,aiShapes,aiOpenBranch,brCol,BRCOL,pset,selectAt,POOL,get qHead(){return qHead;},newGame,buildWallGrid,wallsLeft,prefs,endMatch,autoStart,startWith,showView,buildCustom,get CUS(){return CUS;},CUSTOM,pathAt,restart,canWall,canDef,canBr,canMain,nearDefense,laneHW,laneHalf,aiRevisePlan,aiOpenBranch,aiBestOpening,aiDefenseRoute,aiPathClash,aiFillDens,aiZoneFoeDom,aiMirror,aiNotePlayer,rebuildSegs,crossesOwnWall,compact,rejoinOf,nearestOnPath,mergeRad,flashConn,FINGER,LOOP_CAP,get ploop(){return ploop;},aiThreats,aiOpenGuard,aiGuardStep,aiHabits,aiGuardW,AISEED,AIR,LANE_SHAPES_ON,SHAPES_OFF,aiMainContest,aiObserve,aiHabitsCommit,aiCounterHabits,aiReserve,aiBudget,KEYAI,KEY,psz,SZ_CNT,SZ_DG,SZ_HP,SZ_DMG,SZ_CT,SZ_IN,SZ_PX,SZ_MASS,DENSITY_OFF,DENS_N,HPQ,densOf,sizeOf,ZL,rebuildSZ,zq,r1,get KEYAI412(){return KEYAI412;},KEY412,get KEYAI413(){return KEYAI413;},KEY413,PIXIE_BOOK,pixieRead,pixieSee,pixieMeet,pixieAct,brSlide,aiSizeFor,get KEYAI411(){return KEYAI411;}};
+ branchBegin,branchExtend,rateOf,flowPS,onField,flowRate,clearAiMem,saveAiMem,saveAllGamesToAi,loadAiMem,get clumpVis(){return CLVIS;},get GFX(){return GFX;},setGfx,get OUTPLAY(){return OUTPLAY;},set OUTPLAY(v){OUTPLAY=+v||OUTPLAY;},rebuildLive,get AL(){return AL;},get ALN(){return ALN;},get AIMEM(){return AIMEM;},parseMem,mergeMem,migrateAiMem05,memImportText,memExportObj,memExportFile,get MEMLOG(){return MEMLOG;},memFold,memIsCont,oldMemKeys,KEYAIM,pixMemText,ZSTOPS,snapZ,zIdx,FW,FXS,get spN(){return spN;},get SC32(){return SC32;},FXL,get FXP(){return FXP;},setFxLevel,fxLevel,get VIEWXF(){return{LX,LY,LS,DPR,fw:Math.round(W*LS*DPR),fh:Math.round(H*LS*DPR)};},get scorchLive(){return scorchLive;},fwBurst,aiAdapt,aiOpenBranch,toolDown,toolMove,toolUp,wallSmooth,branchEnd,removeBranch,setSetting,setShape,setLane,laneF,laneOk,LANES,formErr,shock,disband,brLeft,brTotal,brCap,feat,shapeOkS,shName,get PRESETS(){return PRESETS;},set PRESETS(v){PRESETS=v;},addPreset,delPreset,cleanForm,loadForms,saveForms,syncForms,aiDesignForm,buildReview,resultLines,renderResult,startStage,STG,DIFFN,ED,edPoly,edSave,edChips,edLayout,edDraw,edSimplify,areaDef,sdAt,areaSd,sampleArea,lanePoly,pgc,KEYF,KEY,KEYC,setPull,setAt,setShare,pathUsed,brUsed,wallUsed,brCount,draw,laneHW,speedOf,rateOf,fPos,inShape,get stat(){return stat;},sbx,sandboxRefill,sandboxStep,setPathSetting,pfree,freePix,pfade,FADE_T,VFX,vfxStep,pbnc,get vpN(){return vpN;},VPMAX,vAdd,vX,vY,vLife,vKind,prepNeeds,tryStart,autoDefense,aiPrepPlan,wallLen,MINPATH,MINWALL,vkOf,tkOf,PACE_REF,
+ setRnd(f){rnd=f;},useShape,shapeLeft,cdTicks,shapeOk,rhoAt,burnPool,loseLife,plife,qN,cntA,nearOwnWall,nearOwnPath,clrOf,cellHP,aiShapes,aiOpenBranch,brCol,BRCOL,pset,selectAt,POOL,get qHead(){return qHead;},newGame,buildWallGrid,wallsLeft,prefs,endMatch,autoStart,startWith,showView,buildCustom,get CUS(){return CUS;},CUSTOM,pathAt,restart,canWall,canDef,canBr,canMain,nearDefense,laneHW,laneHalf,aiRevisePlan,aiOpenBranch,aiBestOpening,aiDefenseRoute,aiPathClash,aiFillDens,aiZoneFoeDom,aiMirror,aiNotePlayer,rebuildSegs,crossesOwnWall,compact,rejoinOf,nearestOnPath,mergeRad,flashConn,FINGER,LOOP_CAP,get ploop(){return ploop;},aiThreats,aiOpenGuard,aiGuardStep,aiHabits,aiGuardW,AISEED,AIR,LANE_SHAPES_ON,SHAPES_OFF,aiMainContest,aiObserve,aiHabitsCommit,aiCounterHabits,aiReserve,aiBudget,KEYAI,KEY,psz,SZ_CNT,SZ_DG,SZ_HP,SZ_DMG,SZ_CT,SZ_IN,SZ_PX,SZ_MASS,DENSITY_OFF,DENS_N,HPQ,densOf,sizeOf,ZL,rebuildSZ,zq,r1,get KEYAI412(){return KEYAI412;},KEY412,get KEYAI413(){return KEYAI413;},KEY413,PIXIE_BOOK,pixieRead,pixieSee,pixieMeet,pixieAct,brSlide,aiSizeFor,get KEYAI411(){return KEYAI411;},
+get MODE(){return MODE;},enterDrop,showDropLevels,dropGo,dropRetry,dropReset,dropLoadLevel,dropTick,dropDraw,dropAddLine,dropSetTool,dropEraseAt,dropInkOf,dropStarCount,dropLoadSave,dropWriteSave,get D(){return D;},DROP_LEVELS,get dropSave(){return dropSave;},KEYDROP,dropInSensor,get DN(){return DN;},dx,dy,dvx,dvy,dst,
+dropPeek,dropPoke,dropApplySol(lines){D.lines=(lines||[]).map(L=>({pts:L.pts.slice(),kind:L.kind||'normal',open:false}));dropRebuildInk();dropHud();}};
+
 // ---------- boot
 newGame(((Math.random()*4294967296)>>>0)||1,false);
-loadPrefs();loadCustom();loadForms();syncForms();loadAiMem();
+loadPrefs();loadCustom();loadForms();syncForms();loadAiMem();dropLoadSave();
 $('menu').style.display='none';$('custom').style.display='none';$('help').style.display='none';
 requestAnimationFrame(frame);
 })();
