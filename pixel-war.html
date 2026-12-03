@@ -9,7 +9,7 @@ html,body{margin:0;height:100%;background:#0b0d1c;color:#dfe3ff;font:600 13px/1.
 #top button{margin-left:5px;min-width:46px}
 #stage{flex:1;position:relative;min-height:0;background:#0b0d1c}
 canvas{display:block;position:absolute;left:0;top:0;touch-action:none}
-#panel{flex:none;display:flex;flex-direction:column;height:52vh;max-height:52vh;min-height:200px;overflow:hidden;box-sizing:border-box;padding:2px 6px 4px;background:#131632;border-top:2px solid #2c3270}#panel>:not(#sl){flex:none}
+#panel{flex:none;display:flex;flex-direction:column;height:52vh;max-height:52vh;min-height:200px;overflow:hidden;box-sizing:border-box;padding:2px 6px 4px;background:#131632;border-top:2px solid #2c3270}#panel>:not(#sl):not(#slWrap){flex:none}
 #sl{flex:1 1 0%;min-height:0;height:0;overflow-y:auto;scroll-snap-type:y mandatory;touch-action:pan-y;-webkit-overflow-scrolling:touch;overscroll-behavior:contain}
 #slh{flex:none;min-height:22px;font-size:14px;line-height:20px;font-weight:800;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;padding:3px 4px 2px;background:#151a44;letter-spacing:.3px}
 .box{display:flex;flex-direction:column;align-items:stretch;height:auto;min-height:64px;margin:0 0 6px;scroll-snap-align:start;background:#1a1f4a;border:1px solid #2c3270;border-radius:8px;box-sizing:border-box;padding:4px 6px 3px}
@@ -75,6 +75,20 @@ button.tab{flex:1;margin:0}button.tab+button.tab{margin-left:4px}
 .hlp{flex:1;overflow:auto;padding:4px 12px;font-size:13px;line-height:18px;font-weight:500}
 .hlp p{margin:0 0 8px}
 #clist{flex:1;overflow-y:auto;padding:0 8px;touch-action:pan-y}
+/* t1268: tracks are a visual readout only — values change from − / + (or ▲ / ▼), never a drag or tap on the track */
+input[type=range]{pointer-events:none;-webkit-user-select:none;user-select:none}
+#slWrap{display:flex;flex:1 1 0%;min-height:0;height:0;min-width:0}
+#slWrap #sl{flex:1 1 0%;height:auto;min-height:0}
+.scWrap{display:flex;flex:1 1 0%;min-height:0;min-width:0}
+.scWrap>:first-child{flex:1 1 0%;min-width:0;min-height:0;overflow-y:auto}
+.scNav{flex:none;width:36px;display:flex;flex-direction:column;gap:4px;margin:0 0 0 4px;align-self:stretch}
+.scNav .scBtn{flex:1;width:36px;min-width:36px;min-height:44px;margin:0;padding:0;font-size:14px;line-height:1}
+.crow.crowR{flex-wrap:wrap;align-items:flex-start}
+.crow.crowR .cl{flex:1 1 100%;padding-right:0;margin-bottom:2px}
+.crow.crowR .cc{width:100%;display:flex;align-items:center;min-width:0}
+.crow.crowR input[type=range]{flex:1;width:auto;min-width:0;height:44px;margin:0 4px}
+.crow.crowR .pm{width:44px;min-width:44px;height:44px;font-size:22px;margin:0}
+.crow.crowR .cv{width:52px;flex:none}
 .crow{display:flex;align-items:center;min-height:46px;border-bottom:1px solid #20255a;padding:2px 0}
 .crow .cl{flex:1;min-width:0;font-size:12px;line-height:14px;padding-right:6px}
 .crow .cl small{display:block;font-weight:500;color:#8f96d8;font-size:10px;line-height:12px}
@@ -83,7 +97,7 @@ button.tab{flex:1;margin:0}button.tab+button.tab{margin-left:4px}
 .crow .cv{width:52px;text-align:right;font-size:11px;padding-left:4px;box-sizing:border-box}
 .crow button{width:150px}
 .cgrp{padding:8px 2px 2px;font-size:11px;color:#9aa4ff;letter-spacing:.5px}
-@media (max-height:600px){#panel{height:50vh;max-height:50vh;min-height:190px}#top{height:44px;overflow:visible}#status{max-height:40px;overflow:hidden}#slh{font-size:13px;min-height:20px;line-height:16px;padding:2px 4px 1px}.box{min-height:56px;margin:0 0 3px;padding:2px 5px 2px}.lab2{font-size:12px;line-height:16px;margin:0 0 1px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.box .srow{height:44px}.box input{height:44px}.pm{width:44px;min-width:44px;height:44px;font-size:22px}}
+@media (max-height:600px){#panel{height:50vh;max-height:50vh;min-height:170px}#top{height:34px;overflow:visible}#status{max-height:32px;overflow:visible}#slh{font-size:11px;min-height:16px;line-height:14px;padding:2px 4px 1px}.box{min-height:44px;margin:0 0 3px;padding:2px 5px 2px}.lab2{font-size:10px;line-height:12px;margin:0 0 1px;white-space:pre-line;overflow:visible;text-overflow:clip}.box .srow{height:36px}.box input{height:36px}.pm{width:36px;min-width:36px;height:36px;font-size:20px}}
 @media (max-width:340px){.lab2{font-size:12px}.pm{width:44px;min-width:44px;height:44px;font-size:22px}#panel{padding:2px 4px 3px}}
 /* ---- 0.5 look (Jay t1216/t1218): same layout and sizes, cleaner surfaces; DENSITY is a 5-notch slider (t1219) */
 #top{background:linear-gradient(180deg,#1b2050,#11143a);border-bottom:2px solid #3a43a0;box-shadow:0 2px 8px rgba(0,0,0,.45)}
@@ -117,6 +131,7 @@ input.notch::-webkit-slider-thumb{margin-top:-7px;border-radius:7px;width:26px;b
 #teach .sub{margin:0 0 6px}
 #teach .teachForm{display:flex;flex-direction:column;gap:5px;margin:0 0 8px;flex-shrink:0}
 #teach .teachRow{display:flex;gap:6px}
+#teach .teachPriLab{flex:0 0 108px;max-width:108px}
 #teach .teachRow label{flex:1;min-width:0}
 #teach .teachForm label{display:flex;flex-direction:column;font:700 11px system-ui,sans-serif;color:#cfd5ff;gap:2px}
 #teach select{min-height:44px;width:100%;font:700 14px system-ui,sans-serif;color:#dfe3ff;background:#23285a;border:2px solid #4a52a8;border-radius:4px;padding:0 8px}
@@ -133,7 +148,7 @@ input.notch::-webkit-slider-thumb{margin-top:-7px;border-radius:7px;width:26px;b
 #tClump{flex:none!important;min-width:70px;margin:0 0 0 3px!important;display:flex;align-items:center;justify-content:center;border-color:#ffd27a;color:#ffe9b8;font-weight:800}
 #tClump.cd{color:#8a8fb8;border-color:#4a52a8}#tClump.arm{background:#5a3a08}
 .cring{flex:none;width:15px;height:15px;margin-right:4px;border-radius:50%;-webkit-mask:radial-gradient(circle,transparent 4px,#000 5px);mask:radial-gradient(circle,transparent 4px,#000 5px)}
-#dropPanel{flex:none;display:none;flex-direction:column;height:auto;max-height:42vh;overflow:hidden;box-sizing:border-box;padding:4px 6px 6px;background:#131632;border-top:2px solid #2c3270}
+#dropPanel{flex:none;display:none;flex-direction:column;height:auto;max-height:52vh;overflow:hidden;box-sizing:border-box;padding:4px 6px 6px;background:#131632;border-top:2px solid #2c3270}
 #dropInfo{flex:none;font-size:12px;line-height:16px;font-weight:800;padding:2px 2px 4px;color:#e8e8f0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 #dropMsg{flex:none;font-size:11px;line-height:14px;color:#c8cce8;min-height:14px;padding:0 2px 4px}
 #dropTools,#dropActs{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 6px}
@@ -144,6 +159,52 @@ input.notch::-webkit-slider-thumb{margin-top:-7px;border-radius:7px;width:26px;b
 #dropWin h2{margin:0 0 4px;font-size:18px}#dropWinStars{font-size:28px;line-height:32px;color:#ffc14a;margin:4px 0}#dropWinSub{font-size:12px;color:#c8cce8;margin:0 0 10px}
 #dropWin .rb{display:flex;gap:8px;width:100%}#dropWin .rb button{flex:1;min-height:48px;margin:0}
 @media (max-height:600px){#dropPanel{max-height:46vh}#dropTools button,#dropActs button{min-height:44px;font-size:12px}#dropInfo{font-size:11px}}
+
+/* t1267: shrink on-screen UI ~25% and never cut off slider labels */
+html,body{font:600 10px/1.2 system-ui,sans-serif}
+#top{height:36px;padding:2px 5px}
+#status{font-size:10px;line-height:1.15;max-height:34px;overflow:visible;white-space:normal}
+#top button{min-width:34px;min-height:30px;font-size:10px;margin-left:4px}
+#panel{min-height:170px;padding:2px 5px 3px}
+button{min-width:36px;min-height:36px;font:700 10px system-ui,sans-serif}
+.pm{width:36px;min-width:36px;height:36px;font-size:20px;line-height:20px}
+.box{min-height:48px;margin:0 0 4px;padding:3px 5px 2px}
+.lab2{font-size:10px;line-height:12px;white-space:pre-line;overflow:visible;text-overflow:clip}
+.box .srow{height:36px}
+.box input{height:36px}
+#slh{min-height:16px;font-size:11px;line-height:15px;padding:2px 4px 1px}
+.lab{font-size:9px;width:56px}
+#tools button,#r2 button{min-height:32px;font-size:10px}
+.view h1{font-size:18px;margin:6px 10px 2px}
+.view .sub{font-size:10px;line-height:13px}
+.view .btns button{min-height:36px;font-size:12px;margin:0 0 6px}
+#menu .btns>button,#menu #mTeach{min-height:36px;margin:0 0 4px;font-size:12px}
+#menu #mFx,#menu #mGfx,#menu #mSaveAll,#menu #mAiMem{min-height:36px!important;font-size:11px!important;margin-bottom:4px!important}
+.crow{min-height:40px}
+.crow .cl{font-size:10px;line-height:12px}
+.crow.crowR .pm{width:36px;min-width:36px;height:36px;font-size:18px}
+.crow.crowR input[type=range]{height:36px}
+.scNav{width:32px}
+.scNav .scBtn{width:32px;min-width:32px;min-height:36px;font-size:12px}
+#dropPanel{padding:2px 5px 3px}
+#dropInfo{font-size:10px;line-height:13px;white-space:normal;overflow:visible;text-overflow:clip}
+#dropTools,#dropActs{gap:4px;margin:0 0 4px}
+#dropTools button,#dropActs button{min-width:52px;min-height:32px;font-size:10px}
+#dropSet{display:none;flex:1;min-height:0;overflow:hidden}
+#dropSet.on{display:flex;flex-direction:column}
+#dsl{flex:1;min-height:0;overflow-y:auto}
+#dropTabs{display:flex;gap:4px;margin:0 0 4px}
+#dropTabs button{flex:1;min-height:32px}
+#dropCam{display:flex;flex-direction:column;gap:4px;width:32px;flex:none}
+#dropCam button{min-height:32px;width:32px;min-width:32px;margin:0;padding:0;font-size:12px}
+#dropPlay{display:flex;flex-direction:column;flex:1;min-height:0}
+#dropPlayRow{display:flex;flex:1;min-height:0;gap:4px}
+#teach .teachForm label{font:700 10px system-ui,sans-serif}
+#teach select{min-height:32px;font:700 11px system-ui,sans-serif}
+#teach .teachLine,#teachPreview{font:700 10px/13px system-ui,sans-serif;padding:5px 6px}
+@media (max-width:340px){.lab2{font-size:10px;white-space:pre-line;overflow:visible;text-overflow:clip}.pm{width:36px;min-width:36px;height:36px;font-size:18px}}
+@media (max-height:600px){#dropPanel{max-height:50vh}#dropTools button,#dropActs button{min-height:32px;font-size:10px}#teach select{min-height:30px;font-size:10px}#teach .btns button,#teach .teachFoot button{min-height:32px;margin-bottom:4px;font-size:11px}#teach .mrow2 button{min-height:32px!important}}
+
 </style></head><body>
 <div id="app">
  <div id="top"><div id="status">PIXEL WAR</div><button id="btnPause">PAUSE</button><button id="btnStep" style="display:none">STEP</button><button id="btnRestart">NEW</button><button id="btnMenu">MENU</button></div>
@@ -161,7 +222,7 @@ input.notch::-webkit-slider-thumb{margin-top:-7px;border-radius:7px;width:26px;b
     <div class="box" id="boxSpc" style="display:none"><span class="lab2" id="lSpc"></span><div class="srow"><button class="pm" data-d="-1" data-for="sSpc" aria-label="spacing down">&minus;</button><input id="sSpc" type="range" min="1" max="10" step="1" value="5" aria-label="spacing"><button class="pm" data-d="1" data-for="sSpc" aria-label="spacing up">+</button></div></div>
     <div class="box"><span class="lab2" id="lWd"></span><div class="srow"><button class="pm" data-d="-1" data-for="sWd" aria-label="lane width down">&minus;</button><input id="sWd" type="range" min="1" max="10" step="0.1" value="5" aria-label="lane width"><button class="pm" data-d="1" data-for="sWd" aria-label="lane width up">+</button></div></div>
     <div class="box"><span class="lab2" id="lRe"></span><div class="srow"><button class="pm" data-d="-1" data-for="sRe" aria-label="flow down">&minus;</button><input id="sRe" type="range" min="200" max="1000" step="5" value="290" aria-label="flow"><button class="pm" data-d="1" data-for="sRe" aria-label="flow up">+</button></div></div>
-    <div class="box" id="boxOut"><span class="lab2" id="lOut"></span><div class="srow"><button class="pm" data-d="-1" data-for="sOut" aria-label="circle output down">&minus;</button><input id="sOut" type="range" min="500" max="5000" step="50" value="3000" aria-label="circle output"><button class="pm" data-d="1" data-for="sOut" aria-label="circle output up">+</button></div></div>
+    <div class="box" id="boxOut"><span class="lab2" id="lOut"></span><div class="srow"><button class="pm" data-d="-1" data-for="sOut" aria-label="circle output down">&minus;</button><input id="sOut" type="range" min="500" max="10000" step="50" value="3000" aria-label="circle output"><button class="pm" data-d="1" data-for="sOut" aria-label="circle output up">+</button></div></div>
     <div class="box" id="boxLn" style="display:none"><span class="lab2" id="lLn">LANE SHAPE</span><div class="srow"><button id="tLane" style="flex:1;margin:0 0 0 4px">NORMAL</button></div></div><!-- 0.4.11 (Jay t1196): lane shape button hidden; width is the LANE WIDTH slider only -->
     <div class="box" id="boxSh" style="display:none"><span class="lab2" id="lSh2"></span><div class="srow"><button class="pm" data-d="-1" data-for="sSh2" aria-label="share down">&minus;</button><input id="sSh2" type="range" min="0" max="100" step="1" value="40" aria-label="branch share"><button class="pm" data-d="1" data-for="sSh2" aria-label="share up">+</button><button id="tAuto" style="flex:none;margin:0 0 0 4px;min-width:74px">AUTO SHARE</button></div></div>
     <div id="legacy" style="display:none">
@@ -176,13 +237,22 @@ input.notch::-webkit-slider-thumb{margin-top:-7px;border-radius:7px;width:26px;b
   <div id="result"><h2 id="rTitle">-</h2><div id="rBody"></div><div class="rb"><button id="btnRev">AI REVIEW</button><button id="btnAgain" class="go">PLAY AGAIN</button></div></div>
  </div>
  <div id="dropPanel">
-  <div id="dropInfo">DROP</div><div id="dropMsg"></div>
-  <div id="dropTools">
-   <button id="dTool_normal">NORMAL</button><button id="dTool_bouncy">BOUNCY</button><button id="dTool_sticky">STICKY</button><button id="dTool_erase">ERASE</button>
+  <div id="dropTabs"><button id="dTabPlay" class="on">PLAY</button><button id="dTabSet">SETTINGS</button></div>
+  <div id="dropPlay">
+   <div id="dropInfo">DROP</div><div id="dropMsg"></div>
+   <div id="dropPlayRow">
+    <div style="flex:1;min-width:0">
+     <div id="dropTools">
+      <button id="dTool_normal">NORMAL</button><button id="dTool_bouncy">BOUNCY</button><button id="dTool_sticky">STICKY</button><button id="dTool_erase">ERASE</button>
+     </div>
+     <div id="dropActs">
+      <button id="dStart" class="go" style="display:none">START</button><button id="dGo" class="go">DROP</button><button id="dRetry">RETRY</button><button id="dReset">RESET</button><button id="dLevels">LEVELS</button>
+     </div>
+    </div>
+    <div id="dropCam"><button id="dCamUp" aria-label="scroll map up">▲</button><button id="dCamDn" aria-label="scroll map down">▼</button></div>
+   </div>
   </div>
-  <div id="dropActs">
-   <button id="dStart" class="go" style="display:none">START</button><button id="dGo" class="go">DROP</button><button id="dRetry">RETRY</button><button id="dReset">RESET</button><button id="dLevels">LEVELS</button>
-  </div>
+  <div id="dropSet"><div id="dsl"></div></div>
  </div>
  <div id="dropWin"><h2 id="dropWinTitle">CLEARED</h2><div id="dropWinStars">★★★</div><div id="dropWinSub"></div>
   <div class="rb"><button id="dNext" class="go">NEXT</button><button id="dWinRetry">RETRY</button><button id="dWinMenu">MENU</button></div>
@@ -198,7 +268,7 @@ input.notch::-webkit-slider-thumb{margin-top:-7px;border-radius:7px;width:26px;b
 <div class="view" id="custom"><h1>CUSTOM GAME</h1><p class="sub">Every rule and option, yours to change. Saved on this device.</p><div id="clist"></div>
  <div class="btns" style="display:flex"><button id="cPlay" class="go" style="flex:2;margin:0 6px 0 0">PLAY</button><button id="cReset" style="flex:1;margin:0 6px 0 0">RESET</button><button id="cBack" style="flex:1;margin:0">BACK</button></div></div>
 <div class="view" id="help"><h1>HELP</h1><div class="hlp" id="hbody"></div><div class="btns"><button id="hBack">BACK</button></div></div>
-<div class="view" id="teach"><h1>TEACH PIXIE</h1><p class="sub">Dropdowns only. WHEN and DO are required; AND is optional (max 2). Learning can change priority unless you LOCK the rule. Half-filled rules are not saved.</p><div class="teachForm"><div class="teachRow"><label>WHEN <select id="teachWhen"></select></label><label>AND <select id="teachAnd"></select></label></div><div class="teachRow"><label>DO <select id="teachDo"></select></label><label>PRIORITY <select id="teachPri"></select></label></div><div id="teachPreview" class="teachLine">WHEN … DO … PRIORITY …</div><button id="teachAddBtn" class="go">ADD RULE</button></div><div id="teachList"></div><div class="btns teachFoot"><div class="mrow2"><button id="teachExportBtn">EXPORT PACK</button><button id="teachImportBtn">IMPORT PACK</button></div><button id="teachTestBtn">TEST RULE VS PIXIE</button><button id="teachBack">BACK</button><input id="teachImpF" type="file" accept=".json,application/json,text/plain" style="display:none"></div></div>
+<div class="view" id="teach"><h1>TEACH PIXIE</h1><p class="sub">Dropdowns only. WHEN and at least one DO are required. Up to 3 AND boxes and a second DO are optional. Learning can change priority unless you LOCK the rule. Half-filled rules are not saved.</p><div class="teachForm"><div class="teachRow"><label>WHEN <select id="teachWhen"></select></label></div><div class="teachRow"><label>AND <select id="teachAnd"></select></label></div><div class="teachRow"><label>AND <select id="teachAnd1"></select></label></div><div class="teachRow"><label>AND <select id="teachAnd2"></select></label></div><div class="teachRow"><label>DO <select id="teachDo"></select></label></div><div class="teachRow"><label>DO <select id="teachDo1"></select></label><label class="teachPriLab">PRIORITY <select id="teachPri"></select></label></div><div id="teachPreview" class="teachLine">WHEN … DO … PRIORITY …</div><button id="teachAddBtn" class="go">ADD RULE</button></div><div id="teachList"></div><div class="btns teachFoot"><div class="mrow2"><button id="teachExportBtn">EXPORT PACK</button><button id="teachImportBtn">IMPORT PACK</button></div><button id="teachTestBtn">TEST RULE VS PIXIE</button><button id="teachBack">BACK</button><input id="teachImpF" type="file" accept=".json,application/json,text/plain" style="display:none"></div></div>
 <script>
 /* ==== PixieBrain inline: source /workspace/game/tools/pixie-brain/pixie-brain.js (re-run tools/patch05e.py to refresh) ==== */
 /* PixieBrain 1.0 - a small "living AI" you can implant into any game.
@@ -319,10 +389,15 @@ if(typeof module!=='undefined'&&module.exports)module.exports=PixieBrain;else ro
    · SHAPES (squads) · AI (plan + live learning, memory kept between matches) · MATCH · PIXELS · COLLISION · RENDER · VIEWS/HUD · INPUT · __tt hook
    Pixel states: 1 exit, 2 follow path, 3 end (straight + drift, leash), 4 area member (wanders inside its shape's soft hitbox), 5 knocked out of the area (comes back, or is recalled past the leash).
    ===================================================================== */
-const W=360,H=500,STEP=1/60,CELL=4,GW=Math.ceil(W/CELL)+2,GH=Math.ceil(H/CELL)+2,WCELL=8,WGW=Math.ceil(W/WCELL)+2,WGH=Math.ceil(H/WCELL)+2;
+const W=360,H=500,STEP=1/60,CELL=4,GW=Math.ceil(W/CELL)+2,GH0=Math.ceil(H/CELL)+2,GH=GH0,WCELL=8,WGW=Math.ceil(W/WCELL)+2,WGH0=Math.ceil(H/WCELL)+2,WGH=WGH0;
+let MH=H,camY=0,MAPMUL=1;
+function setMapMul(m){MAPMUL=clamp(Math.round(m)||1,1,5);MH=H*MAPMUL;camY=clamp(camY,0,Math.max(0,MH-H));}
+function setCam(y){camY=clamp(y,0,Math.max(0,worldH()-H));}
+function panCam(d){setCam(camY+(d||0));}
+function viewY(y){return (typeof dropFlowActive==='function'&&dropFlowActive())?y-camY:y;}
 // pool 10000 = HP / reserve; at most 200..1000 pixels per side are on the field at once
 const MAINDEF=1000,BRDEF=250,CLUMPHOLD=360;   // 0.5.3 (t1255): default main FLOW, default new-branch FLOW, Pixie holds her clump at least 6 s into the battle
-const POOL=10000,CAPMAX=POOL,NP=POOL*2,CAPMIN=200,CAPSTEP=50,PERFCAP=3000,FILLK=1.3,OUTMIN=500,OUTMAX=5000,BRFMAX=1000,MAXP=6,MAXSQ=40,PSP=4,LGX=9,LGY=12;
+const POOL=10000,CAPMAX=POOL,NP=POOL*2,CAPMIN=200,CAPSTEP=50,PERFCAP=3000,FILLK=1.3,OUTMIN=500,OUTMAX=10000,FLOWMAX=5000,BRFMAX=1000,MAXP=6,MAXSQ=40,PSP=4,LGX=9,LGY=12;
 const WST=3,WALL_HALF=2,MAX_STROKES=12,CONTACT=3.5,LOOK=14,EXIT_T=14,STUN=24,CD_HIT=10,CD_WALL=8;
 const KEY='pixelwar.v05',KEYC='pixelwar.v05.custom',KEYF='pixelwar.v05.forms',KEY415='pixelwar.v415',KEYC415='pixelwar.v415.custom',KEYF415='pixelwar.v415.forms',KEY414='pixelwar.v414',KEYC414='pixelwar.v414.custom',KEYF414='pixelwar.v414.forms',KEY413='pixelwar.v413',KEYC413='pixelwar.v413.custom',KEYF413='pixelwar.v413.forms',KEY412='pixelwar.v412',KEYC412='pixelwar.v412.custom',KEYF412='pixelwar.v412.forms',KEY411='pixelwar.v411',KEYC411='pixelwar.v411.custom',KEYF411='pixelwar.v411.forms',KEY410='pixelwar.v410',KEYC410='pixelwar.v410.custom',KEYF410='pixelwar.v410.forms',KEY49='pixelwar.v49',KEYC49='pixelwar.v49.custom',KEYF49='pixelwar.v49.forms',KEY48='pixelwar.v48',KEYC48='pixelwar.v48.custom',KEYF48='pixelwar.v48.forms',KEY47='pixelwar.v47',KEYC47='pixelwar.v47.custom',KEYF47='pixelwar.v47.forms',KEY46='pixelwar.v46',KEYC46='pixelwar.v46.custom',KEYF46='pixelwar.v46.forms',KEY45='pixelwar.v45',KEYC45='pixelwar.v45.custom',KEYF45='pixelwar.v45.forms',KEY44='pixelwar.v44',KEYC44='pixelwar.v44.custom',KEYF44='pixelwar.v44.forms',KEY43='pixelwar.v43',KEYC43='pixelwar.v43.custom',KEYF43='pixelwar.v43.forms',KEY41='pixelwar.v41',KEYC41='pixelwar.v41.custom',KEYF41='pixelwar.v41.forms',KEY4='pixelwar.v4',KEYC4='pixelwar.v4.custom',KEYF4='pixelwar.v4.forms',KEY3='pixelwar.v3',KEYC3='pixelwar.v3.custom';
 const MAXCUS=6,NSH=7+MAXCUS,POLYMAX=24,MX=22,MY=18;
@@ -369,7 +444,7 @@ const CUSTOM=[
  ['_','PIXELS'],
  ['paceMax','Fastest pace (units per second)','the PACE slider runs from a quarter of this up to this. 41.5 (0.5) is 9% quicker than 0.4.15 (38): roughly 12 seconds to cross the field at the fastest','r',6,90,0.5],
  ['pixHP','Pixel HP','Jay locked 2','r',1,6,1],['pixDmg','Pixel damage per hit','Jay locked 1','r',1,3,1],['missP','Miss: ricochet instead of damage %','','r',0,60,5],['ricoP','Ricochet alongside a hit %','','r',0,80,5],
- ['ricoMode','Ricochet rule','random / angle / hybrid (angle + density) / FULL HYBRID (angle + closing speed + packing)','e'],['kSpeed','Impact speed effect %','FULL HYBRID: fast impacts hit harder and push farther, slow ones glance','r',0,150,10],['leash','Leash distance','how far a pixel may stray from its path (1.5x the old distance); past it the pixel fades out, then goes home','r',30,220,6],['fadeSec','Fade-out time (s)','a pixel past the leash fades for this long; it can still be hit while it fades, with less chance as it fades','r',0.2,4,0.2],['capDef','Ceiling for the CIRCLE OUTPUT slider (per side)','0.5.2: the in-game CIRCLE OUTPUT slider runs 500 to this (5000). 0.2-0.5.1 used 3000','r',500,POOL,250],['relMul','Release rate per notch','pixels/s per slider step','r',20,120,20],['pattern','Release pattern','steady stream or pulsing waves','e'],['momentum','Formation momentum','speed builds when not hit','b'],
+ ['ricoMode','Ricochet rule','random / angle / hybrid (angle + density) / FULL HYBRID (angle + closing speed + packing)','e'],['kSpeed','Impact speed effect %','FULL HYBRID: fast impacts hit harder and push farther, slow ones glance','r',0,150,10],['leash','Leash distance','how far a pixel may stray from its path (1.5x the old distance); past it the pixel fades out, then goes home','r',30,220,6],['fadeSec','Fade-out time (s)','a pixel past the leash fades for this long; it can still be hit while it fades, with less chance as it fades','r',0.2,4,0.2],['capDef','Ceiling for the CIRCLE OUTPUT slider (per side)','0.5.2: the in-game CIRCLE OUTPUT slider runs 500 to this (10000). 0.2-0.5.1 used 3000','r',500,POOL,250],['relMul','Release rate per notch','pixels/s per slider step','r',20,120,20],['pattern','Release pattern','steady stream or pulsing waves','e'],['momentum','Formation momentum','speed builds when not hit','b'],
  ['_','PATHS AND BRANCHES'],
  ['pathMax','Main path meter','','r',200,900,20],['brMax','Branch meter (each)','long enough to wrap around a wall end and still reach the circle; AI uses the same meter','r',40,400,20],['maxBr','Max branches','','r',0,5,1],['liveBr','Redraw branches in battle','erase and redraw a branch mid-match; the main path stays locked','b'],['brWaste','Branch meter lost when erased in battle %','0 = erasing is free (Jay): the meter comes back at once; total branch meter = branch meter x max branches','r',0,100,10],['laneDef','Default lane shape','the yellow hitbox band the pixels occupy: normal, wide (about 5x thin), narrow (thin, dense), tapered, arrow (a rounded bubble up to 3x thin)','e'],['tint','Tint shape pixels','shape pixels draw in a brighter color (off: every pixel is the same blue or red)','b'],['converge','Branch end','where pixels go when a branch ends','e'],['autoDist','Auto-distribute branch share','','b'],
  ['_','FLOW AND CLUMP SHOT (0.5.2)'],
@@ -600,7 +675,11 @@ function removeBranch(sd,id){const P=sd.paths[id];if(!P)return;brErased(sd,pathL
 function fixBranches(sd){const M=sd.paths[0],n=pathN(M);for(let k=1;k<sd.paths.length;k++){const P=sd.paths[k];if(!P)continue;if(P.fk>=n-1)removeBranch(sd,k);else rejoinOf(sd,P);}}
 function redistribute(sd){if(!CFG.autoDist)return;const bs=sd.paths.filter((P,i)=>i>0&&P);for(const P of bs)P.share=Math.round(100/(bs.length+1)/5)*5;}
 // walls
-function inWallZone(side,x,y){const sd=S.sides[side];if(sbx())return x>=0&&x<=W&&y>=0&&y<=H&&Math.hypot(x-sd.circle.x,y-sd.circle.y)>CR+8;if(x<0||x>W)return false;
+function worldH(){return (typeof dropFlowActive==='function'&&dropFlowActive()&&typeof MH==='number'&&MH>0)?MH:H;}
+function dropFreeDraw(){return sbx()||(typeof dropFlowActive==='function'&&dropFlowActive());}
+function inWallZone(side,x,y){const sd=S.sides[side],H0=worldH();
+  if(dropFreeDraw())return x>=0&&x<=W&&y>=0&&y<=H0&&Math.hypot(x-sd.circle.x,y-sd.circle.y)>CR+8;
+  if(x<0||x>W)return false;
   if(side===0){if(y<H/2+8||y>H)return false;}else{if(y>H/2-8||y<0)return false;}
   return Math.hypot(x-sd.circle.x,y-sd.circle.y)>CR+8;}
 const DEFCLR=8;   // how close a new stroke may come to a committed defense line (cannot be drawn over)
@@ -611,7 +690,7 @@ function wallBegin(side,x,y,gate){const sd=S.sides[side];if(!fin(x)||!fin(y))ret
   if(sd.strokes.length>=MAX_STROKES||wallUsed(sd)+WST>CFG.wallMax+1e-6||!inWallZone(side,x,y)||(!gate&&nearOwnPath(sd,x,y,clrOf(sd),true))||nearDefense(sd,x,y,DEFCLR,null))return null;
   const st={pts:[x,y],segs:[],hits:0,open:true,gate:gate};sd.strokes.push(st);return st;}
 function wallExtend(side,st,tx,ty){const sd=S.sides[side];if(!st||!fin(tx)||!fin(ty))return 0;if(st.gate){if(!canWall(sd))return 0;}else if(!canDef(sd))return 0;let n=0;
-  tx=clamp(tx,0,W);ty=sbx()?clamp(ty,0,H):side===0?clamp(ty,H/2+8,H):clamp(ty,0,H/2-8);   // a finger past the edge still draws right to the edge
+  tx=clamp(tx,0,W);ty=dropFreeDraw()?clamp(ty,0,worldH()):side===0?clamp(ty,H/2+8,H):clamp(ty,0,H/2-8);   // a finger past the edge still draws right to the edge
   for(let g=0;g<400;g++){const L=st.pts.length,lx=st.pts[L-2],ly=st.pts[L-1],dx=tx-lx,dy=ty-ly,d=Math.hypot(dx,dy);
     if(d<0.5)break;const stp=Math.min(WST,d);if(wallUsed(sd)+stp>CFG.wallMax+1e-6)break;if(!st.gate&&CFG.inkOn&&wallUsed(sd)+stp>CFG.inkMax+1e-6)break;const nx=lx+dx/d*stp,ny=ly+dy/d*stp;if(!inWallZone(side,nx,ny)||(!st.gate&&nearOwnPath(sd,nx,ny,clrOf(sd),true))||nearDefense(sd,nx,ny,DEFCLR,st))break;st.pts.push(nx,ny);n++;}
   return n;}
@@ -1362,7 +1441,7 @@ function release(side,dest,ago){const sd=S.sides[side],DP=sd.paths[dest|0],zd=si
   let bx,by,tx,ty;if(n0>=2){pathAt(p0,fwd0,tmp);bx=tmp[0];by=tmp[1];tx=tmp[2];ty=tmp[3];}else{const d=dirOut(sd);tx=d[0];ty=d[1];bx=c.x+tx*fwd0;by=c.y+ty*fwd0;}
   px[i]=bx-ty*lat;py[i]=by+tx*lat;pvx[i]=tx*sp;pvy[i]=ty*sp;pox[i]=px[i];poy[i]=py[i];
   psz[i]=zq(zs);{const hq=CFG.pixHP*ZL.HP[zq(zs)]/2*HPQ;php[i]=Math.max(1,hq%1?Math.floor(hq+rnd()):hq);}pst[i]=1;pbnc[i]=0;pcnt[i]=Math.min(90,Math.round(EXIT_T*tkOf(speedOf(sd.set))));pps[i]=n0>=2?fwd0:0;poff[i]=po0;pdr[i]=(rnd()-.5)*1.8;pspm[i]=spm;pend[i]=0;pcd[i]=0;pwc[i]=0;pstun[i]=0;pid[i]=0;pcap[i]=0;pdec[i]=0;psh[i]=0;pmom[i]=0;ploop[i]=0;psq[i]=-1;pfade[i]=0;pfree[i]=0;pdst[i]=dest|0;pclp[i]=0;
-  if(typeof dropFlowActive==='function'&&dropFlowActive()){pvx[i]=0;pvy[i]=0;}
+  if(typeof dropFlowActive==='function'&&dropFlowActive()){pvx[i]=0;pvy[i]=0;if(DS&&DS.spread)px[i]=clamp(px[i]+(rnd()*2-1)*DS.spread*14,2,W-2);}
   sd.active++;sd.stats.released++;if(sd.dcnt)sd.dcnt[dest|0]++;return true;}
 // 0.5.2 CLUMP SHOT (Jay t1249): ~40 pool pixels leave together as one tight, fast clump straight down the main path (or, Custom TAP TO AIM, straight at a
 // tapped spot). Clump pixels are tougher (clumpHP x HP) and hit harder (clumpDmg x damage on pixels, walls and the circle); same physics otherwise,
@@ -1739,7 +1818,7 @@ function draw(){
   ctx.setTransform(1,0,0,1,0,0);ctx.imageSmoothingEnabled=false;
   ctx.fillStyle='#0b0d1c';{const cw=canvas.width,chh=canvas.height;if(fy>0)ctx.fillRect(0,0,cw,fy);if(fy+fh<chh)ctx.fillRect(0,fy+fh,cw,chh-fy-fh);if(fx>0)ctx.fillRect(0,fy,fx,fh);if(fx+fw<cw)ctx.fillRect(fx+fw,fy,cw-fx-fw,fh);}   // 0.5 perf: only the margins (the opaque field image covers the rest)
   ctx.drawImage(bgLayer(fw,fh),fx,fy);
-  const X=x=>fx+x*sc,Y=y=>fy+y*sc;
+  const cam=(typeof dropFlowActive==='function'&&dropFlowActive())?(camY||0):0;const X=x=>fx+x*sc,Y=y=>fy+(y-cam)*sc;if(cam){ctx.save();ctx.beginPath();ctx.rect(fx,fy,fw,fh);ctx.clip();}
   if(S.phase==='prep'){ // placement strips
     const zy=ME===0?Math.round(Y(H-CFG.zoneH-8-CR)):0;
     if(ME===0){ctx.fillStyle='rgba(20,40,120,0.06)';ctx.fillRect(fx,zy,fw,fy+fh-zy);}
@@ -1789,7 +1868,7 @@ function draw(){
         const col=cl?(sidx?K_CLR:cols[0]):pbnc[i]>0?K_BNC:(CFG.tint&&pst[i]>=4)?(sidx?K_SQR:K_SQB):cols[php[i]>hh*ZL.HP[psz[i]]?0:1],dz=szd[psz[i]]+(cl?1:0),ho=dz>>1;
         // 2.0 clump look: real packed pixels in the side's color (gold for Pixie), slight jiggle, no orb/ring/glow/shield
         const jg=(cl&&GFX<2)?((Math.sin((S.tick+i)*0.87)*0.7*psc)|0):0,jg2=(cl&&GFX<2)?((Math.cos((S.tick+i)*0.71)*0.7*psc)|0):0;
-        const x=((pox[i]+(px[i]-pox[i])*RA)*psc-ho+jg)|0,y=((poy[i]+(py[i]-poy[i])*RA)*psc-ho+jg2)|0,cf=pfade[i]>0?(((40+215*pfade[i]/FADE_T())<<24)|(col&0xffffff))>>>0:col;
+        const x=((pox[i]+(px[i]-pox[i])*RA)*psc-ho+jg)|0,y=((poy[i]+(py[i]-poy[i])*RA-cam)*psc-ho+jg2)|0,cf=pfade[i]>0?(((40+215*pfade[i]/FADE_T())<<24)|(col&0xffffff))>>>0:col;
         if(x<0||y<0||x>pfw-1-dz||y>pfh-1-dz)continue;if(cl)clN++;
         let o=y*pfw+x;if(dN<DMAX){DO[dN]=o;DZ[dN++]=dz;}if(dz===2){P32[o]=cf;P32[o+1]=cf;o+=pfw;P32[o]=cf;P32[o+1]=cf;}else for(let yy=0;yy<dz;yy++,o+=pfw)for(let xx=0;xx<dz;xx++)P32[o+xx]=cf;
         if(doTrail&&cl){const sp=Math.hypot(pvx[i],pvy[i])||1,tx=(x+ho-(pvx[i]/sp)*4*psc)|0,ty=(y+ho-(pvy[i]/sp)*4*psc)|0;if(tx>=0&&ty>=0&&tx<pfw&&ty<pfh){const o2=ty*pfw+tx,tf=((90<<24)|(col&0xffffff))>>>0;if(!P32[o2]){P32[o2]=tf;if(dN<DMAX){DO[dN]=o2;DZ[dN++]=1;}}}}}}
@@ -1797,8 +1876,9 @@ function draw(){
     PLc.putImageData(PI,0,0);}
   CLVIS=clN?{n:clN,orb:false,ring:false,glow:false,shield:false,blob:true,jiggle:GFX<2,trail:GFX===0,psc,scale:1}:null;
   ctx.imageSmoothingEnabled=false;ctx.drawImage(PL,fx,fy,fw,fh);
-  drawEdgeFlash(fx,fy,fw,fh,sc);drawFinale(fx,fy,fw,fh,sc);
-  hud();
+  drawEdgeFlash(fx,fy,fw,fh,sc);drawFinale(fx,fy,fw,fh,sc);if(cam)ctx.restore();
+  if(typeof dropFlowActive==='function'&&dropFlowActive()){if((D.tick&15)===0&&typeof dropFlowHud==='function')dropFlowHud();}
+  else hud();
 }
 // ---------- VIEWS / HUD
 const $=id=>document.getElementById(id);
@@ -1862,7 +1942,7 @@ function hud(){const me=S.sides[ME],foe=S.sides[1-ME],prep=S.phase==='prep',sb=s
   // slider rows: they change the selected path only
   const nm=selP?'BRANCH '+selP:'MAIN PATH';setT('slh','PATH  ·  '+nm+(selP?'':'  ·  tap a path to switch'));$('slh').style.color=selP?brCol(selP):'#e8e8f0';
   setT('lSp','PACE\n'+(+ps.speed).toFixed(1)+' '+PW[clamp(Math.round(ps.speed),1,10)-1]);setT('lDe','DENSITY\nSIZE '+zIdx(sizeOf(ps))+'/5 '+ZW(sizeOf(ps)));setT('lWd','LANE WIDTH\n'+(+ps.width).toFixed(1)+' '+WW(ps.width));
-  const rm=$('sRe'),rmx=String(selP?BRFMAX:OUTMAX);if(rm.min!=='200'||rm.step!=='5'||rm.max!==rmx){rm.min=200;rm.max=rmx;rm.step=5;}rm.dataset.m='flow';
+  const rm=$('sRe'),rmx=String(selP?BRFMAX:(typeof FLOWMAX==='number'?FLOWMAX:5000));if(rm.min!=='200'||rm.step!=='5'||rm.max!==rmx){rm.min=200;rm.max=rmx;rm.step=5;}rm.dataset.m='flow';
   {const fs=pset(me,sP);setT('lRe','FLOW\n'+onField(fs)+(selP?' out':' total'));}rm.disabled=false;
   {const om=String(Math.max(OUTMIN,Math.max(OUTMAX,me.set.cap||0)));const so=$('sOut');if(so.max!==om)so.max=om;so.min=OUTMIN;setT('lOut','CIRCLE OUT\n'+me.set.cap);}
   {const showC=!prep&&!S.over&&!!CFG.clumpOn;setD('tClump',showC?'flex':'none');if(showC){const L=clumpLeft(ME),f=L>0?1-L/Math.max(0.1,CFG.clumpCD):1,deg=Math.round(f*360),rk=deg+':'+(S.clumpArm?1:0);
@@ -1953,29 +2033,44 @@ $('sRe').addEventListener('input',e=>{if(selP)setPathSetting(ME,selP,'release',+
 $('sOut').addEventListener('input',e=>setSetting(ME,'cap',+e.target.value));$('sOut').addEventListener('change',savePrefs);
 $('tClump').addEventListener('click',()=>{if(!S||S.phase!=='battle'||S.over)return;if((CFG.clumpAim|0)===1){if(clumpReady(ME))S.clumpArm=S.clumpArm?0:1;return;}clumpShot(ME);});
 for(const q of[['sCa','cap'],['sSD','sdens'],['sCo','compact']]){$(q[0]).addEventListener('input',e=>setSetting(ME,q[1],+e.target.value));$(q[0]).addEventListener('change',savePrefs);}
-// 0.4.13 (Jay t1204): +/- nudge by the FINE step (0.1, flow 5). Hold to repeat: after 350 ms it repeats, speeding up to 1 step per frame-ish (40 ms).
-function pmNudge(b){const el=$(b.dataset.for);if(!el)return false;const stp=+el.step||1,v=clamp(Math.round((+el.value+(+b.dataset.d)*stp)/stp)*stp,+el.min,+el.max),vv=stp<1?r1(v):v;if(vv===+el.value)return false;el.value=vv;el.dispatchEvent(new Event('input',{bubbles:true}));return true;}
-for(const b of document.querySelectorAll('.pm')){let tmr=0,pd=0,n=0,held=false;const stop=()=>{if(tmr){clearTimeout(tmr);tmr=0;}if(held){held=false;const el=$(b.dataset.for);if(el)el.dispatchEvent(new Event('change',{bubbles:true}));}};
-  const rep=()=>{n++;pmNudge(b);tmr=setTimeout(rep,n<6?110:n<16?70:40);};
-  b.addEventListener('pointerdown',e=>{if(e.button>0)return;pd=Date.now();n=0;held=true;pmNudge(b);if(tmr)clearTimeout(tmr);tmr=setTimeout(rep,350);});
-  b.addEventListener('pointerup',stop);b.addEventListener('pointercancel',stop);b.addEventListener('pointerleave',stop);
-  b.addEventListener('contextmenu',e=>e.preventDefault());
-  b.addEventListener('click',()=>{if(Date.now()-pd<1500)return;pmNudge(b);const el=$(b.dataset.for);if(el)el.dispatchEvent(new Event('change',{bubbles:true}));});}   // click without a pointerdown (keyboard / synthetic) still nudges once
-// Slider rows are scroll-safe (Jay t1152): a vertical drag scrolls the panel and never moves a slider. Only a mostly-horizontal drag that starts on the track/thumb, past a direction-lock threshold, changes the value. A short tap on the track still sets it. The +/- buttons keep working.
-function bindScrollSafe(root){if(!root)return;const TH=12,RATIO=1.15;let st=null;
-  const valAt=(el,x)=>{const r=el.getBoundingClientRect(),min=+el.min,max=+el.max,step=+el.step||1,t=r.width>0?(x-r.left)/r.width:0,v=min+clamp(t,0,1)*(max-min);const q=clamp(min+Math.round((v-min)/step)*step,min,max);return step<1?r1(q):q;};
-  const revert=()=>{if(st&&+st.el.value!==st.v)st.el.value=st.v;};
-  const fire=(el,typ)=>el.dispatchEvent(new Event(typ,{bubbles:true}));
-  root.addEventListener('pointerdown',e=>{const el=e.target;if(!el||el.tagName!=='INPUT'||el.type!=='range')return;st={el,id:e.pointerId,x:e.clientX,y:e.clientY,lastY:e.clientY,v:+el.value,mode:0,sc:root};},true);
-  root.addEventListener('pointermove',e=>{if(!st||e.pointerId!==st.id)return;const dx=e.clientX-st.x,dy=e.clientY-st.y;
-    if(st.mode===0){if(dx*dx+dy*dy<TH*TH){revert();return;}if(Math.abs(dx)>Math.abs(dy)*RATIO){st.mode=1;try{st.el.setPointerCapture(e.pointerId);}catch(_){}}else{st.mode=2;revert();try{st.el.blur();}catch(_){}}}
-    if(st.mode===2){e.preventDefault();revert();st.sc.scrollTop+=st.lastY-e.clientY;st.lastY=e.clientY;return;}
-    if(st.mode===1){e.preventDefault();const nv=valAt(st.el,e.clientX);if(nv!==+st.el.value){st.el.value=nv;fire(st.el,'input');}}}, {capture:true,passive:false});
-  const up=e=>{if(!st||e.pointerId!==st.id)return;const s0=st;st=null;   // 0.4.13: clear the guard BEFORE firing, or its own input listener swallows the tap (0.4.12 bug: a tap on the track never changed anything)
-    if(s0.mode===0){const nv=valAt(s0.el,e.clientX);if(nv!==s0.v){s0.el.value=nv;fire(s0.el,'input');fire(s0.el,'change');}else if(+s0.el.value!==s0.v)s0.el.value=s0.v;}else if(s0.mode===1)fire(s0.el,'change');else if(+s0.el.value!==s0.v)s0.el.value=s0.v;};
+// 0.4.13 (Jay t1204) + t1268: +/- nudge by the FINE step (0.1, flow 5). Hold to repeat: after 350 ms it repeats, speeding up (110 / 70 / 40 ms).
+// t1268: values change only from these buttons. The track is a visual readout — a tap or drag on it does nothing.
+function pmNudge(b){const el=$(b.dataset.for);if(!el)return false;const stp=+el.step||1,v=clamp(Math.round((+el.value+(+b.dataset.d)*stp)/stp)*stp,+el.min,+el.max),vv=stp<1?r1(v):v;if(vv===+el.value)return false;el._fromPm=1;el.value=vv;el.dispatchEvent(new Event('input',{bubbles:true}));el._fromPm=0;return true;}
+function bindHold(btn,step,onEnd){if(!btn||btn._holdOn)return;btn._holdOn=1;let tmr=0,pd=0,n=0,held=false;
+  const stop=()=>{if(tmr){clearTimeout(tmr);tmr=0;}if(held){held=false;if(onEnd)onEnd();}};
+  const rep=()=>{n++;step();tmr=setTimeout(rep,n<6?110:n<16?70:40);};
+  btn.addEventListener('pointerdown',e=>{if(e.button>0)return;pd=Date.now();n=0;held=true;step();if(tmr)clearTimeout(tmr);tmr=setTimeout(rep,350);});
+  btn.addEventListener('pointerup',stop);btn.addEventListener('pointercancel',stop);btn.addEventListener('pointerleave',stop);
+  btn.addEventListener('contextmenu',e=>e.preventDefault());
+  btn.addEventListener('click',()=>{if(Date.now()-pd<1500)return;step();if(onEnd)onEnd();});}   // click without a pointerdown (keyboard / synthetic) still steps once
+function bindPm(b){bindHold(b,()=>pmNudge(b),()=>{const el=$(b.dataset.for);if(el)el.dispatchEvent(new Event('change',{bubbles:true}));});}
+function lockTrack(el){if(!el||el._trackLock)return;el._trackLock=1;el.tabIndex=-1;}
+function ensurePm(el){if(!el)return;lockTrack(el);if(!el.id)el.id='r'+Math.random().toString(36).slice(2,8);
+  if(!document.querySelector('.pm[data-for="'+el.id+'"]')){const lab=el.getAttribute('aria-label')||el.id;
+    const mk=(d,t)=>{const b=document.createElement('button');b.className='pm';b.dataset.d=String(d);b.dataset.for=el.id;b.setAttribute('aria-label',lab+(d<0?' down':' up'));b.innerHTML=t;return b;};
+    el.parentNode.insertBefore(mk(-1,'&minus;'),el);if(el.nextSibling)el.parentNode.insertBefore(mk(1,'+'),el.nextSibling);else el.parentNode.appendChild(mk(1,'+'));}
+  document.querySelectorAll('.pm[data-for="'+el.id+'"]').forEach(bindPm);}
+function scrollStep(el,d){const row=Math.max(56,Math.min(140,Math.round((el.clientHeight||80)*0.28)));el.scrollTop=Math.max(0,Math.min(el.scrollHeight,el.scrollTop+d*row));}
+function wrapScrollNav(el){if(!el||!el.parentNode)return;if(el.parentNode.classList.contains('scWrap')||el.parentNode.id==='slWrap')return;
+  const wrap=document.createElement('div');wrap.className='scWrap';if(el.id==='sl')wrap.id='slWrap';
+  el.parentNode.insertBefore(wrap,el);wrap.appendChild(el);
+  const nav=document.createElement('div');nav.className='scNav';
+  const mk=(d,lab,ch)=>{const b=document.createElement('button');b.className='scBtn';b.dataset.d=String(d);b.setAttribute('aria-label',lab);b.textContent=ch;bindHold(b,()=>scrollStep(el,d));return b;};
+  nav.appendChild(mk(-1,'scroll up','▲'));nav.appendChild(mk(1,'scroll down','▼'));wrap.appendChild(nav);}
+// t1268: lock every range track (pointer-events:none in CSS). If an event still lands on a range, revert it unless it came from a − / + button.
+function bindTrackLock(root){if(!root)return;
+  const snap=el=>{if(el&&el._guard!=null&&!el._fromPm&&+el.value!==el._guard)el.value=el._guard;};
+  root.addEventListener('pointerdown',e=>{const el=e.target;if(!el||el.tagName!=='INPUT'||el.type!=='range')return;el._guard=+el.value;e.preventDefault();},true);
+  root.addEventListener('pointermove',e=>{const el=e.target;if(!el||el.tagName!=='INPUT'||el.type!=='range')return;e.preventDefault();snap(el);},true);
+  const up=e=>{const el=e.target;if(!el||el.tagName!=='INPUT'||el.type!=='range')return;snap(el);};
   root.addEventListener('pointerup',up,true);root.addEventListener('pointercancel',up,true);
-  root.addEventListener('input',e=>{if(!st||e.target!==st.el||st.mode===1)return;e.stopImmediatePropagation();revert();},true);}
-bindScrollSafe($('sl'));bindScrollSafe($('clist'));
+  // do not swallow programmatic input (setSetting / tests / sync). pointer-events:none already blocks a real track tap.
+  root.addEventListener('input',e=>{const el=e.target;if(!el||el.tagName!=='INPUT'||el.type!=='range'||el._fromPm||el._guard==null)return;e.stopImmediatePropagation();el.value=el._guard;},true);}
+for(const b of document.querySelectorAll('.pm'))bindPm(b);
+for(const el of document.querySelectorAll('input[type=range]'))lockTrack(el);
+for(const id of['sSh','sAt','sSD','sCo','sCa','sPu'])ensurePm($(id));
+bindTrackLock($('sl'));bindTrackLock($('clist'));
+for(const id of['sl','clist','teachList','flList','dlList','stlist','hbody'])wrapScrollNav($(id));
 $('tRefill').addEventListener('click',()=>{sandboxRefill();S.msg='Pools refilled';});$('btnStep').addEventListener('click',()=>{sandboxStep(10);});
 $('sPu').addEventListener('input',e=>setPull(ME,selP,+e.target.value));$('sAt').addEventListener('input',e=>setAt(ME,selP,+e.target.value));$('sSh').addEventListener('input',e=>setShare(ME,selP,+e.target.value));
 window.addEventListener('keydown',e=>{if(e.key==='Escape'||e.key==='Backspace'){if(S)S.paused=true;}});
@@ -1991,8 +2086,10 @@ let hideGrp411=false;function HIDE411(r){if(r[0]==='_')return false;return hideG
 function buildCustom(){const L=$('clist');L.innerHTML='';hideGrp411=false;
   for(const r of CUSTOM){if(r[0]==='_'){hideGrp411=SHAPES_OFF&&(r[1]==='SHAPES'||r[1]==='HIDDEN FOR NOW');if(hideGrp411)continue;const g=document.createElement('div');g.className='cgrp';g.textContent=r[1];L.appendChild(g);continue;}if(HIDE411(r))continue;if(r[0]==='aiLevel')continue; // hidden: the AI always plays at max smart (Jay t1154). The CUSTOM entry and AI level code stay.
     const k=r[0],row=document.createElement('div'),lab=document.createElement('div'),cc=document.createElement('div');row.className='crow';lab.className='cl';lab.textContent=r[1];if(r[2]){const s=document.createElement('small');s.textContent=r[2];lab.appendChild(s);}cc.className='cc';
-    if(r[3]==='r'){const inp=document.createElement('input'),val=document.createElement('span');inp.type='range';inp.min=r[4];inp.max=r[5];inp.step=r[6];inp.value=CUS[k];inp.setAttribute('aria-label',r[1]);val.className='cv';val.textContent=fmtCus(k,CUS[k]);
-      inp.addEventListener('input',()=>{CUS[k]=clampCus(k,+inp.value);val.textContent=fmtCus(k,CUS[k]);saveCustom();});cc.appendChild(inp);cc.appendChild(val);}
+    if(r[3]==='r'){const inp=document.createElement('input'),val=document.createElement('span');inp.type='range';inp.min=r[4];inp.max=r[5];inp.step=r[6];inp.value=CUS[k];inp.id='cus_'+k;inp.setAttribute('aria-label',r[1]);val.className='cv';val.textContent=fmtCus(k,CUS[k]);
+      inp.addEventListener('input',()=>{if(!inp._fromPm&&document.activeElement!==inp){inp.value=CUS[k];return;}CUS[k]=clampCus(k,+inp.value);val.textContent=fmtCus(k,CUS[k]);saveCustom();});
+      const minus=document.createElement('button'),plus=document.createElement('button');minus.className=plus.className='pm';minus.dataset.d='-1';plus.dataset.d='1';minus.dataset.for=plus.dataset.for=inp.id;minus.setAttribute('aria-label',r[1]+' down');plus.setAttribute('aria-label',r[1]+' up');minus.innerHTML='&minus;';plus.textContent='+';
+      row.classList.add('crowR');cc.appendChild(minus);cc.appendChild(inp);cc.appendChild(plus);cc.appendChild(val);lockTrack(inp);bindPm(minus);bindPm(plus);}
     else{const b=document.createElement('button');b.textContent=fmtCus(k,CUS[k]);b.setAttribute('aria-label',r[1]);const n=r[3]==='b'?2:LBL[k].length;b.addEventListener('click',()=>{CUS[k]=(CUS[k]+1)%n;b.textContent=fmtCus(k,CUS[k]);saveCustom();});cc.appendChild(b);}
     row.appendChild(lab);row.appendChild(cc);L.appendChild(row);}}
 function startWith(cfg){MODE='war';if(typeof dropSetUI==='function')dropSetUI(false);CFG=Object.assign({},DEFCFG,cfg);if(SHAPES_OFF){CFG.shapesOn=0;CFG.aiForms=0;}if(!LANE_SHAPES_ON)CFG.laneDef=0;if(!CFG.duel){CFG.aiLevel=4;CFG.aiLearn=1;}newGame(((Math.random()*4294967296)>>>0)||1,true);ptr=null;chipKey='';curTab='D';lastPhase='prep';showView('app');}
@@ -2031,7 +2128,9 @@ $('mForms').addEventListener('click',()=>{showView('editor');edChips();edMsg(ED.
 window.addEventListener('resize',()=>{if(view==='editor')edLayout();});
 $('mResume').addEventListener('click',()=>{if(MODE==='drop'){D.paused=false;dropSetUI(true);}showView('app');if(MODE==='drop')dropHud();});
 $('mQuick').addEventListener('click',()=>startWith({aiLevel:prefs.diff}));
-$('mDrop').addEventListener('click',()=>showDropFlowLayouts());
+$('mDrop').addEventListener('click',()=>enterDropSandbox());
+if($('dTabPlay'))$('dTabPlay').addEventListener('click',()=>dropSetTab('play'));
+if($('dTabSet'))$('dTabSet').addEventListener('click',()=>dropSetTab('set'));
 $('dlBack').addEventListener('click',()=>showView('menu'));
 $('flBack').addEventListener('click',()=>showView('menu'));
 $('flClassic').addEventListener('click',()=>showDropLevels());
@@ -2499,7 +2598,7 @@ function dropDraw(){
     const c=D.L.cup;ctx.fillText(D.inCup+'/'+D.need,X(c.cx),Y(c.cy-c.ch/2));}
 }
 
-function dropWpt(e){const r=canvas.getBoundingClientRect();return {x:(e.clientX-r.left-LX)/LS,y:(e.clientY-r.top-LY)/LS};}
+function dropWpt(e){const r=canvas.getBoundingClientRect();return {x:(e.clientX-r.left-LX)/LS,y:(e.clientY-r.top-LY)/LS+((typeof dropFlowActive==='function'&&dropFlowActive())?camY:0)};}
 function dropDown(q){
   if(D.phase!=='draw')return;
   if(D.tool==='erase'){dropEraseAt(q.x,q.y);dropHud();return;}
@@ -2539,7 +2638,7 @@ function dropWarHooksTick(){
 
 // ---- DROP flow rework (Jay t1262): original stream + defense lines + real gravity + glowing zone.
 // Classic 15-level DROP (stars, walls, bouncy/sticky) stays in Custom Game (classicDrop).
-const DROP_G=150, DROP_VMAX=420, DROP_E=0.22, DROP_F=0.28, DROP_REST=60, KEYDROPF='pixelwar.v05.dropflow';
+const KEYDROPF='pixelwar.v05.dropflow';
 const DROP_FLOW_LAYOUTS=[
   {id:0,name:'THE BASIN',need:40,zone:{x:110,y:400,w:140,h:70},intro:'Draw defense lines if you want, then START. Fill the glowing zone with your stream.'},
   {id:1,name:'SIDE POCKET',need:55,zone:{x:230,y:400,w:110,h:70},intro:'The zone sits to the right. Build a ramp with a defense line.'},
@@ -2563,7 +2662,8 @@ function dropFlowClearPixels(){
   sd.active=0;if(sd.dcnt)sd.dcnt[0]=0;sd.acc=0;D.filled=0;D.n=0;
 }
 function dropFlowSetupWar(){
-  const cfg={duel:0,sbxEnd:0,clumpOn:0,aiLevel:0,aiLearn:0,gate:0,maxBr:0,shapesOn:0};
+  dropSetLoad();
+  const cfg={duel:0,sbxEnd:0,clumpOn:0,aiLevel:0,aiLearn:0,gate:0,maxBr:0,shapesOn:0,wallMax:4000,inkOn:0,capDef:OUTMAX};
   CFG=Object.assign({},DEFCFG,cfg);
   if(SHAPES_OFF){CFG.shapesOn=0;CFG.aiForms=0;}
   newGame(((Math.random()*4294967296)>>>0)||1,true);
@@ -2572,6 +2672,7 @@ function dropFlowSetupWar(){
   resetPaths(sd);
   foe.pool=0;foe.circle.hp=0;foe.circle.y=-400;foe.human=false;foe.locked=true;foe.defLocked=true;resetPaths(foe);
   S.phase='battle';S.over=false;S.paused=false;S.tool='wall';ME=0;selP=0;
+  setMapMul(DS.map);if(DS.cap){sd.set.cap=DS.cap;OUT=DS.cap;}
 }
 function dropFlowLoadLayout(i,keepLines){
   dropFlowLoadSave();
@@ -2583,12 +2684,20 @@ function dropFlowLoadLayout(i,keepLines){
   dropFlowSave.last=lv.id;dropFlowWriteSave();
   dropFlowHud();
 }
+function enterDropSandbox(){
+  MODE='drop';D.mode='flow';acc=0;dropFlowSetupWar();dropFlowLoadSave();
+  dropSetUI(true);showView('app');
+  D.L={id:-1,name:'SANDBOX',need:0,zone:null,intro:'Sandbox. Objective is off unless you turn the goal zone on in SETTINGS. Draw defense lines anywhere, then START.'};
+  D.level=-1;D.phase='ready';D.paused=false;D.tick=0;D.filled=0;D.emit=false;D.msg=D.L.intro;D.acc=0;
+  S.sides[0].strokes=[];S.sides[0].segs=[];dropFlowClearPixels();setCam(0);setMapMul(DS.map);dropApplyZone();dropFlowHud();dropFlowTuneUI();dropSetTab('play');return true;
+}
 function enterDropFlow(i){
+  if(i==null||i==='sandbox'||i===-1){return enterDropSandbox();}
   MODE='drop';D.mode='flow';acc=0;
   dropFlowSetupWar();
   dropFlowLoadSave();
-  const lv=i==null?dropFlowSave.last||0:i;
-  dropSetUI(true);showView('app');dropFlowLoadLayout(lv,false);dropFlowTuneUI();
+  dropSetUI(true);showView('app');dropFlowLoadLayout(i,false);dropFlowTuneUI();
+  DS.zoneOn=1;dropApplyZone();setMapMul(DS.map);dropSetTab('play');
 }
 function dropFlowStart(opt){
   opt=opt||{};
@@ -2729,7 +2838,7 @@ function dropFlowTick(){
     dropFlowWriteSave();
     dropWinUI(true);dropFlowWin();
   }
-  dropFlowHud();
+  if((D.tick&7)===0||D.phase==='win')dropFlowHud();
 }
 function dropFlowWin(){
   const t=$('dropWinTitle'),s=$('dropWinStars'),u=$('dropWinSub');
@@ -2756,7 +2865,8 @@ function dropFlowPeek(){
     mode:D&&D.mode,phase:D&&D.phase,level:D&&D.level,need:D&&D.need,filled:D&&D.filled,n:pixels.length,pixels,
     zone:D&&D.zone,circle:c?{x:c.x,y:c.y,r:c.r}:null,enemyVisible:!!(foe&&foe.circle&&foe.circle.hp>0&&typeof showSide==='function'&&showSide(foe)),
     pathN:paths,lineN:sd&&sd.strokes?sd.strokes.length:0,flow:sd&&onField(sd.set),cap:sd&&sd.set&&sd.set.cap,
-    G:DROP_G,tick:D&&D.tick,tools:['wall','erase']
+    G:DROP_G,tick:D&&D.tick,tools:['wall','erase'],
+    map:MAPMUL,camY:camY,MH:worldH(),zoneOn:DS.zoneOn,motion:DS.motion,spread:DS.spread,flow:DS.flow,cap:DS.cap,E:DS.E,F:DS.F
   };
 }
 function dropFlowPoke(opt){
@@ -2775,9 +2885,22 @@ function dropFlowPoke(opt){
       sd.active++;
     }
   }
+  if(opt.fill>0){
+    const n=opt.fill|0,sd=S.sides[0],H0=worldH(),zs=sizeOf(sd.set),z=zq(zs);
+    let placed=0;
+    for(let i=0;i<POOL&&placed<n;i++){
+      if(pst[i])continue;
+      const col=placed%40,row=(placed/40)|0;
+      px[i]=12+col*((W-24)/39);py[i]=60+((row*11)%Math.max(80,H0-80));
+      pvx[i]=(placed%7-3)*8;pvy[i]=40+(placed%5)*12;
+      pox[i]=px[i];poy[i]=py[i];psz[i]=z;php[i]=8;pst[i]=1;pbnc[i]=0;pcnt[i]=0;pps[i]=0;poff[i]=0;pdr[i]=0;pspm[i]=1;
+      pend[i]=0;pcd[i]=0;pwc[i]=0;pstun[i]=0;pid[i]=0;pcap[i]=0;pdec[i]=0;psh[i]=0;pmom[i]=0;ploop[i]=0;psq[i]=-1;pfade[i]=0;pfree[i]=0;pdst[i]=0;pclp[i]=0;
+      sd.active++;placed++;
+    }
+  }
   return dropFlowPeek();
 }
-function dropFlowWpt(e){const r=canvas.getBoundingClientRect();return {x:(e.clientX-r.left-LX)/LS,y:(e.clientY-r.top-LY)/LS};}
+function dropFlowWpt(e){return dropWpt(e);}
 function dropFlowDown(q){
   if(!dropFlowActive()||D.phase==='win')return;
   if(S.tool==='erase'){dropFlowEraseAt(q.x,q.y);ptr={mode:'erase'};return;}
@@ -2806,6 +2929,7 @@ function showDropFlowLayouts(){
   dropFlowLoadSave();
   const box=$('flList');if(!box){showView('menu');return;}
   box.innerHTML='';
+  {const b=document.createElement('button');b.textContent='SANDBOX  —  objective off, draw anywhere';b.addEventListener('click',()=>enterDropSandbox());box.appendChild(b);}
   DROP_FLOW_LAYOUTS.forEach(lv=>{
     const b=document.createElement('button');
     const lock=lv.id>=dropFlowSave.unlocked;
@@ -2819,6 +2943,249 @@ function showDropFlowLayouts(){
   if(cl)cl.style.display=(CUS&&CUS.classicDrop)?'':'none';
   showView('dropLayouts');
 }
+
+// t1267 DROP sandbox settings, map height, optimized physics (inlined into index.html)
+const KEYDROPSET='pixelwar.v05.dropset';
+const DSDEF={motion:0,G:150,E:0.22,F:0.28,spread:1,flow:1,zoneOn:0,map:1,cap:3000};
+let DS=Object.assign({},DSDEF);
+const DROP_VMAX=420, DROP_REST=60;
+let DROP_G=DS.G, DROP_E=DS.E, DROP_F=DS.F;
+function dropSetLoad(){try{const j=JSON.parse(localStorage.getItem(KEYDROPSET)||'null');if(j&&typeof j==='object'){for(const k in DSDEF){if(j[k]!=null&&Number.isFinite(+j[k]))DS[k]=+j[k];}}}catch(e){}
+  DS.motion=clamp(DS.motion|0,0,2);DS.G=clamp(DS.G,0,400);DS.E=clamp(DS.E,0,1);DS.F=clamp(DS.F,0,1);
+  DS.spread=clamp(DS.spread,0,3);DS.flow=clamp(DS.flow,0.25,3);DS.zoneOn=DS.zoneOn?1:0;DS.map=clamp(Math.round(DS.map)||1,1,5);
+  DS.cap=clamp(Math.round(DS.cap/50)*50,OUTMIN,OUTMAX);dropSetSync();}
+function dropSetWrite(){try{localStorage.setItem(KEYDROPSET,JSON.stringify(DS));}catch(e){}dropSetSync();}
+function dropSetSync(){DROP_G=DS.G;DROP_E=DS.E;DROP_F=DS.F;if(typeof setMapMul==='function')setMapMul(DS.map);}
+function dropDefaultZone(){const H0=worldH();return {x:110,y:Math.max(80,H0-100),w:140,h:70};}
+function dropApplyZone(){if(!dropFlowActive())return;if(DS.zoneOn){if(!D.zone)D.zone=dropDefaultZone();if(!(D.need>0))D.need=(D.L&&D.L.need)||40;}else{D.zone=null;D.need=0;D.phase=(D.phase==='win')?'flow':D.phase;}if(typeof dropFlowHud==='function')dropFlowHud();}
+function dropSetCap(v){DS.cap=clamp(Math.round(v/50)*50,OUTMIN,OUTMAX);if(S&&S.sides&&S.sides[0]){S.sides[0].set.cap=DS.cap;if(typeof setSetting==='function')setSetting(0,'cap',DS.cap);}dropSetWrite();}
+
+const DSMOT=['GRAVITY','FOLLOW PATH','MIX'];
+const DSROWS=[
+  {k:'motion',lab:'MOTION',min:0,max:2,step:1,fmt:v=>DSMOT[v|0]},
+  {k:'G',lab:'GRAVITY',min:0,max:400,step:10,fmt:v=>String(Math.round(v))},
+  {k:'E',lab:'BOUNCE',min:0,max:1,step:0.02,fmt:v=>(+v).toFixed(2)},
+  {k:'F',lab:'LINE FRICTION',min:0,max:1,step:0.02,fmt:v=>(+v).toFixed(2)},
+  {k:'spread',lab:'SPAWN SPREAD',min:0,max:3,step:0.1,fmt:v=>(+v).toFixed(1)},
+  {k:'flow',lab:'FLOW RATE',min:0.25,max:3,step:0.05,fmt:v=>(+v).toFixed(2)+'×'},
+  {k:'zoneOn',lab:'GOAL ZONE',min:0,max:1,step:1,fmt:v=>v?'ON':'OFF'},
+  {k:'map',lab:'MAP HEIGHT',min:1,max:5,step:1,fmt:v=>(v|0)+'×'},
+  {k:'cap',lab:'PIXEL COUNT',min:500,max:10000,step:50,fmt:v=>String(Math.round(v))}
+];
+function dropSetBuild(){
+  const L=$('dsl');if(!L)return;L.innerHTML='';
+  for(const r of DSROWS){
+    const box=document.createElement('div');box.className='box';
+    const lab=document.createElement('span');lab.className='lab2';lab.id='lDS_'+r.k;lab.textContent=r.lab+'\n'+r.fmt(DS[r.k]);
+    const row=document.createElement('div');row.className='srow';
+    const inp=document.createElement('input');inp.type='range';inp.min=r.min;inp.max=r.max;inp.step=r.step;inp.value=DS[r.k];inp.id='sDS_'+r.k;inp.setAttribute('aria-label',r.lab);
+    const minus=document.createElement('button'),plus=document.createElement('button');
+    minus.className=plus.className='pm';minus.dataset.d='-1';plus.dataset.d='1';minus.dataset.for=plus.dataset.for=inp.id;
+    minus.setAttribute('aria-label',r.lab+' down');plus.setAttribute('aria-label',r.lab+' up');minus.innerHTML='&minus;';plus.textContent='+';
+    inp.addEventListener('input',()=>{if(!inp._fromPm){inp.value=DS[r.k];return;}DS[r.k]=r.step<1?+((+inp.value).toFixed(2)):(+inp.value);
+      if(r.k==='map')setMapMul(DS.map);if(r.k==='zoneOn'){DS.zoneOn=DS.zoneOn?1:0;dropApplyZone();}if(r.k==='cap')dropSetCap(DS.cap);
+      if(r.k==='G'||r.k==='E'||r.k==='F')dropSetSync();lab.textContent=r.lab+'\n'+r.fmt(DS[r.k]);dropSetWrite();});
+    row.appendChild(minus);row.appendChild(inp);row.appendChild(plus);
+    box.appendChild(lab);box.appendChild(row);L.appendChild(box);
+    if(typeof lockTrack==='function')lockTrack(inp);if(typeof bindPm==='function'){bindPm(minus);bindPm(plus);}
+  }
+  if(typeof wrapScrollNav==='function')wrapScrollNav(L);
+}
+function dropSetTab(which){
+  const play=$('dropPlay'),set=$('dropSet'),tp=$('dTabPlay'),ts=$('dTabSet');
+  const onSet=which==='set';
+  if(play)play.style.display=onSet?'none':'flex';
+  if(set){set.classList.toggle('on',onSet);set.style.display=onSet?'flex':'none';}
+  if(tp)tp.classList.toggle('on',!onSet);if(ts)ts.classList.toggle('on',onSet);
+  if(onSet)dropSetBuild();
+}
+function dropBindCam(){
+  const up=$('dCamUp'),dn=$('dCamDn');
+  const step=()=>Math.max(40,Math.round(H*0.28));
+  if(up&&typeof bindHold==='function')bindHold(up,()=>{panCam(-step());if(typeof draw==='function')draw();});
+  if(dn&&typeof bindHold==='function')bindHold(dn,()=>{panCam(step());if(typeof draw==='function')draw();});
+}
+
+// --- spatial grid for defense-line segments (no per-tick allocations) ---
+let DF_SX=new Float32Array(64),DF_SY=new Float32Array(64),DF_EX=new Float32Array(64),DF_EY=new Float32Array(64),DF_N=0;
+let DF_CELL=16,DF_GW=0,DF_GH=0,DF_HEAD,DF_NEXT,DF_KEY=-1;
+function dropFlowRebuildGrid(){
+  if(!S||!S.sides)return;
+  const pts=[];
+  const st=S.sides[0].strokes||[];
+  for(let i=0;i<st.length;i++){const p=st[i].pts;if(!p||p.length<4)continue;for(let k=0;k+3<p.length;k+=2)pts.push(p[k],p[k+1],p[k+2],p[k+3]);}
+  const H0=worldH();
+  // world bounds are plane clamps in dropFlowMove (keeps the grid sparse)
+  const n=pts.length>>2;
+  if(DF_SX.length<n){DF_SX=new Float32Array(n*2);DF_SY=new Float32Array(n*2);DF_EX=new Float32Array(n*2);DF_EY=new Float32Array(n*2);}
+  DF_N=n;for(let i=0,k=0;i<n;i++,k+=4){DF_SX[i]=pts[k];DF_SY[i]=pts[k+1];DF_EX[i]=pts[k+2];DF_EY[i]=pts[k+3];}
+  DF_GW=Math.ceil(W/DF_CELL)+2;DF_GH=Math.ceil(H0/DF_CELL)+2;
+  const cells=DF_GW*DF_GH;
+  if(!DF_HEAD||DF_HEAD.length!==cells){DF_HEAD=new Int32Array(cells);DF_HEAD.fill(-1);DF_NEXT=new Int32Array(Math.max(n*8,64));}
+  else DF_HEAD.fill(-1);
+  if(DF_NEXT.length<n*12)DF_NEXT=new Int32Array(n*12);
+  let pi=0;
+  for(let i=0;i<n;i++){
+    let x0=DF_SX[i],y0=DF_SY[i],x1=DF_EX[i],y1=DF_EY[i];
+    if(x0>x1){const t=x0;x0=x1;x1=t;}if(y0>y1){const t=y0;y0=y1;y1=t;}
+    const gx0=Math.max(0,((x0/DF_CELL)|0)),gy0=Math.max(0,((y0/DF_CELL)|0));
+    const gx1=Math.min(DF_GW-1,((x1/DF_CELL)|0)+1),gy1=Math.min(DF_GH-1,((y1/DF_CELL)|0)+1);
+    for(let gy=gy0;gy<=gy1;gy++)for(let gx=gx0;gx<=gx1;gx++){
+      const c=gy*DF_GW+gx;if(pi>=DF_NEXT.length){const n2=new Int32Array(DF_NEXT.length*2);n2.set(DF_NEXT);DF_NEXT=n2;}
+      DF_NEXT[pi]=DF_HEAD[c];DF_HEAD[c]=pi;DF_NEXT[pi+1]=i;pi+=2;
+    }
+  }
+  DF_KEY=(st.length<<16)^(st.reduce((s,z)=>s+(z.pts?z.pts.length:0),0));
+}
+function dropFlowEnsureGrid(){
+  if(!S||!S.sides)return;
+  const st=S.sides[0].strokes||[];
+  const key=(st.length<<16)^(st.reduce((s,z)=>s+(z.pts?z.pts.length:0),0))^(worldH()<<8);
+  if(key!==DF_KEY||!DF_HEAD)dropFlowRebuildGrid();
+}
+
+function dropFlowRate(sd){
+  const set=sd.set,sp=Math.max(4,speedOf(set)),len=Math.max(80,worldH()-(sd.circle.y||44)-40);
+  const T=(len+sp*CFG.fadeSec*0.5)/sp;
+  return (CFG.relMul/120*onField(sd.set)*ZL.CNT[zq(sizeOf(set))]/T*FILLK)*(DS.flow||1);
+}
+function dropFlowClearPixels(){
+  const sd=S.sides[0];
+  for(let i=0;i<POOL;i++){if(pst[i]){pst[i]=0;php[i]=0;pcap[i]=0;pclp[i]=0;}}
+  sd.active=0;if(sd.dcnt)sd.dcnt[0]=0;sd.acc=0;D.filled=0;D.n=0;
+}
+function dropFlowRad(i){const pxz=(ZL&&ZL.PX&&ZL.PX[psz[i]])||8;return Math.max(2.2,pxz*0.3);}
+function dropFlowBounce(i,nx,ny,dt){
+  let vx=pvx[i],vy=pvy[i],vn=vx*nx+vy*ny;
+  const tx=-ny,ty=nx,e0=DS.E,f0=DS.F,g0=DS.G;
+  if(vn<0){
+    const e=vn>-DROP_REST?0:e0;
+    vx-=(1+e)*vn*nx;vy-=(1+e)*vn*ny;
+    let vt=(vx*tx+vy*ty)*(1-f0);
+    vt+=g0*ty*dt;
+    const vn2=vx*nx+vy*ny;
+    vx=vn2*nx+vt*tx;vy=vn2*ny+vt*ty;
+  }
+  const sp=Math.hypot(vx,vy);if(sp>DROP_VMAX){vx*=DROP_VMAX/sp;vy*=DROP_VMAX/sp;}
+  pvx[i]=vx;pvy[i]=vy;
+}
+function dropFlowFollow(i,rad){
+  // steer along the nearest downhill segment (FOLLOW PATH / MIX)
+  if(DS.motion===0||DF_N<=4)return;
+  const x=px[i],y=py[i],gx=clamp((x/DF_CELL)|0,0,DF_GW-1),gy=clamp((y/DF_CELL)|0,0,DF_GH-1);
+  let best=1e9,bx=0,by=1,bd=0;
+  for(let yy=gy-1;yy<=gy+1;yy++){
+    if(yy<0||yy>=DF_GH)continue;
+    for(let xx=gx-1;xx<=gx+1;xx++){
+      if(xx<0||xx>=DF_GW)continue;
+      let p=DF_HEAD[yy*DF_GW+xx];
+      while(p>=0){
+        const si=DF_NEXT[p+1];p=DF_NEXT[p];
+        const ax=DF_SX[si],ay=DF_SY[si],cx=DF_EX[si],cy=DF_EY[si];
+        const ex=cx-ax,ey=cy-ay,l2=ex*ex+ey*ey||1;
+        let t=((x-ax)*ex+(y-ay)*ey)/l2;t=t<0?0:t>1?1:t;
+        const px0=ax+ex*t,py0=ay+ey*t,dx=x-px0,dy=y-py0,d2=dx*dx+dy*dy;
+        if(d2<best){best=d2;const len=Math.sqrt(l2);let ux=ex/len,uy=ey/len;if(uy<0){ux=-ux;uy=-uy;}bx=ux;by=uy;bd=Math.sqrt(d2);}
+      }
+    }
+  }
+  if(best>1e8)return;
+  const near=rad+18;
+  if(bd>near&&DS.motion===2)return;
+  const want=DS.motion===1?1:clamp(1-bd/near,0,1)*0.7;
+  const sp=Math.max(20,Math.hypot(pvx[i],pvy[i]));
+  pvx[i]=pvx[i]*(1-want)+bx*sp*want;
+  pvy[i]=pvy[i]*(1-want)+by*sp*want;
+}
+let DF_GEN=1,DF_MARK=new Int32Array(64);
+const DF_OUT={t:0,nx:0,ny:0};
+function dropFlowSweep(px,py,vx,vy,dt,ax,ay,bx,by,rad){
+  const rx=vx*dt,ry=vy*dt;
+  const minx=px<px+rx?px:px+rx,maxx=px>px+rx?px:px+rx,miny=py<py+ry?py:py+ry,maxy=py>py+ry?py:py+ry;
+  const x0=ax<bx?ax:bx,x1=ax>bx?ax:bx,y0=ay<by?ay:by,y1=ay>by?ay:by;
+  if(maxx+rad<x0||minx-rad>x1||maxy+rad<y0||miny-rad>y1)return 0;
+  const spd2=rx*rx+ry*ry;
+  const abx=bx-ax,aby=by-ay,l2=abx*abx+aby*aby,abL=l2>0?Math.sqrt(l2):1;
+  const ux=abx/abL,uy=aby/abL,nx=-uy,ny=ux;
+  let bestT=2,bnx=0,bny=0,hit=0;
+  let u=((px-ax)*abx+(py-ay)*aby)/(l2<1e-8?1:l2);u=u<0?0:u>1?1:u;
+  const cx=ax+abx*u,cy=ay+aby*u,dnx=px-cx,dny=py-cy,d2=dnx*dnx+dny*dny;
+  if(spd2<1e-12){
+    if(d2<rad*rad){const inv=d2>1e-12?1/Math.sqrt(d2):1;DF_OUT.t=0;DF_OUT.nx=d2>1e-12?dnx*inv:nx;DF_OUT.ny=d2>1e-12?dny*inv:ny;return 1;}
+    return 0;
+  }
+  let t=dropRayCirc(px,py,rx,ry,ax,ay,rad);
+  if(t>=-1e-4&&t<=1&&t<bestT){const hx=px+rx*t-ax,hy=py+ry*t-ay,n2=hx*hx+hy*hy;if(n2>1e-12){const inv=1/Math.sqrt(n2);bestT=t<0?0:t;bnx=hx*inv;bny=hy*inv;hit=1;}}
+  t=dropRayCirc(px,py,rx,ry,bx,by,rad);
+  if(t>=-1e-4&&t<=1&&t<bestT){const hx=px+rx*t-bx,hy=py+ry*t-by,n2=hx*hx+hy*hy;if(n2>1e-12){const inv=1/Math.sqrt(n2);bestT=t<0?0:t;bnx=hx*inv;bny=hy*inv;hit=1;}}
+  const d0=(px-ax)*nx+(py-ay)*ny,vn=rx*nx+ry*ny;
+  for(let sign=1;sign>=-1;sign-=2){
+    let a;
+    if(vn*vn<1e-24){if((d0<0?-d0:d0)<rad)a=0;else continue;}
+    else a=(sign*rad-d0)/vn;
+    if(a>=-1e-4&&a<=1+1e-4){
+      const t2=a<0?0:a>1?1:a,hx=px+rx*t2,hy=py+ry*t2,uu=(hx-ax)*ux+(hy-ay)*uy;
+      if(uu>=0&&uu<=abL){
+        const side=(d0+vn*t2)>=0?1:-1,tuse=t2;
+        if(tuse>=-1e-4&&tuse<=1&&tuse<bestT){bestT=tuse<0?0:tuse;bnx=nx*side;bny=ny*side;hit=1;}
+      }
+    }
+  }
+  if(d2<(rad-0.05)*(rad-0.05)&&0<bestT){
+    const inv=d2>1e-12?1/Math.sqrt(d2):1;bestT=0;bnx=d2>1e-12?dnx*inv:nx;bny=d2>1e-12?dny*inv:ny;hit=1;
+  }
+  if(!hit)return 0;DF_OUT.t=bestT;DF_OUT.nx=bnx;DF_OUT.ny=bny;return 1;
+}
+function dropFlowMove(dt){
+  dropFlowEnsureGrid();
+  const zone=DS.zoneOn?D.zone:null,H0=worldH(),g0=DS.G,e0=DS.E,f0=DS.F,radW=WALL_HALF+0.4;
+  const gw=DF_GW,gh=DF_GH,cell=DF_CELL,vmax2=DROP_VMAX*DROP_VMAX,mot=DS.motion;
+  if(DF_MARK.length<DF_N)DF_MARK=new Int32Array(Math.max(DF_N*2,16));
+  for(let i=0;i<POOL;i++){
+    if(!pst[i])continue;
+    if(pcap[i]){
+      pvx[i]*=0.8;pvy[i]*=0.8;
+      if(zone){px[i]=clamp(px[i],zone.x+2,zone.x+zone.w-2);py[i]=clamp(py[i],zone.y+2,zone.y+zone.h-2);}
+      pox[i]=px[i];poy[i]=py[i];
+      continue;
+    }
+    const rad=Math.max(2.2,(((ZL&&ZL.PX&&ZL.PX[psz[i]])||8)*0.3));
+    let vx=pvx[i],vy=pvy[i]+g0*dt;
+    const sp2=vx*vx+vy*vy;if(sp2>vmax2){const inv=DROP_VMAX/Math.sqrt(sp2);vx*=inv;vy*=inv;}
+    pvx[i]=vx;pvy[i]=vy;
+    if(mot)dropFlowFollow(i,rad);
+    if(++DF_GEN>1e9){DF_GEN=1;DF_MARK.fill(0);}
+    const sx=px[i],sy=py[i],svx=pvx[i],svy=pvy[i],rr=rad+radW-WALL_HALF;
+    let hit=0,bestT=2,hnx=0,hny=0;
+    const gx=sx<0?0:((sx/cell)|0),gy=sy<0?0:((sy/cell)|0);
+    const gx0=gx>0?gx-1:0,gx1=gx+1<gw?gx+1:gw-1,gy0=gy>0?gy-1:0,gy1=gy+1<gh?gy+1:gh-1;
+    for(let yy=gy0;yy<=gy1;yy++){
+      const row=yy*gw;
+      for(let xx=gx0;xx<=gx1;xx++){
+        let p=DF_HEAD[row+xx];
+        while(p>=0){
+          const si=DF_NEXT[p+1];p=DF_NEXT[p];
+          if(DF_MARK[si]===DF_GEN)continue;DF_MARK[si]=DF_GEN;
+          if(dropFlowSweep(sx,sy,svx,svy,dt,DF_SX[si],DF_SY[si],DF_EX[si],DF_EY[si],rr)&&DF_OUT.t<bestT){
+            bestT=DF_OUT.t;hit=1;hnx=DF_OUT.nx;hny=DF_OUT.ny;
+          }
+        }
+      }
+    }
+    if(hit){px[i]=sx+svx*dt*bestT+hnx*0.12;py[i]=sy+svy*dt*bestT+hny*0.12;dropFlowBounce(i,hnx,hny,dt);}
+    else{px[i]=sx+svx*dt;py[i]=sy+svy*dt;}
+    if(px[i]<2){px[i]=2;if(pvx[i]<0)pvx[i]*=-e0;}
+    if(px[i]>W-2){px[i]=W-2;if(pvx[i]>0)pvx[i]*=-e0;}
+    if(py[i]<2){py[i]=2;if(pvy[i]<0)pvy[i]*=-e0;}
+    if(py[i]>H0-2){py[i]=H0-2;if(pvy[i]>0)pvy[i]*=-0.15;pvx[i]*=(1-f0);}
+    pox[i]=px[i];poy[i]=py[i];
+    if(zone&&px[i]>=zone.x&&px[i]<=zone.x+zone.w&&py[i]>=zone.y&&py[i]<=zone.y+zone.h){pcap[i]=1;D.filled=(D.filled|0)+1;}
+  }
+}
+
+
+
+dropSetLoad();dropBindCam();
 
 // TEACH PIXIE (Jay t1266) — dropdown rules in the Pixie memory menu.
 // Saved at pixelwar.v05.teach, compiled into the live Pixie book / PixieBrain.
@@ -3181,12 +3548,407 @@ if(typeof document!=='undefined'){
   if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',teachBind);
   else try{teachBind();}catch(e){}
 }
+
+// ---- TEACH v2 (Jay t1267): WHEN + 3 AND + 2 DO, 60+ real options each ----
+(function teachV2Install(){
+  const extraW=[{id:'behind_hp',label:'Behind on HP'},
+{id:'ahead_hp',label:'Ahead on HP'},
+{id:'hp_even',label:'HP is even'},
+{id:'low_hp',label:'My circle is low'},
+{id:'foe_low_hp',label:'Enemy circle is low'},
+{id:'critical_hp',label:'My HP is critical'},
+{id:'foe_critical_hp',label:'Enemy HP is critical'},
+{id:'winning_big',label:'I am winning big'},
+{id:'losing_big',label:'I am losing big'},
+{id:'last_minute',label:'Last minute'},
+{id:'first_minute',label:'First minute'},
+{id:'mid_match',label:'Mid match'},
+{id:'time_plenty',label:'Plenty of time left'},
+{id:'clump_ready',label:'Clump is ready'},
+{id:'foe_clump_ready',label:'Enemy clump is ready'},
+{id:'clump_on_field',label:'A clump is on the field'},
+{id:'foe_clump_on_field',label:'Enemy clump is on the field'},
+{id:'has_branch',label:'I already have a branch'},
+{id:'no_branch',label:'I have no branch'},
+{id:'free_slot',label:'I have a free branch slot'},
+{id:'all_slots_full',label:'All branch slots are full'},
+{id:'foe_has_branch',label:'Enemy has a branch'},
+{id:'foe_no_branch',label:'Enemy has no branch'},
+{id:'threat_branch',label:'Enemy branch heads for my circle'},
+{id:'threat_main',label:'Enemy main is landing'},
+{id:'my_main_landing',label:'My main is landing'},
+{id:'losing_clash',label:'My path is losing a clash'},
+{id:'winning_clash',label:'My path is winning a clash'},
+{id:'no_clash',label:'No clash is happening'},
+{id:'enemy_main_no_defenses',label:'Enemy main has no defenses'},
+{id:'enemy_main_has_defenses',label:'Enemy main has defenses'},
+{id:'my_main_no_defenses',label:'My main has no defenses'},
+{id:'my_main_has_defenses',label:'My main has defenses'},
+{id:'enemy_branch_no_defenses',label:'Enemy branch has no defenses'},
+{id:'i_have_a_defense_line',label:'I have a defense line'},
+{id:'i_have_no_defense_line',label:'I have no defense line'},
+{id:'wall_meter_low',label:'Wall meter is low'},
+{id:'wall_meter_full',label:'Wall meter is full'},
+{id:'foe_smaller',label:'Enemy pixels are smaller'},
+{id:'foe_bigger',label:'Enemy pixels are bigger'},
+{id:'foe_faster',label:'Enemy pixels are faster'},
+{id:'foe_slower',label:'Enemy pixels are slower'},
+{id:'my_pixels_few',label:'I have few pixels on the field'},
+{id:'my_pixels_many',label:'I have many pixels on the field'},
+{id:'foe_pixels_few',label:'Enemy has few pixels on the field'},
+{id:'foe_pixels_many',label:'Enemy has many pixels on the field'},
+{id:'main_starved',label:'My main is starved of flow'},
+{id:'branch_starved',label:'My branch is starved of flow'},
+{id:'enemy_near_my_circle',label:'Enemy is near my circle'},
+{id:'my_pixels_near_enemy',label:'My pixels are near the enemy circle'},
+{id:'enemy_crossing_mid',label:'Enemy is crossing midfield'},
+{id:'i_am_crossing_mid',label:'I am crossing midfield'},
+{id:'gap_in_my_defense',label:'There is a gap in my defense'},
+{id:'gap_in_enemy_defense',label:'There is a gap in enemy defense'},
+{id:'enemy_guarding',label:'Enemy is guarding'},
+{id:'enemy_not_guarding',label:'Enemy is not guarding'},
+{id:'ahead_on_flow',label:'I am ahead on flow'},
+{id:'behind_on_flow',label:'I am behind on flow'},
+{id:'they_just_branched',label:'They just opened a branch'},
+{id:'they_just_clumped',label:'They just fired a clump'},
+{id:'my_lane_wide',label:'My lane is wide'},
+{id:'my_lane_narrow',label:'My lane is narrow'},
+{id:'foe_lane_wide',label:'Enemy lane is wide'},
+{id:'foe_lane_narrow',label:'Enemy lane is narrow'},
+{id:'my_pixels_bigger',label:'My pixels are bigger'},
+{id:'pool_healthy',label:'My pool is healthy'}];
+  const extraD=[{id:'surge_flow',label:'Surge main flow'},
+{id:'cut_flow',label:'Cut flow'},
+{id:'speed_up',label:'Speed up'},
+{id:'slow_down',label:'Slow down'},
+{id:'widen',label:'Widen the lane'},
+{id:'narrow',label:'Narrow the lane'},
+{id:'size_up',label:'Use bigger pixels'},
+{id:'size_down',label:'Use smaller pixels'},
+{id:'guard',label:'Guard the threat'},
+{id:'branch_flank',label:'Open a flank branch'},
+{id:'branch_punch',label:'Open a punch branch'},
+{id:'fire_clump',label:'Fire a clump'},
+{id:'hold_clump',label:'Hold the clump'},
+{id:'branch_block_enemy_main',label:'Send a branch to block enemy main'},
+{id:'branch_block_enemy_branch',label:'Send a branch to block an enemy branch'},
+{id:'branch_to_gap',label:'Open a branch into a gap'},
+{id:'branch_to_circle',label:'Open a branch at the enemy circle'},
+{id:'cut_branch_flow',label:'Cut branch flow'},
+{id:'surge_branch_flow',label:'Surge branch flow'},
+{id:'share_more_to_branch',label:'Send more flow to the branch'},
+{id:'share_more_to_main',label:'Send more flow to the main'},
+{id:'widen_branch',label:'Widen the branch'},
+{id:'narrow_branch',label:'Narrow the branch'},
+{id:'speed_branch',label:'Speed up the branch'},
+{id:'slow_branch',label:'Slow down the branch'},
+{id:'bigger_branch_pixels',label:'Bigger pixels on the branch'},
+{id:'smaller_branch_pixels',label:'Smaller pixels on the branch'},
+{id:'aim_left',label:'Aim a branch left'},
+{id:'aim_right',label:'Aim a branch right'},
+{id:'aim_at_enemy_main',label:'Aim a branch at enemy main'},
+{id:'aim_at_enemy_circle',label:'Aim a branch at the enemy circle'},
+{id:'split_even',label:'Split flow evenly'},
+{id:'all_in_main',label:'Put all flow on the main'},
+{id:'all_in_branch',label:'Put all flow on the branch'},
+{id:'conserve_pool',label:'Conserve the pool'},
+{id:'dump_pool',label:'Dump the pool into the stream'},
+{id:'counter_size',label:'Match enemy pixel size'},
+{id:'counter_width',label:'Match enemy lane width'},
+{id:'go_dense_small',label:'Go dense and small'},
+{id:'go_big_sparse',label:'Go big and sparse'},
+{id:'prepare_clump',label:'Prepare a clump'},
+{id:'open_second_branch',label:'Open a second branch'},
+{id:'guard_left',label:'Guard the left'},
+{id:'guard_right',label:'Guard the right'},
+{id:'intercept_clump',label:'Intercept an enemy clump'},
+{id:'meet_in_mid',label:'Meet them in midfield'},
+{id:'stay_back',label:'Stay back'},
+{id:'push_forward',label:'Push forward'},
+{id:'copy_enemy_pace',label:'Copy enemy pace'},
+{id:'copy_enemy_width',label:'Copy enemy width'},
+{id:'copy_enemy_size',label:'Copy enemy size'},
+{id:'boost_winning_path',label:'Boost the winning path'},
+{id:'starve_losing_path',label:'Starve the losing path'},
+{id:'flood_the_gap',label:'Flood the gap'},
+{id:'pinch_their_main',label:'Pinch their main'},
+{id:'extend_branch',label:'Extend the branch'},
+{id:'open_detour',label:'Open a detour'},
+{id:'widen_to_block',label:'Widen a line to block'},
+{id:'tighten_and_speed',label:'Tighten the lane and speed up'},
+{id:'hold_flow_then_surge',label:'Hold flow, then surge'},
+{id:'seed_a_flank',label:'Seed a flank'}];
+  const add=(arr,extra)=>{const have=new Set(arr.map(x=>x.id));for(const x of extra)if(!have.has(x.id))arr.push(x);};
+  add(TEACH_WHEN,extraW);add(TEACH_DO,extraD);
+})();
+function teachConds(rule){
+  const c=[];if(!rule)return c;
+  if(Array.isArray(rule.when))c.push(...rule.when.filter(Boolean));
+  else{
+    if(rule.when)c.push(rule.when);
+    const ands=Array.isArray(rule.ands)?rule.ands:(rule.and?[rule.and]:[]);
+    for(const a of ands)if(a)c.push(a);
+  }
+  return c.filter(Boolean);
+}
+function teachActs(rule){
+  if(!rule)return [];
+  if(Array.isArray(rule.actions))return rule.actions.filter(Boolean);
+  if(Array.isArray(rule.action))return rule.action.filter(Boolean);
+  return rule.action?[rule.action]:[];
+}
+function teachValid(spec){
+  if(!spec||typeof spec!=='object')return {ok:false,err:'empty'};
+  const conds=teachConds(spec);
+  const acts=teachActs(spec);
+  if(!conds[0])return {ok:false,err:'WHEN is required'};
+  if(!acts[0])return {ok:false,err:'DO is required'};
+  if(conds.length>4)return {ok:false,err:'max 3 AND conditions'};
+  if(acts.length>2)return {ok:false,err:'max 2 DO actions'};
+  if(conds.some(c=>!TEACH_WHEN.some(x=>x.id===c)))return {ok:false,err:'unknown trigger'};
+  if(acts.some(c=>!TEACH_DO.some(x=>x.id===c)))return {ok:false,err:'unknown action'};
+  const uniq=new Set(conds);if(uniq.size!==conds.length)return {ok:false,err:'duplicate condition'};
+  const priority=spec.priority||'med';
+  if(!TEACH_PRI.includes(priority))return {ok:false,err:'priority must be low, med or high'};
+  return {ok:true,when:conds[0],and:conds[1]||'',ands:conds.slice(1),action:acts[0],actions:acts,priority};
+}
+function teachDump(r){return {id:r.id,when:r.when,and:r.and||'',ands:r.ands||(r.and?[r.and]:[]),action:r.action,actions:r.actions||(r.action?[r.action]:[]),priority:r.priority,locked:!!r.locked,n:r.n|0,w:r.w|0};}
+function teachSanitize(r){
+  if(!r||typeof r!=='object')return null;
+  const v=teachValid(r);if(!v.ok)return null;
+  const id=typeof r.id==='string'&&/^teach_\d+/.test(r.id)?r.id:('teach_'+teachSeq++);
+  return {id,when:v.when,and:v.and,ands:v.ands,action:v.action,actions:v.actions,priority:v.priority,locked:!!r.locked,n:r.n|0,w:r.w|0};
+}
+function teachPathDefended(sd,P){
+  if(!sd||!P||!P.p||(P.p.length>>1)<2)return false;
+  const p=P.p,n=p.length>>1;
+  for(const st of (sd.strokes||[])){
+    if(st.gate)continue;const q=st.pts;if(!q||q.length<4)continue;
+    for(let k=0;k+3<q.length;k+=2){
+      for(let i=0;i<n;i+=Math.max(1,(n/8)|1)){
+        if(typeof distPtSeg==='function'&&distPtSeg(p[i*2],p[i*2+1],q[k],q[k+1],q[k+2],q[k+3])<28)return true;
+      }
+    }
+  }
+  return false;
+}
+function teachCountSide(side){let n=0;const b=side*POOL;for(let i=b;i<b+POOL;i++)if(pst[i])n++;return n;}
+function teachHits(id,o){
+  if(!o)return null;
+  const main=()=>{const m=(o.mine&&o.mine[0])||true;return [m];};
+  const yes=c=>c?main():null;
+  const hp=()=>Math.max(1,(o.myHP||0)+(o.foeHP||0));
+  const myN=()=>teachCountSide(o.side),foeN=()=>teachCountSide(1-o.side);
+  const foeMain=(o.theirs||[]).find(t=>t.id===0);
+  const myMain=(o.mine||[]).find(m=>m.id===0)||(o.mine&&o.mine[0]);
+  const foeSD=o.foe,mySD=o.sd;
+  switch(id){
+    case 'behind_hp': return yes(o.myHP<o.foeHP);
+    case 'ahead_hp': return yes(o.myHP>o.foeHP);
+    case 'hp_even': return yes(Math.abs((o.myHP||0)-(o.foeHP||0))<=Math.max(8,hp()*0.03));
+    case 'low_hp': return yes((o.myHP)/hp()<0.35);
+    case 'foe_low_hp': return yes((o.foeHP)/hp()<0.35);
+    case 'critical_hp': return yes((o.myHP)/hp()<0.2);
+    case 'foe_critical_hp': return yes((o.foeHP)/hp()<0.2);
+    case 'winning_big': return yes(o.myHP>o.foeHP+hp()*0.3);
+    case 'losing_big': return yes(o.foeHP>o.myHP+hp()*0.3);
+    case 'last_minute': return yes(o.secLeft<=60);
+    case 'first_minute': return yes(o.secLeft>=((typeof CFG!=='undefined'?CFG.matchSec:300)-60));
+    case 'mid_match': return yes(o.secLeft>60&&o.secLeft<(typeof CFG!=='undefined'?CFG.matchSec:300)-60);
+    case 'time_plenty': return yes(o.secLeft>120);
+    case 'clump_ready': return yes(typeof clumpReady==='function'&&clumpReady(o.side));
+    case 'foe_clump_ready': return yes(typeof clumpReady==='function'&&clumpReady(1-o.side));
+    case 'clump_on_field':{let n=0;const b=o.side*POOL;for(let i=b;i<b+POOL;i++)if(pst[i]&&pclp[i])n++;return yes(n>0);}
+    case 'foe_clump_on_field':{let n=0;const b=(1-o.side)*POOL;for(let i=b;i<b+POOL;i++)if(pst[i]&&pclp[i])n++;return yes(n>0);}
+    case 'has_branch': return yes((o.mine||[]).some(m=>m.id>0));
+    case 'no_branch': return yes(!(o.mine||[]).some(m=>m.id>0));
+    case 'free_slot': return yes(o.slots>0);
+    case 'all_slots_full': return yes(!(o.slots>0));
+    case 'foe_has_branch': return yes((o.theirs||[]).some(t=>t.id>0));
+    case 'foe_no_branch': return yes(!(o.theirs||[]).some(t=>t.id>0));
+    case 'threat_branch':{const h=(o.threats||[]).filter(t=>t.pid>0&&!(o.guarded&&o.guarded[t.pid]));return h.length?h:null;}
+    case 'threat_main':{const h=(o.threats||[]).filter(t=>t.pid===0&&t.hit>=5);return h.length?h:null;}
+    case 'my_main_landing':{const fc=o.foe&&o.foe.circle,P=myMain&&myMain.P;if(!fc||!P||pathN(P)<2)return null;const q=P.p;return yes(Math.hypot(q[q.length-2]-fc.x,q[q.length-1]-fc.y)<CR+80);}
+    case 'losing_clash':{const h=(o.mine||[]).filter(m=>m.losing);return h.length?h:null;}
+    case 'winning_clash':{const h=(o.meets||[]).filter(m=>m.m&&!m.m.losing);return h.length?h:null;}
+    case 'no_clash': return yes(!(o.meets&&o.meets.length));
+    case 'enemy_main_no_defenses': return yes(foeMain&&foeMain.F&&!teachPathDefended(foeSD,foeMain.F));
+    case 'enemy_main_has_defenses': return yes(foeMain&&foeMain.F&&teachPathDefended(foeSD,foeMain.F));
+    case 'my_main_no_defenses': return yes(myMain&&myMain.P&&!teachPathDefended(mySD,myMain.P));
+    case 'my_main_has_defenses': return yes(myMain&&myMain.P&&teachPathDefended(mySD,myMain.P));
+    case 'enemy_branch_no_defenses':{const br=(o.theirs||[]).filter(t=>t.id>0&&t.F&&!teachPathDefended(foeSD,t.F));return br.length?br:null;}
+    case 'i_have_a_defense_line': return yes((mySD.strokes||[]).some(s=>s.pts&&s.pts.length>=4&&!s.gate));
+    case 'i_have_no_defense_line': return yes(!(mySD.strokes||[]).some(s=>s.pts&&s.pts.length>=4&&!s.gate));
+    case 'wall_meter_low': return yes(typeof wallUsed==='function'&&wallUsed(mySD)<30);
+    case 'wall_meter_full': return yes(typeof wallUsed==='function'&&CFG&&wallUsed(mySD)>CFG.wallMax*0.85);
+    case 'foe_smaller':{const h=[];for(const m of o.mine||[])for(const t of o.theirs||[])if(t.size<m.size-0.4)h.push({m,t});return h.length?h:null;}
+    case 'foe_bigger':{const h=[];for(const m of o.mine||[])for(const t of o.theirs||[])if(t.size>m.size+0.4)h.push({m,t});return h.length?h:null;}
+    case 'foe_faster':{const h=[];for(const m of o.mine||[])for(const t of o.theirs||[])if(t.pace>m.pace+0.4)h.push({m,t});return h.length?h:null;}
+    case 'foe_slower':{const h=[];for(const m of o.mine||[])for(const t of o.theirs||[])if(t.pace<m.pace-0.4)h.push({m,t});return h.length?h:null;}
+    case 'my_pixels_few': return yes(myN()<25);
+    case 'my_pixels_many': return yes(myN()>80);
+    case 'foe_pixels_few': return yes(foeN()<25);
+    case 'foe_pixels_many': return yes(foeN()>80);
+    case 'main_starved': return yes(myMain&&myMain.flow<260);
+    case 'branch_starved': return yes((o.mine||[]).some(m=>m.id>0&&m.flow<220));
+    case 'enemy_near_my_circle':{const c=mySD.circle;let n=0;const b=(1-o.side)*POOL;for(let i=b;i<b+POOL;i++)if(pst[i]&&Math.hypot(px[i]-c.x,py[i]-c.y)<CR+90)n++;return yes(n>=8);}
+    case 'my_pixels_near_enemy':{const c=foeSD.circle;let n=0;const b=o.side*POOL;for(let i=b;i<b+POOL;i++)if(pst[i]&&Math.hypot(px[i]-c.x,py[i]-c.y)<CR+90)n++;return yes(n>=8);}
+    case 'enemy_crossing_mid':{let n=0;const b=(1-o.side)*POOL,mid=H/2;for(let i=b;i<b+POOL;i++)if(pst[i]&&Math.abs(py[i]-mid)<40)n++;return yes(n>=10);}
+    case 'i_am_crossing_mid':{let n=0;const b=o.side*POOL,mid=H/2;for(let i=b;i<b+POOL;i++)if(pst[i]&&Math.abs(py[i]-mid)<40)n++;return yes(n>=10);}
+    case 'gap_in_my_defense': return yes((mySD.strokes||[]).length>0&&(mySD.strokes||[]).length<2);
+    case 'gap_in_enemy_defense': return yes((foeSD.strokes||[]).length===0||(foeSD.strokes||[]).length<2);
+    case 'enemy_guarding': return yes((o.theirs||[]).some(t=>t.F&&t.F.job==='guard'));
+    case 'enemy_not_guarding': return yes(!(o.theirs||[]).some(t=>t.F&&t.F.job==='guard'));
+    case 'ahead_on_flow': return yes((myMain&&foeMain)?myMain.flow>foeMain.flow+40:false);
+    case 'behind_on_flow': return yes((myMain&&foeMain)?myMain.flow<foeMain.flow-40:false);
+    case 'they_just_branched': return yes(S&&S.ai&&S.tick-(S.ai.lastBr||0)<90&&(o.theirs||[]).some(t=>t.id>0));
+    case 'they_just_clumped':{const foe=foeSD;return yes(S&&foe&&S.tick<(foe.clumpAt|0)+90&&(foe.clumpAt|0)>0);}
+    case 'my_lane_wide': return yes(myMain&&myMain.w>=7);
+    case 'my_lane_narrow': return yes(myMain&&myMain.w<=3.5);
+    case 'foe_lane_wide': return yes(foeMain&&foeMain.w>=7);
+    case 'foe_lane_narrow': return yes(foeMain&&foeMain.w<=3.5);
+    case 'my_pixels_bigger': return yes(myMain&&foeMain&&myMain.size>foeMain.size+0.4);
+    case 'pool_healthy': return yes((o.myHP)/hp()>0.55);
+    default: return null;
+  }
+}
+function teachWhenFn(rule,o){
+  const conds=teachConds(rule);if(!conds[0])return null;
+  let hits=teachHits(conds[0],o);if(!hits)return null;
+  for(let i=1;i<conds.length;i++){if(!teachHits(conds[i],o))return null;}
+  return hits;
+}
+function teachDoOne(id,o,h,a){
+  const main=()=>(o.mine||[]).find(m=>m.id===0)||(o.mine&&o.mine[0])||null;
+  const asPath=x=>{if(!x)return null;if(x.P)return x.P;if(x.m&&x.m.P)return x.m.P;return null;};
+  const m=main();const P=asPath(h)||(m&&m.P);
+  const br=(o.mine||[]).find(x=>x.id>0);
+  const BP=br&&br.P;
+  const flow=m&&m.flow||400,pace=m&&m.pace||5,w=m&&m.w||5,sz=m&&m.size||5;
+  const foe=(o.theirs||[]).find(t=>t.id===0)||(o.theirs&&o.theirs[0]);
+  const why='taught ['+id+']';
+  const setP=(path,key,v,lab)=>path&&a.set(path,key,v,why+': '+lab);
+  switch(id){
+    case 'surge_flow': return setP(P,'release',Math.min(1000,flow+150),'surge flow');
+    case 'cut_flow': return setP(P,'release',Math.max(200,flow-150),'cut flow');
+    case 'speed_up': return setP(P,'speed',Math.min(9,pace+1),'speed up');
+    case 'slow_down': return setP(P,'speed',Math.max(1,pace-1),'slow down');
+    case 'widen': return setP(P,'width',Math.min(10,w+1),'widen');
+    case 'narrow': return setP(P,'width',Math.max(1,w-1),'narrow');
+    case 'size_up': return setP(P,'size',Math.min(10,sz+1),'bigger pixels');
+    case 'size_down': return setP(P,'size',Math.max(1,sz-1),'smaller pixels');
+    case 'guard':{const t=(h&&h.pid!=null)?h:(o.threats&&o.threats[0]);return t?a.guard(t,why+': guard'):false;}
+    case 'branch_flank': return a.branch('flank',why+': flank');
+    case 'branch_punch': return a.branch('punch',why+': punch');
+    case 'fire_clump': return a.clump(why+': clump');
+    case 'hold_clump': return true;
+    case 'branch_block_enemy_main': return a.branch('block',why+': block enemy main')||(typeof aiOpenBranch==='function'&&aiOpenBranch(o.side,'block',{force:1}));
+    case 'branch_block_enemy_branch': return a.branch('intercept',why+': block enemy branch')||a.branch('block',why+': block');
+    case 'branch_to_gap': return a.branch('flank',why+': gap');
+    case 'branch_to_circle': return a.branch('punch',why+': to circle');
+    case 'cut_branch_flow': return BP&&a.set(BP,'release',Math.max(200,(br.flow||400)-150),why+': cut branch');
+    case 'surge_branch_flow': return BP&&a.set(BP,'release',Math.min(1000,(br.flow||400)+150),why+': surge branch');
+    case 'share_more_to_branch': return BP&&typeof setShare==='function'&&(setShare(o.side,BP.id,Math.min(80,(BP.share||40)+15)),a.did++,true);
+    case 'share_more_to_main': return BP&&typeof setShare==='function'&&(setShare(o.side,BP.id,Math.max(10,(BP.share||40)-15)),a.did++,true);
+    case 'widen_branch': return BP&&a.set(BP,'width',Math.min(10,(br.w||5)+1),why+': widen branch');
+    case 'narrow_branch': return BP&&a.set(BP,'width',Math.max(1,(br.w||5)-1),why+': narrow branch');
+    case 'speed_branch': return BP&&a.set(BP,'speed',Math.min(9,(br.pace||5)+1),why+': speed branch');
+    case 'slow_branch': return BP&&a.set(BP,'speed',Math.max(1,(br.pace||5)-1),why+': slow branch');
+    case 'bigger_branch_pixels': return BP&&a.set(BP,'size',Math.min(10,(br.size||5)+1),why+': bigger branch');
+    case 'smaller_branch_pixels': return BP&&a.set(BP,'size',Math.max(1,(br.size||5)-1),why+': smaller branch');
+    case 'aim_left': return a.branch('flank',why+': aim left');
+    case 'aim_right': return a.branch('around',why+': aim right')||a.branch('flank',why+': aim right');
+    case 'aim_at_enemy_main': return a.branch('block',why+': aim at enemy main');
+    case 'aim_at_enemy_circle': return a.branch('punch',why+': aim at circle');
+    case 'split_even': return BP&&typeof setShare==='function'&&(setShare(o.side,BP.id,50),a.did++,true);
+    case 'all_in_main': return BP&&typeof setShare==='function'&&(setShare(o.side,BP.id,5),a.did++,true);
+    case 'all_in_branch': return BP&&typeof setShare==='function'&&(setShare(o.side,BP.id,90),a.did++,true);
+    case 'conserve_pool': return setP(P,'release',Math.max(200,flow-200),'conserve');
+    case 'dump_pool': return setP(P,'release',Math.min(1000,flow+250),'dump');
+    case 'counter_size': return foe&&setP(P,'size',foe.size,'counter size');
+    case 'counter_width': return foe&&setP(P,'width',foe.w,'counter width');
+    case 'go_dense_small': return setP(P,'size',Math.max(1,sz-2),'dense small')||setP(P,'width',Math.max(1,w-1),'dense small');
+    case 'go_big_sparse': return setP(P,'size',Math.min(10,sz+2),'big sparse');
+    case 'prepare_clump': return setP(P,'release',Math.min(1000,flow+80),'prepare clump');
+    case 'open_second_branch': return a.branch('flank',why+': second branch');
+    case 'guard_left': return a.guard((o.threats&&o.threats[0])||{pid:0,F:foe&&foe.F},why+': guard left')||a.branch('guard',why+': guard left');
+    case 'guard_right': return a.branch('flank',why+': guard right');
+    case 'intercept_clump': return a.branch('intercept',why+': intercept clump')||a.guard(o.threats&&o.threats[0],why+': intercept');
+    case 'meet_in_mid': return setP(P,'speed',Math.min(9,pace+2),'meet mid');
+    case 'stay_back': return setP(P,'speed',Math.max(1,pace-2),'stay back');
+    case 'push_forward': return setP(P,'speed',Math.min(9,pace+1),'push')||setP(P,'release',Math.min(1000,flow+80),'push');
+    case 'copy_enemy_pace': return foe&&setP(P,'speed',foe.pace,'copy pace');
+    case 'copy_enemy_width': return foe&&setP(P,'width',foe.w,'copy width');
+    case 'copy_enemy_size': return foe&&setP(P,'size',foe.size,'copy size');
+    case 'boost_winning_path':{const w=(o.mine||[]).find(x=>!x.losing)||m;return w&&w.P&&a.set(w.P,'release',Math.min(1000,(w.flow||400)+150),why+': boost winner');}
+    case 'starve_losing_path':{const l=(o.mine||[]).find(x=>x.losing);return l&&l.P&&a.set(l.P,'release',Math.max(200,(l.flow||400)-150),why+': starve loser');}
+    case 'flood_the_gap': return a.branch('flank',why+': flood gap')||setP(P,'release',Math.min(1000,flow+200),'flood');
+    case 'pinch_their_main': return a.branch('block',why+': pinch main');
+    case 'extend_branch': return BP&&typeof a.extend==='function'&&a.extend(BP,(BP.p[BP.p.length-2]),(BP.p[BP.p.length-1]-40),why+': extend');
+    case 'open_detour': return a.branch('detour',why+': detour')||a.branch('flank',why+': detour');
+    case 'widen_to_block': return setP(P,'width',Math.min(10,w+3),'widen to block')||a.branch('block',why+': widen block');
+    case 'tighten_and_speed': return setP(P,'width',Math.max(1,w-1),'tighten')||setP(P,'speed',Math.min(9,pace+1),'speed');
+    case 'hold_flow_then_surge': return setP(P,'release',Math.min(1000,flow+200),'hold then surge');
+    case 'seed_a_flank': return a.branch('flank',why+': seed flank');
+    default: return false;
+  }
+}
+function teachUseFn(rule,o,h,a){
+  const acts=teachActs(rule);let any=false;
+  for(const id of acts){const r=teachDoOne(id,o,h,a);if(r)any=true;}
+  return any;
+}
+function teachReadForm(){
+  const when=$('teachWhen')&&$('teachWhen').value;
+  const ands=['teachAnd','teachAnd0','teachAnd1','teachAnd2'].map(id=>$(id)&&$(id).value).filter(Boolean);
+  const unique=[];for(const x of ands)if(x&&x!==when&&unique.indexOf(x)<0)unique.push(x);
+  const d0=($('teachDo')&&$('teachDo').value)||($('teachDo0')&&$('teachDo0').value);
+  const d1=$('teachDo1')&&$('teachDo1').value;
+  const actions=[d0,d1].filter(Boolean);
+  return {when,ands:unique,and:unique[0]||'',actions,action:actions[0],priority:($('teachPri')&&$('teachPri').value)||'med'};
+}
+function showTeach(){
+  teachLoad();
+  teachFillSelect($('teachWhen'),TEACH_WHEN,false);
+  for(const id of['teachAnd','teachAnd0','teachAnd1','teachAnd2'])teachFillSelect($(id),TEACH_WHEN,true);
+  for(const id of['teachDo','teachDo0','teachDo1'])teachFillSelect($(id),TEACH_DO,id==='teachDo1');
+  teachFillSelect($('teachPri'),TEACH_PRI.map(p=>({id:p,label:p.toUpperCase()})),false);
+  if($('teachPri'))$('teachPri').value='med';
+  for(const id of['teachAnd','teachAnd0','teachAnd1','teachAnd2','teachDo1'])if($(id))$(id).value='';
+  teachDraw();
+  if(typeof showView==='function')showView('teach');
+}
+function teachPreview(spec){
+  const v=typeof teachValid==='function'?teachValid(spec):{};
+  if(!v||!v.ok)return 'WHEN … DO … PRIORITY …';
+  const conds=[v.when].concat(v.ands||(v.and?[v.and]:[])).filter(Boolean);
+  const acts=v.actions||[v.action];
+  const lab=id=>{const x=TEACH_WHEN.concat(TEACH_DO).find(z=>z.id===id);return x?x.label:id;}
+  let s='WHEN '+lab(conds[0]);
+  for(let i=1;i<conds.length;i++)s+=' AND '+lab(conds[i]);
+  s+=' DO '+acts.map(lab).join(' AND ');
+  s+=' PRIORITY '+(v.priority||'med');
+  return s;
+}
+function teachBindV2(){
+  const on=id=>{const e=$(id);if(e)e.addEventListener('change',teachSyncPreview);};
+  on('teachWhen');on('teachAnd');on('teachAnd0');on('teachAnd1');on('teachAnd2');on('teachDo');on('teachDo0');on('teachDo1');on('teachPri');
+}
+teachBindV2();
+function teachAdd(spec){
+  const v=teachValid(spec);if(!v.ok)return v;
+  const r=teachSanitize({id:'teach_'+teachSeq++,when:v.when,and:v.and,ands:v.ands,action:v.action,actions:v.actions,priority:v.priority,locked:!!spec.locked,n:spec.n|0,w:spec.w|0});
+  if(!r)return {ok:false,err:'invalid'};
+  teachRules.push(r);teachWrite();
+  return {ok:true,id:r.id};
+}
+
 window.__pw={fitSl,clumpMoment,keepMainHalf,MAINDEF,BRDEF,CLUMPHOLD,get clN(){return clN;},get battleAt(){return S.battleAt;},savePrefs,get DEFCFG(){return DEFCFG;},flowSplit,flowTarget,effFlow,clumpShot,clumpReady,clumpLeft,get OUT(){return OUT;},OUTMIN,OUTMAX,BRFMAX,pclp,pdst,get PXB(){return pixieBrain();},get PXB_OFF(){return PXB_OFF;},set PXB_OFF(v){PXB_OFF=!!v;},pixieRead0,get PixieBrain(){return typeof PixieBrain!=='undefined'?PixieBrain:null;},get S(){return S;},get CFG(){return CFG;},set CFG(v){CFG=v;},get ME(){return ME;},set ME(v){ME=v;},get selP(){return selP;},set selP(v){selP=v;},get L(){return{LX:LX,LY:LY,LS:LS};},get view(){return view;},
  C:{W,H,CAPMAX,PSP,CONTACT,STUN,MAXP,MAXSQ,DEFCFG,SHAPES,NSH,MAXCUS,POLYMAX,MX,MY},
  px,py,pvx,pvy,pox,poy,php,pst,pstun,pps,pcd,pwc,pid,psq,pslot,plu,plv,pcnt,pspm,psh,pcap,release,recall,collide,movePixels,tick,startBattle,aiPlan,aiAdapt,placeCircle,pathExtend,pathTrim,wallBegin,wallExtend,wallEnd,eraseAt,eraseStroke,
  branchBegin,branchExtend,rateOf,flowPS,onField,flowRate,clearAiMem,saveAiMem,saveAllGamesToAi,loadAiMem,get clumpVis(){return CLVIS;},get GFX(){return GFX;},setGfx,get OUTPLAY(){return OUTPLAY;},set OUTPLAY(v){OUTPLAY=+v||OUTPLAY;},rebuildLive,get AL(){return AL;},get ALN(){return ALN;},get AIMEM(){return AIMEM;},parseMem,mergeMem,migrateAiMem05,memImportText,memExportObj,memExportFile,get MEMLOG(){return MEMLOG;},memFold,memIsCont,oldMemKeys,KEYAIM,pixMemText,ZSTOPS,snapZ,zIdx,FW,FXS,get spN(){return spN;},get SC32(){return SC32;},FXL,get FXP(){return FXP;},setFxLevel,fxLevel,get VIEWXF(){return{LX,LY,LS,DPR,fw:Math.round(W*LS*DPR),fh:Math.round(H*LS*DPR)};},get scorchLive(){return scorchLive;},fwBurst,aiAdapt,aiOpenBranch,toolDown,toolMove,toolUp,wallSmooth,branchEnd,removeBranch,setSetting,setShape,setLane,laneF,laneOk,LANES,formErr,shock,disband,brLeft,brTotal,brCap,feat,shapeOkS,shName,get PRESETS(){return PRESETS;},set PRESETS(v){PRESETS=v;},addPreset,delPreset,cleanForm,loadForms,saveForms,syncForms,aiDesignForm,buildReview,resultLines,renderResult,startStage,STG,DIFFN,ED,edPoly,edSave,edChips,edLayout,edDraw,edSimplify,areaDef,sdAt,areaSd,sampleArea,lanePoly,pgc,KEYF,KEY,KEYC,setPull,setAt,setShare,pathUsed,brUsed,wallUsed,brCount,draw,laneHW,speedOf,rateOf,fPos,inShape,get stat(){return stat;},sbx,sandboxRefill,sandboxStep,setPathSetting,pfree,freePix,pfade,FADE_T,VFX,vfxStep,pbnc,get vpN(){return vpN;},VPMAX,vAdd,vX,vY,vLife,vKind,prepNeeds,tryStart,autoDefense,aiPrepPlan,wallLen,MINPATH,MINWALL,vkOf,tkOf,PACE_REF,
  setRnd(f){rnd=f;},useShape,shapeLeft,cdTicks,shapeOk,rhoAt,burnPool,loseLife,plife,qN,cntA,nearOwnWall,nearOwnPath,clrOf,cellHP,aiShapes,aiOpenBranch,brCol,BRCOL,pset,selectAt,POOL,get qHead(){return qHead;},newGame,buildWallGrid,wallsLeft,prefs,endMatch,autoStart,startWith,showView,buildCustom,get CUS(){return CUS;},CUSTOM,pathAt,restart,canWall,canDef,canBr,canMain,nearDefense,laneHW,laneHalf,aiRevisePlan,aiOpenBranch,aiBestOpening,aiDefenseRoute,aiPathClash,aiFillDens,aiZoneFoeDom,aiMirror,aiNotePlayer,rebuildSegs,crossesOwnWall,compact,rejoinOf,nearestOnPath,mergeRad,flashConn,FINGER,LOOP_CAP,get ploop(){return ploop;},aiThreats,aiOpenGuard,aiGuardStep,aiHabits,aiGuardW,AISEED,AIR,LANE_SHAPES_ON,SHAPES_OFF,aiMainContest,aiObserve,aiHabitsCommit,aiCounterHabits,aiReserve,aiBudget,KEYAI,KEY,psz,SZ_CNT,SZ_DG,SZ_HP,SZ_DMG,SZ_CT,SZ_IN,SZ_PX,SZ_MASS,DENSITY_OFF,DENS_N,HPQ,densOf,sizeOf,ZL,rebuildSZ,zq,r1,get KEYAI412(){return KEYAI412;},KEY412,get KEYAI413(){return KEYAI413;},KEY413,PIXIE_BOOK,pixieBookLive,pixieRead,pixieSee,pixieMeet,pixieAct,brSlide,aiSizeFor,KEYTEACH,TEACH_WHEN,TEACH_DO,TEACH_PRI,showTeach,teachAdd,teachList,teachPreview,teachLock,teachRemove,teachClear,teachCredit,teachLearn,teachWinRate,teachCompile,teachBook,teachExport,teachImport,teachTest,teachLoad,teachWrite,teachDraw,get KEYAI411(){return KEYAI411;},
-get MODE(){return MODE;},enterDrop,showDropLevels,dropGo,dropRetry,dropReset,dropLoadLevel,dropTick,dropDraw,dropAddLine,dropSetTool,dropEraseAt,dropInkOf,dropStarCount,dropLoadSave,dropWriteSave,get D(){return D;},DROP_LEVELS,get dropSave(){return dropSave;},KEYDROP,dropInSensor,get DN(){return DN;},dx,dy,dvx,dvy,dst,enterDropFlow,dropFlowStart,dropFlowRetry,dropFlowPeek,dropFlowPoke,dropFlowAddLine,dropFlowTick,dropFlowHud,dropFlowActive,DROP_FLOW_LAYOUTS,get DROP_G(){return DROP_G;},KEYDROPF,showDropFlowLayouts,dropFlowLoadLayout,
+get MODE(){return MODE;},enterDrop,showDropLevels,dropGo,dropRetry,dropReset,dropLoadLevel,dropTick,dropDraw,dropAddLine,dropSetTool,dropEraseAt,dropInkOf,dropStarCount,dropLoadSave,dropWriteSave,get D(){return D;},DROP_LEVELS,get dropSave(){return dropSave;},KEYDROP,dropInSensor,get DN(){return DN;},dx,dy,dvx,dvy,dst,enterDropFlow,enterDropSandbox,dropFlowStart,dropFlowRetry,dropFlowPeek,dropFlowPoke,dropFlowAddLine,dropFlowTick,dropFlowHud,dropFlowActive,DROP_FLOW_LAYOUTS,get DROP_G(){return DROP_G;},get DS(){return DS;},dropSetLoad,dropSetWrite,dropSetBuild,dropSetTab,dropApplyZone,setMapMul,setCam,panCam,get camY(){return camY;},get MH(){return MH;},worldH,dropFreeDraw,inWallZone,wallBegin,wallExtend,wallEnd,KEYDROPF,KEYDROPSET,showDropFlowLayouts,dropFlowLoadLayout,
 dropPeek,dropPoke,dropApplySol(lines){D.lines=(lines||[]).map(L=>({pts:L.pts.slice(),kind:L.kind||'normal',open:false}));dropRebuildInk();dropHud();}};
 
 // ---------- boot
