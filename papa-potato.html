@@ -2,7 +2,7 @@
 <html lang="en"><head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
-<title>Papa Potato 2.0.3</title>
+<title>Papa Potato 2.1.0</title>
 <style>
 /* Papa Potato 2.0.2 (Tough & J's Arcade). Full rework: corner-iso continuous map, belts, machines, power, jams, wash room scrubbing. */
 *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
@@ -120,10 +120,131 @@ button{font-family:inherit}
 #boot b{color:#ffe066;font:700 22px/1.2 monospace}
 #boot span{color:#9ab;font:700 11px/1.4 monospace;margin-top:6px}
 #boot.off{display:none}
+/* ===== 2.1.0 skin (t1271 "UI is off and ugly"): warm retro window chrome (COMP 1 layout ideas: title bars, bevel buttons, grouped tiles,
+   short labels, no endless scroll) in Papa's own cream / orange / brown, so it matches the kitchen instead of fighting it. ===== */
+html,body{background:#24170f;color:#3a2614;font-family:"Trebuchet MS",Verdana,Arial,sans-serif}
+#app{grid-template-rows:auto minmax(0,1fr) 50px var(--panel-h) 50px}
+.bev{background:linear-gradient(#fff6e6,#efdfc2);border:2px solid;border-color:#fffaf0 #8c6a46 #8c6a46 #fffaf0;box-shadow:0 0 0 1px #4a3020}
+#top{background:#f3e6cf;border-bottom:3px solid #4a3020;padding:0 0 3px}
+#top .r1{grid-template-columns:auto 1fr auto;background:linear-gradient(90deg,#c9662a,#f08a3c 60%,#d9772f);padding:4px 6px;border-bottom:2px solid #6b3b18}
+#top .brand{color:#fff6e6;font:800 12px/1 "Trebuchet MS",Verdana,sans-serif;letter-spacing:.04em;text-shadow:1px 1px 0 #6b3b18}
+#top .brand:before{content:"\25A3  ";color:#fff6e6}
+#top .brand span{color:#ffe2bd;font-size:9px}
+#top .stats{font:800 12px/1 "Trebuchet MS",Verdana,sans-serif;color:#fff6e6}
+#top .stats b{color:#fff;background:#6b3b18;border-radius:3px;padding:2px 5px;margin:0 3px}
+#top .stats i,#top .stats u,#top .stats span{color:#fff6e6;margin:0 3px;font-style:normal}
+#top .stats u.messy{color:#fff;background:#b8321f;border-radius:3px;padding:1px 3px}
+#top .clock{font:800 11px/1 "Trebuchet MS",Verdana,sans-serif;color:#fff6e6;background:#6b3b18;border-radius:3px;padding:2px 4px}
+#top .r2{margin:4px 4px 0;column-gap:4px}
+.m{padding:0}
+.m .k{font:800 8px/1 Verdana,sans-serif;color:#6b4a2a}
+.bar{height:8px;background:#e0cba8;border:1px solid #8c6a46;border-radius:2px}
+.hunger i{background:#e8862f}.energy i{background:#6fa65e}.mood i{background:#c76bb5}.hands i{background:#4aa3d0}.bar.low i{background:#c8321f}
+#top .r3{font:700 9px/1.2 Verdana,sans-serif;color:#5a3d26;margin:3px 6px 0}
+#play{background:#2a1c14}
+#zoom button,#roomBtns button{border:2px solid;border-color:#fffaf0 #8c6a46 #8c6a46 #fffaf0;background:linear-gradient(#fff6e6,#efdfc2);color:#6b3b18;border-radius:4px;box-shadow:0 0 0 1px #4a3020,0 2px 4px rgba(0,0,0,.35);font-family:Verdana,sans-serif;font-weight:800}
+#zoom button.on{background:linear-gradient(#ffd9a8,#f0a85c);color:#4a2510}
+#roomBtns button{font-size:9px}
+#toast{background:#fff6e6;border:2px solid #6b3b18;border-radius:4px;color:#3a2614;font:700 10px/1.3 Verdana,sans-serif;box-shadow:0 2px 6px rgba(0,0,0,.45)}
+#orders{background:#e6d2b0;border-top:3px solid #4a3020;column-gap:3px}
+.ob{border:2px solid;border-color:#fffaf0 #8c6a46 #8c6a46 #fffaf0;border-radius:4px;background:linear-gradient(#fff6e6,#efdfc2);color:#4a2a14;font:800 11px/1 Verdana,sans-serif;box-shadow:0 0 0 1px #4a3020}
+.ob.on{background:linear-gradient(#ffcf8f,#f08a3c);color:#3a1a08;border-color:#ffe2bd #8a4a1a #8a4a1a #ffe2bd}
+.ob.alert{background:#ffb0a0;color:#6a1208}
+@keyframes blink{50%{background:#ff7a6a}}
+#panel{background:#f3e6cf;padding:3px 4px;border-top:2px solid #8c6a46}
+#cmds{display:block;height:100%}
+#cmdTabs{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));column-gap:3px;margin-bottom:3px}
+#cmdTabs button{height:34px;border:2px solid;border-color:#fffaf0 #8c6a46 #8c6a46 #fffaf0;border-radius:4px 4px 0 0;background:#e6d2b0;color:#6b4a2a;font:800 10px/1 Verdana,sans-serif}
+#cmdTabs button.on{background:linear-gradient(#ffcf8f,#f08a3c);color:#3a1a08}
+#cmdTabs button i{font-style:normal;display:block;font-size:7px;color:#8a6a4a;margin-top:2px}
+#cmdTabs button.on i{color:#5a2a08}
+#cmdList{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));column-gap:4px;row-gap:3px}
+.cb{grid-template-columns:44px minmax(0,1fr) 44px;column-gap:3px;margin:0;background:#fffaf0;border:1px solid #b89a72;border-radius:4px;padding:1px}
+.cb .pm{height:44px;border:2px solid;border-color:#fffaf0 #8c6a46 #8c6a46 #fffaf0;border-radius:4px;background:linear-gradient(#fff6e6,#efdfc2);color:#b9581f;font:800 20px/1 Verdana,sans-serif}
+.cb .nm{display:block;font:800 8px/9px Verdana,sans-serif;height:auto;color:#5a3d26;white-space:normal;overflow:hidden;max-height:18px}
+.cb .nm span{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.cb .nm b{display:block;color:#b9581f;margin:1px 0 0;font-size:10px;line-height:11px}
+.cb input[type=range]{height:20px;accent-color:#f08a3c}
+.cb .why{font:700 8px/1.1 Verdana,sans-serif;color:#9a6a5a;min-height:20px}
+#cmdPg{display:none}
+#edit .tabs button,.eact button,.ti{border:2px solid;border-color:#fffaf0 #8c6a46 #8c6a46 #fffaf0;border-radius:4px;background:linear-gradient(#fff6e6,#efdfc2);color:#4a2a14;font-family:Verdana,sans-serif}
+.tabs button.on,.ti.on{background:linear-gradient(#ffcf8f,#f08a3c)!important;color:#3a1a08!important}
+.ti small{color:#8a6a4a}
+.enote{color:#5a3d26;font-family:Verdana,sans-serif}
+.eact button{color:#b9581f}
+#nav{grid-template-columns:repeat(7,minmax(0,1fr));column-gap:3px;background:#e6d2b0;border-top:3px solid #4a3020}
+.nb{border:2px solid;border-color:#fffaf0 #8c6a46 #8c6a46 #fffaf0;border-radius:4px;background:linear-gradient(#fff6e6,#efdfc2);color:#4a2a14;font:800 10px/1 Verdana,sans-serif;box-shadow:0 0 0 1px #4a3020;padding:0}
+.nb.on{background:linear-gradient(#ffcf8f,#f08a3c);color:#3a1a08}
+.nb.papa{color:#b9581f}
+.nb.flow{border:2px solid #1f8a3c;background:#16301c;color:#eaffea;font:800 10px/1.1 Verdana,sans-serif}.nb.flow.off{border-color:#c8321f;background:#3a1410}
+#ovl{background:rgba(20,10,4,.6)}
+#sheet{left:3%;right:3%;top:3%;bottom:3%;background:#f3e6cf;border:2px solid;border-color:#fffaf0 #4a3020 #4a3020 #fffaf0;border-radius:4px;box-shadow:0 0 0 2px #4a3020,0 6px 18px rgba(0,0,0,.5);grid-template-rows:40px minmax(0,1fr)}
+#sheetHd{background:linear-gradient(90deg,#c9662a,#f08a3c 60%,#d9772f);border-bottom:2px solid #6b3b18;padding:2px 2px 2px 8px;grid-template-columns:1fr 44px}
+#sheetHd b{color:#fff6e6;font:800 13px/1 "Trebuchet MS",Verdana,sans-serif;text-shadow:1px 1px 0 #6b3b18}
+#sheetHd b:before{content:"\25A3  "}
+#sheetHd button{height:34px;width:40px;border:2px solid;border-color:#fffaf0 #8c6a46 #8c6a46 #fffaf0;border-radius:3px;background:linear-gradient(#fff6e6,#efdfc2);color:#6b3b18;font:800 15px/1 Verdana,sans-serif}
+#sheetBody{padding:5px;color:#3a2614}
+.sec{font:800 10px/1 Verdana,sans-serif;color:#b9581f;border-bottom:1px solid #c9a97e;letter-spacing:.06em}
+.row{background:#fffaf0;border:1px solid #c9a97e;border-radius:4px}
+.row .nm{font:800 10px/1.2 Verdana,sans-serif;color:#3a2614}.row .nm b{color:#b9581f}
+.row .fx{font:400 9px/1.3 Verdana,sans-serif;color:#6b4a2a}
+.go{border:2px solid;border-color:#fffaf0 #8c6a46 #8c6a46 #fffaf0;border-radius:4px;background:linear-gradient(#fff6e6,#efdfc2);color:#1f6a2a;font:800 10px/1.1 Verdana,sans-serif;box-shadow:0 0 0 1px #4a3020}
+.go.done{background:linear-gradient(#ffcf8f,#f08a3c);color:#3a1a08}
+.go.poor{color:#9a5a4a;background:#ead8c4}
+.go.lock{color:#8a7a6a;background:#d8c8b0;box-shadow:none}
+.help p{font:400 10px/1.45 Verdana,sans-serif;color:#3a2614}.help p b{color:#b9581f}
+#card{background:#fff6e6;border:2px solid #4a3020;border-radius:4px;box-shadow:0 4px 12px rgba(0,0,0,.5)}
+#card .ct b{color:#b9581f;font:800 12px/1.2 Verdana,sans-serif}
+#card .ct button{border:2px solid;border-color:#fffaf0 #8c6a46 #8c6a46 #fffaf0;background:linear-gradient(#fff6e6,#efdfc2);color:#6b3b18;border-radius:4px}
+#card .cx{font:400 9px/1.35 Verdana,sans-serif;color:#3a2614}
+#card .cbtn button{border:2px solid;border-color:#fffaf0 #8c6a46 #8c6a46 #fffaf0;border-radius:4px;background:linear-gradient(#fff6e6,#efdfc2);color:#1f6a2a;font:800 10px/1 Verdana,sans-serif}
+#boot{background:#24170f}#boot b{color:#f08a3c;font-family:"Trebuchet MS",Verdana,sans-serif}#boot span{color:#e6d2b0}
+.away .big{color:#3a2614;font-family:Verdana,sans-serif}.away .big b{color:#b9581f}.away .big small{color:#8a6a4a}
+.away .grid div{background:#fffaf0;border:1px solid #c9a97e;color:#6b4a2a;font-family:Verdana,sans-serif}.away .grid b{color:#b9581f}
+.away .wl{color:#3a2614;font-family:Verdana,sans-serif}.away .tl p{color:#3a2614;font-family:Verdana,sans-serif}.away .tl i{color:#b9581f}.away .note{color:#8a6a4a;font-family:Verdana,sans-serif}.away .warn{color:#b8321f}
+/* shop / papa tabs + tiles */
+.stabs{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));column-gap:2px;margin:0 0 5px}
+.stabs button{height:40px;border:2px solid;border-color:#fffaf0 #8c6a46 #8c6a46 #fffaf0;border-radius:4px 4px 0 0;background:#e6d2b0;color:#6b4a2a;font:800 8.5px/1.1 Verdana,sans-serif;padding:0 1px}
+.stabs button.on{background:linear-gradient(#ffcf8f,#f08a3c);color:#3a1a08}
+.lvbar{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;column-gap:6px;background:#fffaf0;border:1px solid #c9a97e;border-radius:4px;padding:3px 3px 3px 7px;margin-bottom:5px;font:800 10px/1.25 Verdana,sans-serif;color:#3a2614}
+.lvbar small{display:block;font-weight:400;font-size:8.5px;color:#6b4a2a}
+.tiles{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px}
+.tile{display:grid;grid-template-rows:auto minmax(0,1fr) auto;background:#fffaf0;border:1px solid #c9a97e;border-radius:4px;padding:4px;min-height:96px}
+.tile .tn{font:800 9.5px/1.15 Verdana,sans-serif;color:#3a2614}
+.tile .tn b{color:#b9581f}
+.tile .tj{font:400 8.5px/1.25 Verdana,sans-serif;color:#6b4a2a;margin:2px 0 3px}
+.tile .go{width:100%;min-width:0;height:44px;padding:0 2px}
+.tile.own{background:#f6ecd8}
+.tile.lockt{opacity:.7}
+.papaTop{display:grid;grid-template-columns:132px minmax(0,1fr);column-gap:6px;align-items:center;margin-bottom:4px}
+#papaCv{width:132px;height:150px;background:radial-gradient(#fff6e6,#e6d2b0);border:2px solid;border-color:#8c6a46 #fffaf0 #fffaf0 #8c6a46;border-radius:4px}
+.papaTop p{font:400 9px/1.4 Verdana,sans-serif;color:#3a2614}.papaTop p b{color:#b9581f}
+.track{background:#fffaf0;border:1px solid #c9a97e;border-radius:4px;padding:4px;margin-bottom:4px}
+.track .th{font:800 10px/1 Verdana,sans-serif;color:#b9581f;margin-bottom:3px}
+.steps{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);column-gap:3px}
+.step{border:1px solid #c9a97e;border-radius:3px;padding:3px;font:800 8.5px/1.15 Verdana,sans-serif;color:#8a7a6a;background:#efe3cc;min-height:30px}
+.step.have{background:#ffdcae;color:#4a2510;border-color:#d9772f}
+.step.next{background:#fff;color:#3a2614;border:2px solid #f08a3c}
+.step small{display:block;font-weight:400;font-size:8px;color:#6b4a2a}
+.track .tx2{font:400 8.5px/1.3 Verdana,sans-serif;color:#5a3d26;margin-top:3px;display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;column-gap:4px}
+@media (max-height:700px){.cb input[type=range]{height:16px}}
+/* 2.1.0 pass-1 fixes (tt.js visual): 32px+ slider tap height, name/value on one line, no text under the +/- buttons, small-screen HUD */
+.cb{grid-template-columns:42px minmax(0,1fr) 42px;align-items:center}
+.cb .mid{min-width:0;overflow:hidden;display:flex;flex-direction:column;justify-content:center}
+.cb .nm{display:flex;justify-content:space-between;align-items:baseline;max-height:none;height:11px;overflow:hidden}.cb .nm b{padding-left:3px}
+.cb .nm span{flex:1 1 auto;min-width:0;font-size:7.5px;white-space:nowrap;overflow:hidden;text-overflow:clip}
+.cb .nm b{flex:0 0 auto;margin:0;font-size:9px;line-height:11px;max-width:55%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.cb input[type=range]{display:block;width:100%;height:32px;margin:0;padding:0;background:transparent}
+.cb .pm{height:44px}
+#top .stats{min-width:0}
+@media (max-width:340px){#top .brand{display:none}#top .r1{grid-template-columns:minmax(0,1fr) auto}.cb{grid-template-columns:36px minmax(0,1fr) 36px}.cb .nm{display:block;height:auto}.cb .nm span{display:block;font-size:7px;line-height:8px;white-space:normal}.cb .nm b{display:block;padding:0;max-width:none;font-size:8.5px;line-height:9px}.cb input[type=range]{height:32px}}
+@media (max-height:700px){:root{--panel-h:186px}#cmdTabs button{height:30px}#cmdTabs button i{display:none}.cb .pm{height:40px}#cmdList{row-gap:2px}}
+@media (max-height:700px){#cmdTabs button{height:32px}}
+@media (max-width:340px){.cb input[type=range]{display:none}.cb .mid{min-height:40px}.cb .nm b{font-size:11px;line-height:13px;margin-top:2px}.cb .pm{height:40px}}
 </style></head><body>
 <div id="app">
  <div id="top">
-  <div class="r1"><div class="brand">PAPA POTATO<span>2.0.3</span></div><div class="stats"><b id="hCoins">0c</b><i id="hFood">FOOD 1</i><u id="hPeels">PEELS 0</u><span id="hLv" style="color:#9fd86a">LV 1</span></div><div class="clock" id="hClock">8:00</div></div>
+  <div class="r1"><div class="brand">PAPA POTATO<span>2.1</span></div><div class="stats"><b id="hCoins">0c</b><i id="hFood">FOOD 1</i><u id="hPeels">PEELS 0</u><span id="hLv" style="color:#9fd86a">LV 1</span></div><div class="clock" id="hClock">8:00</div></div>
   <div class="r2">
    <div class="m"><div class="k">HUNGER<span id="pH">80</span></div><div class="bar hunger" id="bH"><i></i></div></div>
    <div class="m"><div class="k">ENERGY<span id="pE">90</span></div><div class="bar energy" id="bE"><i></i></div></div>
@@ -141,17 +262,74 @@ button{font-family:inherit}
  </div>
  <div id="orders"><button class="ob" type="button" data-o="eat">EAT</button><button class="ob" type="button" data-o="nap">NAP</button><button class="ob" type="button" data-o="clean">CLEAN</button><button class="ob" type="button" data-o="fix">FIX</button><button class="ob" type="button" data-o="work">WORK</button></div>
  <div id="panel"><div id="cmds"></div><div id="edit"></div></div>
- <div id="nav"><button class="nb" type="button" data-n="inv">INV</button><button class="nb" type="button" data-n="radio">RADIO</button><button class="nb" type="button" data-n="shop">SHOP</button><button class="nb" type="button" data-n="help">HELP</button><button class="nb" type="button" data-n="edit">EDIT</button><button class="nb flow" type="button" data-n="flow" id="bFlow">FLOW<br><span class="fd"></span>ON</button></div>
+ <div id="nav"><button class="nb" type="button" data-n="inv">INV</button><button class="nb" type="button" data-n="radio">RADIO</button><button class="nb" type="button" data-n="shop">SHOP</button><button class="nb papa" type="button" data-n="papa">PAPA</button><button class="nb" type="button" data-n="help">HELP</button><button class="nb" type="button" data-n="edit">EDIT</button><button class="nb flow" type="button" data-n="flow" id="bFlow">FLOW<br><span class="fd"></span>ON</button></div>
  <div id="ovl"><div id="sheet"><div id="sheetHd"><b id="sheetT">SHOP</b><button type="button" id="sheetX">&#10005;</button></div><div id="sheetBody"></div></div></div>
  <div id="boot"><b>PAPA POTATO 2</b><span>Loading the kitchen…</span></div>
 </div>
 <script>
-/* ===== Papa Potato 2.0.3 — simulation (fresh rework, t1213/t1223). One continuous iso map: kitchen + wash room.
+/* PhysicsLite — cheap, stable "good feel" physics for small canvas games (from Papa Potato 2.1.0, Jay t1271/t1272).
+ * ES5 only (WebView 83 safe), no allocations in the hot loops, no Math.random (pass your own rng if you need noise).
+ * Works as a plain script tag (window.PhysicsLite) or require() in Node.
+ *
+ *  Spring  — damped angle/offset that rests at 0 and only moves when something pokes it (replaces sin(T) idle wobble,
+ *            which reads as "shifty" because it never stops).
+ *  Rope    — verlet rope with fixed ends (hoses, cables, hanging pots). settle() = static sag for a one-off draw.
+ *  Bits    — particles with gravity, floor bounce, friction and sleep (peels, crumbs, droplets, sparks).
+ *  suck    — pull loose points toward a nozzle with a 1/r falloff and swallow them inside a radius (vacuum/auto-suction).
+ *  blow    — push points along a direction inside a cone (fans, wind), with drag so they pile up at walls.
+ *  bob     — buoyant bob for things floating on water (spring toward the waterline + slow drift).
+ */
+(function(root){
+"use strict";
+/* ---------- Spring: x'' = -k x - c x' ; poke() adds velocity ---------- */
+function Spring(k,c){this.k=k||40;this.c=c||6;this.x=0;this.v=0;}
+Spring.prototype.poke=function(dv){this.v+=dv;return this;};
+Spring.prototype.step=function(dt){if(dt>0.05)dt=0.05;var a=-this.k*this.x-this.c*this.v;this.v+=a*dt;this.x+=this.v*dt;
+  if(Math.abs(this.x)<1e-4&&Math.abs(this.v)<1e-3){this.x=0;this.v=0;}return this.x;};
+Spring.prototype.resting=function(){return this.x===0&&this.v===0;};
+/* a pool of springs keyed by id (one per placed object); poke the ones near a mover */
+function SpringBank(k,c){this.k=k;this.c=c;this.m={};}
+SpringBank.prototype.get=function(id){var s=this.m[id];if(!s)s=this.m[id]=new Spring(this.k,this.c);return s;};
+SpringBank.prototype.step=function(dt){for(var id in this.m)this.m[id].step(dt);};
+/* poke the spring of an object at (ox,oy) when a mover at (mx,my) with speed v passes within r; sign = which side */
+SpringBank.prototype.brush=function(id,ox,oy,mx,my,vx,vy,r,gain){var dx=mx-ox,dy=my-oy,d2=dx*dx+dy*dy;if(d2>r*r)return 0;
+  var sp=Math.sqrt(vx*vx+vy*vy);if(sp<0.05)return 0;var f=(1-Math.sqrt(d2)/r)*sp*(gain||1);var s=(vx-vy)>=0?1:-1;this.get(id).poke(f*s);return f;};
+/* ---------- Rope: n points between a and b, verlet + distance constraints ---------- */
+function Rope(n,len,grav){this.n=n;this.seg=len/(n-1);this.g=grav==null?400:grav;this.x=new Float32Array(n);this.y=new Float32Array(n);this.px=new Float32Array(n);this.py=new Float32Array(n);this.init=false;}
+Rope.prototype.pin=function(ax,ay,bx,by){var n=this.n,i;if(!this.init){for(i=0;i<n;i++){var t=i/(n-1);this.x[i]=this.px[i]=ax+(bx-ax)*t;this.y[i]=this.py[i]=ay+(by-ay)*t;}this.init=true;}
+  this.x[0]=ax;this.y[0]=ay;this.x[n-1]=bx;this.y[n-1]=by;};
+Rope.prototype.step=function(dt,iters){var n=this.n,i,k,x=this.x,y=this.y,px=this.px,py=this.py,seg=this.seg,g=this.g*dt*dt;if(dt>0.05)dt=0.05;
+  for(i=1;i<n-1;i++){var vx=(x[i]-px[i])*0.98,vy=(y[i]-py[i])*0.98;px[i]=x[i];py[i]=y[i];x[i]+=vx;y[i]+=vy+g;}
+  for(k=0;k<(iters||8);k++)for(i=0;i<n-1;i++){var dx=x[i+1]-x[i],dy=y[i+1]-y[i],d=Math.sqrt(dx*dx+dy*dy)||1e-6,df=(d-seg)/d*0.5;
+    var a=i===0?0:1,b=i+1===n-1?0:1,s=a+b;if(!s)continue;var cx=dx*df*2/s,cy=dy*df*2/s;if(a){x[i]+=cx;y[i]+=cy;}if(b){x[i+1]-=cx;y[i+1]-=cy;}}};
+Rope.prototype.settle=function(ax,ay,bx,by,steps){this.init=false;this.pin(ax,ay,bx,by);for(var s=0;s<(steps||60);s++){this.pin(ax,ay,bx,by);this.step(1/60,10);}return this;};
+/* ---------- Bits: particles in a 2.5D world (x,y on the floor, h height) ---------- */
+function Bits(max){this.max=max||256;this.n=0;var F=Float32Array;this.x=new F(this.max);this.y=new F(this.max);this.h=new F(this.max);this.vx=new F(this.max);this.vy=new F(this.max);this.vh=new F(this.max);this.life=new F(this.max);this.kind=new Uint8Array(this.max);}
+Bits.prototype.add=function(x,y,h,vx,vy,vh,life,kind){if(this.n>=this.max)return -1;var i=this.n++;this.x[i]=x;this.y[i]=y;this.h[i]=h;this.vx[i]=vx;this.vy[i]=vy;this.vh[i]=vh;this.life[i]=life;this.kind[i]=kind|0;return i;};
+/* g = gravity (height units/s^2), bounce = 0..1 restitution, fric = floor friction per second */
+Bits.prototype.step=function(dt,g,bounce,fric){var i=0;if(dt>0.05)dt=0.05;while(i<this.n){this.life[i]-=dt;if(this.life[i]<=0){this.kill(i);continue;}
+  this.vh[i]-=g*dt;this.x[i]+=this.vx[i]*dt;this.y[i]+=this.vy[i]*dt;this.h[i]+=this.vh[i]*dt;
+  if(this.h[i]<=0){this.h[i]=0;if(this.vh[i]<-0.3)this.vh[i]=-this.vh[i]*bounce;else this.vh[i]=0;var f=Math.max(0,1-fric*dt);this.vx[i]*=f;this.vy[i]*=f;}
+  i++;}};
+Bits.prototype.kill=function(i){var j=--this.n;if(i!==j){this.x[i]=this.x[j];this.y[i]=this.y[j];this.h[i]=this.h[j];this.vx[i]=this.vx[j];this.vy[i]=this.vy[j];this.vh[i]=this.vh[j];this.life[i]=this.life[j];this.kind[i]=this.kind[j];}};
+/* ---------- suck: pull objects in arr (each {x,y}) toward (cx,cy); returns how many were swallowed (removed with onEat) ---------- */
+function suck(arr,cx,cy,reach,eatR,speed,dt,onEat){var eaten=0;for(var i=arr.length-1;i>=0;i--){var q=arr[i],dx=cx-q.x,dy=cy-q.y,d=Math.sqrt(dx*dx+dy*dy);if(d>reach)continue;
+  if(d<=eatR){arr.splice(i,1);eaten++;if(onEat)onEat(q);continue;}var v=speed*(reach/(d+0.25))*dt;if(v>d)v=d;q.x+=dx/d*v;q.y+=dy/d*v;}return eaten;}
+/* ---------- blow: push objects in a cone from (fx,fy) along (dx,dy) (unit), range r, half-angle cos limit ca, stop at bounds ---------- */
+function blow(arr,fx,fy,dx,dy,r,ca,speed,dt,bounds){var n=0;for(var i=0;i<arr.length;i++){var q=arr[i],ox=q.x-fx,oy=q.y-fy,d=Math.sqrt(ox*ox+oy*oy);if(d>r||d<0.05)continue;
+  var c=(ox*dx+oy*dy)/d;if(c<ca)continue;var v=speed*(1-d/r)*dt;var nx=q.x+dx*v,ny=q.y+dy*v;if(bounds){if(nx<bounds.x0)nx=bounds.x0;if(nx>bounds.x1)nx=bounds.x1;if(ny<bounds.y0)ny=bounds.y0;if(ny>bounds.y1)ny=bounds.y1;}
+  if(nx!==q.x||ny!==q.y)n++;q.x=nx;q.y=ny;}return n;}
+/* ---------- bob: floating thing, spring to the waterline + a slow drift. state {h,v} ---------- */
+function bob(st,dt,kick){if(dt>0.05)dt=0.05;st.v=(st.v||0)+(-30*(st.h||0)-3*(st.v||0))*dt+(kick||0);st.h=(st.h||0)+st.v*dt;return st.h;}
+var PhysicsLite={Spring:Spring,SpringBank:SpringBank,Rope:Rope,Bits:Bits,suck:suck,blow:blow,bob:bob};
+if(typeof module!=="undefined"&&module.exports)module.exports=PhysicsLite;else root.PhysicsLite=PhysicsLite;
+})(typeof window!=="undefined"?window:this);
+/* ===== Papa Potato 2.1.0 (t1271/t1272 rework: Papa parts, honest AUTO, upkeep, hidden dead items, washroom jobs) — simulation (fresh rework, t1213/t1223). One continuous iso map: kitchen + wash room.
    Grid tiles (1 tile = 0.6 m). Papa, the potatoes and every machine are real objects on that grid.
    No Math.random / Date in here: everything runs off the seeded RNG so setSeed(n);step(k) is repeatable. ===== */
 var PP2=(function(){
 "use strict";
-var VERSION="2.0.3",SAVE_KEY="papaPotato2.save.v1";
+var VERSION="2.1.0",SAVE_KEY="papaPotato2.save.v1";
 var W=26,H=24,DT=1/60,POT_CAP=360,PEEL_CAP=260;
 var DIRS=[[1,0],[0,1],[-1,0],[0,-1]];
 var DNAME=["EAST","SOUTH","WEST","NORTH"];
@@ -238,7 +416,7 @@ var ITEMS=[
   {id:"calendar",name:"CALENDAR",lv:1,price:8,cat:"wall",w:1,room:"k",fx:"WALL. Each new shift day pays a 10c payday. The page flips once when the day changes."},
   {id:"spiceRack",name:"SPICE RACK",lv:1,price:12,cat:"wall",w:1,room:"k",fx:"WALL. Tastier meals: each can gives +65 hunger, not +55."},
   {id:"window",name:"WINDOW + CURTAINS",lv:1,price:14,cat:"wall",w:2,room:"k",fx:"WALL. Daylight (6 AM to 8 PM shift time): he works 4% faster. The sky follows the shift clock."},
-  {id:"compost",name:"COMPOST BIN",lv:1,price:16,cat:"floor",w:1,d:1,room:"any",fx:"Sweeping is 25% faster and every 20 peels swept turn into 1c."},
+  {id:"compost",name:"COMPOST BIN",lv:1,price:16,cat:"floor",w:1,d:1,room:"any",fx:"Sweeping is 25% faster and every 10 peels swept turn into 1c."},
   {id:"fruitBowl",name:"FRUIT BOWL STAND",lv:1,price:10,cat:"floor",w:1,d:1,room:"k",fx:"Hunger drains 10% slower in the kitchen."},
   {id:"wallpaper",name:"WALLPAPER BOOK",lv:1,price:15,cat:"theme",fx:"COSMETIC. Kitchen walls: CLASSIC, MINT STRIPE, ROSE TILE, NAVY PANEL (INV)."},
   {id:"belt",name:"BELT TILE",lv:2,price:6,cat:"belt",w:1,d:1,room:"any",stack:true,load:1,fx:"One belt tile. Place them one at a time; tap a belt to turn it. Potatoes really ride them into machines, the SHIPPING machine (heading EAST into its kitchen side), the table tray, the tub or the water. Needs power."},
@@ -249,19 +427,19 @@ var ITEMS=[
   {id:"runner",name:"RUNNER RUG",lv:2,price:20,cat:"rug",w:1,d:3,room:"any",fx:"CARPET. He walks 15% faster on it."},
   {id:"poster",name:"PAPA POSTER",lv:2,price:16,cat:"wall",w:1,room:"k",fx:"WALL. When he goes AUTO-LAZY he still works at 70% speed, not 50%. The corner flutters."},
   {id:"shelf",name:"PANTRY SHELF",lv:2,price:24,cat:"floor",w:2,d:1,room:"k",fx:"+2 food storage. The cans sit on the shelf."},
-  {id:"potsPans",name:"HANGING POTS + PANS",lv:2,price:18,cat:"wall",w:2,room:"k",fx:"WALL. Food cans cost 1c less. They swing."},
+  {id:"potsPans",name:"HANGING POTS + PANS",lv:2,price:18,cat:"wall",w:2,room:"k",fx:"WALL. Food cans cost 1c less. They swing on real pendulums when he rolls past."},
   {id:"photos",name:"FRAMED POTATO PHOTOS",lv:2,price:14,cat:"wall",w:1,room:"k",fx:"WALL. He only goes AUTO-LAZY under 20%, not 25%."},
   {id:"sackPile",name:"POTATO SACK PILE",lv:2,price:18,cat:"floor",w:2,d:1,room:"k",fx:"Grabbing from the pile is 20% faster."},
   {id:"cookbook",name:"COOKBOOK STAND",lv:2,price:16,cat:"floor",w:1,d:1,room:"k",fx:"NEAT peeling works at 90% speed, not 80%. Pages turn."},
-  {id:"towelRack",name:"TOWEL RACK",lv:2,price:14,cat:"wall",w:1,room:"w",fx:"WASH WALL. Energy drains 15% slower in the wash room."},
-  {id:"soap",name:"SOAP DISPENSER",lv:2,price:12,cat:"wall",w:1,room:"w",fx:"WASH WALL. Soapy water: soaking cleans 15% faster."},
+  {id:"towelRack",name:"TOWEL RACK",lv:2,price:14,cat:"wall",w:1,room:"w",fx:"WASH WALL. Wet floor (splashes) dries 3x faster. Energy drains 15% slower in the wash room. The towel swings when he rolls past."},
+  {id:"soap",name:"SOAP DISPENSER",lv:2,price:12,cat:"wall",w:1,room:"w",fx:"WASH WALL. Soapy scrub: his tub scrubbing (and your brush) is 30% faster. Foam flies."},
   {id:"mopBucket",name:"MOP BUCKET",lv:2,price:12,cat:"floor",w:1,d:1,room:"w",fx:"WASH FLOOR. He walks 10% faster in the wash room and sweeps peels 25% faster."},
   {id:"floorTiles",name:"FLOOR TILES",lv:2,price:20,cat:"theme",fx:"COSMETIC. Kitchen floor: CLASSIC, BLACK + WHITE, TERRACOTTA, OAK PLANK (INV)."},
   {id:"autoPeeler",name:"AUTO PEELER",lv:3,price:120,cat:"mach",w:3,d:2,room:"any",stack:true,load:3,fx:"Raw potatoes go in the back, peeled (dirty) ones come out the front spout onto a belt. Peels spray on the floor. Can JAM: the red light flashes and he comes to clear it."},
   {id:"radio",name:"RADIO",lv:3,price:22,cat:"floor",w:1,d:1,room:"any",fx:"RADIO ON: energy drains 20% slower and he works 5% faster. Two stations or your own songs. Papa may want a new station (DISCO SPUD) and peel to earn it."},
-  {id:"rug",name:"RUG",lv:3,price:18,cat:"rug",w:2,d:2,room:"any",fx:"CARPET. Hunger drains 20% slower while he stands on it."},
-  {id:"fan",name:"FLOOR FAN",lv:3,price:26,cat:"floor",w:1,d:1,room:"any",fx:"The peel mess slows him at most 15%, not 30%. Blades spin."},
-  {id:"duck",name:"RUBBER DUCK",lv:3,price:12,cat:"basin",fx:"WASH POOL (INV). The pool pulls potatoes into the canal 25% faster. It bobs."},
+  {id:"rug",name:"RUG",lv:3,price:18,cat:"rug",w:2,d:2,room:"any",fx:"CARPET. Within 3 tiles of it his hunger drains 20% slower."},
+  {id:"fan",name:"FLOOR FAN",lv:3,price:26,cat:"floor",w:1,d:1,room:"any",fx:"Blows loose peels across the floor into one pile in front of it (one sweep instead of many). The peel mess slows him at most 15%, not 30%."},
+  {id:"duck",name:"RUBBER DUCK",lv:3,price:12,cat:"basin",fx:"WASH POOL (INV). Floats on the pool and herds the waiting potatoes into one bunch: he scoops them out twice as fast. It bobs on real buoyancy."},
   {id:"stringLights",name:"STRING LIGHTS",lv:3,price:22,cat:"wall",w:2,room:"k",fx:"WALL. Night shift (8 PM to 6 AM): he works 4% faster. They twinkle."},
   {id:"neonSign",name:"NEON OPEN SIGN",lv:3,price:30,cat:"wall",w:1,room:"k",fx:"WALL. Every 20th potato shipped gets a +1c tip. It buzzes and blinks."},
   {id:"bookshelf",name:"BOOKSHELF",lv:3,price:28,cat:"floor",w:2,d:1,room:"k",fx:"Buying the next LEVEL costs 10% less."},
@@ -276,7 +454,7 @@ var ITEMS=[
   {id:"washer",name:"WASHER DRUM",lv:4,price:220,cat:"mach",w:3,d:2,room:"any",stack:true,load:3,fx:"Dirty peeled potatoes go in the back and come out clean from the front. Can jam (soap clog)."},
   {id:"trophyShelf",name:"TROPHY SHELF",lv:4,price:40,cat:"wall",w:2,room:"k",fx:"WALL. A cup per level reached and a gold cup per 500 shipped: he works 1% faster per cup (max +3%)."},
   {id:"aquarium",name:"AQUARIUM",lv:4,price:45,cat:"floor",w:1,d:1,room:"any",fx:"Calm fish: hunger and energy drain 5% slower."},
-  {id:"bubbles",name:"BUBBLE MAKER",lv:4,price:24,cat:"basin",fx:"WASH POOL (INV). Soaking cleans 50% faster."},
+  {id:"bubbles",name:"BUBBLE MAKER",lv:4,price:24,cat:"basin",fx:"WASH POOL (INV). Bubbles soak the potatoes waiting in the pool, so they come out much cleaner (less tub scrubbing)."},
   {id:"partyHat",name:"PARTY HAT",lv:1,price:5,cat:"acc",slot:"hat",fx:"FOR PAPA (COSMETIC). A striped party cone with a pom-pom. Swaps with his chef hat (INV)."},
   {id:"beanie",name:"RED BEANIE",lv:1,price:6,cat:"acc",slot:"hat",fx:"FOR PAPA (COSMETIC). A knit beanie with a pom-pom. Swaps with his chef hat (INV)."},
   {id:"bowTie",name:"BOW TIE",lv:1,price:6,cat:"acc",slot:"bow",fx:"FOR PAPA (COSMETIC). A red bow tie at his collar."},
@@ -286,7 +464,25 @@ var ITEMS=[
   {id:"stDisco",name:"DISCO SPUD STATION",lv:3,price:12,cat:"station",st:3,fx:"FOR PAPA'S RADIO. A new station: upbeat disco, made live by the game. Papa wants it when he has a radio; he peels until he can pay for it. Then TUNE it in RADIO."},
   {id:"statue",name:"PAPA STATUE",lv:5,price:60,cat:"floor",w:1,d:1,room:"any",fx:"A golden Papa. Pride: he works 5% faster."}
 ];
+/* 2.1.0 t1271: items that did nothing you could feel are HIDDEN from the shop (never deleted: saves that own them keep them and their old effects) */
+var HIDDEN=["smallCooler","basicCot","kitchenMat","clock","coatHook","spiceRack","fruitBowl","runner","roundRug","poster","shelf","photos","sackPile","cookbook","mopBucket","toyBoat","neonSign","bookshelf","trophyShelf","aquarium","statue","broomDustpan"];
+/* 2.1.0: one short line per kept item = its real job (shop tiles) */
+var JOB={roomKey:"Opens the wash room + pool route",betterPeeler:"Peels 10% faster",carrySack:"Carries 3 at a time",sink:"Rinse raw = cleaner peels",calendar:"+10c every new day",window:"+4% work by day (look)",
+  compost:"Swept peels -> 1c per 10",wallpaper:"Kitchen wall look",belt:"Moves potatoes",generator:"Powers belts + machines",hopper:"Pulls raw from the pile",plant:"Watered = less tired",lamp:"ON = peels 8% faster",
+  potsPans:"Swing when he passes. Food -1c",floorTiles:"Kitchen floor look",autoPeeler:"Peels raw on a belt",radio:"Music: less tired, +5%",rug:"Near it: hunger -20%",fan:"Blows peels into one pile",
+  duck:"Herds the pool: scoop 2x faster",stringLights:"+4% work at night (look)",catBed:"A cat. Naps 10% faster",tvArmchair:"Rest spot (WATCH WHEN)",canalCleaner:"Cleans potatoes in the canal",
+  sorter:"Sends dirty ones back",dryer:"Dry = +1c each",bubbler:"Fast canal scrub",washer:"Washes peeled on a belt",towelRack:"Dries wet floor 3x faster",soap:"Tub scrub 30% faster",bubbles:"Pool soaks potatoes clean",
+  partyHat:"Look",beanie:"Look",bowTie:"Look",sunglasses:"Look",topHat:"Look",catToy:"Yarn ball the cat bats",stDisco:"New radio station"};
+/* 2.1.0: Papa's robot PARTS (bought in the PAPA tab). Each stage is visible on him. */
+var PARTS=[
+  {id:"clean",name:"CLEANING",stages:[{n:"BARE HANDS",p:0},{n:"BROOM",p:16,item:"broomDustpan",fx:"Sweeps twice as fast. Hangs by the door."},{n:"VACUUM",p:350,fx:"Canister + hose on his back: sweeps 3x faster, no broom trips."},{n:"AUTO-SUCTION",p:1600,fx:"Intake skirt: sucks up peels around him while he works or walks."}]},
+  {id:"arms",name:"ARMS",stages:[{n:"MITTS",p:0},{n:"GRABBER",p:260,fx:"Claw hands: grabs 40% faster, +1 carry."},{n:"MULTI-ARM",p:1400,fx:"Two extra arms: peels 1.5x faster, +2 carry."}]},
+  {id:"move",name:"WHEELS",stages:[{n:"ONE WHEEL",p:0},{n:"TREADS",p:500,fx:"Tank treads: 25% faster, belts don't slow him."}]},
+  {id:"wash",name:"WASHING",stages:[{n:"HANDS",p:0},{n:"SCRUBBER + MOP",p:420,needKey:1,fx:"Spinning scrubber: tub scrub 2x. Mops wet floor as he rolls."}]}];
+var PARTI={};PARTS.forEach(function(p){PARTI[p.id]=p;});
+var UPKEEP=0.02;   /* 2.1.0: coins per second per running power load unit (belt 1, hopper 2, peeler 3...) */
 var ITEMI={};ITEMS.forEach(function(it){ITEMI[it.id]=it;});
+HIDDEN.forEach(function(id){if(ITEMI[id])ITEMI[id].hide=1;});for(var _j in JOB)if(ITEMI[_j])ITEMI[_j].job=JOB[_j];
 var STARTERS={
   table:{name:"PEEL TABLE",w:3,d:2,room:"any",fx:"Butcher block with a sink built into one end. Raw potatoes that ride a belt into it land in its tray, so he peels without walking to the pile."},
   cooler:{name:"FOOD COOLER",w:1,d:1,room:"any",fx:"Holds the food cans (6, more with BIGGER COOLER)."},
@@ -329,7 +525,7 @@ P.reset=function(seed){
     cat:{x:4.5,y:14.5,tx:4.5,ty:14.5,st:"sit",t:2,face:1,fx:0,fy:1},plant:{dry:0},basin:{duck:false,toyBoat:false,bubbles:false},flowOff:0,custom:{dryer:0,bubbler:0},
     decor:{wall:0,floor:0,radioSt:0,radioVol:6,radioNear:1},tips:0,msg:"Welcome to PAPA POTATO 2. He works on his own: set his COMMAND BOXES below.",msgT:0,lastJam:null,
     pile:C.potTotal,ret:[],acc:{hat:"chef",glasses:0,bow:0,toy:0},want:null,wantT:150,lastAway:null,calFlipT:-99,shipT:-99,
-    stats:{peeled:0,machPeeled:0,scrubbed:0,brushed:0,jams:0,fixed:0,beltMoved:0,doorTrips:0,washed:0,drumWashed:0,sackDowns:0,poolRuns:0,wantsMet:0,sorted:0,autoCleaned:0,dried:0}};
+    parts:{clean:0,arms:0,move:0,wash:0},puddles:[],upAcc:0,upPaid:0,stats:{peeled:0,machPeeled:0,scrubbed:0,brushed:0,jams:0,fixed:0,beltMoved:0,doorTrips:0,washed:0,drumWashed:0,sackDowns:0,poolRuns:0,wantsMet:0,sorted:0,autoCleaned:0,dried:0}};
   UPS.forEach(function(u){this.s.ups[u.id]=0;},this);
   this.addObj("table",5,9,0,true);this.addObj("cooler",11,5,0,true);this.addObj("bed",FIX.bedHome.x,FIX.bedHome.y,0,true);this.addObj("tub",19,4,0,true);
   this.dirtyGrid=true;this._grid=null;this.power=null;this.events=[];
@@ -589,11 +785,11 @@ P.workMul=function(){var s=this.s,p=s.papa,m=SPD[s.box.pace]||1;if(p.mood>=80)m*
   if(this.placed("statue"))m*=1.05;if(this.placed("trophyShelf"))m*=1+0.01*this.cups();
   if(p.lazy)m*=this.placed("poster")?0.7:C.lazySpeed;m*=1-this.messSlow();return m;};
 P.walkMul=function(){var s=this.s,p=s.papa,m=(SPD[s.box.pace]||1)*(1+0.1*this.up("boots"));if(this.onRug("runner"))m*=1.15;if(p.where==="w"&&this.placed("mopBucket"))m*=1.1;
-  if(p.lazy)m*=0.7;var x=Math.floor(p.x),y=Math.floor(p.y);if(x>=0&&y>=0&&x<W&&y<H&&this.grid().belt[y*W+x])m*=0.85;
+  if(p.lazy)m*=0.7;var x=Math.floor(p.x),y=Math.floor(p.y);var tr=s.parts&&s.parts.move>=1;if(tr)m*=1.25;if(!tr&&x>=0&&y>=0&&x<W&&y<H&&this.grid().belt[y*W+x])m*=0.85;if(p.where==="w"&&!tr&&this.wetAt(p.x,p.y))m*=0.75;
   return m;};
-P.carryCap=function(){return this.s.equip.carrySack?3+this.up("bag"):1;};
+P.carryCap=function(){var a=this.s.parts?this.s.parts.arms|0:0;return (this.s.equip.carrySack?3+this.up("bag"):1)+(a>=1?1:0)+(a>=2?1:0);};
 P.peelTime=function(){var s=this.s,t=C.peel*Math.pow(0.85,this.up("peeler"));if(s.equip.betterPeeler)t/=1.1;var st=STYLE[s.box.style]||STYLE[1],sp=st.sp;if(s.box.style===0&&this.placed("cookbook"))sp=0.9;t/=sp;
-  if(s.box.lamp>0&&this.placed("lamp"))t/=1.08;if(this.onRug("roundRug"))t/=1.08;if(s.papa.hands<25)t*=1.15;return t/this.workMul();};
+  if(s.box.lamp>0&&this.placed("lamp"))t/=1.08;if(this.onRug("roundRug"))t/=1.08;if(s.papa.hands<25)t*=1.15;if(s.parts&&s.parts.arms>=2)t/=1.5;return t/this.workMul();};
 /* ---------- Papa's brain ---------- */
 P.jammed=function(){return this.s.objs.filter(function(m){return !!m.jam;});};
 P.mkTask=function(type,target,extra){var t={type:type,target:target,stage:"walk",t:0};if(extra)for(var k in extra)t[k]=extra[k];return t;};
@@ -622,7 +818,7 @@ P.decide=function(){
   if(ord==="nap"||(b.nap>0&&p.energy<b.nap)||(p.energy<=0.5&&beds.length)){var bb=null,bd=1e9;for(i=0;i<beds.length;i++){var r=this.route(this.spotsFor(beds[i]));if(r&&r.cost<bd){bd=r.cost;bb=beds[i];}}if(bb&&this.startTask(this.mkTask("nap",bb),this.spotsFor(bb)))return;}
   var jams=this.jammed();if(jams.length&&(b.fix>0||ord==="fix")){for(i=0;i<jams.length;i++)if(this.startTask(this.mkTask("fix",jams[i]),this.spotsFor(jams[i])))return;}
   else if(ord==="fix")this.say("No jams right now.");
-  if((b.clean>0&&s.peels.length>b.clean)||ord==="clean"){if(s.peels.length&&s.equip.broomDustpan&&!p.broomHeld){if(this.startTask(this.mkTask("getBroom",null,{again:ord==="clean"}),this.spotsFor("broom")))return;}
+  if((b.clean>0&&s.peels.length>b.clean)||ord==="clean"){if(s.peels.length&&s.equip.broomDustpan&&!p.broomHeld&&s.parts.clean<2){if(this.startTask(this.mkTask("getBroom",null,{again:ord==="clean"}),this.spotsFor("broom")))return;}
     if(s.peels.length){var c=this.peelCluster();if(this.startTask(this.mkTask("sweep",null,{cx:c.x,cy:c.y}),this.ringSpots(c.x,c.y,0.8)))return;}else if(ord==="clean")this.say("The floor is already clean.");}
   var tb=this.objsOf("table")[0];
   if(b.rinse>0&&p.hands<b.rinse&&tb){if(this.startTask(this.mkTask("rinse",tb,{sink:1}),this.spotsFor(tb,true)))return;}
@@ -665,10 +861,35 @@ P.sackDown=function(){var p=this.s.papa;if(!this.s.equip.carrySack||!p.sack.on)r
 P.addPeel=function(x,y){var s=this.s;if(s.peels.length>=PEEL_CAP)s.peels.shift();var tx=Math.floor(x),ty=Math.floor(y);
   if(!(roomOf(tx,ty)==="k"||roomOf(tx,ty)==="w")||fixedBlock(tx,ty)){var a=this.ringSpots(x,y,1);if(!a.length)return;x=a[0][0]+0.2+this.rng()*0.6;y=a[0][1]+0.2+this.rng()*0.6;}
   s.peels.push({x:Math.round(x*1000)/1000,y:Math.round(y*1000)/1000,a:Math.floor(this.rng()*6),c:Math.floor(this.rng()*3)});};
+/* ---------- 2.1.0 helpers: rug range, wet floor, parts ---------- */
+P.nearRug=function(r){var p=this.s.papa,a=this.s.objs;for(var i=0;i<a.length;i++){if(a[i].id!=="rug")continue;var f=fp(a[i]);if(Math.hypot(f.x+f.w/2-p.x,f.y+f.h/2-p.y)<=r)return true;}return false;};
+P.splashWet=function(x,y,chance){var s=this.s;if(this.rng()>chance)return;if(s.puddles.length>=24)s.puddles.shift();var a=this.rng()*6.283,d=0.4+this.rng()*0.7,px=clamp(x+Math.cos(a)*d,15.3,24.7),py=clamp(y+Math.sin(a)*d,0.3,15.7);
+  if(roomOf(Math.floor(px),Math.floor(py))!=="w"||isWater(Math.floor(px),Math.floor(py)))return;s.puddles.push({x:px,y:py,a:1,r:0.25+this.rng()*0.2});this.emit({e:"wet",x:px,y:py});};
+P.wetAt=function(x,y){var a=this.s.puddles;for(var i=0;i<a.length;i++)if(Math.hypot(a[i].x-x,a[i].y-y)<a[i].r+0.25)return true;return false;};
+P.partStage=function(id){return this.s.parts[id]|0;};
+P.partNext=function(id){var d=PARTI[id];if(!d)return null;var l=this.s.parts[id]|0;return d.stages[l+1]||null;};
+P.buyPart=function(id){var d=PARTI[id];if(!d)return {ok:false,why:"no such part"};var s=this.s,l=s.parts[id]|0;
+  /* the BROOM stage of CLEANING is the old BROOM + DUSTPAN tool (same item, same save) */
+  if(id==="clean"&&l===0&&(s.owned.broomDustpan|0)){s.parts.clean=1;l=1;}
+  var nx=d.stages[l+1];if(!nx)return {ok:false,why:"Maxed"};if(nx.needKey&&!this.key())return {ok:false,why:"Needs the ROOM KEY"};if(s.coins<nx.p)return {ok:false,why:"Need "+nx.p+"c"};
+  s.coins-=nx.p;s.parts[id]=l+1;if(nx.item){s.owned[nx.item]=1;s.equip[nx.item]=true;}
+  this.s.papa.joy=60;this.s.papa.wantFlash=2;this.say("PAPA UPGRADE: "+nx.n+"! "+(nx.fx||""));this.emit({e:"part",id:id,n:l+1});return {ok:true};};
+/* runs every step: auto-suction, mop, fan wind, pool soak, wet floor drying, machine upkeep */
+P.stepParts=function(dt){var s=this.s,p=s.papa,me=this,PL=typeof PhysicsLite!=="undefined"?PhysicsLite:null;if(!PL)return;
+  if(s.parts.clean>=3&&s.peels.length){var resting=p.task&&p.task.stage==="act"&&(p.task.type==="nap"&&p.task.lying||p.task.type==="watch"||p.task.type==="doze");
+    if(!resting){var n=PL.suck(s.peels,p.x,p.y,1.7,0.32,0.9,dt,function(){s.swept++;s.stats.sucked=(s.stats.sucked|0)+1;if(me.placed("compost")){s.compostAcc++;if(s.compostAcc>=10){s.compostAcc=0;s.coins++;s.earned++;}}});if(n)this.emit({e:"suck",n:n});}}
+  if(s.puddles.length){var dry=dt/(this.placed("towelRack")?40:120),mop=s.parts.wash>=1&&p.where==="w";
+    for(var i=s.puddles.length-1;i>=0;i--){var q=s.puddles[i];q.a-=dry;if(mop&&Math.hypot(q.x-p.x,q.y-p.y)<1.0){q.a-=dt*1.6;if(q.a<=0)s.stats.mopped=(s.stats.mopped|0)+1;}if(q.a<=0)s.puddles.splice(i,1);}}
+  if(s.peels.length&&(s.tick%3)===0){var fans=this.objsOf("fan");for(var k=0;k<fans.length;k++){var f=fans[k],ff=fp(f),d=DIRS[f.r|0];PL.blow(s.peels,ff.x+0.5,ff.y+0.5,d[0],d[1],4.5,0.55,1.6,dt*3,{x0:0.35,x1:13.65,y0:0.35,y1:19.6});}}
+  if(s.basin.bubbles&&this.key()){var sm=this.placed("soap")?1.15:1;for(var j=0;j<s.pots.length;j++){var z=s.pots[j];if(z.m==="pool"&&z.k===1&&z.d>0.15)z.d=Math.max(0.15,z.d-C.soakPool*2.5*sm*dt);}}
+  if((s.tick%30)===0)this._load=this.runLoad();var L=this._load||0;
+  if(L>0){s.upAcc+=L*UPKEEP*dt;while(s.upAcc>=1&&s.coins>=1){s.upAcc-=1;s.coins--;s.upPaid++;}if(s.upAcc>60)s.upAcc=60;}};
+/* power load of everything that is running right now (on, powered, not jammed; belts only while BELT SPEED > 0) */
+P.runLoad=function(){var s=this.s,L=0,me=this;if(!s.objs.length)return 0;s.objs.forEach(function(o){var l=LOAD[o.id];if(!l)return;if(o.id==="belt"){if(s.box.belts>0&&me.powered(o))L+=l;return;}if(o.on&&!o.jam&&s.box.mspeed>0&&me.powered(o))L+=l;});return L;};
 P.stepPapa=function(dt){
   var s=this.s,p=s.papa,b=s.box,me=this;
   var dr=DRN[b.pace]||1,t0=p.task,rest=t0&&t0.stage==="act"&&(t0.type==="nap"&&t0.lying||t0.type==="doze"||t0.type==="watch");
-  var hd=C.hungerDrain*dr;if(rest)hd=C.hungerNap;if(this.onRug("rug"))hd*=0.8;if(this.placed("fruitBowl")&&p.where==="k")hd*=0.9;if(this.placed("aquarium"))hd*=0.95;
+  var hd=C.hungerDrain*dr;if(rest)hd=C.hungerNap;if(this.onRug("rug")||this.nearRug(3))hd*=0.8;if(this.placed("fruitBowl")&&p.where==="k")hd*=0.9;if(this.placed("aquarium"))hd*=0.95;
   var ed=C.energyDrain*dr;if(this.onRug("kitchenMat"))ed*=0.7;if(this.placed("plant")&&s.plant.dry<60&&p.where==="k")ed*=0.9;if(b.radio>0&&this.placed("radio"))ed*=p.where==="w"?0.9:0.8;if(p.where==="w"&&this.placed("towelRack"))ed*=0.85;if(this.placed("aquarium"))ed*=0.95;
   p.hunger=clamp(p.hunger-hd*dt,0,130);if(!rest)p.energy=clamp(p.energy-ed*dt,0,100);
   if(p.hunger>100)p.hunger=Math.max(100,p.hunger-3*dt);
@@ -692,7 +913,7 @@ P.stepPapa=function(dt){
   switch(t.type){
     case "idle":if(t.t>0.6)p.task=null;break;
     case "doze":if(!t.sd){t.sd=1;this.sackDown();}p.energy=clamp(p.energy+C.dozeRegen*dt,0,100);if(p.energy>=60)p.task=null;break;
-    case "grab":{var cap=this.carryCap(),gt=C.grab*(this.placed("sackPile")?0.8:1)/wm/rr;
+    case "grab":{var cap=this.carryCap(),gt=C.grab*(this.placed("sackPile")?0.8:1)*(s.parts.arms>=1?0.6:1)/wm/rr;
       if(t.t>=gt){t.t=0;if(s.pile<=0){if(!p.hold.length)this.say("The raw pile is empty: potatoes come back down the return pipe as you ship them.");p.task=null;break;}
         var q=this.takeRaw("held");if(!q){this.say("Too many potatoes in play: let the belts drain.");p.task=null;break;}p.hold.push(q.u);this.emit({e:"grab"});if(p.hold.length>=cap)p.task=null;}break;}
     case "trayTake":{var tb=t.target;if(t.t>=C.grab*0.6/wm){t.t=0;if(tb.tray.length&&p.hold.length<this.carryCap()){var u=tb.tray.shift(),q2=this.pot(u);if(q2){q2.m="held";p.hold.push(u);}}else p.task=null;}break;}
@@ -709,10 +930,10 @@ P.stepPapa=function(dt){
     case "parkBroom":{if(t.t>=0.5){p.broomHeld=0;p.task=null;this.emit({e:"broom",on:0});}break;}
     case "toTub":{var tub=t.target;if(t.t>=C.drop/wm){t.t=0;var u4=p.hold[0],q5=this.pot(u4);if(q5&&tub.q.length<8){p.hold.shift();q5.m="tub";q5.o=tub.u;tub.q.push(u4);}else p.task=null;if(!p.hold.length)p.task=null;}break;}
     case "scrub":{var tub2=t.target,pr=null;for(var i2=0;i2<tub2.q.length;i2++){var z=this.pot(tub2.q[i2]);if(z&&z.d>0.15){pr=z;break;}}
-      if(!pr){p.task=null;break;}t.cur=pr.u;pr.d=Math.max(0,pr.d-C.scrubRate*(1+0.4*this.up("brush"))*wm*dt);if(this.rng()<0.25)this.emit({e:"foam",x:pr.x,y:pr.y});if(pr.d<=0.15)s.stats.scrubbed++;break;}
+      if(!pr){p.task=null;break;}t.cur=pr.u;pr.d=Math.max(0,pr.d-C.scrubRate*(1+0.4*this.up("brush"))*(s.parts.wash>=1?2:1)*(this.placed("soap")?1.3:1)*wm*dt);if(this.rng()<0.25)this.emit({e:"foam",x:pr.x,y:pr.y});if(pr.d<=0.15)s.stats.scrubbed++;break;}
     case "tubTake":{var tub3=t.target;if(t.t>=C.grab*0.6/wm){t.t=0;var idx=-1;for(var i3=0;i3<tub3.q.length;i3++){var z2=this.pot(tub3.q[i3]);if(z2&&z2.d<=0.15){idx=i3;break;}}
       if(idx>=0&&p.hold.length<this.carryCap()){var u5=tub3.q.splice(idx,1)[0],z3=this.pot(u5);if(z3){z3.m="held";p.hold.push(u5);}}else p.task=null;}break;}
-    case "toss":{if(t.t>=C.drop/wm){t.t=0;var u6=p.hold.shift(),z4=this.pot(u6);if(z4){if(this.canalFull()){this.toWater(z4,19.2,13+this.rng()*2);this.say("The canal is backed up (FLOW OFF). It goes back in the pool.");}else this.toWater(z4,c0[0],c0[1]);this.emit({e:"splash",x:c0[0],y:c0[1]});}if(!p.hold.length)p.task=null;}break;}
+    case "toss":{if(t.t>=C.drop/wm){t.t=0;var u6=p.hold.shift(),z4=this.pot(u6);if(z4){if(this.canalFull()){this.toWater(z4,19.2,13+this.rng()*2);this.say("The canal is backed up (FLOW OFF). It goes back in the pool.");}else this.toWater(z4,c0[0],c0[1]);this.emit({e:"splash",x:c0[0],y:c0[1]});this.splashWet(p.x,p.y,0.35);}if(!p.hold.length)p.task=null;}break;}
     case "eat":{var et=C.eat*(this.placed("clock")?0.7:1);if(t.t>=et){if(s.food>0){s.food--;p.hunger=Math.min(100,p.hunger+(this.placed("spiceRack")?65:55));this.emit({e:"eat"});}p.task=null;}break;}
     case "nap":{if(!t.lying){if(!t.sd){t.sd=1;if(this.sackDown()){t.t=0;}}if(t.t>=0.5){t.lying=1;var bf=fp(t.target);t.ox=p.x;t.oy=p.y;p.x=bf.x+bf.w/2;p.y=bf.y+bf.h/2;}break;}
       var rg=C.napRegen*Math.pow(1.35,this.up("bed"))*(this.placed("catBed")?1.1:1);p.energy=clamp(p.energy+rg*dt,0,100);
@@ -723,13 +944,14 @@ P.stepPapa=function(dt){
     case "water":{if(t.t>=1.5){s.plant.dry=0;p.task=null;}break;}
     case "tune":{if(t.t>=1.6)p.task=null;break;}
     case "fix":{var m=t.target;if(!m||!m.jam||!this.obj(m.u)){p.task=null;break;}if(t.t>=C.fixT*Math.pow(0.7,this.up("mach"))/Math.max(0.6,wm)){m.jam=0;m.t=0;s.stats.fixed++;this.emit({e:"fixed",x:c0[0],y:c0[1]});this.say("Jam cleared on the "+itemDef(m.id).name.toLowerCase()+".");p.task=null;}break;}
-    case "sweep":{var rate=C.sweepRate*(s.equip.broomDustpan?1:0.5)*Math.pow(1.5,this.up("broom"))*(this.placed("compost")?1.25:1)*(this.placed("mopBucket")?1.25:1)*wm*dt;t.acc=(t.acc||0)+rate;
+    case "sweep":{var rate=C.sweepRate*(s.parts.clean>=2?3:(s.equip.broomDustpan?1:0.5))*Math.pow(1.5,this.up("broom"))*(this.placed("compost")?1.25:1)*(this.placed("mopBucket")?1.25:1)*wm*dt;t.acc=(t.acc||0)+rate;
       while(t.acc>=1&&p.task){t.acc-=1;var bi=-1,bd2=9;for(var i4=0;i4<s.peels.length;i4++){var pe=s.peels[i4],dd=Math.hypot(pe.x-t.cx,pe.y-t.cy);if(dd<bd2){bd2=dd;bi=i4;}}
-        if(bi<0||bd2>2.4){p.task=null;break;}s.peels.splice(bi,1);s.swept++;if(this.placed("compost")){s.compostAcc++;if(s.compostAcc>=20){s.compostAcc=0;s.coins++;s.earned++;}}}
+        if(bi<0||bd2>2.4){p.task=null;break;}s.peels.splice(bi,1);s.swept++;if(this.placed("compost")){s.compostAcc++;if(s.compostAcc>=10){s.compostAcc=0;s.coins++;s.earned++;}}}
       if(p.task&&(!s.peels.length||(b.clean>0&&s.peels.length<=Math.floor(b.clean*0.1))))p.task=null;
       if(p.task&&t.t>40)p.task=null;break;}
-    case "poolTake":{if(t.t>=C.grab*0.6/wm){t.t=0;var best=null;for(var i5=0;i5<s.pots.length;i5++){var z5=s.pots[i5];if(z5.m==="pool"&&(!best||(z5.hl||0)>(best.hl||0)))best=z5;}
-      if(best&&p.hold.length<this.carryCap()){best.m="held";best.pl=1;p.hold.push(best.u);this.emit({e:"splash",x:best.x,y:best.y});if(p.hold.length===1)s.stats.poolRuns++;}else p.task=null;if(p.task&&p.hold.length>=this.carryCap())p.task=null;}break;}
+    case "poolTake":{if(t.t>=C.grab*0.6*(s.basin.duck?0.5:1)/(1+0.2*this.up("channel"))/wm){   /* 2.1.0: WIDER CHANNEL's "pool pulls potatoes in quicker" was dead code (pull unused); now each level scoops 20% faster */
+      t.t=0;var best=null;for(var i5=0;i5<s.pots.length;i5++){var z5=s.pots[i5];if(z5.m==="pool"&&(!best||(z5.hl||0)>(best.hl||0)))best=z5;}
+      if(best&&p.hold.length<this.carryCap()){best.m="held";best.pl=1;p.hold.push(best.u);this.emit({e:"splash",x:best.x,y:best.y});this.splashWet(p.x,p.y,0.3);if(p.hold.length===1)s.stats.poolRuns++;}else p.task=null;if(p.task&&p.hold.length>=this.carryCap())p.task=null;}break;}
     case "pickSack":{if(t.t>=0.5){p.sack.on=true;p.task=null;}break;}
     default:p.task=null;
   }
@@ -810,7 +1032,7 @@ P.step=function(dt){
   if(this.placed("plant"))s.plant.dry=Math.min(100,s.plant.dry+dt/6);
   if(s.ret.length){var n0=s.ret.length;s.ret=s.ret.filter(function(t){return t>s.t;});if(s.ret.length<n0){s.pile+=n0-s.ret.length;this.emit({e:"land",n:n0-s.ret.length});}}
   this.stepWant(dt);
-  this.stepPapa(dt);this.stepMachines(dt);this.stepCat(dt);this.layout();
+  this.stepPapa(dt);this.stepParts(dt);this.stepMachines(dt);this.stepCat(dt);this.layout();
 };
 /* ---------- Papa's wants: food when he's hungry, and little things he'd like (hats, shades, a bow tie, a cat toy) ---------- */
 var ACC_HAT={partyHat:"party",beanie:"beanie",topHat:"top"};
@@ -865,7 +1087,7 @@ P.saveStr=function(){var s=this.s,me=this,pend=0;s.pots.forEach(function(p){if(p
   var pool=[],poolPre=[];s.pots.forEach(function(p){if((p.m==="pool"||p.m==="scan")&&pool.length<C.poolCap){pool.push(Math.round(p.d*100)/100);poolPre.push(p.pre?1:0);}});   /* 2.0.2: which pool potatoes already paid their 2c at the drop */
   pend=0;s.pots.forEach(function(p){if(p.k===1&&p.m!=="pool"&&p.m!=="scan")pend+=Math.max(0,me.potValue(p,"chute")-(p.pre?DROP_PAY:0));});
   var o={v:1,ver:VERSION,t:s.t,coins:s.coins+pend,pile:s.pile+s.ret.length,pool:pool,poolPre:poolPre,acc:s.acc,want:s.want,wantT:s.wantT,savedAt:s.savedAt||0,lastAway:s.lastAway,level:s.level,food:s.food,shipped:s.shipped,earned:s.earned,shippedClean:s.shippedClean,swept:s.swept,compostAcc:s.compostAcc,lastPayDay:s.lastPayDay,tips:s.tips,
-    box:s.box,ups:s.ups,inv:s.inv,owned:s.owned,equip:s.equip,basin:s.basin,flowOff:s.flowOff?1:0,custom:s.custom,decor:s.decor,plant:s.plant,stats:s.stats,papa:{hunger:s.papa.hunger,energy:s.papa.energy,hands:s.papa.hands},
+    box:s.box,ups:s.ups,inv:s.inv,owned:s.owned,equip:s.equip,basin:s.basin,flowOff:s.flowOff?1:0,custom:s.custom,decor:s.decor,plant:s.plant,stats:s.stats,parts:s.parts,puddles:s.puddles.map(function(q){return {x:Math.round(q.x*100)/100,y:Math.round(q.y*100)/100,a:Math.round(q.a*100)/100,r:q.r};}),upAcc:Math.round(s.upAcc*100)/100,upPaid:s.upPaid,papa:{hunger:s.papa.hunger,energy:s.papa.energy,hands:s.papa.hands},
     peels:s.peels.slice(-120),
     objs:s.objs.map(function(q){return {id:q.id,x:q.x,y:q.y,r:q.r,wall:q.wall,on:q.on};})};
   return JSON.stringify(o);};
@@ -892,6 +1114,10 @@ P.load=function(str){var d;try{d=JSON.parse(str);}catch(e){return false;}if(!d||
     ITEMS.forEach(function(it){if(it.cat==="acc"&&!(s.owned[it.id]|0)&&me.wearing(it.id)&&it.slot!=="hat")A[it.slot]=0;});if(A.hat!=="chef"){var hid=null;for(var hk in ACC_HAT)if(ACC_HAT[hk]===A.hat)hid=hk;if(!hid||!(s.owned[hid]|0))A.hat="chef";}}
   if(d.want&&typeof d.want==="object"&&(d.want.id==="snack"||(ITEMI[d.want.id]&&(ITEMI[d.want.id].cat==="acc"||ITEMI[d.want.id].cat==="station")))&&okn(d.want.price,0,999)){var wc=d.want.id==="snack"?"food":ITEMI[d.want.id].cat;s.want={id:d.want.id,kind:wc,name:d.want.id==="snack"?"A SNACK":ITEMI[d.want.id].name,price:d.want.price|0,t0:0};}
   if(s.decor.radioSt===3&&!(s.owned.stDisco|0))s.decor.radioSt=0;
+  if(d.parts&&typeof d.parts==="object")PARTS.forEach(function(pd){var v=d.parts[pd.id];if(okn(v,0,pd.stages.length-1))s.parts[pd.id]=v|0;});
+  if((s.owned.broomDustpan|0)&&s.parts.clean<1)s.parts.clean=1;   /* 2.1.0: an owned BROOM + DUSTPAN is CLEANING stage 1 */
+  if(Array.isArray(d.puddles))d.puddles.slice(0,24).forEach(function(q){if(q&&okn(q.x,15,26)&&okn(q.y,0,16)&&okn(q.a,0,1))s.puddles.push({x:+q.x,y:+q.y,a:+q.a,r:okn(q.r,0.1,0.6)?+q.r:0.3});});
+  if(okn(d.upAcc,0,60))s.upAcc=+d.upAcc;if(okn(d.upPaid,0,1e12))s.upPaid=d.upPaid|0;
   if(okn(d.wantT,0,1e6))s.wantT=d.wantT;if(okn(d.savedAt,0,1e15))s.savedAt=d.savedAt;if(d.lastAway&&typeof d.lastAway==="object")s.lastAway=d.lastAway;
   var pa=d.papa||{};["hunger","energy","hands"].forEach(function(k){if(okn(pa[k],0,130))s.papa[k]=pa[k];});
   if(Array.isArray(d.peels))d.peels.slice(-PEEL_CAP).forEach(function(q){if(q&&okn(q.x,0,W)&&okn(q.y,0,H))s.peels.push({x:q.x,y:q.y,a:(q.a|0)%6,c:(q.c|0)%3});});
@@ -908,18 +1134,20 @@ P.load=function(str){var d;try{d=JSON.parse(str);}catch(e){return false;}if(!d||
     if(it.cat==="wall"){var w={id:o.id,wall:o.wall==="W"?"W":"N",x:o.x|0,y:o.y|0};if(me.wallFree(w)){var n=me.addObj(o.id,w.x,w.y,0);n.wall=w.wall;}else s.inv[o.id]=(s.inv[o.id]|0)+1;return;}
     var c=me.canPlace(o.id,o.x|0,o.y|0,(o.r|0)%4);if(c.ok){var n2=me.addObj(o.id,o.x|0,o.y|0,(o.r|0)%4);if(n2.on!=null)n2.on=o.on===0?0:1;}else s.inv[o.id]=(s.inv[o.id]|0)+1;});
   var t=this.papaTile();s.papa.x=t[0]+0.5;s.papa.y=t[1]+0.5;this.dirtyGrid=true;this.power=null;return true;};
-return {Sim:Sim,VERSION:VERSION,SAVE_KEY:SAVE_KEY,W:W,H:H,DT:DT,DIRS:DIRS,KIT:KIT,WSH:WSH,DOOR:DOOR,FIX:FIX,CANAL_TILES:CANAL_TILES,CANAL_PTS:CANAL_PTS,CANAL_LEN:CANAL_LEN,
+return {PARTS:PARTS,PARTI:PARTI,UPKEEP:UPKEEP,HIDDEN:HIDDEN,JOB:JOB,Sim:Sim,VERSION:VERSION,SAVE_KEY:SAVE_KEY,W:W,H:H,DT:DT,DIRS:DIRS,KIT:KIT,WSH:WSH,DOOR:DOOR,FIX:FIX,CANAL_TILES:CANAL_TILES,CANAL_PTS:CANAL_PTS,CANAL_LEN:CANAL_LEN,
   COMMANDS:COMMANDS,BOX:BOX,UPS:UPS,UPI:UPI,ITEMS:ITEMS,ITEMI:ITEMI,STARTERS:STARTERS,THEMES:THEMES,LEVEL_PRICE:LEVEL_PRICE,PACE:PACE,STYLE:STYLE,SPEED_NAME:SPEED_NAME,SPEEDV:SPEEDV,DELIVER:DELIVER,
   itemDef:itemDef,heapSlots:heapSlots,HEAP:HEAP,ACC_HAT:ACC_HAT,mkRng:mkRng,fp:fp,roomOf:roomOf,isCanal:isCanal,isCanalM:isCanalM,CANALM:CANALM,SHIP_C:SHIP_C,isPool:isPool,isWater:isWater,fixedBlock:fixedBlock,isMach:isMach,LOAD:LOAD,C:C,POT_CAP:POT_CAP,PEEL_CAP:PEEL_CAP,DNAME:DNAME,inRect:inRect,around:around};
 })();
-/* ===== Papa Potato 2.0.2 — AUTO MODE: what Papa got up to while you were away (t1231/t1232).
+/* ===== Papa Potato 2.1.0 — AUTO MODE. 2.1.0 (t1271: "made 250,000c in one day"): output is 30% of the honest live rate (was 50% of a sample that could
+   overcount 2.9x), it only builds up for 8 hours per trip (then Papa powers down to save his battery), machines pay UPKEEP while they run,
+   and one trip pays at most 1500c. Old notes: AUTO MODE: what Papa got up to while you were away (t1231/t1232).
    Unlimited time away, simulated in blocks (weeks resolve in a few ms). Papa mostly kicks it (naps, eats, radio, the cat,
    the armchair, wandering) and only works in bursts when his mood, energy, hunger, a WANT and a bit of luck line up.
    Output is capped at 50% of what your setup makes live (a ceiling: a lazy Papa makes less). Machines still jam and stay
    jammed until he gets up to fix them. A clock that went backwards counts as zero time. Seeded: same seed = same story. ===== */
 var PPAway=(function(){
 "use strict";
-var S=PP2,EFF=0.5,MIN_AWAY=30,MIN_WORK=0.15,MIN_PAY_AWAY=60;   /* 2.0.2: short trips still get a little guaranteed work (15% of the time, far under the 50% ceiling) */
+var S=PP2,EFF=0.30,MAX_ACCRUE=8*3600,TRIP_CAP=1500,MIN_AWAY=30,MIN_WORK=0.15,MIN_PAY_AWAY=60;   /* 2.0.2: short trips still get a little guaranteed work (15% of the time, far under the 50% ceiling) */
 function fmtDur(sec){sec=Math.max(0,Math.round(sec));var d=Math.floor(sec/86400),h=Math.floor(sec%86400/3600),m=Math.floor(sec%3600/60);
   if(d)return d+"d"+(h?" "+h+"h":"");if(h)return h+"h"+(m?" "+m+"m":"");if(m)return m+"m";return sec+"s";}
 function clockAt(ms){var d=new Date(ms),h=d.getHours(),m=d.getMinutes(),ap=h<12?"am":"pm",hh=h%12||12;return hh+(m?":"+(m<10?"0":"")+m:"")+ap;}
@@ -936,7 +1164,7 @@ function measure(sim,seed){
   if(machs.length){var b=copy();b.decide=function(){this.s.papa.task={type:"idle",stage:"act",t:-1e9,target:null};this.s.papa.path=[];};b.s.papa.task=null;for(var w2=0;w2<800;w2++)b.step(1/20);mach=run(b,T);for(var kk in mach)if(kk!=="jam"&&full[kk]!==undefined)mach[kk]=Math.min(mach[kk],full[kk]);}
   /* coins per peeled potato: what the sample really paid (2.0.2 POOL route: 2c at the wall machine + about 4c when finished = 6c clean), or what this route pays once it has warmed up */
   var bx=sim.s.box,k0=sim.key(),route=!k0||bx.deliver===1?(bx.wash>0&&sim.placed("sink")?3:2):(bx.deliver===2?((bx.scrub>0&&sim.objsOf("tub").length)||sim.placed("washer")?5:3):((bx.scrub>0&&sim.objsOf("tub").length)||(sim.placed("washer")||sim.placed("canalCleaner")||sim.placed("bubbler"))?6:4));if(k0&&bx.deliver===0&&sim.s.flowOff)route=2;   /* FLOW OFF: only the 2c at the drop comes in */
-  var vpp=full.ship*T>=8?Math.max(route*0.6,full.coin/full.ship):route;
+  var vpp=full.ship*T>=8?Math.min(route,Math.max(route*0.6,full.coin/full.ship)):route;   /* 2.1.0: never more per potato than the route really pays */
   [full,mach].forEach(function(r){var pe=r.peel+r.mpeel;if(pe*vpp>r.coin){r.coin=pe*vpp;r.ship=Math.max(r.ship,pe);if(vpp>=5)r.clean=Math.max(r.clean,pe);}});
   var pap={};for(var k in full)pap[k]=Math.max(0,full[k]-(k==="jam"?0:mach[k]));
   return {full:full,mach:mach,papa:pap,machs:machs,vpp:vpp};}
@@ -945,11 +1173,12 @@ function run(sim,nowMs,savedAtMs,seed){
   if(!(savedAtMs>0)||!isFinite(nowMs))return null;
   var el=(nowMs-savedAtMs)/1000;if(!(el>0)){if(el<-1){rep.backward=true;rep.away=0;rep.timeline=[];rep.wants=[];rep.coins=0;s.lastAway=rep;return rep;}return null;}
   if(el<MIN_AWAY)return null;
+  var elReal=el;el=Math.min(el,MAX_ACCRUE);   /* 2.1.0: past 8 h he is powered down (asleep on his charger) */
   var rng=S.mkRng(((seed>>>0)^Math.floor(savedAtMs/1000))>>>0||1),M=measure(sim,(seed>>>0)||1),p=s.papa,b=s.box,key=sim.key();
   var B=Math.max(Math.min(300,el),el/20000),nB=Math.ceil(el/B);
   var hunger=p.hunger,energy=p.energy,food=s.food,wallet=0,saving=0,earned=0,spent=0,want=s.want,jammed=0,nm=M.machs.length,machNames=M.machs.map(function(o){return S.itemDef(o.id).name.toLowerCase();});
   var poolN=s.pots.filter(function(q){return q.m==="pool";}).length,pool0=poolN,poolPay=(b.scrub>0&&sim.objsOf("tub").length)?5:3;
-  var poolCoin=0,acc={peel:0,mpeel:0,ship:0,clean:0,coin:0},tot={naps:0,meals:0,jams:0,fixed:0,bought:[]},workSec=0,act=null,actLeft=0,tl=[],wants=[],cur=null,wantPeel=0,wantNote=null;
+  var load=sim.runLoad?sim.runLoad():0,upk=0,poolCoin=0,acc={peel:0,mpeel:0,ship:0,clean:0,coin:0},tot={naps:0,meals:0,jams:0,fixed:0,bought:[]},workSec=0,act=null,actLeft=0,tl=[],wants=[],cur=null,wantPeel=0,wantNote=null;
   var has=function(id){return sim.placed(id);},spice=has("spiceRack")?65:55,baseMood=sim.moodCalc()+(p.hunger<25?15:0)+(p.energy<25?15:0);
   function label(k,d){var D=fmtDur(d);switch(k){case "nap":return "Napped "+D;case "eat":return "Had a snack";case "radio":return "Listened to the radio "+D;case "cat":return "Petted the cat "+D;case "tv":return "Watched TV in the armchair "+D;
     case "sit":return "Sat and hummed a tune "+D;case "wander":return "Wandered around the kitchen "+D;case "pool":return "Watched the potatoes bob in the pool "+D;case "work":return "Worked "+D;}return k+" "+D;}
@@ -962,7 +1191,7 @@ function run(sim,nowMs,savedAtMs,seed){
   for(var bi=0;bi<nB;bi++){var t=bi*B,dt=Math.min(B,el-t);if(dt<=0)break;
     var mood=Math.max(0,Math.min(100,baseMood-(hunger<25?15:0)-(energy<25?15:0)));
     /* machines keep going (half speed) until something jams */
-    if(nm&&jammed<nm){var run=1-jammed/nm;acc.mpeel+=EFF*M.mach.mpeel*dt*run;acc.ship+=EFF*M.mach.ship*dt*run;acc.clean+=EFF*M.mach.clean*dt*run;var mc=EFF*M.mach.coin*dt*run;acc.coin+=mc;
+    if(nm&&jammed<nm){var run=1-jammed/nm;acc.mpeel+=EFF*M.mach.mpeel*dt*run;acc.ship+=EFF*M.mach.ship*dt*run;acc.clean+=EFF*M.mach.clean*dt*run;var mc=EFF*M.mach.coin*dt*run;acc.coin+=mc;if(M.mach.coin>0)upk+=EFF*S.UPKEEP*load*dt*run;
       var pj=1-Math.exp(-EFF*Math.max(M.full.jam,0.0006*nm)*dt*run);if(rng()<pj){jammed++;tot.jams++;push(t+rng()*dt,"The "+machNames[Math.floor(rng()*nm)]+" jammed");}}
     /* wants: food when hungry, or a little something he'd like */
     if(!want&&rng()<1-Math.exp(-dt/5400)){var w=sim.pickWant(rng);if(w){want=w;wantPeel=Math.floor(acc.peel+acc.mpeel);push(t,"Started wanting "+w.name.toLowerCase()+" ("+w.price+"c)");}}
@@ -984,7 +1213,7 @@ function run(sim,nowMs,savedAtMs,seed){
       if(act==="nap")tot.naps++;}
     begin(act,t);actLeft--;
     if(act==="work"){if(jammed){tot.fixed+=jammed;push(t,"Fixed "+(jammed>1?jammed+" jammed machines":"the jam"));jammed=0;}
-      var eff=Math.max(0.6,Math.min(1,0.55+mood/200))*(energy<25?0.6:1)*(hunger<25?0.6:1);workSec+=dt;
+      var eff=Math.max(0.6,Math.min(1,0.55+mood/200))*(energy<25?0.6:1)*(hunger<25?0.6:1);workSec+=dt;if(!(M.mach.coin>0))upk+=EFF*S.UPKEEP*load*dt;   /* 2.1.0: machines that only produce while he works (POOL route) only draw power then */
       acc.peel+=EFF*eff*M.papa.peel*dt;acc.ship+=EFF*eff*M.papa.ship*dt;acc.clean+=EFF*eff*M.papa.clean*dt;acc.coin+=EFF*eff*M.papa.coin*dt;
       if(poolN>0&&key){var dn=Math.min(poolN,Math.floor(EFF*eff*dt/20+rng()));poolN-=dn;acc.ship+=dn;acc.coin+=dn*poolPay;poolCoin+=dn*poolPay;if(poolPay===5)acc.clean+=dn;}
       hunger-=dt*100/(150*60)*1.5;energy-=dt*100/(4*3600)*2.5;}
@@ -997,12 +1226,14 @@ function run(sim,nowMs,savedAtMs,seed){
     acc.peel+=EFF*e0*M.papa.peel*dw;acc.ship+=EFF*e0*M.papa.ship*dw;acc.clean+=EFF*e0*M.papa.clean*dw;acc.coin+=EFF*e0*M.papa.coin*dw;workSec+=dw;
     var pe1=Math.floor(acc.peel+acc.mpeel)-pe0;minNote="Did a bit of steady work between breaks ("+fmtDur(dw)+(pe1>0?", peeled "+pe1:"")+")";}
   close(el);if(minNote)push(Math.max(0,el-1),minNote);
+  if(elReal>el)push(el,"Battery low after 8h: powered down on his charger for "+fmtDur(elReal-el));
   var gainEnd=acc.coin-earned;earned+=gainEnd;wallet+=gainEnd+saving;
   wants.forEach(function(w){if(w.wait&&!w.next)w.next="kicked back";w.txt+=", then "+(thenWord[w.next]||w.next)+".";});
   if(want)wants.push({txt:"Still wants "+want.name.toLowerCase()+" ("+want.price+"c)."});
   /* apply to the real game */
   /* at least 1 coin back from any trip of a minute or more, as long as the 50% ceiling allows a whole coin */
   if(el>=MIN_PAY_AWAY&&wallet<1&&EFF*M.full.coin*el>=1){var top=1-wallet;wallet=1;earned+=top;if(acc.peel+acc.mpeel<1)acc.peel=1;if(acc.ship<1)acc.ship=1;}
+  var upkPaid=Math.min(Math.floor(upk),Math.max(0,Math.floor(wallet)));wallet-=upkPaid;var capped=false;if(wallet>TRIP_CAP){wallet=TRIP_CAP;capped=true;}
   var coins=Math.max(0,Math.floor(wallet)),ship=Math.floor(acc.ship),clean=Math.min(ship,Math.floor(acc.clean)),pe=Math.floor(acc.peel),mpe=Math.floor(acc.mpeel);
   s.coins+=coins;s.earned+=Math.floor(earned);s.shipped+=ship;s.shippedClean+=clean;s.stats.peeled+=pe;s.stats.machPeeled+=mpe;s.stats.jams+=tot.jams;s.stats.fixed+=tot.fixed;s.stats.wantsMet+=wants.filter(function(w){return w.next;}).length;
   s.food=Math.min(sim.cooCap(),food);p.hunger=hunger;p.energy=energy;s.want=want?{id:want.id,kind:want.kind,name:want.name,price:want.price,t0:s.t}:null;
@@ -1014,10 +1245,10 @@ function run(sim,nowMs,savedAtMs,seed){
   var pts=tl.sort(function(a,c){return a.t-c.t;}).map(function(e){var ms=savedAtMs+e.t*1000,dd=dayAt(ms,savedAtMs);return {at:(dd>0?"day "+(dd+1)+" ":"")+clockAt(ms),txt:e.txt};});
   var cut=0;if(pts.length>36){cut=pts.length-30;pts=pts.slice(0,15).concat([{at:"…",txt:cut+" more things over "+fmtDur(el)}]).concat(pts.slice(-15));}
   var live=M.full.coin*el,eff2=live>0?Math.max(0,Math.floor(earned)-poolCoin)/live:0;
-  rep={away:el,awayTxt:fmtDur(el),from:clockAt(savedAtMs),to:clockAt(nowMs),coins:coins,earned:Math.floor(earned),spent:spent,peeled:pe+mpe,papaPeeled:pe,machPeeled:mpe,cleaned:clean,shipped:ship,
+  rep={away:elReal,awayTxt:fmtDur(elReal),worked:el,poweredDown:Math.max(0,elReal-el),upkeep:upkPaid,capped:capped,tripCap:TRIP_CAP,from:clockAt(savedAtMs),to:clockAt(nowMs),coins:coins,earned:Math.floor(earned),spent:spent,peeled:pe+mpe,papaPeeled:pe,machPeeled:mpe,cleaned:clean,shipped:ship,
     naps:tot.naps,meals:tot.meals,jams:tot.jams,fixed:tot.fixed,jammedNow:jammed,bought:tot.bought,poolLeft:poolN,poolDone:drop,timeline:pts,wants:wants.map(function(w){return w.txt;}),eff:Math.round(eff2*1000)/1000,liveRate:M.full.coin,blocks:nB,workShare:Math.round(workSec/el*1000)/1000};
-  s.t+=Math.min(el,1e7);s.lastAway=rep;sim.dirtyGrid=true;return rep;}
-return {run:run,measure:measure,fmtDur:fmtDur,clockAt:clockAt,EFF:EFF,MIN_AWAY:MIN_AWAY,MIN_WORK:MIN_WORK,MIN_PAY_AWAY:MIN_PAY_AWAY};
+  s.upPaid=(s.upPaid|0)+upkPaid;s.t+=Math.min(el,1e7);s.lastAway=rep;sim.dirtyGrid=true;return rep;}
+return {run:run,measure:measure,fmtDur:fmtDur,clockAt:clockAt,EFF:EFF,MAX_ACCRUE:MAX_ACCRUE,TRIP_CAP:TRIP_CAP,MIN_AWAY:MIN_AWAY,MIN_WORK:MIN_WORK,MIN_PAY_AWAY:MIN_PAY_AWAY};
 })();
 /* ===== Papa Potato 0.4.10 — the little radio (WebAudio). Three built-in stations (the third, DISCO SPUD, is earned through a Papa want) are synthesized live (no recorded audio).
    MY MUSIC plays the player's own files (picked with <input type=file>) through the same small-speaker chain:
@@ -1187,7 +1418,7 @@ var PPRadio=(function(){
   return {ST:ST,bands:bands,supported:supported,ensure:ensure,wake:wake,kick:kick,update:update,addFiles:addFiles,clearSongs:clearSongs,playSong:playSong,next:next,prev:prev,
     songs:function(){return songs;},state:state,level:level,onHidden:onHidden,hasGoodSong:hasGoodSong};
 })();
-/* ===== Papa Potato 2.0.2 — iso renderer (Project Zomboid-style corner view: back walls up, front walls cut low).
+/* ===== Papa Potato 2.1.0 — iso renderer (2.1.0: Papa PARTS drawn on him, spring/rope/buoyancy physics instead of looping wobble, wet floor). Was: 2.0.2 — iso renderer (Project Zomboid-style corner view: back walls up, front walls cut low).
    Everything here is drawn live with canvas paths. 2.0.2: decor stays still unless something real moves it (see the animation audit in FEATURES-202.md). ===== */
 var PPDraw=(function(){
 "use strict";
@@ -1244,7 +1475,15 @@ D.potato=potato;
 /* render-side memory per object (never saved): RSO.get(o) -> {sw, used} */
 var RSO=typeof WeakMap!=="undefined"?new WeakMap():null;function rso(o){if(!RSO)return {};var r=RSO.get(o);if(!r){r={sw:0,used:null};RSO.set(o,r);}return r;}
 D.rso=rso;
-function brush(o,x,y){var p=D.sim?D.sim.s.papa:null,tg=0,r=rso(o);if(p&&p.moving&&Math.hypot(p.x-x,p.y-y)<1.8)tg=1;var v=r.sw||0;v+=(tg-v)*(tg?0.12:0.05);if(v<0.004)v=0;r.sw=v;return v;}
+var SB=null,SBT={};
+/* 2.1.0: brush(o,x,y,key) = signed swing of a damped spring (PhysicsLite). It sits perfectly still until Papa rolls past within 1.8 tiles,
+   gets pushed the way he is going, swings and settles. No looping sin() wobble any more (that read as "shifty"). */
+function brush(o,x,y,key){if(!SB){if(typeof PhysicsLite==="undefined")return 0;SB=new PhysicsLite.SpringBank(26,3.2);}
+  var id=(o&&o.u||0)+":"+(key||0),sp=SB.get(id);sp.k=20+(key|0)*11;var lt=SBT[id],gap=lt==null?0:T-lt,dt;SBT[id]=T;if(gap<0||gap>1.2){sp.x=0;sp.v=0;gap=0;}/* a long gap (tab hidden, clock jump): real time would have settled it */
+  dt=Math.min(0.05,gap);
+  var p=D.sim?D.sim.s.papa:null;if(p&&p.moving&&dt>0){var d=Math.hypot(p.x-x,p.y-y);if(d<1.8)sp.poke((1.8-d)*(p.fx-p.fy>=0?1:-1)*dt*9);}
+  var rem=gap;while(rem>0){sp.step(Math.min(1/60,rem));rem-=1/60;}return Math.max(-1.6,Math.min(1.6,sp.x));}
+function brushOld(o,x,y){var p=D.sim?D.sim.s.papa:null,tg=0,r=rso(o);if(p&&p.moving&&Math.hypot(p.x-x,p.y-y)<1.8)tg=1;var v=r.sw||0;v+=(tg-v)*(tg?0.12:0.05);if(v<0.004)v=0;r.sw=v;return v;}
 function usedRecently(o,act){var r=rso(o);if(act)r.used=T;return r.used!=null&&T-r.used>=0&&T-r.used<4;}
 function fanOn(sim){return sim.placed("fan");}
 function papaDoing(sim,type){var t=sim.s.papa.task;return !!(t&&t.type===type&&t.stage==="act");}
@@ -1253,9 +1492,11 @@ var parts=[],NOPART=false;function part(o){if(NOPART)return;if(parts.length>420)
 function emit(ev){var i;switch(ev.e){
   case "coin":part({k:"txt",x:ev.x,y:ev.y,h:1.6,t:0,life:1.6,s:"+"+ev.v+"c",c:(ev.tot||ev.v)>=5?"#7dff9a":"#ffd34d"});for(i=0;i<6;i++)part({k:"spark",x:ev.x,y:ev.y,h:1.2,vx:(Math.random()-0.5)*1.5,vy:(Math.random()-0.5)*1.5,vh:1+Math.random()*1.5,t:0,life:0.6,c:"#ffd34d"});break;
   case "peeled":for(i=0;i<5;i++)part({k:"peel",x:ev.x,y:ev.y,h:1.0,vx:(Math.random()-0.5)*1.6,vy:(Math.random()-0.2)*1.6,vh:1.5+Math.random(),t:0,life:0.8,r:Math.random()*6});break;
-  case "splash":for(i=0;i<9;i++)part({k:"drop",x:ev.x,y:ev.y,h:0.5,vx:(Math.random()-0.5)*1.4,vy:(Math.random()-0.5)*1.4,vh:1.5+Math.random()*1.5,t:0,life:0.7});break;
+  case "splash":if(ev.x>15&&ev.y<16)D.duckKick=(D.duckKick||0)+0.35;for(i=0;i<9;i++)part({k:"drop",x:ev.x,y:ev.y,h:0.5,vx:(Math.random()-0.5)*1.4,vy:(Math.random()-0.5)*1.4,vh:1.5+Math.random()*1.5,t:0,life:0.7});break;
   case "foam":for(i=0;i<4;i++)part({k:"foam",x:ev.x+(Math.random()-0.5)*0.4,y:ev.y+(Math.random()-0.5)*0.4,h:0.6,vh:0.4+Math.random()*0.4,t:0,life:1.1,r:2+Math.random()*3});break;
   case "fixed":for(i=0;i<10;i++)part({k:"spark",x:ev.x,y:ev.y,h:1.2,vx:(Math.random()-0.5)*2,vy:(Math.random()-0.5)*2,vh:1+Math.random()*2,t:0,life:0.5,c:"#ffe27a"});part({k:"txt",x:ev.x,y:ev.y,h:2.4,t:0,life:1.4,s:"FIXED",c:"#8fe3ff"});break;
+  case "wet":for(i=0;i<5;i++)part({k:"drop",x:ev.x,y:ev.y,h:0.3,vx:(Math.random()-0.5)*0.8,vy:(Math.random()-0.5)*0.8,vh:0.8+Math.random(),t:0,life:0.5});break;
+  case "part":part({k:"txt",x:D.sim?D.sim.s.papa.x:0,y:D.sim?D.sim.s.papa.y:0,h:2.6,t:0,life:2.2,s:"UPGRADE!",c:"#ffe066"});for(i=0;i<14;i++)part({k:"spark",x:D.sim?D.sim.s.papa.x:0,y:D.sim?D.sim.s.papa.y:0,h:1.4,vx:(Math.random()-0.5)*2.4,vy:(Math.random()-0.5)*2.4,vh:1+Math.random()*2,t:0,life:0.8,c:"#ffe066"});break;
   case "sortBack":part({k:"txt",x:ev.x,y:ev.y,h:1.3,t:0,life:1.2,s:"DIRTY \u21a9 POOL",c:"#ffb080"});break;
   case "eat":part({k:"txt",x:0,y:0,h:0,t:0,life:0.01,s:"",c:"#fff"});break;
 }}
@@ -1707,7 +1948,7 @@ function drawFloorDecor(sim,o){var f=S.fp(o),x=f.x,y=f.y,id=o.id,cx=x+f.w/2,cy=y
   case "sackPile":{shadow(cx,cy,0.8);for(var k=0;k<3;k++){var sx2=f.w>=f.h?x+0.45+k*0.55:cx,sy2=f.w>=f.h?cy:y+0.45+k*0.55,br=0;cyl(sx2,sy2,0.28,0,0.5+br,"#b08a57");ell(sx2,sy2,0.55+br,8,4,"#8c6a3d");}break;}
   case "cookbook":{shadow(cx,cy,0.3);box(cx-0.05,cy-0.05,0.1,0.1,0,0.9,"#5a3a22");var pg=papaDoing(sim,"peel")?(T*0.4)%1:0;box(x+0.2,y+0.25,0.6,0.5,0.9,0.05,"#7a2f2a");
     topQuad(x+0.25,y+0.3,0.25,0.4,0.96,"#f6f0dd","#999");topQuad(x+0.5,y+0.3,0.25,0.4,0.96,"#f6f0dd","#999");var pp=P(x+0.5-0.25*Math.cos(pg*Math.PI),y+0.5,0.96+0.15*Math.sin(pg*Math.PI));line(P(x+0.5,y+0.5,0.96),pp,"#fff",2);break;}
-  case "mopBucket":{shadow(cx,cy,0.4);cyl(cx,cy,0.27,0,0.45,"#e0c020");ell(cx,cy,0.45,12,6,"#6fb3d9");var sw=Math.sin(T*3)*0.14*brush(o,cx,cy);line(P(cx+0.075,cy-0.025,0.42),P(cx+0.075+sw,cy-0.025,1.5),OUT,4);line(P(cx+0.075,cy-0.025,0.42),P(cx+0.075+sw,cy-0.025,1.5),"#9a7a50",2.6);cyl(cx+0.08+sw*0.25,cy,0.12,0.4,0.15,"#ddd");break;}
+  case "mopBucket":{shadow(cx,cy,0.4);cyl(cx,cy,0.27,0,0.45,"#e0c020");ell(cx,cy,0.45,12,6,"#6fb3d9");var sw=0.14*brush(o,cx,cy);line(P(cx+0.075,cy-0.025,0.42),P(cx+0.075+sw,cy-0.025,1.5),OUT,4);line(P(cx+0.075,cy-0.025,0.42),P(cx+0.075+sw,cy-0.025,1.5),"#9a7a50",2.6);cyl(cx+0.08+sw*0.25,cy,0.12,0.4,0.15,"#ddd");break;}
   case "radio":{shadow(cx,cy,0.4);box(x+0.3,y+0.3,0.4,0.4,0,0.55,"#6b4a2b");box(x+0.15,y+0.3,0.7,0.4,0.55,0.4,"#c0392b",{top:"#d9534f"});
     var on=s.box.radio>0;topQuad(x+0.25,y+0.35,0.3,0.3,0.96,"#2a2a2a");var dp=P(x+0.7,y+0.7,0.75);ctx.beginPath();ctx.arc(dp[0],dp[1],3*Z,0,6.28);ctx.fillStyle=on?"#ffe27a":"#777";ctx.fill();
     var aw=on?Math.sin(T*2):0,an=P(x+0.75,y+0.35,0.95),at=P(x+0.95+aw*0.12,y+0.2,1.5+aw*0.05);line(an,at,"#bbb",1.6);ctx.fillStyle="#e33";ctx.beginPath();ctx.arc(at[0],at[1],2*Z,0,6.28);ctx.fill();
@@ -1719,7 +1960,7 @@ function drawFloorDecor(sim,o){var f=S.fp(o),x=f.x,y=f.y,id=o.id,cx=x+f.w/2,cy=y
       if(f.w>=f.h)poly([P(u,y+f.h-0.25,0.15+r*0.55),P(u+0.13,y+f.h-0.25,0.15+r*0.55),P(u+0.13,y+f.h-0.25,0.15+r*0.55+hh),P(u,y+f.h-0.25,0.15+r*0.55+hh)],["#c0392b","#2e86c1","#27ae60","#f1c40f","#8e44ad","#e67e22"][(bk+r)%6]);
       else poly([P(x+f.w-0.25,u,0.15+r*0.55),P(x+f.w-0.25,u+0.13,0.15+r*0.55),P(x+f.w-0.25,u+0.13,0.15+r*0.55+hh),P(x+f.w-0.25,u,0.15+r*0.55+hh)],["#c0392b","#2e86c1","#27ae60","#f1c40f","#8e44ad","#e67e22"][(bk+r)%6]);}}
     box(x+0.3,y+0.35,0.1,0.1,1.8,0.25,"#c33");var bm=P(x+f.w*0.6,y+f.h-0.25,1.25),bs=0;line(bm,[bm[0]+bs,bm[1]+16*Z],"#e33",2.5);sheen(x+0.05,y+0.25,f.w-0.1,f.h-0.5,1.8,0.3,0.3);break;}
-  case "catBed":{shadow(cx,cy,0.45);cyl(cx,cy,0.38,0,0.18,"#8e5aa8");var ct=s.cat,napB=ct.st==="nap",bre=napB?Math.sin(T*1.6)*1.5:0;ell(cx,cy,0.18,15+bre,7.5+bre*0.5,"#f0d8f8");var play=ct.st==="walk"&&Math.hypot(ct.x-cx,ct.y-cy)<2,yr=play?Math.sin(T*0.9)*0.25:0,yp=P(cx+0.45+yr,cy+0.3,0.08);ctx.fillStyle="#e04a6a";ctx.beginPath();ctx.arc(yp[0],yp[1],4*Z,0,6.28);ctx.fill();ctx.strokeStyle="#a02a4a";ctx.lineWidth=Math.max(0.6,Z);ctx.beginPath();var ya=play?T*3+yr*8:0.6;ctx.arc(yp[0],yp[1],2.5*Z,ya,ya+3);ctx.stroke();break;}
+  case "catBed":{shadow(cx,cy,0.45);cyl(cx,cy,0.38,0,0.18,"#8e5aa8");var ct=s.cat,napB=ct.st==="nap",bre=napB?Math.sin(T*1.6)*1.5:0;ell(cx,cy,0.18,15+bre,7.5+bre*0.5,"#f0d8f8");var YB=D.yarn||(D.yarn={x:0.45,y:0.3,vx:0,vy:0,rot:0.6,lt:T}),ydt=Math.min(0.05,Math.max(0,T-YB.lt));YB.lt=T;var cdx=cx+YB.x-ct.x,cdy=cy+YB.y-ct.y,cdd=Math.hypot(cdx,cdy);if(ct.st==="walk"&&cdd<0.55&&Math.hypot(YB.vx,YB.vy)<0.3){YB.vx+=cdx/(cdd||1)*1.4;YB.vy+=cdy/(cdd||1)*1.4;}YB.x+=YB.vx*ydt;YB.y+=YB.vy*ydt;var yf=Math.max(0,1-2.2*ydt);YB.vx*=yf;YB.vy*=yf;if(Math.abs(YB.x)>1.3){YB.x=Math.max(-1.3,Math.min(1.3,YB.x));YB.vx*=-0.5;}if(Math.abs(YB.y)>1.3){YB.y=Math.max(-1.3,Math.min(1.3,YB.y));YB.vy*=-0.5;}YB.rot+=Math.hypot(YB.vx,YB.vy)*ydt*6;var play=false,yp=P(cx+YB.x,cy+YB.y,0.08);ctx.fillStyle="#e04a6a";ctx.beginPath();ctx.arc(yp[0],yp[1],4*Z,0,6.28);ctx.fill();ctx.strokeStyle="#a02a4a";ctx.lineWidth=Math.max(0.6,Z);ctx.beginPath();var ya=YB.rot;ctx.arc(yp[0],yp[1],2.5*Z,ya,ya+3);ctx.stroke();break;}
   case "tvArmchair":{var p=s.papa,w=f.w>=f.h;shadow(cx,cy,1.3);
     /* TV on a stand at the back, armchair in front facing it */
     var tx=w?x+0.3:x+0.3,ty=y+0.15;box(tx,ty,f.w-0.6,0.4,0,0.5,"#5a3a22");box(tx+0.1,ty+0.05,f.w-0.8,0.3,0.5,0.75,"#222");
@@ -1738,7 +1979,7 @@ function drawWallItem(sim,o){var w=o.wall,u=w==="N"?o.x:o.y,id=o.id,it=S.itemDef
   switch(id){
   case "clock":{var c=wallPt(w,mid,1.75,0.03);ctx.beginPath();ctx.ellipse(c[0],c[1],10*Z,11*Z,0,0,6.28);ctx.fillStyle="#fffbea";ctx.fill();ctx.strokeStyle="#5a3a22";ctx.lineWidth=Math.max(1,2*Z);ctx.stroke();
     var m=sim.shiftMin(),ha=(m/720)*6.283-1.57,ma=((m%60)/60)*6.283-1.57,sa=(T%60)/60*6.283-1.57;line(c,[c[0]+Math.cos(ha)*5*Z,c[1]+Math.sin(ha)*5*Z],"#222",1.6);line(c,[c[0]+Math.cos(ma)*7.5*Z,c[1]+Math.sin(ma)*7.5*Z],"#222",1);line(c,[c[0]+Math.cos(sa)*8*Z,c[1]+Math.sin(sa)*8*Z],"#c33",0.6);break;}
-  case "coatHook":{Q(0.2,0.8,1.75,1.85,"#6b4a2b");var sw=Math.sin(T*1.4)*0.05*brush(o,w==="N"?mid:0.5,w==="N"?0.5:mid);poly([wallPt(w,mid-0.15,1.75,0.05),wallPt(w,mid+0.15,1.75,0.05),wallPt(w,mid+0.22+sw,1.05,0.08),wallPt(w,mid-0.22+sw,1.05,0.08)],"#e8e2d0",OUT);
+  case "coatHook":{Q(0.2,0.8,1.75,1.85,"#6b4a2b");var sw=0.05*brush(o,w==="N"?mid:0.5,w==="N"?0.5:mid);poly([wallPt(w,mid-0.15,1.75,0.05),wallPt(w,mid+0.15,1.75,0.05),wallPt(w,mid+0.22+sw,1.05,0.08),wallPt(w,mid-0.22+sw,1.05,0.08)],"#e8e2d0",OUT);
     poly([wallPt(w,mid-0.12+sw*0.6,1.45,0.07),wallPt(w,mid+0.12+sw*0.6,1.45,0.07),wallPt(w,mid+0.12+sw*0.8,1.25,0.08),wallPt(w,mid-0.12+sw*0.8,1.25,0.08)],"#c0392b");break;}
   case "calendar":{Q(0.2,0.8,1.2,1.9,"#fffdf5");Q(0.2,0.8,1.75,1.9,"#c0392b");var fl=(s.t-(s.calFlipT==null?-99:s.calFlipT))/0.9;if(fl>=0&&fl<1){var k=fl;poly([wallPt(w,u+0.2,1.75,0.04),wallPt(w,u+0.8,1.75,0.04),wallPt(w,u+0.8,1.75-0.55*(1-k),0.04+k*0.25),wallPt(w,u+0.2,1.75-0.55*(1-k),0.04+k*0.25)],"#f4efe2",OUT);}
     var dp=wallPt(w,mid,1.45,0.03);txt(""+(1+Math.floor((s.t*2+480)/1440)%31),dp[0],dp[1],9,"#333");break;}
@@ -1748,9 +1989,9 @@ function drawWallItem(sim,o){var w=o.wall,u=w==="N"?o.x:o.y,id=o.id,it=S.itemDef
     line(wallPt(w,mid,1.08,0.03),wallPt(w,mid,2.02,0.03),"#f3efe4",2);var cw=fanOn(sim)?Math.sin(T*1.1)*0.04:0;Q(0.1,0.4+cw,1.0,2.15,"#d65a5a",null);Q(n-0.4-cw,n-0.1,1.0,2.15,"#d65a5a",null);break;}
   case "poster":{var fan=fanOn(sim)?1:0,fl2=Math.sin(T*2.2)*0.04*fan;Q(0.15,0.85,1.1,2.0,"#f5e6b8");var pc=wallPt(w,mid,1.6,0.03);drawPapaBody([pc[0],pc[1]+12*Z],0.3,{face:1,dir:1,tt:T,still:1,flat:1});txt("PAPA",pc[0],wallPt(w,mid,1.17,0.03)[1],7,"#a33");
     var fl3=0.08+Math.sin(T*2.2)*0.07*fan;poly([wallPt(w,u+0.85,2.0,0.03),wallPt(w,u+0.85,1.7,0.03),wallPt(w,u+0.62,2.0,0.03+fl3)],"#e0cf9c","rgba(90,70,30,0.6)");break;}
-  case "potsPans":{Q(0.1,n-0.1,1.95,2.0,"#555");var bp=brush(o,w==="N"?mid:0.5,w==="N"?0.5:mid);for(var pn=0;pn<3;pn++){var sw2=Math.sin(T*1.3+pn)*0.05*bp,pu=u+0.35+pn*(n-0.7)/2,hp=wallPt(w,pu,1.95,0.05),pp=wallPt(w,pu+sw2,1.55-pn*0.05,0.08);line(hp,pp,"#444",1);ctx.beginPath();ctx.ellipse(pp[0],pp[1]+5*Z,(6-pn)*Z,(5-pn*0.6)*Z,0,0,6.28);ctx.fillStyle=pn===1?"#b87333":"#3a3a3a";ctx.fill();ctx.strokeStyle="#111";ctx.stroke();}break;}
+  case "potsPans":{Q(0.1,n-0.1,1.95,2.0,"#555");var bpx=w==="N"?mid:0.5,bpy=w==="N"?0.5:mid;for(var pn=0;pn<3;pn++){var sw2=0.05*brush(o,bpx,bpy,pn),pu=u+0.35+pn*(n-0.7)/2,hp=wallPt(w,pu,1.95,0.05),pp=wallPt(w,pu+sw2,1.55-pn*0.05,0.08);line(hp,pp,"#444",1);ctx.beginPath();ctx.ellipse(pp[0],pp[1]+5*Z,(6-pn)*Z,(5-pn*0.6)*Z,0,0,6.28);ctx.fillStyle=pn===1?"#b87333":"#3a3a3a";ctx.fill();ctx.strokeStyle="#111";ctx.stroke();}break;}
   case "photos":{for(var ph=0;ph<3;ph++){var a0=0.12+ph*0.27,h0=1.3+(ph%2)*0.3;Q(a0,a0+0.24,h0,h0+0.3,"#7a5232");Q(a0+0.03,a0+0.21,h0+0.03,h0+0.27,"#f2d98a",null);var fp3=wallPt(w,u+a0+0.12,h0+0.14,0.03);ctx.fillStyle="#9a6a3a";ctx.beginPath();ctx.ellipse(fp3[0],fp3[1],2.5*Z,3*Z,0,0,6.28);ctx.fill();}break;}
-  case "towelRack":{Q(0.1,0.9,1.5,1.55,"#bbb");var sw3=Math.sin(T*1.2)*0.03*brush(o,w==="N"?mid:0.5,w==="N"?0.5:mid);poly([wallPt(w,u+0.2,1.52,0.05),wallPt(w,u+0.8,1.52,0.05),wallPt(w,u+0.8+sw3,1.0,0.07),wallPt(w,u+0.2+sw3,1.0,0.07)],"#5dade2",OUT);for(var sl=0;sl<3;sl++)line(wallPt(w,u+0.2+sw3*0.5,1.15+sl*0.1,0.07),wallPt(w,u+0.8+sw3*0.5,1.15+sl*0.1,0.07),"rgba(255,255,255,0.6)");break;}
+  case "towelRack":{Q(0.1,0.9,1.5,1.55,"#bbb");var sw3=0.07*brush(o,w==="N"?mid:0.5,w==="N"?0.5:mid);poly([wallPt(w,u+0.2,1.52,0.05),wallPt(w,u+0.8,1.52,0.05),wallPt(w,u+0.8+sw3,1.0,0.07),wallPt(w,u+0.2+sw3,1.0,0.07)],"#5dade2",OUT);for(var sl=0;sl<3;sl++)line(wallPt(w,u+0.2+sw3*0.5,1.15+sl*0.1,0.07),wallPt(w,u+0.8+sw3*0.5,1.15+sl*0.1,0.07),"rgba(255,255,255,0.6)");break;}
   case "soap":{Q(0.3,0.7,1.1,1.55,"#f2f2f2");Q(0.35,0.65,1.2,1.45,"#e88cc8",null);if(!papaDoing(sim,"scrub"))break;var dd=(T*0.7)%1;var dp2=wallPt(w,mid,1.08-dd*0.4,0.06);ctx.fillStyle="rgba(232,140,200,"+(1-dd)+")";ctx.beginPath();ctx.ellipse(dp2[0],dp2[1],2.4*Z,3.2*Z,0,0,6.28);ctx.fill();
     for(var sb=0;sb<3;sb++){var bph=(T*0.45+sb/3)%1,bp3=wallPt(w,mid+(sb-1)*0.25+Math.sin(T*2+sb)*0.08,1.6+bph*0.7,0.12);ctx.strokeStyle="rgba(255,200,240,"+(1-bph)+")";ctx.lineWidth=Math.max(0.8,1.2*Z);ctx.beginPath();ctx.arc(bp3[0],bp3[1],(2+bph*3)*Z,0,6.28);ctx.stroke();}break;}
   case "stringLights":{for(var lb=0;lb<9;lb++){var lu=u+0.1+lb*(n-0.2)/8,lh=2.15-Math.sin(lb/8*Math.PI)*0.18,lp2=wallPt(w,lu,lh,0.04),on=((Math.floor(T*3)+lb)%3)!==0;if(lb){var pv=wallPt(w,u+0.1+(lb-1)*(n-0.2)/8,2.15-Math.sin((lb-1)/8*Math.PI)*0.18,0.04);line(pv,lp2,"#333",0.8);}
@@ -1759,7 +2000,7 @@ function drawWallItem(sim,o){var w=o.wall,u=w==="N"?o.x:o.y,id=o.id,it=S.itemDef
   case "trophyShelf":{Q(0.1,n-0.1,1.4,1.47,"#6b4a2b");var cups=sim.cups();for(var cu=0;cu<3;cu++){var tp=wallPt(w,u+0.4+cu*(n-0.8)/2,1.47,0.08),got=cu<cups,gl=got?0.6:0;ctx.fillStyle=got?"rgb("+(220+30*gl|0)+","+(180+40*gl|0)+",40)":"#555";ctx.fillRect(tp[0]-3*Z,tp[1]-9*Z,6*Z,6*Z);ctx.fillRect(tp[0]-1*Z,tp[1]-3*Z,2*Z,3*Z);}break;}
   default:Q(0.2,n-0.2,1.2,1.8,"#999");
   }}
-function drawBasin(sim){var b=sim.s.basin;if(b.duck){var a=T*0.4,dx=18.5+Math.cos(a)*0.7,dy=13.8+Math.sin(a)*1.0,bob=Math.sin(T*3)*0.02;ell(dx,dy,WL+0.08+bob,6,4,"#ffd31a","#a80");ell(dx+0.12,dy-0.05,WL+0.23+bob,3.5,3.5,"#ffd31a","#a80");var bk=P(dx+0.2,dy-0.05,WL+0.22+bob);ctx.fillStyle="#f80";ctx.fillRect(bk[0],bk[1]-Z,3*Z,2*Z);}
+function drawBasin(sim){var b=sim.s.basin;if(b.duck){var DK=D.duckS||(D.duckS={h:0,v:0,lt:T,a:0}),ddt=Math.min(0.05,Math.max(0,T-DK.lt));DK.lt=T;if(D.duckKick){DK.v+=D.duckKick;D.duckKick=0;}var bob=typeof PhysicsLite!=="undefined"?PhysicsLite.bob(DK,ddt)*0.6:0;DK.a+=ddt*0.12;var a=DK.a,dx=18.5+Math.cos(a)*0.7,dy=13.8+Math.sin(a)*1.0;ell(dx,dy,WL+0.08+bob,6,4,"#ffd31a","#a80");ell(dx+0.12,dy-0.05,WL+0.23+bob,3.5,3.5,"#ffd31a","#a80");var bk=P(dx+0.2,dy-0.05,WL+0.22+bob);ctx.fillStyle="#f80";ctx.fillRect(bk[0],bk[1]-Z,3*Z,2*Z);}
   if(b.toyBoat){var c=sim.s.flowOff?8:(T*0.9)%(S.SHIP_C-0.5),p=sim.canalPos(c),bb=Math.sin(T*4)*0.02;var hp=P(p.x,p.y,WL+0.06+bb);ctx.fillStyle="#c0392b";ctx.beginPath();ctx.moveTo(hp[0]-8*Z,hp[1]);ctx.lineTo(hp[0]+8*Z,hp[1]);ctx.lineTo(hp[0]+5*Z,hp[1]+4*Z);ctx.lineTo(hp[0]-5*Z,hp[1]+4*Z);ctx.fill();
     ctx.fillStyle="#fff";ctx.beginPath();ctx.moveTo(hp[0],hp[1]-14*Z);ctx.lineTo(hp[0]+6*Z,hp[1]-2*Z);ctx.lineTo(hp[0],hp[1]-2*Z);ctx.fill();line([hp[0],hp[1]-14*Z],[hp[0],hp[1]],"#5a3a22",1);}
   if(b.bubbles){box(19.4,12.3,0.4,0.3,0,0.2,"#7f8c8d");for(var i=0;i<8;i++){var ph=(T*0.6+i/8)%1;ctx.globalAlpha=1-ph;ell(18+((i*37)%10)/5,12.6+((i*53)%10)/3.3,0.1+ph*0.6,2+ph*2,2+ph*2,"rgba(255,255,255,0.6)","rgba(150,210,255,0.9)");ctx.globalAlpha=1;}}}
@@ -1821,6 +2062,38 @@ function drawHat(kind,hx,top,hw,k,C,m){if(kind==="none")return;
   ctx.fillStyle=C.hat[0];[[-0.3,-8,5.2],[0.3,-8.4,5.2],[0,-11.4,6]].forEach(function(c2){ctx.beginPath();ctx.arc(hx+c2[0]*hw-0.8*k,top+c2[1]*k-0.8*k,c2[2]*k*0.72,0,6.28);ctx.fill();});
   ctx.strokeStyle=C.hat[2];ctx.lineWidth=Math.max(0.5,0.5*k);ctx.beginPath();ctx.moveTo(hx-hw*0.2,top-4.6*k);ctx.lineTo(hx-hw*0.24,top-0.6*k);ctx.moveTo(hx+hw*0.15,top-4.6*k);ctx.lineTo(hx+hw*0.17,top-0.6*k);ctx.stroke();}
 /* Papa the robot: pt = floor point under his wheel. o.hands(cx,sy,k,m) -> {l: far hand, r: near (tool) hand}; sy is his working shoulder line (70k above the floor). */
+/* ===== 2.1.0 Papa PARTS (t1271): CLEANING broom > vacuum > auto-suction, ARMS mitts > grabber > multi-arm, WHEELS one wheel > treads,
+   WASHING scrubber + mop. Every stage is a part you can see on him. ===== */
+var HOSES={};
+function pClaw(h,k,m,C,OUTL,lw,near,open){var c=near?"#a7b0b8":"#7d868e";ctx.fillStyle=near?C.metal:C.body[2];ctx.beginPath();ctx.arc(h[0],h[1],2.5*k,0,6.28);ctx.fill();ctx.strokeStyle=OUTL;ctx.lineWidth=lw;ctx.stroke();
+  var op=open==null?0.5:open;for(var f=-1;f<=1;f++){var a=f*(0.45+0.35*op),dx=Math.sin(a),dy=Math.cos(a),p1=[h[0]+dx*3.6*k*m,h[1]+dy*3.2*k],p2=[h[0]+(dx*5.6+f*0.9*op)*k*m,h[1]+(dy*5.6-0.6)*k];seg(h,p1,c,1.6*k,OUTL);seg(p1,p2,c,1.2*k,OUTL);}
+  ctx.fillStyle=C.orange[1];ctx.beginPath();ctx.arc(h[0],h[1],1.1*k,0,6.28);ctx.fill();}
+function pTreads(fx,wy,k,ph,C,OUTL,lw,cx,top){var w=15*k,h=6.2*k,y=wy+0.6*k;seg([cx,top],[fx,y-h*0.5],C.dark,5*k,OUTL);
+  rrect(fx-w,y-h,w*2,h*2,h);ctx.fillStyle="#2b2624";ctx.fill();ctx.strokeStyle=OUTL;ctx.lineWidth=lw;ctx.stroke();
+  ctx.save();rrect(fx-w,y-h,w*2,h*2,h);ctx.clip();ctx.strokeStyle="#6a625d";ctx.lineWidth=Math.max(0.6,1.1*k);var st=4*k,off=(ph*30*k)%st;
+  for(var x=fx-w-st+off;x<fx+w+st;x+=st){ctx.beginPath();ctx.moveTo(x,y-h);ctx.lineTo(x-1.4*k,y-h+1.9*k);ctx.moveTo(x,y+h);ctx.lineTo(x-1.4*k,y+h-1.9*k);ctx.stroke();}ctx.restore();
+  for(var i=-1;i<=1;i++){var wx=fx+i*9*k;ctx.beginPath();ctx.arc(wx,y,3.5*k,0,6.28);ctx.fillStyle=grad(wx-3.5*k,wx+3.5*k,y,C.wheel);ctx.fill();ctx.strokeStyle=OUTL;ctx.stroke();ctx.beginPath();ctx.arc(wx,y,1.4*k,0,6.28);ctx.fillStyle=C.orange[1];ctx.fill();}
+  rrect(fx-w*0.92,y-h-2.4*k,w*1.84,2.8*k,1.3*k);ctx.fillStyle=C.orange[1];ctx.fill();ctx.strokeStyle=OUTL;ctx.stroke();}
+function pTank(x,y,k,C,OUTL,lw,fill,blue,big){var w=(big?8.5:6.6)*k,h=(big?23:19)*k;rrect(x-w,y-h/2,w*2,h,w);ctx.fillStyle=grad(x-w,x+w,y,blue?["#a9dbf5","#4a9ad0","#2a6a98"]:C.orange);ctx.fill();ctx.strokeStyle=OUTL;ctx.lineWidth=lw;ctx.stroke();
+  rrect(x-w*0.5,y-h*0.26,w,h*0.52,w*0.4);ctx.fillStyle="#1d1612";ctx.fill();var fl=Math.max(0.08,Math.min(1,fill||0));ctx.fillStyle=blue?"#7fd0ff":"#c58c47";ctx.fillRect(x-w*0.5,y+h*0.26-h*0.52*fl,w,h*0.52*fl);
+  rrect(x-w*0.5,y-h*0.26,w,h*0.52,w*0.4);ctx.strokeStyle=OUTL;ctx.stroke();rrect(x-w*0.75,y-h/2-2.2*k,w*1.5,3.2*k,1.3*k);ctx.fillStyle=C.metal;ctx.fill();ctx.stroke();}
+function pSkirt(cx,y,k,OUTL,lw,t,on){ctx.beginPath();ctx.ellipse(cx,y,15.5*k,5.2*k,0,0,6.28);ctx.fillStyle="#3a3431";ctx.fill();ctx.strokeStyle=OUTL;ctx.lineWidth=lw;ctx.stroke();
+  ctx.beginPath();ctx.ellipse(cx,y+0.6*k,12*k,3.3*k,0,0,6.28);ctx.fillStyle="#110c0a";ctx.fill();
+  for(var i=0;i<8;i++){var a=i/8*6.283+(on?t*5:0),vx=cx+Math.cos(a)*13.6*k,vy=y+Math.sin(a)*4.6*k;ctx.fillStyle=on?"#ffb347":"#8a5a2a";ctx.beginPath();ctx.arc(vx,vy,1.15*k,0,6.28);ctx.fill();}}
+function pNozzle(n,k,OUTL,lw,on){ctx.save();ctx.translate(n[0],n[1]);ctx.fillStyle="#5b6670";ctx.beginPath();ctx.moveTo(-2*k,-2.5*k);ctx.lineTo(2*k,-2.5*k);ctx.lineTo(5.5*k,2.2*k);ctx.lineTo(-5.5*k,2.2*k);ctx.closePath();ctx.fill();ctx.strokeStyle=OUTL;ctx.lineWidth=lw;ctx.stroke();
+  ctx.fillStyle="#f08a3c";ctx.fillRect(-2.2*k,-3.6*k,4.4*k,1.6*k);if(on){ctx.fillStyle="rgba(255,190,90,0.5)";ctx.fillRect(-5*k,2.2*k,10*k,1*k);}ctx.restore();}
+function pHose(key,a,b,k,OUTL){var L=Math.hypot(b[0]-a[0],b[1]-a[1])*1.18+6*k,R=HOSES[key];
+  if(typeof PhysicsLite==="undefined"){seg(a,b,"#4a4440",2.6*k,OUTL);return;}
+  if(!R||Math.abs(R.len-L)>8*k){R=HOSES[key]=new PhysicsLite.Rope(9,L,520*k);R.len=L;R.settle(a[0],a[1],b[0],b[1],50);R.lt=T;}
+  var dt=Math.min(0.05,Math.max(0,T-(R.lt||T)));R.lt=T;R.pin(a[0],a[1],b[0],b[1]);if(dt>0)R.step(dt,8);else R.step(1/60,8);
+  ctx.lineCap="round";ctx.lineJoin="round";[[OUTL,3.6*k],["#4a4440",2.7*k],["#f08a3c",0.8*k]].forEach(function(st){ctx.strokeStyle=st[0];ctx.lineWidth=st[1];ctx.beginPath();ctx.moveTo(R.x[0],R.y[0]);for(var i=1;i<R.n;i++)ctx.lineTo(R.x[i],R.y[i]);ctx.stroke();});ctx.lineCap="butt";ctx.lineJoin="miter";}
+function pMop(x,y,k,OUTL,lw,ph,wet){ctx.save();ctx.translate(x,y);ctx.beginPath();ctx.ellipse(0,0,8*k,3*k,0,0,6.28);ctx.fillStyle=wet?"#7fa6bf":"#9bb4c4";ctx.fill();ctx.strokeStyle=OUTL;ctx.lineWidth=lw;ctx.stroke();
+  ctx.strokeStyle="rgba(230,240,250,0.8)";ctx.lineWidth=Math.max(0.5,0.7*k);for(var i=-3;i<=3;i++){var w2=Math.sin(ph*14+i)*0.8*k;ctx.beginPath();ctx.moveTo(i*2*k,-1.6*k);ctx.lineTo(i*2.2*k+w2,2.2*k);ctx.stroke();}ctx.restore();}
+function pScrubber(h,k,OUTL,lw,t,spin){ctx.save();ctx.translate(h[0],h[1]+2*k);ctx.beginPath();ctx.ellipse(0,0,5.6*k,2.6*k,0,0,6.28);ctx.fillStyle="#2f7fc0";ctx.fill();ctx.strokeStyle=OUTL;ctx.lineWidth=lw;ctx.stroke();
+  ctx.strokeStyle="#cfe8ff";ctx.lineWidth=Math.max(0.5,0.7*k);var a0=spin?t*14:0;for(var i=0;i<6;i++){var a=a0+i*1.047;ctx.beginPath();ctx.moveTo(Math.cos(a)*1.2*k,Math.sin(a)*0.6*k);ctx.lineTo(Math.cos(a)*5*k,Math.sin(a)*2.2*k);ctx.stroke();}
+  ctx.fillStyle="#f08a3c";ctx.beginPath();ctx.arc(0,0,1.3*k,0,6.28);ctx.fill();ctx.restore();}
+function pExtraArm(S2,Hd,k,m,C,OUTL,lw,near){var A=ik(S2,Hd,9*k,9*k,m),c=near?C.orange[2]:"#9c4a1a";seg(S2,A.e,c,3.4*k,OUTL);seg(A.e,A.h,c,3*k,OUTL);
+  ctx.fillStyle=near?C.metal:C.body[2];ctx.beginPath();ctx.arc(S2[0],S2[1],2.4*k,0,6.28);ctx.fill();ctx.strokeStyle=OUTL;ctx.lineWidth=lw;ctx.stroke();ctx.beginPath();ctx.arc(A.e[0],A.e[1],1.9*k,0,6.28);ctx.fill();ctx.stroke();pClaw(A.h,k*0.85,m,C,OUTL,lw,near,0.6);return A.h;}
 function drawPapaBody(pt,sc,o){var C=o.gold?PAPA_GOLD:PAPA_COL,k=Z*sc*PS,fx=pt[0],fy=pt[1],m=o.mir?-1:1,ph=o.walk||0,mv=o.moving?1:0,t=o.tt||T,front=!!o.face,acc=o.acc||{};
   var lw=Math.max(0.6,0.75*k),OUTL=C.line,lean=(o.lean||0)*k+(mv?1.6*k:0);
   /* hover bob on the suspension; rolling adds a little wobble */
@@ -1833,16 +2106,26 @@ function drawPapaBody(pt,sc,o){var C=o.gold?PAPA_GOLD:PAPA_COL,k=Z*sc*PS,fx=pt[0
   var H=o.hands?o.hands(cx,sy,k,m):{l:[farS[0]+2.5*k*m+(mv?Math.sin(ph*9)*2*k*m:0),shY+21*k],r:[nearS[0]-2.5*k*m-(mv?Math.sin(ph*9)*2*k*m:0),shY+21*k]};
   if(!front){var tmp=farS;farS=nearS;nearS=tmp;}
   var armF=ik(farS,H.l,12.5*k,12.5*k,m),armN=ik(nearS,H.r,12.5*k,12.5*k,m);H={l:armF.h,r:armN.h};
+  var PT=o.parts||{},tankX=cx+bw*0.78*m,tankY=bcy-3*k,vac=(PT.clean|0)>=2,suc=(PT.clean|0)>=3,wtank=(PT.wash|0)>=1;
   if(o.back)o.back(cx,shY,k,m);
+  /* tanks ride on his back: behind him when he faces us */
+  if(front){if(vac)pTank(tankX,tankY,k,C,OUTL,lw,o.fill,false,suc);if(wtank)pTank(cx-bw*0.8*m,tankY+2*k,k,C,OUTL,lw,0.7,true,false);}
+  if(wtank&&o.where==="w"&&!o.chair&&!o.sit)pMop(fx+11*k*m,fy-1*k,k,OUTL,lw,ph,o.moving);
   /* wheel + fork (hidden when he sits in the armchair) */
-  if(!o.chair){var spin=(ph*14)%6.283;seg([cx-1*k*m,by0-2*k-bob],[fx,wy],C.dark,4*k,OUTL);
+  if(!o.chair&&(PT.move|0)>=1){pTreads(fx,wy,k,ph,C,OUTL,lw,cx-1*k*m,by0-2*k-bob);}
+  else if(!o.chair){var spin=(ph*14)%6.283;seg([cx-1*k*m,by0-2*k-bob],[fx,wy],C.dark,4*k,OUTL);
     ctx.beginPath();ctx.ellipse(fx,wy,6.2*k,6*k,0,0,6.28);ctx.fillStyle=grad(fx-6*k,fx+6*k,wy,C.wheel);ctx.fill();ctx.strokeStyle=OUTL;ctx.lineWidth=lw;ctx.stroke();
     ctx.beginPath();ctx.ellipse(fx,wy,2.6*k,2.5*k,0,0,6.28);ctx.fillStyle=C.orange[1];ctx.fill();ctx.stroke();
     ctx.strokeStyle="rgba(255,255,255,0.25)";ctx.lineWidth=Math.max(0.5,0.6*k);for(var s2=0;s2<3;s2++){var a2=spin+s2*2.09;ctx.beginPath();ctx.moveTo(fx+Math.cos(a2)*2.6*k,wy+Math.sin(a2)*2.5*k);ctx.lineTo(fx+Math.cos(a2)*5.4*k,wy+Math.sin(a2)*5.2*k);ctx.stroke();}}
   function arm(S2,A,isNear){var c=isNear?C.orange[1]:C.orange[2];seg(S2,A.e,c,4.4*k,OUTL);seg(A.e,A.h,c,4*k,OUTL);seg(S2,[(S2[0]+A.e[0])/2,(S2[1]+A.e[1])/2-0.6*k],isNear?C.orange[0]:C.orange[1],1.6*k);
     ctx.fillStyle=isNear?C.metal:C.body[2];ctx.beginPath();ctx.arc(A.e[0],A.e[1],2.6*k,0,6.28);ctx.fill();ctx.strokeStyle=OUTL;ctx.lineWidth=lw;ctx.stroke();
-    /* mitt hand with a thumb */
+    /* mitt hand with a thumb (2.1.0: GRABBER claw when ARMS >= 1) */
+    if((PT.arms|0)>=1){pClaw(A.h,k,m,C,OUTL,lw,isNear,o.clawOpen);return;}
     ctx.fillStyle=isNear?C.body[1]:C.body[2];ctx.beginPath();ctx.arc(A.h[0],A.h[1],3.1*k,0,6.28);ctx.fill();ctx.stroke();ctx.beginPath();ctx.arc(A.h[0]+1.9*k*m,A.h[1]-1.8*k,1.3*k,0,6.28);ctx.fill();ctx.stroke();}
+  if(suc&&!o.chair)pSkirt(cx,by0+1*k-bob,k,OUTL,lw,t,o.suck);
+  var hipF=[cx+bw*0.86*m,bcy+bodyH*0.12],hipN=[cx-bw*0.86*m,bcy+bodyH*0.1];if(!front){var th=hipF;hipF=hipN;hipN=th;}
+  var multi=(PT.arms|0)>=2&&!o.chair,xh=o.hands2?o.hands2(cx,sy,k,m):{l:[hipF[0]+5*k*m+(mv?Math.sin(ph*9+1)*2*k*m:0),hipF[1]+10*k],r:[hipN[0]-4*k*m-(mv?Math.sin(ph*9+1)*2*k*m:0),hipN[1]+10*k]};
+  if(multi)pExtraArm(hipF,xh.l,k,m,C,OUTL,lw,false);
   arm(farS,armF,false);
   /* body: a warm cream barrel with an orange belly band */
   rrect(cx-bw,bcy-bodyH/2,bw*2,bodyH,bw*0.98);ctx.fillStyle=grad(cx-bw,cx+bw,bcy,C.body);ctx.fill();ctx.strokeStyle=OUTL;ctx.lineWidth=lw;ctx.stroke();
@@ -1859,6 +2142,8 @@ function drawPapaBody(pt,sc,o){var C=o.gold?PAPA_GOLD:PAPA_COL,k=Z*sc*PS,fx=pt[0
   else{/* back: vent grill + apron bow */
     ctx.strokeStyle=C.body[2];ctx.lineWidth=Math.max(0.6,0.9*k);for(var v=0;v<4;v++){ctx.beginPath();ctx.moveTo(cx-6*k,bcy-bodyH*0.28+v*2.4*k);ctx.lineTo(cx+6*k,bcy-bodyH*0.28+v*2.4*k);ctx.stroke();}
     seg([cx-bw*0.9,bcy+0.5*k],[cx+bw*0.9,bcy+0.5*k],C.strap,1.5*k);ctx.fillStyle=C.strap;ctx.beginPath();ctx.ellipse(cx-2.2*k,bcy+0.5*k,2.4*k,1.6*k,0.4,0,6.28);ctx.ellipse(cx+2.2*k,bcy+0.5*k,2.4*k,1.6*k,-0.4,0,6.28);ctx.fill();}
+  if(!front){if(vac)pTank(tankX,tankY,k,C,OUTL,lw,o.fill,false,suc);if(wtank)pTank(cx-bw*0.8*m,tankY+2*k,k,C,OUTL,lw,0.7,true,false);}
+  if(multi)pExtraArm(hipN,xh.r,k,m,C,OUTL,lw,true);
   /* neck + head (retro TV box with the screen face) */
   var hw=24*k,hh=19*k,hcx=cx+(front?1*k*m:0)+(o.nod?2*k*m:0),htop=bcy-bodyH/2-hh-2.6*k+(o.nod?2.5*k:0);
   ctx.fillStyle=C.dark;ctx.fillRect(cx-3*k,bcy-bodyH/2-3*k,6*k,4*k);
@@ -1875,6 +2160,8 @@ function drawPapaBody(pt,sc,o){var C=o.gold?PAPA_GOLD:PAPA_COL,k=Z*sc*PS,fx=pt[0
   var ant=[hcx-6*k*m,htop+0.5*k],tip=[ant[0]-1.5*k*m,ant[1]-5.5*k];seg(ant,tip,C.dark,0.9*k);ctx.fillStyle=o.expr==="sad"||o.expr==="tired"||o.expr==="hungry"?"#ff6a4d":(o.expr==="sleep"?"#7aa0ff":"#7dff9a");ctx.beginPath();ctx.arc(tip[0],tip[1],1.3*k,0,6.28);ctx.fill();
   drawHat(acc.hat||"chef",hcx+1*k*m,htop+1.2*k,hw*0.9,k,C,m);
   arm(nearS,armN,true);
+  if(vac&&!suc&&!o.chair){var nz=o.nozzle?[H.r[0]+5*k*m,H.r[1]+10*k]:[cx-bw*1.08*m,bcy+bodyH*0.3];pHose(o.hoseKey||"main",[tankX,tankY-11*k],[nz[0],nz[1]-3*k],k,OUTL);pNozzle(nz,k,OUTL,lw,!!o.nozzle);}
+  if(wtank&&o.scrubbing)pScrubber(H.r,k,OUTL,lw,t,true);
   if(o.front)o.front(cx,shY,k,m,H);
   return {hl:H.l,hr:H.r,bx:cx,by:shY,k:k};}
 D.drawPapaBody=drawPapaBody;
@@ -1909,7 +2196,9 @@ function drawPapa(sim){var s=sim.s,p=s.papa,t=p.task,act=t&&t.stage==="act",ty=t
   var held=p.hold.map(function(u){return sim.pot(u);}).filter(Boolean),sackOn=s.equip.carrySack&&p.sack.on,broom=s.equip.broomDustpan&&!!p.broomHeld;
   var mood=p.mood==null?60:p.mood,busy=act&&["peel","fix","scrub","sweep","rinse","washRaw","water","tune","toss","drop","grab"].indexOf(ty)>=0,ex;
   if(act&&(ty==="doze"||ty==="nap"))ex="sleep";else if(act&&ty==="eat")ex="eat";else if(p.energy<22)ex="tired";else if(p.hunger<22)ex="hungry";else if(busy)ex="focused";else if(p.wantFlash>0)ex="wow";else if(mood>65)ex="happy";else if(mood<35)ex="sad";else ex="content";
-  var o={face:front,mir:mir,walk:p.walkT,moving:p.moving,tt:T,lazy:p.lazy,expr:ex,acc:s.acc||{}};
+  var o={face:front,mir:mir,walk:p.walkT,moving:p.moving,tt:T,lazy:p.lazy,expr:ex,acc:s.acc||{},parts:s.parts||{},where:p.where,fill:((s.swept|0)%40)/40};
+  if(s.parts&&s.parts.clean>=3){for(var si=0;si<s.peels.length;si++){if(Math.hypot(s.peels[si].x-p.x,s.peels[si].y-p.y)<1.7){o.suck=true;break;}}}
+  if(s.parts&&s.parts.arms>=2&&act&&ty==="peel")o.hands2=function(cx,sy,k,m){var a=Math.sin(T*9)*1.8*k;return {l:[cx+12*k*m,sy+27*k+a],r:[cx+4*k*m-a*m,sy+29*k]};};
   /* the sack rides on his back: behind him when he faces us, in front of his back when he walks away */
   o.back=function(cx,sy,k,m){if(front&&sackOn)sackDraw(cx-10*k*m,sy+6*k,k,held.length);};
   var frontExtra=function(cx,sy,k,m,h){if(!front&&sackOn){sackDraw(cx+1*k*m,sy+6*k,k,held.length);}
@@ -1919,14 +2208,14 @@ function drawPapa(sim){var s=sim.s,p=s.papa,t=p.task,act=t&&t.stage==="act",ty=t
       if(s.equip.betterPeeler){seg(h.r,[h.r[0]+3.5*k*m,h.r[1]-3.5*k],"#d0d6dc",1.4*k);seg(h.r,[h.r[0]-1*k*m,h.r[1]+2.4*k],"#2f6f9a",2*k);if(Math.floor(T*4)%2){ctx.fillStyle="#fff";ctx.fillRect(h.r[0]+3*k*m,h.r[1]-4*k,1*k,1*k);}}
       else{seg(h.r,[h.r[0]+4*k*m,h.r[1]-2*k],"#c9d2d8",1.1*k);seg(h.r,[h.r[0]-1.6*k*m,h.r[1]+1*k],"#3a2a1a",1.8*k);}
       if(Math.random()<0.25)part({k:"peel",x:p.x+(sim.tgtCenter(t)[0]-p.x)*0.4,y:p.y+(sim.tgtCenter(t)[1]-p.y)*0.4,h:0.9,vx:(Math.random()-0.5)*1.2,vy:(Math.random()-0.5)*1.2,vh:1+Math.random(),t:0,life:0.6,r:Math.random()*6});};}
-  else if(act&&ty==="sweep"){var swp=Math.sin(T*8);o.lean=3.5;
+  else if(act&&ty==="sweep"){var swp=Math.sin(T*8);o.lean=3.5;if(s.parts&&s.parts.clean>=2)o.nozzle=true;
     /* near hand on the broom, far hand low with the dustpan */
     o.hands=function(cx,sy,k,m){return {l:[cx+13*k*m,sy+30*k],r:[cx+9*k*m+swp*1.5*k*m,sy+22*k]};};
     o.front=function(cx,sy,k,m,h){frontExtra(cx,sy,k,m,h);var ux=h.r[0],uy=h.r[1],head=[pt[0]+(19+swp*6)*k*m,pt[1]-0.5*k];var dx=head[0]-ux,dy=head[1]-uy,dl=Math.hypot(dx,dy)||1;
       if(broom){broomAt([ux-dx/dl*9*k,uy-dy/dl*9*k],head,k,swp*0.25);dustpanAt(h.l,[pt[0]+25*k*m,pt[1]+0.5*k],k);}
       if(Math.random()<0.15)part({k:"peel",x:p.x+(Math.random()-0.5)*0.6,y:p.y+0.4,h:0.1,vh:0.5,t:0,life:0.6,r:2+Math.random()*2,vx:0,vy:0});};}
-  else if(act&&ty==="scrub"){o.lean=4;o.hands=function(cx,sy,k,m){var a=T*12;return {l:[cx+(12+Math.cos(a+2)*2)*k*m,sy+18*k+Math.sin(a+2)*1.2*k],r:[cx+(9+Math.cos(a)*3)*k*m,sy+17*k+Math.sin(a)*1.6*k]};};
-    o.front=function(cx,sy,k,m,h){frontExtra(cx,sy,k,m,h);ctx.fillStyle="#b5462f";ctx.fillRect(h.r[0]-3.2*k,h.r[1]-0.6*k,6.4*k,2.4*k);ctx.fillStyle="#f0e0a0";ctx.fillRect(h.r[0]-3.2*k,h.r[1]+1.8*k,6.4*k,1.2*k);
+  else if(act&&ty==="scrub"){o.lean=4;o.scrubbing=true;o.hands=function(cx,sy,k,m){var a=T*12;return {l:[cx+(12+Math.cos(a+2)*2)*k*m,sy+18*k+Math.sin(a+2)*1.2*k],r:[cx+(9+Math.cos(a)*3)*k*m,sy+17*k+Math.sin(a)*1.6*k]};};
+    o.front=function(cx,sy,k,m,h){frontExtra(cx,sy,k,m,h);if(!(s.parts&&s.parts.wash>=1)){ctx.fillStyle="#b5462f";ctx.fillRect(h.r[0]-3.2*k,h.r[1]-0.6*k,6.4*k,2.4*k);ctx.fillStyle="#f0e0a0";ctx.fillRect(h.r[0]-3.2*k,h.r[1]+1.8*k,6.4*k,1.2*k);}
       if(Math.random()<0.2)part({k:"foam",x:p.x+(sim.tgtCenter(t)[0]-p.x)*0.5,y:p.y+(sim.tgtCenter(t)[1]-p.y)*0.5,h:0.7,vh:0.4,t:0,life:0.8,r:2+Math.random()*2});};}
   else if(act&&ty==="drop"){o.face=false;o.mir=false;   /* 2.0.3 t1255: 3/4 back view turned right, toward the slot (the box is lower-right of him) */
     o.hands=function(cx,sy,k,m){D._dropHB={cx:cx,sy:sy,k:k,m:m};return dropHands(cx,sy,k,m,Math.min(1,t.t/0.45));};}
@@ -1961,7 +2250,7 @@ function drawPapaLying(sim,bed){var f=S.fp(bed),k=Z,br=Math.sin(T*2)*0.025,C=PAP
   var bm=P(f.x+f.w/2,f.y+1.75,0.74+br);ctx.save();ctx.beginPath();ctx.ellipse(bm[0],bm[1]+1.5*k,17*k,6.5*k*(1+br*2),-0.46,0,6.28);ctx.fillStyle="rgba(20,40,80,0.35)";ctx.fill();ctx.beginPath();ctx.ellipse(bm[0],bm[1]-1*k,16*k,6*k*(1+br*2),-0.46,0,6.28);var bg=ctx.createRadialGradient(bm[0]-3*k,bm[1]-4*k,1,bm[0],bm[1],16*k);bg.addColorStop(0,"#7fb0ea");bg.addColorStop(0.6,"#4f86c8");bg.addColorStop(1,"#3f75b8");ctx.fillStyle=bg;ctx.fill();ctx.strokeStyle="rgba(20,40,80,0.45)";ctx.lineWidth=Math.max(0.5,0.6*k);ctx.stroke();ctx.restore();
   var hd=P(f.x+f.w*0.3,f.y+1.0,0.76);ctx.fillStyle=C.body[1];ctx.beginPath();ctx.arc(hd[0],hd[1],2.8*k,0,6.28);ctx.fill();ctx.strokeStyle=C.line;ctx.lineWidth=Math.max(0.5,0.6*k);ctx.stroke();
   if(Math.random()<0.03)part({k:"z",x:f.x+f.w/2,y:f.y+0.6,h:1.4,vh:0.5,t:0,life:2});}
-function drawPapaSitting(sim,tv){var p=sim.s.papa,pt=P(p.x,p.y,0.45);drawPapaBody(pt,1,{face:false,mir:false,tt:T,chair:true,expr:"happy",acc:sim.s.acc||{}});}
+function drawPapaSitting(sim,tv){var p=sim.s.papa,pt=P(p.x,p.y,0.45);drawPapaBody(pt,1,{face:false,mir:false,tt:T,chair:true,expr:"happy",acc:sim.s.acc||{},parts:sim.s.parts||{},hoseKey:"chair"});}
 function drawSackFloor(sim){var p=sim.s.papa;if(!sim.s.equip.carrySack||p.sack.on)return;var c=P(p.sack.x,p.sack.y,0);shadow(p.sack.x,p.sack.y,0.3);sackDraw(c[0],c[1]-10*Z,Z,p.hold.length);
   txt("SACK",c[0],c[1]-26*Z,7,"rgba(255,233,168,0.85)");}
 function drawCat(sim){if(!sim.placed("catBed"))return;var c=sim.s.cat,pt=P(c.x,c.y,0),k=Z,m=(c.fx-c.fy)<0?-1:1,walk=c.st==="walk",nap=c.st==="nap";
@@ -1973,6 +2262,10 @@ function drawCat(sim){if(!sim.placed("catBed"))return;var c=sim.s.cat,pt=P(c.x,c
   var hx=pt[0]+7*k*m,hy=by-(nap?1:4)*k;ctx.beginPath();ctx.arc(hx,hy,4*k,0,6.28);ctx.fill();ctx.beginPath();ctx.moveTo(hx-3*k,hy-2*k);ctx.lineTo(hx-2*k,hy-6*k);ctx.lineTo(hx,hy-3*k);ctx.moveTo(hx+3*k,hy-2*k);ctx.lineTo(hx+2*k,hy-6*k);ctx.lineTo(hx,hy-3*k);ctx.fill();
   ctx.fillStyle="#222";if(nap){limb([hx-2.5*k,hy],[hx-0.5*k,hy],"#222",0.8*k);limb([hx+0.5*k,hy],[hx+2.5*k,hy],"#222",0.8*k);if(Math.random()<0.02)part({k:"z",x:c.x,y:c.y,h:0.5,vh:0.3,t:0,life:1.6});}else{ctx.fillRect(hx-2*k,hy-1*k,1.2*k,1.2*k);ctx.fillRect(hx+1*k,hy-1*k,1.2*k,1.2*k);}}
 /* ---------- floor mess: peels ---------- */
+/* 2.1.0: wet floor in the wash room (splashes from scooping / tossing). It dries (faster with the TOWEL RACK); the MOP part wipes it. */
+function drawWet(sim){var a=sim.s.puddles;if(!a||!a.length)return;for(var i=0;i<a.length;i++){var q=a[i],c=P(q.x,q.y,0.012),al=Math.max(0,Math.min(1,q.a));
+  ctx.beginPath();ctx.ellipse(c[0],c[1],q.r*32*Z,q.r*16*Z,0,0,6.283);ctx.fillStyle="rgba(120,190,235,"+(0.42*al)+")";ctx.fill();
+  ctx.beginPath();ctx.ellipse(c[0]-q.r*8*Z,c[1]-q.r*3*Z,q.r*9*Z,q.r*3*Z,0,0,6.283);ctx.fillStyle="rgba(255,255,255,"+(0.35*al)+")";ctx.fill();}}
 function drawPeels(sim,V){var a=sim.s.peels,cols=["#c58c47","#a8743a","#d9a35f"],k,i,q,p;if(!a.length)return;ctx.lineCap="round";
   /* batched: one stroke per peel colour + one for the highlights (was 2 strokes per peel) */
   var vis=[];for(i=0;i<a.length;i++){q=a[i];if(q.x<V.x0-1||q.x>V.x1+1||q.y<V.y0-1||q.y>V.y1+1)continue;vis.push([q,P(q.x,q.y,0.01)]);}
@@ -2041,7 +2334,7 @@ function render(c,sim,view){
   s.objs.forEach(function(o){var cat=(S.itemDef(o.id)||{}).cat;if(cat==="rug")drawRug(o);});
   if(view.edit||view.showPower)drawPowerRings(sim,view);
   s.objs.forEach(function(o){if(o.id==="belt")drawBelt(sim,o,V);});
-  drawPeels(sim,V);pm();
+  drawPeels(sim,V);drawWet(sim);pm();
   /* depth-sorted things */
   list.push({d:34.9,f:function(){drawPile(sim);}});
   /* 2.0.2: the old north-wall chute and the two X-RAY boxes are gone (drawChute/scanner kept in the file, not called) */
@@ -2116,7 +2409,7 @@ function pick(sim,px,py){var best=null,bd=-1e9;sim.s.objs.forEach(function(o){va
 D.render=render;D.pick=pick;D.toWorld=function(px,py){return toWorld(px,py);};D.project=function(x,y,h){return P(x,y,h);};D.heightOf=heightOf;D.setView=setView;
 return D;
 })();
-/* ===== Papa Potato 2.0.2 — UI, input, camera, save, tests ===== */
+/* ===== Papa Potato 2.1.0 — UI, input, camera, save, tests (2.1.0: grouped command tabs, tabbed tile SHOP, PAPA parts tab) ===== */
 (function(){
 "use strict";
 var S=PP2,Dr=PPDraw;
@@ -2172,6 +2465,7 @@ function frame(ts){requestAnimationFrame(frame);
   if(view.edit&&view.ghost)refreshGhost();
   draw();frameN++;
   if(frameN%6===0)updateHud();
+  if(sheet==="papa"&&frameN%2===0)drawPapaCv();
   if(frameN%30===0){refreshPanel();radioSync();}
   if(frameN%300===0)saveGame();}
 /* ---------- HUD ---------- */
@@ -2200,21 +2494,30 @@ function fmtV(c,v){switch(c.fmt){case "pace":return S.PACE[v]||v;case "pct":retu
 function needOk(n){if(!n)return true;if(n==="roomKey")return sim.key();if(n==="machine")return sim.s.objs.some(function(o){return S.isMach(o.id);});if(n==="belt")return sim.placed("belt");return sim.placed(n);}
 function needTxt(n){if(n==="roomKey")return "Needs the ROOM KEY (SHOP)";if(n==="machine")return "Place a machine first";if(n==="belt")return "Place a belt first";var it=S.itemDef(n);return "Place the "+(it?it.name:n)+" first";}
 var panelSig="";
+/* 2.1.0: command boxes in 5 groups (tabs), two columns, no paging */
+var CGROUPS=[["body","BODY","eat · nap",["pace","eat","nap","wake","autob"]],["work","WORK","peel · clean",["style","clean","rinse","wash"]],["wash","WASH","pool · scrub",["deliver","pool","scrub"]],["mach","MACHINE","belts · jams",["fix","belts","mspeed"]],["room","ROOM","tv · radio",["water","tv","watch","lamp","radio"]]];
+var cmdGroup="body";
+/* 2.1.0: short box labels that fit a half-width box (full names stay in HELP and the tap-for-info text) */
+var SHORTN={pace:"PACE",eat:"EAT IF HUNGRY",nap:"NAP IF TIRED",wake:"NAP UNTIL >",autob:"KEEP FOOD",style:"PEEL STYLE",clean:"SWEEP AT",rinse:"RINSE AT",wash:"WASH FIRST",deliver:"SEND TO",pool:"EMPTY POOL AT",scrub:"SCRUB TUB",fix:"FIX JAMS",belts:"BELT SPEED",mspeed:"MACH SPEED",water:"WATER AT",tv:"TV",watch:"TV IF TIRED",lamp:"LAMP",radio:"RADIO"};
+function groupOf(id){for(var i=0;i<CGROUPS.length;i++)if(CGROUPS[i][3].indexOf(id)>=0)return CGROUPS[i][0];return "body";}
 function buildCmds(){var h="";S.COMMANDS.forEach(function(c,i){var ok=needOk(c.need),v=sim.s.box[c.id];
-  h+='<div class="cb'+(ok?"":" lock")+'" data-c="'+c.id+'"><button class="pm" type="button" data-d="1" data-c="'+c.id+'">+</button><div class="mid"><div class="nm"><span>'+esc(c.name)+'</span><b id="cv_'+c.id+'">'+esc(fmtV(c,v))+'</b></div>'+
-    (ok?'<input type="range" min="'+c.min+'" max="'+c.max+'" step="'+c.step+'" value="'+v+'" data-c="'+c.id+'" id="cr_'+c.id+'">':'<div class="why">'+esc(needTxt(c.need))+'</div>')+'</div><button class="pm" type="button" data-d="-1" data-c="'+c.id+'">&minus;</button></div>';});
-  $("cmds").innerHTML='<div id="cmdList">'+h+'</div><div id="cmdPg"><button type="button" id="pgUp" aria-label="previous boxes">&#9650;</button><span id="pgN"></span><button type="button" id="pgDn" aria-label="more boxes">&#9660;</button></div>';cmdLay();}
+  h+='<div class="cb'+(ok?"":" lock")+'" data-c="'+c.id+'" data-g="'+groupOf(c.id)+'"><button class="pm" type="button" data-d="-1" data-c="'+c.id+'">&minus;</button><div class="mid"><div class="nm"><span title="'+esc(c.name)+'">'+esc(SHORTN[c.id]||c.name)+'</span><b id="cv_'+c.id+'">'+esc(fmtV(c,v))+'</b></div>'+
+    (ok?'<input type="range" min="'+c.min+'" max="'+c.max+'" step="'+c.step+'" value="'+v+'" data-c="'+c.id+'" id="cr_'+c.id+'">':'<div class="why">'+esc(needTxt(c.need))+'</div>')+'</div><button class="pm" type="button" data-d="1" data-c="'+c.id+'">+</button></div>';});
+  var tb='<div id="cmdTabs">';CGROUPS.forEach(function(G){tb+='<button type="button" data-g="'+G[0]+'" class="'+(cmdGroup===G[0]?"on":"")+'">'+G[1]+'<i>'+G[2]+'</i></button>';});tb+='</div>';
+  $("cmds").innerHTML=tb+'<div id="cmdList">'+h+'</div><div id="cmdPg"><button type="button" id="pgUp" aria-label="previous boxes">&#9650;</button><span id="pgN"></span><button type="button" id="pgDn" aria-label="more boxes">&#9660;</button></div>';cmdLay();}
 /* command boxes are paged (no scrolling panel): as many boxes per page as fit */
 var cmdPage=0,cmdPer=3;
-function cmdLay(){var pn=$("panel"),L=$("cmdList");if(!L)return;var bx=L.querySelector(".cb"),bh=bx?bx.offsetHeight+2:62;if(bh<40)bh=62;var avail=pn.clientHeight-6;
+function cmdLay(){var L=$("cmdList");if(!L)return;var cbs=L.querySelectorAll(".cb");for(var i=0;i<cbs.length;i++){var on=cbs[i].getAttribute("data-g")===cmdGroup;cbs[i].style.display=on?"grid":"none";}
+  var tbs=document.querySelectorAll("#cmdTabs button");for(var j=0;j<tbs.length;j++)tbs[j].className=tbs[j].getAttribute("data-g")===cmdGroup?"on":"";}
+function cmdLayOld(){var pn=$("panel"),L=$("cmdList");if(!L)return;var bx=L.querySelector(".cb"),bh=bx?bx.offsetHeight+2:62;if(bh<40)bh=62;var avail=pn.clientHeight-6;
   cmdPer=Math.max(1,Math.floor((avail+2)/bh));var n=S.COMMANDS.length,pages=Math.max(1,Math.ceil(n/cmdPer));if(cmdPage>=pages)cmdPage=pages-1;if(cmdPage<0)cmdPage=0;
   var cbs=L.querySelectorAll(".cb");for(var i=0;i<cbs.length;i++){var on=Math.floor(i/cmdPer)===cmdPage;cbs[i].style.display=on?"grid":"none";}
   $("pgN").textContent=(cmdPage+1)+"/"+pages;$("pgUp").disabled=cmdPage<=0;$("pgDn").disabled=cmdPage>=pages-1;$("cmdPg").style.visibility=pages>1?"visible":"hidden";}
-function showCmd(id){var i=-1;S.COMMANDS.forEach(function(c,k){if(c.id===id)i=k;});if(i<0)return;cmdPage=Math.floor(i/cmdPer);cmdLay();}
+function showCmd(id){if(!S.BOX[id])return;cmdGroup=groupOf(id);cmdLay();}
 function lockSig(){return S.COMMANDS.map(function(c){return needOk(c.need)?1:0;}).join("");}
 function refreshPanel(){var sig=lockSig();if(sig!==panelSig){panelSig=sig;buildCmds();return;}
   S.COMMANDS.forEach(function(c){var v=sim.s.box[c.id],e=$("cv_"+c.id);if(e){var t=fmtV(c,v);if(e.textContent!==t)e.textContent=t;}var r=$("cr_"+c.id);if(r&&document.activeElement!==r&&+r.value!==v)r.value=v;});}
-$("cmds").addEventListener("click",function(e){var pg=e.target.closest?e.target.closest("#pgUp,#pgDn"):null;if(pg){cmdPage+=pg.id==="pgUp"?-1:1;cmdLay();return;}var b=e.target.closest?e.target.closest("button[data-c]"):null;if(!b)return;var id=b.getAttribute("data-c"),c=S.BOX[id];if(!c||!needOk(c.need)){toast(c?needTxt(c.need):"");return;}
+$("cmds").addEventListener("click",function(e){var gt=e.target.closest?e.target.closest("#cmdTabs button"):null;if(gt){cmdGroup=gt.getAttribute("data-g");cmdLay();return;}var pg=e.target.closest?e.target.closest("#pgUp,#pgDn"):null;if(pg){cmdPage+=pg.id==="pgUp"?-1:1;cmdLay();return;}var b=e.target.closest?e.target.closest("button[data-c]"):null;if(!b)return;var id=b.getAttribute("data-c"),c=S.BOX[id];if(!c||!needOk(c.need)){toast(c?needTxt(c.need):"");return;}
   sim.setBox(id,sim.s.box[id]+c.step*(+b.getAttribute("data-d")));refreshPanel();radioSync();saveGame();});
 $("cmds").addEventListener("input",function(e){var r=e.target;if(r.tagName!=="INPUT")return;var id=r.getAttribute("data-c");sim.setBox(id,+r.value);var c=S.BOX[id],el=$("cv_"+id);if(el)el.textContent=fmtV(c,sim.s.box[id]);radioSync();});
 $("cmds").addEventListener("change",function(){saveGame();});
@@ -2336,7 +2639,7 @@ $("edit").addEventListener("click",function(e){var b=e.target.closest?e.target.c
   if(k==="store"&&sel){r=sim.store(sel.u);toast(r.ok?"Stored in INV.":r.why);if(r.ok)view.sel=0;refreshEdit();saveGame();return;}});
 /* ---------- sheets: SHOP / INV / HELP / RADIO ---------- */
 var sheet=null;
-function openSheet(k){sheet=k;$("ovl").className="show";$("sheetT").textContent={shop:"SHOP",inv:"INVENTORY",help:"HELP",radio:"RADIO",away:"WHILE YOU WERE GONE"}[k];buildSheet();$("sheetBody").scrollTop=0;navMark();}
+function openSheet(k){sheet=k;$("ovl").className="show";$("sheetT").textContent={papa:"PAPA · ROBOT PARTS",shop:"SHOP",inv:"INVENTORY",help:"HELP",radio:"RADIO",away:"WHILE YOU WERE GONE"}[k];buildSheet();$("sheetBody").scrollTop=0;navMark();if(k==="papa")drawPapaCv();}
 function closeSheet(){sheet=null;$("ovl").className="";navMark();saveGame();}
 $("sheetX").addEventListener("click",closeSheet);
 function navMark(){var b=document.querySelectorAll(".nb");for(var i=0;i<b.length;i++){var n=b[i].getAttribute("data-n");if(n==="flow"){flowMark();continue;}b[i].className="nb"+((n===sheet)||(n==="edit"&&view.edit)?" on":"");}}
@@ -2346,7 +2649,7 @@ function flowToggle(){if(!sim.key()){toast("The canal is behind the locked door:
 $("nav").addEventListener("click",function(e){var b=e.target.closest?e.target.closest("button[data-n]"):null;if(!b)return;var n=b.getAttribute("data-n");
   if(n==="flow"){flowToggle();return;}
   if(n==="edit"){if(sheet)closeSheet();if(view.edit)exitEdit();else enterEdit();return;}if(sheet===n){closeSheet();return;}openSheet(n);});
-function buildSheet(){var h=sheet==="shop"?buildShop():sheet==="inv"?buildInv():sheet==="help"?buildHelp():sheet==="away"?buildAway():buildRadio();$("sheetBody").innerHTML=h;}
+function buildSheet(){var h=sheet==="papa"?buildPapa():sheet==="shop"?buildShop():sheet==="inv"?buildInv():sheet==="help"?buildHelp():sheet==="away"?buildAway():buildRadio();$("sheetBody").innerHTML=h;}
 function btn(act,label,cls){return '<button class="go'+(cls?" "+cls:"")+'" type="button" data-act="'+act+'">'+label+'</button>';}
 function row(nm,fx,btns){return '<div class="row"><div class="tx"><div class="nm">'+nm+'</div>'+(fx?'<div class="fx">'+fx+'</div>':'')+'</div>'+(btns?'<div class="btns">'+btns+'</div>':'')+'</div>';}
 function buildAway(){var r=sim.s.lastAway,h="";if(!r)return row("NOTHING YET","Close the game and come back later: Papa keeps going on his own (AUTO MODE).","");
@@ -2359,10 +2662,46 @@ function buildAway(){var r=sim.s.lastAway,h="";if(!r)return row("NOTHING YET","C
   if(r.jammedNow)h+='<p class="wl warn">'+r.jammedNow+' machine'+(r.jammedNow>1?"s are":" is")+' still jammed.</p>';
   if(r.poolLeft)h+='<p class="wl">'+r.poolLeft+' potatoes are still waiting in the pool.</p>';
   h+='<div class="sec">TIMELINE</div><div class="tl">';(r.timeline||[]).forEach(function(e){h+='<p><i>'+esc(e.at)+'</i> '+esc(e.txt)+'</p>';});h+='</div>';
-  h+='<p class="note">AUTO MODE: Papa mostly kicks it while you are away and works in bursts, at most half as fast as when you watch. A clock that goes backwards counts as no time.</p></div>';
+  if(r.upkeep)h+='<p class="wl">Machine upkeep (power) while you were gone: <b>-'+r.upkeep+'c</b>.</p>';
+  if(r.poweredDown>0)h+='<p class="wl">After 8 h his battery ran low: he powered down on the charger for '+esc(PPAway.fmtDur(r.poweredDown))+'.</p>';
+  if(r.capped)h+='<p class="wl warn">A trip pays at most '+r.tripCap+'c. Come back and play to earn the full rate.</p>';
+  h+='<p class="note">AUTO MODE: Papa mostly kicks it while you are away and works in bursts: about 30% of what he makes while you watch, for up to 8 h, minus machine upkeep, max 1500c a trip. A clock that goes backwards counts as no time.</p></div>';
   h+=btn("awayok","NICE","")+'';return h;}
 var SECS=[["key","KEY + TOOLS"],["mach","MACHINES + BELTS (LV 2+)"],["floor","FLOOR ITEMS"],["rug","CARPETS"],["wall","WALL ITEMS"],["basin","WASH POOL TOYS"],["acc","FOR PAPA (COSMETIC)"],["theme","LOOKS"]];
-function buildShop(){var s=sim.s,h="",lp=sim.levelPrice(),c=s.coins;
+/* 2.1.0: SHOP = tabs + tiles (short name, one-line job, price). Dead items are hidden (not deleted). */
+var shopTab="tools";
+var STABS=[["tools","TOOLS"],["kitchen","KITCHEN"],["wash","WASH"],["mach","MACHINE"],["looks","LOOKS"],["ups","UPGRADE"]];
+function shopTabOf(it){if(it.cat==="key"||it.cat==="tool")return "tools";if(it.cat==="mach"||it.cat==="belt"||it.cat==="canal")return "mach";if(it.cat==="acc"||it.cat==="theme"||it.cat==="station")return "looks";if(it.cat==="basin"||it.room==="w")return "wash";return "kitchen";}
+function tile(nm,job,b,cls){return '<div class="tile'+(cls?" "+cls:"")+'"><div class="tn">'+nm+'</div><div class="tj">'+job+'</div>'+b+'</div>';}
+function buildShop(){var s=sim.s,h="",lp=sim.levelPrice(),c=s.coins,up=sim._load?Math.round(sim._load*S.UPKEEP*60):0;
+  h+='<div class="stabs">';STABS.forEach(function(t){h+='<button type="button" data-act="stab:'+t[0]+'" class="'+(shopTab===t[0]?"on":"")+'">'+t[1]+'</button>';});h+='</div>';
+  if(lp){var nxt=S.ITEMS.filter(function(it){return it.lv===s.level+1&&!it.hide;}).length;h+='<div class="lvbar"><div>LEVEL '+s.level+' &rarr; '+(s.level+1)+' · <b style="color:#b9581f">'+lp+'c</b><small>Unlocks '+nxt+' more items. You have '+c+'c'+(up?' · machine upkeep '+up+'c/min':'')+'.</small></div>'+btn("lv",c>=lp?"BUY":"NEED<br>"+lp+"c",c>=lp?"":"poor")+'</div>';}
+  else h+='<div class="lvbar"><div>MAX LEVEL<small>Everything is unlocked. You have '+c+'c'+(up?' · machine upkeep '+up+'c/min':'')+'.</small></div></div>';
+  var T=[];
+  if(shopTab==="ups"){S.UPS.forEach(function(u){var l=sim.up(u.id),pr=u.prices[l],lock=(u.lv||1)>s.level,b;b=l>=u.max?btn("x","MAX","done"):lock?btn("x","LV "+u.lv,"lock"):btn("up:"+u.id,"BUY "+pr+"c",c>=pr?"":"poor");
+      T.push(tile(esc(u.name)+' <b>'+l+'/'+u.max+'</b>',esc(u.fx),b,l>=u.max?"own":""));});}
+  else{if(shopTab==="tools"){var fp=sim.foodPrice();T.push(tile('FOOD CAN <b>'+fp+'c</b>','Cooler '+s.food+'/'+sim.cooCap()+'. +55 hunger',btn("food:1","BUY 1",c>=fp?"":"poor")));T.push(tile('FOOD x5 <b>'+fp*5+'c</b>','Fill the cooler',btn("food:5","BUY 5",c>=fp*5?"":"poor")));}
+    S.ITEMS.forEach(function(it){if(it.hide||shopTabOf(it)!==shopTab)return;if(it.custom&&!s.custom[it.custom])return;var pr=sim.itemPrice(it.id),own=s.owned[it.id]|0,lock=it.lv>s.level,b;
+      if(lock)b=btn("x","LV "+it.lv,"lock");else if(!it.stack&&own)b=btn("x","OWNED","done");
+      else if(it.cat==="belt")b=btn("item:"+it.id+":10","10 FOR "+pr*10+"c",c>=pr*10?"":"poor");
+      else b=btn("item:"+it.id+":1","BUY "+pr+"c",c>=pr?"":"poor");
+      T.push(tile(esc(it.name)+(it.stack&&own?' <b>x'+own+'</b>':''),esc(it.job||it.fx),b,(own&&!it.stack?"own":"")+(lock?" lockt":"")));});
+    if(shopTab==="tools")T.push(tile('PAPA PARTS','Vacuum, claws, treads, mop: PAPA tab',btn("go:papa","OPEN","done")));}
+  h+='<div class="tiles">'+T.join("")+'</div>';
+  if(shopTab==="tools"||shopTab==="kitchen")h+='<p class="note" style="font:400 8.5px/1.3 Verdana,sans-serif;color:#8a6a4a;margin:6px 2px">Tap an item on the map for the full text. Items that did nothing you could feel are retired from the shop; if you own one it still works.</p>';
+  return h;}
+/* 2.1.0: PAPA tab: his robot parts. Every stage shows on him. */
+function buildPapa(){var s=sim.s,c=s.coins,h='<div class="papaTop"><canvas id="papaCv" width="264" height="300"></canvas><p><b>Papa is a robot.</b> Give him parts: each one is a real job and you can see it on him. You have <b>'+c+'c</b>.<br><br>AUTO MODE pays about 30% of what he makes while you watch, for up to 8 h, max 1500c a trip.</p></div>';
+  S.PARTS.forEach(function(pd){var l=s.parts[pd.id]|0;if(pd.id==="clean"&&l===0&&(s.owned.broomDustpan|0))l=1;var nx=pd.stages[l+1];
+    h+='<div class="track"><div class="th">'+pd.name+'</div><div class="steps">';pd.stages.forEach(function(st,i){h+='<div class="step'+(i<=l?" have":i===l+1?" next":"")+'">'+(i<=l?"&#10003; ":"")+esc(st.n)+'<small>'+(i===0?"start":i<=l?"yours":st.p+"c")+'</small></div>';});h+='</div>';
+    if(nx){var lock=nx.needKey&&!sim.key();h+='<div class="tx2"><span>'+esc(nx.fx||"")+(lock?" Needs the ROOM KEY.":"")+'</span>'+btn("part:"+pd.id,lock?"KEY":"BUY<br>"+nx.p+"c",lock?"lock":(c>=nx.p?"":"poor"))+'</div>';}
+    else h+='<div class="tx2"><span>'+esc(pd.stages[l].fx||"")+' Maxed.</span></div>';
+    h+='</div>';});
+  return h;}
+function drawPapaCv(){var cvp=$("papaCv");if(!cvp||sheet!=="papa")return;var c2=cvp.getContext("2d");c2.setTransform(1,0,0,1,0,0);c2.clearRect(0,0,cvp.width,cvp.height);
+  try{Dr.setView(c2,cvp.width,cvp.height,1,0,0,view.t);Dr.drawPapaBody([cvp.width/2,cvp.height-26],2.4,{face:true,mir:false,tt:view.t,expr:"happy",acc:sim.s.acc||{},parts:sim.s.parts||{},where:sim.s.parts.wash>=1?"w":"k",fill:0.6,hoseKey:"ui",still:false});}catch(e){}
+  Dr.setView(ctx,view.w,view.h,view.z,view.cx,view.cy,view.t);}
+function buildShopOld(){var s=sim.s,h="",lp=sim.levelPrice(),c=s.coins;
   h+='<div class="sec">LEVEL '+s.level+' · '+c+'c</div>';
   if(lp){var nxt=S.ITEMS.filter(function(it){return it.lv===s.level+1;}).map(function(it){return it.name;}).join(", ");h+=row("LEVEL "+(s.level+1)+" <b>"+lp+"c</b>","Unlocks: "+esc(nxt),btn("lv",c>=lp?"BUY":"NEED<br>"+lp+"c",c>=lp?"":"poor"));}
   else h+=row("MAX LEVEL","Every item is unlocked.","");
@@ -2408,9 +2747,11 @@ function buildHelp(){var h='<div class="help">';
   h+='<p><b>POTATO HOPPER</b> touching the raw pile pumps raw potatoes out of its spout. <b>AUTO PEELER</b>: raw in the back, peeled out the front (arrow). <b>WASHER DRUM</b>: dirty peeled in, clean out. Machines and belts need <b>power</b>: the wall outlet powers 5 load nearby, a <b>GENERATOR</b> powers 12 in its blue ring. Belt 1, hopper 2, peeler 3, washer 3. Machines sometimes <b>JAM</b> (red light, smoke): FIX JAMS sends Papa, or press FIX.</p>';
   h+='<div class="sec">PAPA</div><p>Watch his bars: hunger, energy, mood, clean hands. Feed him when hunger is low. He sets his sack down before a nap and picks it up after. The broom and dustpan only ever appear in his hands: he carries them to the mess and sweeps with them.</p>';
   h+='<div class="sec">COMMANDS</div>';S.COMMANDS.forEach(function(c){h+='<p><b>'+esc(c.name)+'</b> '+esc(c.what)+' '+esc(c.effect)+'</p>';});
-  h+='<div class="sec">ITEMS</div>';S.ITEMS.forEach(function(it){h+='<p><b>'+esc(it.name)+'</b> (LV '+it.lv+') '+esc(it.fx)+'</p>';});
+  h+='<div class="sec">ITEMS</div>';S.ITEMS.forEach(function(it){if(it.hide&&!(sim.s.owned[it.id]|0))return;h+='<p><b>'+esc(it.name)+'</b> (LV '+it.lv+') '+esc(it.fx)+'</p>';});
   h+='<div class="sec">UPGRADES</div>';S.UPS.forEach(function(u){h+='<p><b>'+esc(u.name)+'</b> '+esc(u.fx)+'</p>';});
-  h+='<p style="color:#7f93ad">Papa Potato 2.0.2 · Tough &amp; J\'s Arcade · save: this phone only.</p></div>';return h;}
+  h+='<div class="sec">PAPA PARTS (PAPA tab)</div>';S.PARTS.forEach(function(pd){pd.stages.forEach(function(st,i){if(i)h+='<p><b>'+esc(pd.name+": "+st.n)+'</b> ('+st.p+'c) '+esc(st.fx||"")+'</p>';});});
+  h+='<div class="sec">MONEY OUT</div><p><b>Upkeep:</b> running belts and machines cost '+S.UPKEEP+'c a second per power load (belt 1, hopper 2, peeler 3, washer 3). Turn them off or set MACHINE SPEED OFF when you do not need them.</p>';
+  h+='<p style="color:#7f93ad">Papa Potato 2.1.0 · Tough &amp; J\'s Arcade · save: this phone only.</p></div>';return h;}
 /* ---------- radio (ported from 0.4.11) ---------- */
 var radioNote="";
 function radioWant(){var s=sim.s,d=s.decor,p=s.papa,dist=99,rd=sim.objsOf("radio")[0];if(rd&&p.where!=="w"){var f=S.fp(rd);dist=Math.hypot(p.x-f.x-0.5,p.y-f.y-0.5)*0.6*1.6;}
@@ -2450,9 +2791,13 @@ function buildRadio(){var s=sim.s,d=s.decor,on=s.box.radio>0,st=d.radioSt|0,h=""
 $("sheetBody").addEventListener("click",function(e){var b=e.target.closest?e.target.closest("button[data-act]"):null;if(!b)return;var a=b.getAttribute("data-act"),r=null,p=a.split(":");
   if(a==="x")return;
   if(p[0]==="radio"){radioAct(a.slice(6));return;}
+  if(p[0]==="stab"){shopTab=p[1];buildSheet();$("sheetBody").scrollTop=0;return;}
+  if(p[0]==="go"){openSheet(p[1]);return;}
+  if(p[0]==="part"){r=sim.buyPart(p[1]);if(r.ok){buildSheet();updateHud();saveGame();toast(sim.s.msg);return;}}
   if(a==="lv")r=sim.buyLevel();
   else if(p[0]==="food")r=sim.buyFood(+p[1]);
   else if(p[0]==="up")r=sim.buyUp(p[1]);
+  else if(p[0]==="part"){}
   else if(p[0]==="item"){r=sim.buyItem(p[1],+p[2]);var it=S.ITEMI[p[1]];if(r.ok&&["floor","rug","belt","mach","wall","canal"].indexOf(it.cat)>=0){closeSheet();enterEdit();editTab=tabOf(it);startGhost(it.id);toast("Bought! Drag it where you want it and tap PLACE.");saveGame();return;}}
   else if(p[0]==="eq"){sim.equip(p[1],!sim.s.equip[p[1]]);}
   else if(p[0]==="custom"){sim.setCustom(p[1],!sim.s.custom[p[1]]);saveGame();}
@@ -2476,12 +2821,13 @@ function stateObj(){var s=sim.s,p=s.papa,modes={};s.pots.forEach(function(q){mod
   return {tick:s.tick,over:false,paused:paused,entityCount:s.pots.length+s.peels.length,caps:{maxEntities:S.POT_CAP+S.PEEL_CAP},
     coins:s.coins,level:s.level,food:s.food,shipped:s.shipped,shippedClean:s.shippedClean,earned:s.earned,
     papa:{x:Math.round(p.x*1000)/1000,y:Math.round(p.y*1000)/1000,hunger:Math.round(p.hunger*100)/100,energy:Math.round(p.energy*100)/100,mood:Math.round(p.mood),hands:Math.round(p.hands*100)/100,hold:p.hold.length,task:p.task?p.task.type:"none",stage:p.task?p.task.stage:"",where:p.where,sack:p.sack.on?1:0},
-    objs:s.objs.map(function(o){return {id:o.id,x:o.x,y:o.y,r:o.r,jam:o.jam?1:0,on:o.on==null?1:o.on};}),pots:modes,potCount:s.pots.length,peels:s.peels.length,box:s.box,stats:s.stats,inv:s.inv,owned:s.owned,ups:s.ups};}
+    objs:s.objs.map(function(o){return {id:o.id,x:o.x,y:o.y,r:o.r,jam:o.jam?1:0,on:o.on==null?1:o.on};}),pots:modes,potCount:s.pots.length,peels:s.peels.length,box:s.box,stats:s.stats,inv:s.inv,owned:s.owned,ups:s.ups,parts:s.parts,puddles:s.puddles.length,upPaid:s.upPaid};}
 var CMDS=[
   {name:"order",args:[{name:"i",min:0,max:4}],run:function(a){sim.order(["eat","nap","clean","fix","work"][ni(a[0],0,4)]);}},
   {name:"setBox",args:[{name:"i",min:0,max:S.COMMANDS.length-1},{name:"v",min:0,max:100}],run:function(a){var c=S.COMMANDS[ni(a[0],0,S.COMMANDS.length-1)];sim.setBox(c.id,ni(a[1],-1e6,1e6));}},
   {name:"buyFood",args:[{name:"n",min:1,max:5}],run:function(a){sim.buyFood(ni(a[0],1,20));}},
   {name:"buyLevel",run:function(){sim.buyLevel();}},
+  {name:"buyPart",args:[{name:"i",min:0,max:3}],run:function(a){sim.buyPart(S.PARTS[ni(a[0],0,3)].id);}},
   {name:"buyItem",args:[{name:"i",min:0,max:S.ITEMS.length-1},{name:"q",min:1,max:10}],run:function(a){sim.buyItem(S.ITEMS[ni(a[0],0,S.ITEMS.length-1)].id,ni(a[1]==null?1:a[1],1,20));}},
   {name:"buyUp",args:[{name:"i",min:0,max:S.UPS.length-1}],run:function(a){sim.buyUp(S.UPS[ni(a[0],0,S.UPS.length-1)].id);}},
   {name:"place",args:[{name:"i",min:0,max:S.ITEMS.length-1},{name:"x",min:0,max:S.W-1},{name:"y",min:0,max:S.H-1},{name:"r",min:0,max:3}],run:function(a){sim.place(S.ITEMS[ni(a[0],0,S.ITEMS.length-1)].id,ni(a[1],-50,50),ni(a[2],-50,50),ni(a[3],0,3));}},
@@ -2508,7 +2854,7 @@ window.PP2T={RS:RS,showCmd:showCmd,cmdLay:cmdLay,sim:function(){return sim;},S:S
   enterEdit:enterEdit,exitEdit:exitEdit,startGhost:startGhost,startMove:startMove,ghost:function(){return view.ghost;},moveGhost:function(x,y){var g=view.ghost;if(g){g.x=x;g.y=y;refreshGhost();refreshEdit();}},
   openSheet:openSheet,closeSheet:closeSheet,refresh:function(){updateHud();refreshPanel();if(view.edit)refreshEdit();},project:function(x,y,h){Dr.setView(ctx,view.w,view.h,view.z,view.cx,view.cy,view.t);var a=Dr.project(x,y,h||0);var r=cv.getBoundingClientRect();return [a[0]+r.left,a[1]+r.top];},
   away:function(ms,seed){var now=Date.now();return awayCheck(now,now-ms);},awayAt:function(now,savedAt){return awayCheck(now,savedAt);},
-  save:saveGame,parts:function(){return Dr.parts.length;},clearParts:function(){Dr.parts.length=0;},editTab:function(t){editTab=t;refreshEdit();}};
+  save:saveGame,cmdGroup:function(){return cmdGroup;},shopTab:function(t){if(t)shopTab=t;return shopTab;},drawPapaCv:drawPapaCv,parts:function(){return Dr.parts.length;},clearParts:function(){Dr.parts.length=0;},editTab:function(t){editTab=t;refreshEdit();}};
 /* ---------- boot ---------- */
 var loaded=loadGame();if(!loaded){view.cx=sim.s.papa.x;view.cy=sim.s.papa.y;}else{view.cx=sim.s.papa.x;view.cy=sim.s.papa.y;sim.say("Welcome back. Papa kept your kitchen just as you left it.");}
 resize();buildCmds();panelSig=lockSig();setTimeout(cmdLay,0);updateHud();navMark();
