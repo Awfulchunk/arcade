@@ -4287,11 +4287,13 @@ function teachAdd(spec){
       for(let i=0;i<conds.length;i++){if(!WM.has(conds[i]))return 'unknown condition '+conds[i];
         for(let j=i+1;j<conds.length;j++){const a=conds[i],b=conds[j];if(a===b)return 'repeated condition';if(clash(a,b))return 'conditions contradict';if(implies(a,b)||implies(b,a))return 'one condition already covers the other';}}
       if(phaseOf(conds)==='none')return 'conditions belong to different phases';
+      // t1273: an 'alone' WHEN (e.g. Always) stands on its own: no AND, never as an AND
+      if(conds.length>1&&conds.some(c=>{const w=WM.get(c);return w&&w.alone;}))return 'that WHEN stands on its own (no AND)';
       return '';
     }
     function andOptions(conds){
       conds=(conds||[]).filter(Boolean);if(!conds.length)return [];
-      return W.filter(w=>!conds.includes(w.id)&&!condOk(conds.concat(w.id)));
+      return W.filter(w=>!w.alone&&!conds.includes(w.id)&&!condOk(conds.concat(w.id)));
     }
     function actOk(conds,a,picked){
       const d=DM.get(a);if(!d)return 'unknown action '+a;
@@ -4299,6 +4301,8 @@ function teachAdd(spec){
       if(ph==='none')return 'conditions belong to different phases';
       if(dp!=='any'&&ph!=='any'&&ph!==dp)return 'action runs in a different phase';
       if(dp==='prep'){for(const c of conds){const w=WM.get(c);const q=(w&&w.phase)||'battle';if(q==='battle')return 'condition is only known during the match';}}
+      // t1273: a WHEN with doCats only takes actions from those categories (Always -> QUICK orders)
+      for(const c of conds){const w=WM.get(c);if(w&&w.doCats&&w.doCats.indexOf(d.cat)<0)return 'that WHEN only takes '+w.doCats.join('/')+' orders';}
       if(d.need&&d.need.length&&!d.need.some(t=>g.has(t)))return 'needs '+d.need.join(' or ');
       if(d.bad&&d.bad.some(b=>conds.includes(b)||[...g].includes('when:'+b)))return 'meaningless with that condition';
       for(const p of picked||[]){if(p===a)return 'repeated action';const q=DM.get(p);if(!q)continue;
@@ -4308,12 +4312,18 @@ function teachAdd(spec){
       return '';
     }
     function doOptions(conds,picked){conds=(conds||[]).filter(Boolean);if(!conds.length||condOk(conds))return [];return D.filter(d=>!actOk(conds,d.id,picked||[]));}
+    // t1273: add-ons ride on one order (DO entries list the add-on ids they take); combinable, never repeated
+    const AM=new Map((table.addons||[]).map(x=>[x.id,x]));
+    function addonOptions(acts){const ok=new Set();for(const a of (acts||[])){const d=DM.get(a);if(d&&d.addons)for(const x of d.addons)if(AM.has(x))ok.add(x);}return (table.addons||[]).filter(x=>ok.has(x.id));}
+    function addonsOk(acts,adds){adds=adds||[];if(!adds.length)return '';const ok=addonOptions(acts).map(x=>x.id);const seen=new Set();
+      for(const x of adds){if(!AM.has(x))return 'unknown add-on '+x;if(seen.has(x))return 'repeated add-on';seen.add(x);if(ok.indexOf(x)<0)return 'that order takes no add-ons ('+AM.get(x).label+')';}return '';}
     function validate(spec){
       const conds=(spec&&spec.conds||[]).filter(Boolean),acts=(spec&&spec.acts||[]).filter(Boolean);
       if(!conds.length)return {ok:false,err:'WHEN is required'};
       if(!acts.length)return {ok:false,err:'DO is required'};
       const ce=condOk(conds);if(ce)return {ok:false,err:ce};
       for(let i=0;i<acts.length;i++){const e=actOk(conds,acts[i],acts.slice(0,i));if(e)return {ok:false,err:e};}
+      const ae=addonsOk(acts,spec&&spec.addons);if(ae)return {ok:false,err:ae};
       return {ok:true};
     }
     function migrate(spec){
@@ -4325,9 +4335,10 @@ function teachAdd(spec){
       // keep the first condition, then only extra conditions that still fit
       const keep=[];for(const c of conds){if(!condOk(keep.concat(c)))keep.push(c);else{changed=true;dropped.push(c);}}
       const ka=[];for(const a of acts){if(!actOk(keep,a,ka))ka.push(a);else{changed=true;dropped.push(a);}}
-      return {conds:keep,acts:ka,changed,dropped};
+      let addons;if(spec.addons){const ok=addonOptions(ka).map(x=>x.id);addons=[];for(const x of spec.addons){if(ok.indexOf(x)>=0&&addons.indexOf(x)<0)addons.push(x);else{changed=true;dropped.push('addon:'+x);}}}
+      const out={conds:keep,acts:ka,changed,dropped};if(addons)out.addons=addons;return out;
     }
-    return {when:W,do:D,whenById:id=>WM.get(id),doById:id=>DM.get(id),andOptions,doOptions,validate,migrate,clash,implies,gives,phaseOf,condOk,actOk};
+    return {when:W,do:D,whenById:id=>WM.get(id),doById:id=>DM.get(id),andOptions,doOptions,validate,migrate,addonOptions,addonsOk,addons:table.addons||[],addonById:id=>AM.get(id),clash,implies,gives,phaseOf,condOk,actOk};
   }
   const api={create};
   if(typeof module!=='undefined'&&module.exports)module.exports=api;else root.RuleForm=api;
@@ -4519,6 +4530,8 @@ function teachAdd(spec){
 // t1271 TEACH catalog: one entry per real behavior, no repeats across tabs. Spliced into the game (also used by tests).
 const T71_CATALOG={
 when:[
+ // QUICK (t1273): one-tap orders fire always; the player may swap Always for any WHEN to gate them
+ {id:'always',label:'Always (no WHEN needed)',cat:'quick',gives:['always'],alone:true,doCats:['quick']},
  // MY PATHS
  {id:'has_branch',label:'I have a branch',cat:'mypaths',gives:['branch']},
  {id:'no_branch',label:'I have no branch',cat:'mypaths',gives:['nobranch']},
@@ -4593,6 +4606,16 @@ when:[
  {id:'time_plenty',label:'More than 2 minutes left',cat:'time'}
 ],
 do:[
+ // QUICK (t1273): one-tap orders. Branch orders take add-ons (combinable on one order); one-liners act on my main (+branches)
+ {id:'q_branch_block_main',label:'Branch to block enemy main',cat:'quick',bad:['all_slots_full'],slot:'newbr',addons:['big','more','all','fast']},
+ {id:'q_branch_into_main',label:'Branch into enemy main',cat:'quick',bad:['all_slots_full'],slot:'newbr',addons:['big','more','all','fast']},
+ {id:'q_branch_cut_branch',label:'Branch to cut enemy branch',cat:'quick',bad:['all_slots_full','foe_no_branch'],slot:'newbr',addons:['big','more','all','fast']},
+ {id:'q_branch_defend_main',label:'Branch to defend my main',cat:'quick',bad:['all_slots_full'],slot:'newbr',addons:['big','more','all','fast']},
+ {id:'q_bigger',label:'Use bigger pixels',cat:'quick',opp:'q_small_fast',slot:'qsize'},
+ {id:'q_all_flow',label:'Send entire flow',cat:'quick',opp:'q_hold_flow',slot:'qflow'},
+ {id:'q_small_fast',label:'Use smaller fast pixels',cat:'quick',opp:'q_bigger',slot:'qsize'},
+ {id:'q_hold_flow',label:'Hold back / save flow',cat:'quick',opp:'q_all_flow',slot:'qflow'},
+ {id:'q_clump_strike',label:'Clump up then strike',cat:'quick',slot:'qclump'},
  // MY PATHS: main sliders
  {id:'surge_flow',label:'Raise main flow',cat:'mypaths',opp:'cut_flow',slot:'mflow'},
  {id:'cut_flow',label:'Cut main flow',cat:'mypaths',opp:'surge_flow',slot:'mflow',bad:['main_starved']},
@@ -4635,6 +4658,7 @@ do:[
  {id:'intercept_clump',label:'Meet the enemy clump with big pixels and a wide lane',cat:'clump',need:['foeclump','foeclumpready'],slot:'msize'}
 ]};
 const T71_TABLE={
+ addons:[{id:'big',label:'with bigger pixels'},{id:'more',label:'with more pixels'},{id:'all',label:'with entire flow'},{id:'fast',label:'with faster pace'}],
  exclusive:[
   ['behind_hp','ahead_hp','hp_even'],['winning_big','losing_big'],['winning_big','behind_hp'],['losing_big','ahead_hp'],['hp_even','winning_big'],['hp_even','losing_big'],
   ['low_hp','pool_healthy'],['low_hp','foe_low_hp'],['low_hp','ahead_hp'],['foe_low_hp','behind_hp'],['critical_hp','foe_low_hp'],['foe_critical_hp','low_hp'],
@@ -4676,9 +4700,9 @@ if(typeof module!=='undefined'&&module.exports)module.exports={T71_CATALOG,T71_T
   TEACH_WHEN.length=0;for(const w of T71_CATALOG.when)TEACH_WHEN.push(w);
   TEACH_DO.length=0;for(const d of T71_CATALOG.do)TEACH_DO.push(d);
   const KEYPROT='pixelwar.v05.teachprot',KEYBAK='pixelwar.v05.teach.bak';
-  const CATS=[{id:'mypaths',label:'MY PATHS'},{id:'enemypaths',label:'ENEMY PATHS'},{id:'defense',label:'DEFENSE'},{id:'circles',label:'CIRCLES'},{id:'clump',label:'CLUMP'},{id:'time',label:'TIME'}];
+  const CATS=[{id:'quick',label:'QUICK'},{id:'mypaths',label:'MY PATHS'},{id:'enemypaths',label:'ENEMY PATHS'},{id:'defense',label:'DEFENSE'},{id:'circles',label:'CIRCLES'},{id:'clump',label:'CLUMP'},{id:'time',label:'TIME'}];
   const catLabel=id=>(CATS.find(c=>c.id===id)||{label:''}).label;
-  let tab='mypaths',editId=null,lastMig=null,uiMsg='';
+  let tab='mypaths',editId=null,lastMig=null,uiMsg='',addSel=[],CURADD=[];const DOERR=[];   // t1273: a DO that throws is recorded (tests read it), never silent
   const labOf=id=>{const x=RF.whenById(id)||RF.doById(id);return x?x.label:id;};
   // ---------- rule shape v3 ----------
   function condsOf(r){const c=[];if(!r)return c;
@@ -4686,22 +4710,26 @@ if(typeof module!=='undefined'&&module.exports)module.exports={T71_CATALOG,T71_T
     if(Array.isArray(r.when))c.push(...r.when.filter(Boolean));else if(r.when)c.push(r.when);
     const a=Array.isArray(r.ands)?r.ands:(r.and?[r.and]:[]);for(const x of a)if(x)c.push(x);return c.map(String);}
   function actsOf(r){if(!r)return [];if(Array.isArray(r.acts))return r.acts.filter(Boolean).map(String);if(Array.isArray(r.actions))return r.actions.filter(Boolean).map(String);if(Array.isArray(r.action))return r.action.filter(Boolean).map(String);return r.action?[String(r.action)]:[];}
-  const sig=(c,a)=>c.slice().sort().join('+')+'>'+a.slice().sort().join('+');
-  const ruleSig=r=>sig(condsOf(r),actsOf(r));
+  function addsOf(r){return r&&Array.isArray(r.addons)?r.addons.filter(Boolean).map(String):[];}
+  // t1273: add-ons are part of a rule's identity (same order with different add-ons = a different rule)
+  const sig=(c,a,ad)=>c.slice().sort().join('+')+'>'+a.slice().sort().join('+')+(ad&&ad.length?'#'+ad.slice().sort().join('+'):'');
+  const ruleSig=r=>sig(condsOf(r),actsOf(r),addsOf(r));
+  const isQuickAct=a=>((RF.doById(a)||{}).cat==='quick');
+  const ruleCat=r=>actsOf(r).some(isQuickAct)?'quick':((RF.whenById(r.when)||{}).cat||'');
   function make(id,conds,acts,src){return {id,when:conds[0],and:conds[1]||'',ands:conds.slice(1),action:acts[0],actions:acts.slice(),
-    priority:TEACH_PRI.includes(src&&src.priority)?src.priority:'med',locked:!!(src&&src.locked),protected:!!(src&&src.protected),n:(src&&src.n)|0,w:(src&&src.w)|0};}
+    addons:addsOf(src),priority:TEACH_PRI.includes(src&&src.priority)?src.priority:'med',locked:!!(src&&src.locked),protected:!!(src&&src.protected),n:(src&&src.n)|0,w:(src&&src.w)|0};}
   function sanitize(raw,report){
     if(!raw||typeof raw!=='object')return null;
-    const m=RF.migrate({conds:condsOf(raw),acts:actsOf(raw)});
+    const m=RF.migrate({conds:condsOf(raw),acts:actsOf(raw),addons:addsOf(raw)});
     if(!m.conds.length||!m.acts.length){if(report)report.dropped++;return null;}
-    if(!RF.validate({conds:m.conds,acts:m.acts}).ok){if(report)report.dropped++;return null;}
+    if(!RF.validate({conds:m.conds,acts:m.acts,addons:m.addons||[]}).ok){if(report)report.dropped++;return null;}
     if(m.changed&&report)report.changed++;
     const id=typeof raw.id==='string'&&/^teach_\d+$/.test(raw.id)?raw.id:('teach_'+teachSeq++);
-    return make(id,m.conds,m.acts,raw);
+    return make(id,m.conds,m.acts,Object.assign({},raw,{addons:m.addons||[]}));
   }
   function protIds(){try{const j=JSON.parse(localStorage.getItem(KEYPROT)||'[]');return Array.isArray(j)?j.map(String):[];}catch(e){return [];}}
   teachSanitize=function(r){return sanitize(r,null);};
-  teachDump=function(r){return {id:r.id,when:r.when,and:r.ands[0]||'',ands:r.ands.slice(),action:r.actions[0],actions:r.actions.slice(),priority:r.priority,locked:!!r.locked,protected:!!r.protected,n:r.n|0,w:r.w|0};};
+  teachDump=function(r){return {id:r.id,when:r.when,and:r.ands[0]||'',ands:r.ands.slice(),action:r.actions[0],actions:r.actions.slice(),...(r.addons&&r.addons.length?{addons:r.addons.slice()}:{}),priority:r.priority,locked:!!r.locked,protected:!!r.protected,n:r.n|0,w:r.w|0};};
   teachLoad=function(){
     const rep={changed:0,dropped:0,total:0,parseError:false};
     let raw=null;try{raw=localStorage.getItem(KEYTEACH);}catch(e){}
@@ -4728,29 +4756,31 @@ if(typeof module!=='undefined'&&module.exports)module.exports={T71_CATALOG,T71_T
     try{localStorage.setItem(KEYPROT,JSON.stringify(teachRules.filter(r=>r.protected).map(r=>r.id)));}catch(e){}
   }
   teachWrite=function(){writeOnly();teachResetBrain();if(typeof view!=='undefined'&&view==='teach')teachDraw();};
-  function specOf(spec){return {conds:condsOf(spec),acts:actsOf(spec)};}
+  function specOf(spec){return {conds:condsOf(spec),acts:actsOf(spec),addons:addsOf(spec)};}
   teachValid=function(spec){
     if(!spec||typeof spec!=='object')return {ok:false,err:'empty'};
     const s=specOf(spec);if(s.conds.length>4)return {ok:false,err:'at most 3 AND conditions'};if(s.acts.length>2)return {ok:false,err:'at most 2 DO actions'};const v=RF.validate(s);if(!v.ok)return v;
     const priority=spec.priority||'med';if(!TEACH_PRI.includes(priority))return {ok:false,err:'priority must be low, med or high'};
-    return {ok:true,when:s.conds[0],and:s.conds[1]||'',ands:s.conds.slice(1),action:s.acts[0],actions:s.acts,priority};
+    return {ok:true,when:s.conds[0],and:s.conds[1]||'',ands:s.conds.slice(1),action:s.acts[0],actions:s.acts,addons:s.addons,priority};
   };
   teachPreview=function(spec){
     const s=specOf(spec||{});if(!s.conds.length)return 'WHEN … DO … PRIORITY …';
-    let t='WHEN '+labOf(s.conds[0]);for(let i=1;i<s.conds.length;i++)t+=' AND '+labOf(s.conds[i]);
-    t+=' DO '+(s.acts.length?s.acts.map(labOf).join(' AND '):'…');t+=' PRIORITY '+(TEACH_PRI.includes(spec.priority)?spec.priority:'med');return t;
+    let t=s.conds[0]==='always'?'ALWAYS':'WHEN '+labOf(s.conds[0]);for(let i=1;i<s.conds.length;i++)t+=' AND '+labOf(s.conds[i]);
+    t+=' DO '+(s.acts.length?s.acts.map(labOf).join(' AND '):'…');
+    if(s.addons.length)t+=' WITH '+s.addons.map(x=>String((RF.addonById(x)||{label:x}).label).replace(/^with\s+/i,'')).join(' + ');
+    t+=' PRIORITY '+(TEACH_PRI.includes(spec.priority)?spec.priority:'med');return t;
   };
   teachAdd=function(spec){
     const v=teachValid(spec);if(!v.ok)return v;
-    const s=specOf(spec);if(teachRules.some(r=>ruleSig(r)===sig(s.conds,s.acts)))return {ok:false,err:'that rule is already saved'};
-    const r=make('teach_'+teachSeq++,s.conds,s.acts,{priority:v.priority,locked:!!spec.locked,protected:!!spec.protected,n:spec.n,w:spec.w});
+    const s=specOf(spec);if(teachRules.some(r=>ruleSig(r)===sig(s.conds,s.acts,s.addons)))return {ok:false,err:'that rule is already saved'};
+    const r=make('teach_'+teachSeq++,s.conds,s.acts,{addons:s.addons,priority:v.priority,locked:!!spec.locked,protected:!!spec.protected,n:spec.n,w:spec.w});
     teachRules.push(r);teachWrite();return {ok:true,id:r.id};
   };
   function teachEdit(id,spec){
     const r=teachRules.find(x=>x.id===id);if(!r)return {ok:false,err:'missing'};if(r.protected)return {ok:false,err:'protected'};
     const v=teachValid(spec);if(!v.ok)return v;const s=specOf(spec);
-    if(teachRules.some(x=>x!==r&&ruleSig(x)===sig(s.conds,s.acts)))return {ok:false,err:'that rule is already saved'};
-    const same=ruleSig(r)===sig(s.conds,s.acts);const nr=make(r.id,s.conds,s.acts,{priority:v.priority,locked:r.locked,protected:false,n:same?r.n:0,w:same?r.w:0});
+    if(teachRules.some(x=>x!==r&&ruleSig(x)===sig(s.conds,s.acts,s.addons)))return {ok:false,err:'that rule is already saved'};
+    const same=ruleSig(r)===sig(s.conds,s.acts,s.addons);const nr=make(r.id,s.conds,s.acts,{addons:s.addons,priority:v.priority,locked:r.locked,protected:false,n:same?r.n:0,w:same?r.w:0});
     teachRules[teachRules.indexOf(r)]=nr;if(!same&&typeof AIMEM!=='undefined'&&AIMEM.rules)delete AIMEM.rules[r.id];teachWrite();return {ok:true,id:r.id};
   }
   teachRemove=function(id){const r=teachRules.find(x=>x.id===id);if(!r)return {ok:false,err:'missing'};if(r.protected)return {ok:false,err:'protected'};teachRules=teachRules.filter(x=>x!==r);teachWrite();return {ok:true};};
@@ -4762,15 +4792,21 @@ if(typeof module!=='undefined'&&module.exports)module.exports={T71_CATALOG,T71_T
     const rec=(typeof AIMEM!=='undefined'&&AIMEM.rules&&AIMEM.rules[r.id])||{n:r.n|0,w:r.w|0};const n=Math.max(r.n|0,rec.n|0),w=Math.max(r.w|0,rec.w|0);r.n=n;r.w=w;if(n<5)continue;
     const rate=w/n,step=TEACH_PRI_STEP[r.priority]|0;let nx=step;if(rate<=0.4&&step>0)nx=step-1;else if(rate>=0.6&&step<2)nx=step+1;r.priority=TEACH_PRI[nx];}};
   teachList=function(){return teachRules.map(r=>{const rec=(typeof AIMEM!=='undefined'&&AIMEM.rules&&AIMEM.rules[r.id])||{n:r.n|0,w:r.w|0};
-    const n=Math.max(r.n|0,rec.n|0),w=Math.max(r.w|0,rec.w|0);return Object.assign(teachDump(r),{n,w,winRate:n?+(w/n).toFixed(3):null,preview:teachPreview(r),cat:(RF.whenById(r.when)||{}).cat||''});});};
+    const n=Math.max(r.n|0,rec.n|0),w=Math.max(r.w|0,rec.w|0);return Object.assign(teachDump(r),{n,w,winRate:n?+(w/n).toFixed(3):null,preview:teachPreview(r),cat:ruleCat(r)});});};
   teachExport=function(){return JSON.stringify({kind:'pixelwar-teach-pack',v:3,rules:teachRules.map(teachDump)},null,2);};
   teachParseText=function(text){
     const out=[];const lab=s=>{const t=String(s||'').trim().toLowerCase();const hit=TEACH_WHEN.concat(TEACH_DO).find(x=>x.id===t||x.label.toLowerCase()===t);if(hit)return hit.id;
       const mg=T71_TABLE.migrate;if(Object.prototype.hasOwnProperty.call(mg,t))return t;const old=OLDLAB.get(t);return old||null;};
     for(const line0 of String(text||'').split(/\n+/)){const line=line0.trim();if(!line||line[0]==='#')continue;
-      const m=line.match(/^WHEN\s+(.+?)\s+DO\s+(.+?)\s+PRIORITY\s+(low|med|high)\b(.*)$/i);if(!m)continue;
-      const conds=m[1].split(/\s+AND\s+/i).map(lab),acts=m[2].split(/\s+AND\s+/i).map(lab);if(conds.some(x=>!x)||acts.some(x=>!x))continue;
-      out.push({conds,acts,priority:m[3].toLowerCase(),locked:/locked/i.test(m[4]||'')});}
+      const m=line.match(/^(?:WHEN\s+(.+?)|ALWAYS)\s+DO\s+(.+?)(?:\s+WITH\s+(.+?))?\s+PRIORITY\s+(low|med|high)\b(.*)$/i);if(!m)continue;
+      const conds=m[1]?m[1].split(/\s+AND\s+/i).map(lab):['always'];
+      const adl=s=>{const t=String(s||'').trim().toLowerCase().replace(/^with\s+/,'');const x=RF.addons.find(a=>a.id===t||a.label.toLowerCase().replace(/^with\s+/,'')===t);return x?x.id:null;};
+      // 'WITH' may also be part of an older DO label ("Guard my circle with a branch"): only treat it as add-ons when they all parse
+      let doTxt=m[2],addons=m[3]?m[3].split(/\s*\+\s*|\s+AND\s+|\s*,\s*/i).filter(Boolean).map(adl):[];
+      if(addons.some(x=>!x)){doTxt=m[2]+' with '+m[3];addons=[];}
+      const acts=doTxt.split(/\s+AND\s+/i).map(lab);if(conds.some(x=>!x)||acts.some(x=>!x))continue;
+      if(addons.length&&RF.addonsOk(acts,addons))continue;   // an add-on the order does not take: skip the line (do not guess)
+      out.push({conds,acts,addons,priority:m[4].toLowerCase(),locked:/locked/i.test(m[5]||'')});}
     return out;};
   teachImport=function(text){
     if(text==null||text==='')return {ok:false,err:'empty'};
@@ -4801,6 +4837,7 @@ if(typeof module!=='undefined'&&module.exports)module.exports={T71_CATALOG,T71_T
       case 'my_lane_blocked':{const B=firstBr(sd);return yes(blockedBy(sd.paths[0],foe)||(B&&blockedBy(B,foe)));}
       case 'foe_has_branch':return yes(brCount(foe)>0);
       case 'foe_no_branch':return yes(brCount(foe)===0);
+      case 'always':return yes(true);   // t1273 QUICK: fires whenever the book is asked (per-rule cooldown applies)
       default:return _hits(id,o);
     }
   };
@@ -4836,6 +4873,30 @@ if(typeof module!=='undefined'&&module.exports)module.exports={T71_CATALOG,T71_T
     const mainMax=Math.min(FLOWMAX,sd.set.cap||OUTMAX);
     const rel=P=>curRel(sd,P),spd=P=>+pset(sd,P).speed||5,wid=P=>+pset(sd,P).width||5,siz=P=>sizeOf(pset(sd,P));
     const B=pickBranch(o,h),fm=foeMain(o);
+    const myPaths=()=>sd.paths.filter((P,i)=>P&&(i===0||pathN(P)>=2));
+    // t1273: add-ons on a QUICK branch order (combinable): bigger pixels, more pixels, entire flow, faster pace
+    const addOns=(P)=>{let any=false;const ad=CURADD||[];if(!P||sd.paths[P.id]!==P)return false;
+      if(ad.includes('big')&&setP(P,'size',stepZ(siz(P),2),'add-on bigger pixels'))any=true;
+      if(ad.includes('more')&&!ad.includes('all')){if(setP(P,'release',Math.min(BRFMAX,Math.max(rel(P)+250,Math.round(rel(P)*1.5))),'add-on more pixels'))any=true;if(!CFG.autoDist&&(P.share|0)<70){P.share=Math.min(70,(P.share|0)+25);any=true;}}
+      if(ad.includes('all')){if(setP(P,'release',BRFMAX,'add-on entire flow'))any=true;if(!CFG.autoDist&&P.share!==100){P.share=100;any=true;}}
+      if(ad.includes('fast')&&setP(P,'speed',Math.min(10,spd(P)+2),'add-on faster pace'))any=true;
+      return any;};
+    // one branch per QUICK order (per target): if it is still alive, the order re-applies its add-ons instead of opening another
+    const qBranch=(tag,open)=>{const ex=sd.paths.find(P=>P&&P.id>0&&P.t73===tag);if(ex){const ad=(CURADD||[]).join('+');if(ex.t73a===ad)return false;ex.t73a=ad;return addOns(ex);}
+      // the player's order outranks Pixie's own improvising: use her reserve slot, and if every slot is taken retire her weakest own branch
+      // (never a guard, never another QUICK branch)
+      if(CFG.maxBr-brCount(sd)<=0){let worst=-1,ws=1e9;for(let b=1;b<sd.paths.length;b++){const P=sd.paths[b];if(!P||P.t73||P.job==='guard')continue;
+        const v=((sd.pathCirc&&sd.pathCirc[b])||0)*4+((sd.pathKill&&sd.pathKill[b])||0)-((sd.pathLoss&&sd.pathLoss[b])||0)*0.5;if(v<ws){ws=v;worst=b;}}
+        if(worst<0)return false;removeBranch(sd,worst);aiLearn('Pixie\'s book ['+(a.e?a.e.id:'?')+']: '+why+': retired my weakest branch to make room');}
+      o.slots=Math.max(o.slots|0,CFG.maxBr-brCount(sd));
+      const Bn=open();if(!Bn)return false;Bn.t73=tag;Bn.t73a=(CURADD||[]).join('+');addOns(Bn);return true;};
+    // t1273: drive a branch INTO a lane: the intercept job meets the lane 55% along it; if that spot will not take a branch
+    // (my own main is in the way, the line is too short) try other spots along the same lane before giving up this fire
+    const intoLane=F=>{const N=pathN(F);if(N<6)return null;let Bn=newBr('intercept',{path:F,force:true});if(Bn)return Bn;
+      for(const q of [0.4,0.7,0.3,0.8,0.5,0.62]){let p=null;
+        if(q<=0.55){const L=Math.max(4,Math.ceil(q*N/0.55));p=F.p.slice(0,L*2);}else{const st=Math.min(N-4,Math.floor((q-0.55)*N/0.45));p=F.p.slice(st*2);}
+        Bn=newBr('intercept',{path:{id:F.id,p},force:true});if(Bn)return Bn;}
+      return null;};
     const newBr=(job,opt)=>{if(o.slots<=0||!canBr(sd))return null;const Bn=aiOpenBranch(side,job,opt);if(Bn){a.did++;o.slots--;if(S.ai)S.ai.lastBr=S.tick;aiLearn('Pixie\'s book ['+(a.e?a.e.id:'?')+']: '+why);}return Bn;};
     switch(id){
       case 'surge_flow':return setP(M,'release',Math.min(mainMax,Math.round(rel(M)*1.25+50)),'raise main flow');
@@ -4873,11 +4934,24 @@ if(typeof module!=='undefined'&&module.exports)module.exports={T71_CATALOG,T71_T
       case 'draw_defense_across_blocked_lane':{const ok=(S.phase!=='battle'||sbx())&&drawDefenseAcross(side);if(ok)a.did++;return ok;}
       case 'fire_clump':return !!a.clump(why+': fire clump');
       case 'hold_clump':{if(!S.ai)return false;const ho=S.ai.t71hold||(S.ai.t71hold={});if(holdOn(side))return false;ho[side]=S.tick+600;a.did++;aiLearn('Pixie\'s book ['+(a.e?a.e.id:'?')+']: '+why+': hold clump 10 s');return true;}
+      // ---- t1273 QUICK orders (one tap; add-ons ride on the branch the order opens) ----
+      case 'q_branch_block_main':return qBranch(id,()=>newBr('block'));
+      case 'q_branch_into_main':return fm&&fm.F?qBranch(id,()=>intoLane(fm.F)):false;
+      case 'q_branch_cut_branch':{const F=(h&&h.F&&h.F.id>0)?h.F:((o.theirs||[]).find(t=>t.id>0)||{}).F;if(!F)return false;return qBranch(id+':'+F.id,()=>intoLane(F));}
+      case 'q_branch_defend_main':{const fs=fm&&fm.F;if(!fs||!M||pathN(M)<8)return false;
+        // meet the enemy main head-on in front of my circle: a guard branch that leaves my main and runs back up their lane
+        const T={F:fs,k:pathN(fs)-1,pid:fs.id,w:fm.w,flow:fm.flow,size:fm.size};
+        return qBranch(id,()=>{if(o.slots<=0)return null;const g=a.guard(T,why+': defend my main');if(g){o.slots--;if(S.ai)S.ai.lastBr=S.tick;}return g||null;});}
+      case 'q_bigger':{let any=false;for(const P of myPaths())if(setP(P,'size',stepZ(siz(P),2),'bigger pixels'))any=true;return any;}
+      case 'q_small_fast':{let any=false;for(const P of myPaths()){if(setP(P,'size',stepZ(siz(P),-2),'smaller pixels'))any=true;if(setP(P,'speed',Math.min(10,spd(P)+2),'faster pixels'))any=true;}return any;}
+      case 'q_all_flow':{let any=!!setP(M,'release',mainMax,'send entire flow');for(const P of myPaths())if(P!==M&&setP(P,'release',BRFMAX,'branch full flow'))any=true;return any;}
+      case 'q_hold_flow':{const tgt=Math.max(200,Math.round(mainMax*0.15));if(!M||rel(M)<=tgt+5)return false;return setP(M,'release',Math.max(tgt,Math.round(rel(M)*0.6)),'hold back flow');}
+      case 'q_clump_strike':{if(holdOn(side)||!clumpReady(side))return false;return !!a.clump(why+': clump full, strike');}
       case 'intercept_clump':{const r1=setP(M,'size',stepZ(siz(M),2),'big pixels vs clump');const r2=setP(M,'width',Math.min(10,wid(M)+2),'wide lane vs clump');return !!(r1||r2);}
       default:return false;
     }
   };
-  teachUseFn=function(rule,o,h,a){let any=false;for(const id of actsOf(rule)){try{if(teachDoOne(id,o,h,a))any=true;}catch(e){}}return any;};
+  teachUseFn=function(rule,o,h,a){let any=false;CURADD=addsOf(rule);try{for(const id of actsOf(rule)){try{if(teachDoOne(id,o,h,a))any=true;}catch(e){if(DOERR.length<20)DOERR.push(id+': '+String(e&&e.message||e));}}}finally{CURADD=[];}return any;};
   // prep-phase taught rules (draw defense): run once for Pixie after her plan, while drawing is still allowed
   const _acs=aiCounterStart;
   aiCounterStart=function(side){_acs.apply(this,arguments);try{t71Prep(side);}catch(e){}};
@@ -4895,7 +4969,10 @@ if(typeof module!=='undefined'&&module.exports)module.exports={T71_CATALOG,T71_T
     '#teach .t71prot{flex:1 1 100%!important;background:#20345a!important}'+
     '#teach button.t71dis{opacity:.45}#teach .t71tag{display:inline-block;margin:0 4px 0 0;padding:0 5px;border-radius:5px;background:#2b3270;font:900 10px system-ui,sans-serif;color:#ffe27a}'+
     '#teach .t71msg{min-height:14px;font:700 11px/14px system-ui,sans-serif;color:#ffd27a;margin:2px 0}#teach .t71hint{font:11px/14px system-ui,sans-serif;color:#aab3ee}'+
-    '#teach .teachRule.t71p{border-color:#ffcf5a}';document.head.appendChild(s);}
+    '#teach .teachRule.t71p{border-color:#ffcf5a}'+
+    '#teach .t73add button{flex:1 1 45%;min-height:34px;font-size:10px;font-weight:900}#teach .t73add button.on{background:#2fb36a;outline:2px solid #ffe27a}'+
+    '#teachCats button{flex:1 1 22%!important;min-width:0!important;padding:0 2px}#teachCats button[data-cat=quick]{background:#1f6b45;border-color:#7dffb4}#teachCats button[data-cat=quick].on{background:#2fb36a;color:#06210f}'+
+    '#teach #t73addRow{display:block}#teach .t73lab{flex:1 1 100%;font:900 10px system-ui,sans-serif;color:#ffe27a;margin:2px 0}#teach .t71tag.q{background:#2fb36a;color:#06210f}';document.head.appendChild(s);}
   function form(){
     const f=document.querySelector('#teach .teachForm');if(!f)return;
     f.innerHTML='<div class="teachRow"><label>WHEN <select id="teachWhen"></select></label></div>'+
@@ -4903,14 +4980,17 @@ if(typeof module!=='undefined'&&module.exports)module.exports={T71_CATALOG,T71_T
       '<div class="teachRow"><label>AND <select id="teachAnd1"></select></label></div>'+
       '<div class="teachRow"><label>AND <select id="teachAnd2"></select></label></div>'+
       '<div class="teachRow"><label>DO <select id="teachDo"></select></label></div>'+
+      '<div id="t73addRow" class="teachRow" style="display:none"><div class="t73lab">ADD-ONS (tap to combine)</div><div id="t73add" class="t71row t73add"></div></div>'+
       '<div class="teachRow"><label>DO <select id="teachDo1"></select></label><label class="teachPriLab">PRIORITY <select id="teachPri"></select></label></div>'+
       '<div id="t71hint" class="t71hint"></div><div id="teachPreview" class="teachLine">WHEN … DO … PRIORITY …</div><div id="t71msg" class="t71msg"></div>'+
       '<div class="t71row"><button id="teachAddBtn" class="go">ADD RULE</button><button id="t71cancel" style="display:none">CANCEL EDIT</button></div>';
-    const sub=document.querySelector('#teach .sub');if(sub)sub.textContent='Pick a tab, then WHEN. Only DO and AND options that make sense with your WHEN are shown. PROTECT a rule to stop delete, edit, import and learning from changing it.';
+    const sub=document.querySelector('#teach .sub');if(sub)sub.textContent='QUICK: one-tap orders (fire always). Other tabs: WHEN, then only DO/AND that fit. PROTECT stops delete, edit, import and learning.';
     for(const id of ['teachWhen','teachAnd','teachAnd1','teachAnd2','teachDo','teachDo1','teachPri'])$(id).addEventListener('change',()=>refresh(id));
     $('teachAddBtn').addEventListener('click',()=>{const sp=read();const r=editId?teachEdit(editId,sp):teachAdd(sp);
       if(r.ok){msg(editId?'Rule saved.':'Rule added.');editId=null;resetForm();teachDraw();}else msg('Not saved: '+r.err+'.');});
     $('t71cancel').addEventListener('click',()=>{editId=null;resetForm();teachDraw();});
+    const ab=$('t73add');for(const x of RF.addons){const b=document.createElement('button');b.type='button';b.dataset.addon=x.id;b.textContent=x.label.toUpperCase();
+      b.addEventListener('click',()=>{const i=addSel.indexOf(x.id);if(i>=0)addSel.splice(i,1);else addSel.push(x.id);refresh('addon');});ab.appendChild(b);}
   }
   function msg(t){uiMsg=t||'';const m=$('t71msg');if(m)m.textContent=uiMsg;}
   function fill(sel,items,none,keep){
@@ -4924,10 +5004,15 @@ if(typeof module!=='undefined'&&module.exports)module.exports={T71_CATALOG,T71_T
     if([...sel.options].some(o=>o.value===cur))sel.value=cur;else sel.value=none?'':(sel.options[0]?sel.options[0].value:'');
   }
   function read(){const when=$('teachWhen').value;const ands=['teachAnd','teachAnd1','teachAnd2'].map(id=>$(id).value).filter(Boolean);
-    const acts=['teachDo','teachDo1'].map(id=>$(id).value).filter(Boolean);return {when,ands,and:ands[0]||'',actions:acts,action:acts[0],priority:$('teachPri').value||'med'};}
+    const acts=['teachDo','teachDo1'].map(id=>$(id).value).filter(Boolean);
+    const okAd=RF.addonOptions(acts).map(x=>x.id);const addons=RF.addons.map(x=>x.id).filter(x=>addSel.includes(x)&&okAd.includes(x));
+    return {when,ands,and:ands[0]||'',actions:acts,action:acts[0],addons,priority:$('teachPri').value||'med'};}
   teachReadForm=read;
   function refresh(changed,preset){
-    const W0=T71_CATALOG.when.filter(w=>w.cat===tab);
+    // QUICK tab: Always first, then every WHEN (grouped by tab) so the player can gate a quick order
+    const W0=tab==='quick'?T71_CATALOG.when.slice().sort((a,b)=>(b.id==='always')-(a.id==='always')):T71_CATALOG.when.filter(w=>w.cat===tab);
+    if(preset&&preset.addons)addSel=preset.addons.slice();else if(changed==='init')addSel=[];
+    const tabOk=d=>tab==='quick'?d.cat==='quick':d.cat!=='quick';
     if(changed==='init'){fill($('teachWhen'),W0,null,preset&&preset.when);}
     const when=$('teachWhen').value;
     // AND boxes: each only offers conditions that fit everything picked above it, and keep the picked DOs valid
@@ -4936,21 +5021,28 @@ if(typeof module!=='undefined'&&module.exports)module.exports={T71_CATALOG,T71_T
     const andIds=['teachAnd','teachAnd1','teachAnd2'];
     andIds.forEach((id,i)=>{const sel=$(id);const want=preset?(preset.ands||[])[i]||'':sel.value;
       const opts=conds.length?RF.andOptions(conds).filter(w=>!pickedActs.length||RF.validate({conds:conds.concat(w.id),acts:pickedActs.slice(0,1)}).ok):[];
-      fill(sel,opts,conds.length?'(none)':'(pick WHEN first)',want);sel.disabled=!conds.length||(i>0&&!$(andIds[i-1]).value);if(sel.disabled)sel.value='';
+      fill(sel,opts,conds.length?(when==='always'?'(Always has no AND: pick a WHEN instead)':'(none)'):'(pick WHEN first)',want);sel.disabled=!conds.length||(i>0&&!$(andIds[i-1]).value)||(when==='always');if(sel.disabled)sel.value='';
       if(sel.value)conds=conds.concat(sel.value);});
     const d0=$('teachDo'),d1=$('teachDo1');
-    const o0=RF.doOptions(conds,[]);fill(d0,o0,null,preset?(preset.actions||[])[0]:d0.value);
-    const o1=d0.value?RF.doOptions(conds,[d0.value]):[];fill(d1,o1,o1.length?'(none)':'(nothing else fits)',preset?(preset.actions||[])[1]||'':d1.value);d1.disabled=!o1.length;
+    const o0=RF.doOptions(conds,[]).filter(tabOk);fill(d0,o0,null,preset?(preset.actions||[])[0]:d0.value);
+    const o1=(d0.value&&tab!=='quick')?RF.doOptions(conds,[d0.value]).filter(tabOk):[];fill(d1,o1,o1.length?'(none)':(tab==='quick'?'(one order per QUICK rule)':'(nothing else fits)'),preset?(preset.actions||[])[1]||'':d1.value);d1.disabled=!o1.length;
+    // QUICK with Always: no AND rows and no 2nd DO (one-tap form); they come back when the player swaps Always for a WHEN
+    const qa=tab==='quick'&&when==='always';for(const id of andIds){const r=$(id).closest('.teachRow');if(r)r.style.display=qa?'none':'';}
+    {const l=d1.closest('label');if(l)l.style.display=tab==='quick'?'none':'';}
+    // add-on toggles: only for an order that takes them; picked ones light up and combine
+    const aOk=RF.addonOptions([d0.value].filter(Boolean)).map(x=>x.id);const ar=$('t73addRow');if(ar)ar.style.display=aOk.length?'':'none';
+    addSel=addSel.filter(x=>aOk.includes(x));
+    for(const b of document.querySelectorAll('#t73add button')){const on=addSel.includes(b.dataset.addon);b.classList.toggle('on',on);b.disabled=!aOk.includes(b.dataset.addon);b.setAttribute('aria-pressed',on?'true':'false');}
     if(changed==='init'){fill($('teachPri'),TEACH_PRI.map(p=>({id:p,label:p.toUpperCase(),cat:'x'})),null,(preset&&preset.priority)||'med');}
     const sp=read();const v=teachValid(sp);$('teachPreview').textContent=teachPreview(sp);
     $('teachAddBtn').disabled=!v.ok;$('teachAddBtn').textContent=editId?'SAVE CHANGES':'ADD RULE';$('t71cancel').style.display=editId?'':'none';
-    const h=$('t71hint');if(h)h.textContent=when?(o0.length+' DO option'+(o0.length===1?'':'s')+' fit'+(o0.length===1?'s':'')+' this WHEN'+(conds.length>1?' + AND':'')+'.'):'This tab has no WHEN.';
+    const h=$('t71hint');if(h)h.textContent=tab==='quick'?(when==='always'?'QUICK: one tap, fires always. Branch orders take add-ons. Swap Always for a WHEN to gate the order.':'QUICK order gated by your WHEN (+ AND).'):when?(o0.length+' DO option'+(o0.length===1?'':'s')+' fit'+(o0.length===1?'s':'')+' this WHEN'+(conds.length>1?' + AND':'')+'.'):'This tab has no WHEN.';
     msg(uiMsg);
   }
   teachSyncPreview=function(){refresh('sync');};
-  function resetForm(){refresh('init',{when:'',ands:[],actions:[],priority:'med'});}
+  function resetForm(){refresh('init',{when:tab==='quick'?'always':'',ands:[],actions:[],addons:[],priority:'med'});}
   function tabs(){const box=$('teachCats');if(!box)return;box.innerHTML='';
-    for(const c of CATS){const b=document.createElement('button');const n=teachRules.filter(r=>(RF.whenById(r.when)||{}).cat===c.id).length;
+    for(const c of CATS){const b=document.createElement('button');const n=teachRules.filter(r=>ruleCat(r)===c.id).length;
       b.textContent=c.label+(n?' ('+n+')':'');b.dataset.cat=c.id;if(c.id===tab)b.classList.add('on');
       b.addEventListener('click',()=>{tab=c.id;editId=null;tabs();resetForm();teachDraw();});box.appendChild(b);}}
   teachDraw=function(){
@@ -4960,7 +5052,7 @@ if(typeof module!=='undefined'&&module.exports)module.exports={T71_CATALOG,T71_T
     for(const r of rows){
       const box=document.createElement('div');box.className='teachRule'+(r.protected?' t71p':'');box.dataset.id=r.id;
       const head=document.createElement('div');head.className='teachLine';
-      const tg=document.createElement('span');tg.className='t71tag';tg.textContent=catLabel(r.cat);head.appendChild(tg);
+      const tg=document.createElement('span');tg.className='t71tag'+(r.cat==='quick'?' q':'');tg.textContent=catLabel(r.cat);head.appendChild(tg);
       head.appendChild(document.createTextNode(r.preview+(r.locked?' · LOCKED':'')+(r.protected?' · PROTECTED':'')));
       const meta=document.createElement('div');meta.className='teachMeta';meta.textContent='Win rate: '+(r.n?((r.w|0)+'/'+(r.n|0)+' wins ('+Math.round(r.w/r.n*100)+'%)'):'no matches yet');
       const row=document.createElement('div');row.className='t71row';
@@ -4968,7 +5060,7 @@ if(typeof module!=='undefined'&&module.exports)module.exports={T71_CATALOG,T71_T
       const blocked=()=>{msg('Protected. Hold UNLOCK for 1.5 s first.');};
       mk(r.locked?'UNLOCK PRI':'LOCK PRI',r.protected?'t71dis':'',()=>{if(r.protected)return blocked();teachLock(r.id,!r.locked);teachDraw();}).dataset.act='lock';
       mk('TEST','',()=>teachTest(r.id)).dataset.act='test';
-      mk('EDIT',r.protected?'t71dis':'',()=>{if(r.protected)return blocked();editId=r.id;const w=RF.whenById(r.when);if(w)tab=w.cat;tabs();refresh('init',{when:r.when,ands:r.ands,actions:r.actions,priority:r.priority});msg('Editing this rule.');}).dataset.act='edit';
+      mk('EDIT',r.protected?'t71dis':'',()=>{if(r.protected)return blocked();editId=r.id;tab=r.cat||tab;tabs();refresh('init',{when:r.when,ands:r.ands,actions:r.actions,addons:r.addons||[],priority:r.priority});msg('Editing this rule.');}).dataset.act='edit';
       mk('DELETE',r.protected?'t71dis':'',()=>{const res=teachRemove(r.id);if(!res.ok)return blocked();teachDraw();}).dataset.act='delete';
       if(r.protected){const u=mk('🔒 HOLD 1.5 s TO UNLOCK','t71hold');u.dataset.act='unprotect';
         window.ProtectHold.bindHold(u,{ms:1500,onDone:()=>{teachUnprotect(r.id,{held:true});msg('Rule unprotected.');teachDraw();}});}
@@ -5025,6 +5117,7 @@ if(typeof module!=='undefined'&&module.exports)module.exports={T71_CATALOG,T71_T
     const st=ph==='ready'?'DRAW lines, then START':ph==='flow'?'FLOWING…':'';
     setT('status',nm+'  ·  '+st);const info=$('dropInfo');if(info)info.textContent=nm+'   '+(D.msg||st);
   };
+  window.__t1273={doErr:()=>DOERR.slice(),addSel:()=>addSel.slice(),ruleCat,addsOf,sig};
   window.__t1271={RF,CATS,tab:()=>tab,setTab:t=>{tab=t;},teachEdit,teachProtect,teachUnprotect,condsOf,actsOf,blockedBy,drawDefenseAcross,t71Prep,holdOn,lastMig:()=>lastMig,dropColl:()=>dropColl,PC,dropWakeAll,FX,GR,SC,refresh,read,editId:()=>editId,msg:()=>uiMsg};
 })();
 
@@ -5034,7 +5127,7 @@ window.__pw={fitSl,clumpMoment,keepMainHalf,MAINDEF,BRDEF,CLUMPHOLD,get clN(){re
  px,py,pvx,pvy,pox,poy,php,pst,pstun,pps,pcd,pwc,pid,psq,pslot,plu,plv,pcnt,pspm,psh,pcap,release,recall,collide,movePixels,tick,startBattle,aiPlan,aiAdapt,placeCircle,pathExtend,pathTrim,wallBegin,wallExtend,wallEnd,eraseAt,eraseStroke,
  branchBegin,branchExtend,rateOf,flowPS,onField,flowRate,clearAiMem,saveAiMem,saveAllGamesToAi,loadAiMem,get clumpVis(){return CLVIS;},get GFX(){return GFX;},setGfx,get OUTPLAY(){return OUTPLAY;},set OUTPLAY(v){OUTPLAY=+v||OUTPLAY;},rebuildLive,get AL(){return AL;},get ALN(){return ALN;},get AIMEM(){return AIMEM;},parseMem,mergeMem,migrateAiMem05,memImportText,memExportObj,memExportFile,get MEMLOG(){return MEMLOG;},memFold,memIsCont,oldMemKeys,KEYAIM,pixMemText,ZSTOPS,snapZ,zIdx,FW,FXS,get spN(){return spN;},get SC32(){return SC32;},FXL,get FXP(){return FXP;},setFxLevel,fxLevel,get VIEWXF(){return{LX,LY,LS,DPR,fw:Math.round(W*LS*DPR),fh:Math.round(H*LS*DPR)};},get scorchLive(){return scorchLive;},fwBurst,aiAdapt,aiOpenBranch,toolDown,toolMove,toolUp,wallSmooth,branchEnd,removeBranch,setSetting,setShape,setLane,laneF,laneOk,LANES,formErr,shock,disband,brLeft,brTotal,brCap,feat,shapeOkS,shName,get PRESETS(){return PRESETS;},set PRESETS(v){PRESETS=v;},addPreset,delPreset,cleanForm,loadForms,saveForms,syncForms,aiDesignForm,buildReview,resultLines,renderResult,startStage,STG,DIFFN,ED,edPoly,edSave,edChips,edLayout,edDraw,edSimplify,areaDef,sdAt,areaSd,sampleArea,lanePoly,pgc,KEYF,KEY,KEYC,setPull,setAt,setShare,pathUsed,brUsed,wallUsed,brCount,draw,laneHW,speedOf,rateOf,fPos,inShape,get stat(){return stat;},sbx,sandboxRefill,sandboxStep,setPathSetting,pfree,freePix,pfade,FADE_T,VFX,vfxStep,pbnc,get vpN(){return vpN;},VPMAX,vAdd,vX,vY,vLife,vKind,prepNeeds,tryStart,autoDefense,aiPrepPlan,wallLen,MINPATH,MINWALL,vkOf,tkOf,PACE_REF,
  setRnd(f){rnd=f;},useShape,shapeLeft,cdTicks,shapeOk,rhoAt,burnPool,loseLife,plife,qN,cntA,nearOwnWall,nearOwnPath,clrOf,cellHP,aiShapes,aiOpenBranch,brCol,BRCOL,pset,selectAt,POOL,get qHead(){return qHead;},newGame,buildWallGrid,wallsLeft,prefs,endMatch,autoStart,startWith,showView,buildCustom,get CUS(){return CUS;},CUSTOM,pathAt,restart,canWall,canDef,canBr,canMain,nearDefense,laneHW,laneHalf,aiRevisePlan,aiOpenBranch,aiBestOpening,aiDefenseRoute,aiPathClash,aiFillDens,aiZoneFoeDom,aiMirror,aiNotePlayer,rebuildSegs,crossesOwnWall,compact,rejoinOf,nearestOnPath,mergeRad,flashConn,FINGER,LOOP_CAP,get ploop(){return ploop;},aiThreats,aiOpenGuard,aiGuardStep,aiHabits,aiGuardW,AISEED,AIR,LANE_SHAPES_ON,SHAPES_OFF,aiMainContest,aiObserve,aiHabitsCommit,aiCounterHabits,aiReserve,aiBudget,KEYAI,KEY,psz,SZ_CNT,SZ_DG,SZ_HP,SZ_DMG,SZ_CT,SZ_IN,SZ_PX,SZ_MASS,DENSITY_OFF,DENS_N,HPQ,densOf,sizeOf,ZL,rebuildSZ,zq,r1,get KEYAI412(){return KEYAI412;},KEY412,get KEYAI413(){return KEYAI413;},KEY413,PIXIE_BOOK,pixieBookLive,pixieRead,pixieSee,pixieMeet,pixieAct,brSlide,aiSizeFor,KEYTEACH,TEACH_WHEN,TEACH_DO,TEACH_PRI,showTeach,teachAdd,teachList,teachPreview,teachLock,teachRemove,teachClear,teachCredit,teachLearn,teachWinRate,teachCompile,teachBook,teachExport,teachImport,teachTest,teachLoad,teachWrite,teachDraw,get KEYAI411(){return KEYAI411;},
-maybeSuggestPerf,get t1269(){return window.__t1269;},get t1271(){return window.__t1271;},get DSX(){return DS;},get MODE(){return MODE;},leaveDropToWar,enterDrop,showDropLevels,dropGo,dropRetry,dropReset,dropLoadLevel,dropTick,dropDraw,dropAddLine,dropSetTool,dropEraseAt,dropInkOf,dropStarCount,dropLoadSave,dropWriteSave,get D(){return D;},DROP_LEVELS,get dropSave(){return dropSave;},KEYDROP,dropInSensor,get DN(){return DN;},dx,dy,dvx,dvy,dst,enterDropFlow,enterDropSandbox,dropFlowStart,dropFlowRetry,dropFlowPeek,dropFlowPoke,dropFlowEraseAt,dropFlowAddLine,dropFlowTick,dropFlowHud,dropFlowActive,DROP_FLOW_LAYOUTS,get DROP_G(){return DROP_G;},get DS(){return DS;},dropSetLoad,dropSetWrite,dropSetBuild,dropSetTab,dropApplyZone,setMapMul,setCam,panCam,get camY(){return camY;},get MH(){return MH;},worldH,dropFreeDraw,inWallZone,wallBegin,wallExtend,wallEnd,KEYDROPF,KEYDROPSET,showDropFlowLayouts,dropFlowLoadLayout,
+maybeSuggestPerf,get t1269(){return window.__t1269;},get t1271(){return window.__t1271;},get t1273(){return window.__t1273;},get DSX(){return DS;},get MODE(){return MODE;},leaveDropToWar,enterDrop,showDropLevels,dropGo,dropRetry,dropReset,dropLoadLevel,dropTick,dropDraw,dropAddLine,dropSetTool,dropEraseAt,dropInkOf,dropStarCount,dropLoadSave,dropWriteSave,get D(){return D;},DROP_LEVELS,get dropSave(){return dropSave;},KEYDROP,dropInSensor,get DN(){return DN;},dx,dy,dvx,dvy,dst,enterDropFlow,enterDropSandbox,dropFlowStart,dropFlowRetry,dropFlowPeek,dropFlowPoke,dropFlowEraseAt,dropFlowAddLine,dropFlowTick,dropFlowHud,dropFlowActive,DROP_FLOW_LAYOUTS,get DROP_G(){return DROP_G;},get DS(){return DS;},dropSetLoad,dropSetWrite,dropSetBuild,dropSetTab,dropApplyZone,setMapMul,setCam,panCam,get camY(){return camY;},get MH(){return MH;},worldH,dropFreeDraw,inWallZone,wallBegin,wallExtend,wallEnd,KEYDROPF,KEYDROPSET,showDropFlowLayouts,dropFlowLoadLayout,
 dropPeek,dropPoke,dropApplySol(lines){D.lines=(lines||[]).map(L=>({pts:L.pts.slice(),kind:L.kind||'normal',open:false}));dropRebuildInk();dropHud();}};
 
 // ---------- boot
