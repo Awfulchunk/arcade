@@ -508,7 +508,7 @@ const PACE_REF=75;   // the old (0.4.1) default pace; absolute velocities, knock
 const RICO_LEASH_K=0.28,RICO_SPD=0.33*38/41.5,RICO_PAD=14;   // 0.5 (t1217): pace +9.2%, so the spray takeoff fraction is scaled back by 38/41.5 -> same absolute ricochet speed and range as 0.4.15 (still short)
    // short ricochet / path-end range (Jay t1140/t1141/t1143). Each spray rolls a random chance, then a random heading and a random takeoff in 0.15..0.38 of current speed (t1148).
 const endLeash=hw=>Math.max((hw||0)+RICO_PAD,CFG.leash*RICO_LEASH_K);
-function migRelease(v){if(!fin(+v))return MAINDEF;v=+v;if(v<=10)return Math.round(200+(clamp(v,1,10)-1)/9*200);return clamp(Math.round(v),200,OUTMAX);}   // 0.5.2: main FLOW runs to 5000 (branches stay 200-1000, see setPathSetting)
+function migRelease(v){if(!fin(+v))return MAINDEF;v=+v;if(v<=10)return Math.round(200+(clamp(v,1,10)-1)/9*200);return clamp(Math.round(v),200,(typeof dropFlowActive==='function'&&dropFlowActive())?POOL:OUTMAX);}   // 0.5.2: main FLOW runs to 5000 (branches stay 200-1000, see setPathSetting)
 function migDensity(d,s){const dd=fin(+d)?clamp(Math.round(+d),1,10):5;if(!fin(+s))return dd;return clamp(Math.round((2*dd+(11-clamp(Math.round(+s),1,10)))/3),1,10);}
 function speedOf(set){const hi=CFG.paceMax;return hi*(0.25+0.75*(set.speed-1)/9);}
 const vkOf=sp=>clamp(sp/PACE_REF,0.12,1.6),tkOf=sp=>clamp(PACE_REF/sp,1,5);
@@ -520,7 +520,7 @@ function flowRate(sd,P){const set=pset(sd,P),sp=Math.max(4,speedOf(set)),len=Mat
 //   main FLOW, every branch is scaled by the same factor (no order bias: the first-drawn branch gets nothing extra) and the main lane is 0.
 //   Pixie: the same model; her controller keeps her main slider at (her main-lane wish + her branches), capped the same way (fair: any slider value).
 function flowSplit(sd){const n=sd.paths.length,out=new Array(n).fill(0);let B=0;for(let k=1;k<n;k++){const P=sd.paths[k];if(P&&pathN(P)>=2){out[k]=onField(pset(sd,P));B+=out[k];}}
-  const cap=sd.set.cap||PERFCAP;let mf=onField(sd.set);if(!sd.human)mf+=B;const T=Math.min(cap,mf,OUTMAX);
+  const cap=sd.set.cap||PERFCAP;let mf=onField(sd.set);if(!sd.human)mf+=B;const T=Math.min(cap,mf,(typeof dropFlowActive==='function'&&dropFlowActive())?POOL:OUTMAX);
   if(B>T){const f=T/B;for(let k=1;k<n;k++)out[k]*=f;out[0]=0;}else out[0]=T-B;return out;}
 // 0.5.3 (t1255): when you draw a branch, your main FLOW is raised (up to CIRCLE OUT) so the main lane keeps at least half of it. Branches still come out of main.
 function keepMainHalf(sd){let B=0;for(let k=1;k<sd.paths.length;k++){const P=sd.paths[k];if(P)B+=onField(pset(sd,P));}const need=Math.min(OUTMAX,Math.max(OUTMIN,sd.set.cap||PERFCAP),2*B);if(onField(sd.set)<need){sd.set.release=Math.round(need/5)*5;return true;}return false;}
@@ -1774,10 +1774,12 @@ function laneLayer(){let key=S.phase+'|'+ME+'|'+(CFG.reveal?1:0)+'|'+(CFG.duel?1
   for(const it of items){const sd=it[0],P=it[1];x.fillStyle=sd.id!==ME?'rgb(255,170,100)':(P.id?BRT[(P.id-1)%5]:YEL);x.fill(lanePoly(P,it[2]));}
   LANEL=softCopy(t,w,h,2,!!window.__pwNoFilter);return LANEL;}
 // the white field + soft lane bands are baked into ONE opaque field-sized canvas, rebuilt only when the bands, the size or the halo setting change (a per-frame alpha blit of the band layer cost ~20 fps on the A03s)
-function bgLayer(fw,fh){const LL=CFG.halo?laneLayer():null;if(BGC&&BGC.width===fw&&BGC.height===fh&&BGSRC===LL&&BGC._h===!!CFG.halo)return BGC;
+// t1271: DROP with the goal zone off has no war mid-line or centre circle
+function bgClean(){return typeof dropFlowActive==='function'&&dropFlowActive()&&!(typeof DS!=='undefined'&&DS.zoneOn);}
+function bgLayer(fw,fh){const LL=CFG.halo?laneLayer():null;if(BGC&&BGC.width===fw&&BGC.height===fh&&BGSRC===LL&&BGC._h===!!CFG.halo&&BGC._c===bgClean())return BGC;
   if(!BGC||BGC.width!==fw||BGC.height!==fh){BGC=document.createElement('canvas');BGC.width=fw;BGC.height=fh;}
   const x=BGC.getContext('2d');x.setTransform(1,0,0,1,0,0);x.globalAlpha=1;drawBackdrop(x,fw,fh);if(LL){x.imageSmoothingEnabled=false;x.globalAlpha=0.5;x.drawImage(LL,0,0,fw,fh);x.globalAlpha=1;}
-  BGSRC=LL;BGC._h=!!CFG.halo;return BGC;}
+  BGSRC=LL;BGC._h=!!CFG.halo;BGC._c=bgClean();return BGC;}
 function showSide(sd){if(typeof dropFlowActive==='function'&&dropFlowActive())return sd.id===ME;return sd.id===ME||CFG.duel===1||(S.phase!=='prep'?!!CFG.reveal:!CFG.duel);}
 const foePrep=sd=>sd.id!==ME&&S.phase==='prep'&&S.aiRev<1;
 let SZD=null,SZDk='';function szdOf(sc){const k=sc+':'+ZL.v;if(k!==SZDk){SZDk=k;SZD=new Uint8Array(101);for(let q=0;q<=100;q++)SZD[q]=Math.max(1,Math.round(Math.round(ZL.PX[q])*sc/2));}return SZD;}   // dot side per size tenth (cached; 2x2 device px at size 5)
@@ -1823,8 +1825,8 @@ function drawBackdrop(x,fw,fh){const sc=fw/W;x.fillStyle='#f3f5fb';x.fillRect(0,
   let g=x.createLinearGradient(0,0,0,fh);g.addColorStop(0,'rgba(224,38,28,0.085)');g.addColorStop(0.42,'rgba(224,38,28,0)');g.addColorStop(0.58,'rgba(18,140,214,0)');g.addColorStop(1,'rgba(18,140,214,0.09)');x.fillStyle=g;x.fillRect(0,0,fw,fh);
   x.lineWidth=1;for(let u=20;u<W;u+=20){x.strokeStyle=u%60?'rgba(40,50,110,0.045)':'rgba(40,50,110,0.085)';const px0=Math.round(u*sc)+0.5;x.beginPath();x.moveTo(px0,0);x.lineTo(px0,fh);x.stroke();}
   for(let v=20;v<H;v+=20){x.strokeStyle=v%60?'rgba(40,50,110,0.045)':'rgba(40,50,110,0.085)';const py0=Math.round(v*sc)+0.5;x.beginPath();x.moveTo(0,py0);x.lineTo(fw,py0);x.stroke();}
-  x.strokeStyle='rgba(40,50,110,0.2)';x.lineWidth=Math.max(1,1.4*sc);x.setLineDash([6*sc,5*sc]);x.beginPath();x.moveTo(0,fh/2);x.lineTo(fw,fh/2);x.stroke();x.setLineDash([]);
-  x.strokeStyle='rgba(40,50,110,0.13)';x.beginPath();x.arc(fw/2,fh/2,26*sc,0,6.2832);x.stroke();
+  if(!bgClean()){x.strokeStyle='rgba(40,50,110,0.2)';x.lineWidth=Math.max(1,1.4*sc);x.setLineDash([6*sc,5*sc]);x.beginPath();x.moveTo(0,fh/2);x.lineTo(fw,fh/2);x.stroke();x.setLineDash([]);
+  x.strokeStyle='rgba(40,50,110,0.13)';x.beginPath();x.arc(fw/2,fh/2,26*sc,0,6.2832);x.stroke();}
   g=x.createRadialGradient(fw/2,fh/2,Math.min(fw,fh)*0.35,fw/2,fh/2,Math.hypot(fw,fh)*0.6);g.addColorStop(0,'rgba(20,24,60,0)');g.addColorStop(1,'rgba(20,24,60,0.16)');x.fillStyle=g;x.fillRect(0,0,fw,fh);
   x.strokeStyle='rgba(44,50,112,0.55)';x.lineWidth=Math.max(1,1.5*sc);x.strokeRect(0.5,0.5,fw-1,fh-1);}
 // my circle took a hit: a short red flash on the field edges (thin strips, cheap) to go with the screen nudge
@@ -2059,7 +2061,7 @@ $('tClump').addEventListener('click',()=>{if(!S||S.phase!=='battle'||S.over)retu
 for(const q of[['sCa','cap'],['sSD','sdens'],['sCo','compact']]){$(q[0]).addEventListener('input',e=>setSetting(ME,q[1],+e.target.value));$(q[0]).addEventListener('change',savePrefs);}
 // 0.4.13 (Jay t1204) + t1268: +/- nudge by the FINE step (0.1, flow 5). Hold to repeat: after 350 ms it repeats, speeding up (110 / 70 / 40 ms).
 // t1268: values change only from these buttons. The track is a visual readout — a tap or drag on it does nothing.
-function pmNudge(b){const el=$(b.dataset.for);if(!el)return false;const stp=+el.step||1,v=clamp(Math.round((+el.value+(+b.dataset.d)*stp)/stp)*stp,+el.min,+el.max),vv=stp<1?r1(v):v;if(vv===+el.value)return false;el._fromPm=1;el.value=vv;el.dispatchEvent(new Event('input',{bubbles:true}));el._fromPm=0;return true;}
+function pmNudge(b){const el=$(b.dataset.for);if(!el)return false;const stp=+el.step||1,v=clamp(Math.round((+el.value+(+b.dataset.d)*stp)/stp)*stp,+el.min,+el.max),dec=(String(stp).split('.')[1]||'').length,vv=stp<1?+v.toFixed(dec):v;if(vv===+el.value)return false;el._fromPm=1;el.value=vv;el.dispatchEvent(new Event('input',{bubbles:true}));el._fromPm=0;return true;}
 function bindHold(btn,step,onEnd){if(!btn||btn._holdOn)return;btn._holdOn=1;let tmr=0,pd=0,n=0,held=false;
   const stop=()=>{if(tmr){clearTimeout(tmr);tmr=0;}if(held){held=false;if(onEnd)onEnd();}};
   const rep=()=>{n++;step();tmr=setTimeout(rep,n<6?110:n<16?70:40);};
@@ -2678,6 +2680,7 @@ function dropFlowClearPixels(){
   const sd=S.sides[0];
   for(let i=0;i<POOL;i++){if(pst[i]){pst[i]=0;php[i]=0;pcap[i]=0;pclp[i]=0;}}
   sd.active=0;if(sd.dcnt)sd.dcnt[0]=0;sd.acc=0;D.filled=0;D.n=0;
+  if(typeof resetFree==='function')resetFree();
 }
 function dropFlowSetupWar(){
   dropSetLoad();
@@ -2690,7 +2693,7 @@ function dropFlowSetupWar(){
   resetPaths(sd);
   foe.pool=0;foe.circle.hp=0;foe.circle.y=-400;foe.human=false;foe.locked=true;foe.defLocked=true;resetPaths(foe);
   S.phase='battle';S.over=false;S.paused=false;S.tool='wall';ME=0;selP=0;
-  setMapMul(DS.map);if(DS.cap){sd.set.cap=DS.cap;OUT=DS.cap;}
+  setMapMul(DS.map);if(DS.cap){sd.set.cap=DS.cap;sd.set.release=DS.cap;OUT=DS.cap;}
 }
 function dropFlowLoadLayout(i,keepLines){
   dropFlowLoadSave();
@@ -2972,12 +2975,12 @@ let DROP_G=DS.G, DROP_E=DS.E, DROP_F=DS.F;
 function dropSetLoad(){try{const j=JSON.parse(localStorage.getItem(KEYDROPSET)||'null');if(j&&typeof j==='object'){for(const k in DSDEF){if(j[k]!=null&&Number.isFinite(+j[k]))DS[k]=+j[k];}}}catch(e){}
   DS.motion=clamp(DS.motion|0,0,2);DS.G=clamp(DS.G,0,400);DS.E=clamp(DS.E,0,1);DS.F=clamp(DS.F,0,1);
   DS.spread=clamp(DS.spread,0,3);DS.flow=clamp(DS.flow,0.25,3);DS.zoneOn=DS.zoneOn?1:0;DS.map=clamp(Math.round(DS.map)||1,1,5);
-  DS.cap=clamp(Math.round(DS.cap/50)*50,OUTMIN,OUTMAX);dropSetSync();}
+  DS.cap=clamp(Math.round(DS.cap/50)*50,OUTMIN,POOL);dropSetSync();}
 function dropSetWrite(){try{localStorage.setItem(KEYDROPSET,JSON.stringify(DS));}catch(e){}dropSetSync();}
 function dropSetSync(){DROP_G=DS.G;DROP_E=DS.E;DROP_F=DS.F;if(typeof setMapMul==='function')setMapMul(DS.map);}
 function dropDefaultZone(){const H0=worldH();return {x:110,y:Math.max(80,H0-100),w:140,h:70};}
 function dropApplyZone(){if(!dropFlowActive())return;if(DS.zoneOn){if(!D.zone)D.zone=dropDefaultZone();if(!(D.need>0))D.need=(D.L&&D.L.need)||40;}else{D.zone=null;D.need=0;D.phase=(D.phase==='win')?'flow':D.phase;}if(typeof dropFlowHud==='function')dropFlowHud();}
-function dropSetCap(v){DS.cap=clamp(Math.round(v/50)*50,OUTMIN,OUTMAX);if(S&&S.sides&&S.sides[0]){S.sides[0].set.cap=DS.cap;if(typeof setSetting==='function')setSetting(0,'cap',DS.cap);}dropSetWrite();}
+function dropSetCap(v){DS.cap=clamp(Math.round(v/50)*50,OUTMIN,POOL);if(S&&S.sides&&S.sides[0]){if(typeof setSetting==='function'&&!dropFlowActive())setSetting(0,'cap',DS.cap);S.sides[0].set.cap=DS.cap;if(dropFlowActive()){S.sides[0].set.release=DS.cap;OUT=DS.cap;}}dropSetWrite();}
 
 const DSMOT=['GRAVITY','FOLLOW PATH','MIX'];
 const DSROWS=[
@@ -3072,6 +3075,7 @@ function dropFlowClearPixels(){
   const sd=S.sides[0];
   for(let i=0;i<POOL;i++){if(pst[i]){pst[i]=0;php[i]=0;pcap[i]=0;pclp[i]=0;}}
   sd.active=0;if(sd.dcnt)sd.dcnt[0]=0;sd.acc=0;D.filled=0;D.n=0;
+  if(typeof resetFree==='function')resetFree();
 }
 function dropFlowRad(i){const pxz=(ZL&&ZL.PX&&ZL.PX[psz[i]])||8;return Math.max(2.2,pxz*0.3);}
 function dropFlowBounce(i,nx,ny,dt){
@@ -4238,12 +4242,799 @@ function teachAdd(spec){
   window.__t1269={showSettings,teachCats:TEACH_CATS,teachCat:()=>teachCat,setTeachCat:c=>{teachCat=c;},setCat:()=>setCat,setShowCat:c=>{setCat=c;},teachOpts,catOf,pathBlocked,SET_CATS,extraW,extraD,setApplyUiSize,teachHits,teachDoOne};
 })();
 
+
+// ===== shared-mechanics (Arcade 2.7.86 / t1271): rule-form.js, protect-hold.js, pixel-collide.js =====
+/* RuleForm — reusable "WHEN conditions + DO actions" rule builder with a compatibility table.
+ * From Pixel War 2.0 TEACH PIXIE (Arcade 2.7.86, Jay t1271). No DOM, no game code: pure data + checks.
+ *
+ * Catalog entries:
+ *   WHEN: {id,label,cat,gives?:[tags],phase?:'battle'|'any'|'prep'}
+ *   DO:   {id,label,cat,need?:[tags] (any one of them must be given by the rule's conditions),
+ *          phase?:'battle'|'prep'|'any', opp?:id (contradicting action), bad?:[when ids that make it meaningless],
+ *          solo?:true (must be the only action)}
+ * Table:
+ *   exclusive: [[id,id,...],...]  any two ids in one group cannot both be in a rule (contradiction)
+ *   implies:   [[a,b],...]        a implies b, so a rule with a never needs b (redundant AND is hidden)
+ *   migrate:   {oldId:newId|null} old saved ids -> current id (null = removed)
+ *
+ * API: const RF=RuleForm.create(catalog,table)
+ *   RF.andOptions(conds)            -> WHEN entries that still make sense as an extra AND
+ *   RF.doOptions(conds,picked)      -> DO entries that make sense with these conditions (and the actions already picked)
+ *   RF.validate({conds,acts})       -> {ok:true}|{ok:false,err}
+ *   RF.migrate({conds,acts})        -> {conds,acts,changed,dropped} (maps old ids, then trims what no longer fits)
+ */
+(function(root){
+  function create(cat,table){
+    table=table||{};
+    const W=cat.when||[],D=cat.do||[];
+    const WM=new Map(W.map(x=>[x.id,x])),DM=new Map(D.map(x=>[x.id,x]));
+    const EX=new Map();
+    for(const g of table.exclusive||[])for(const a of g)for(const b of g)if(a!==b){if(!EX.has(a))EX.set(a,new Set());EX.get(a).add(b);}
+    const IMP=new Map();
+    for(const [a,b] of table.implies||[]){if(!IMP.has(a))IMP.set(a,new Set());IMP.get(a).add(b);}
+    // transitive closure of implies (small tables)
+    let grew=true;while(grew){grew=false;for(const [a,s] of IMP)for(const b of [...s]){const t=IMP.get(b);if(t)for(const c of t)if(!s.has(c)){s.add(c);grew=true;}}}
+    const implies=(a,b)=>!!(IMP.get(a)&&IMP.get(a).has(b));
+    const clash=(a,b)=>{if(a===b)return true;if(EX.get(a)&&EX.get(a).has(b))return true;
+      // a implies x and x excludes b -> clash
+      const ia=IMP.get(a),ib=IMP.get(b);
+      if(ia)for(const x of ia)if(x===b||(EX.get(x)&&EX.get(x).has(b)))return true;
+      if(ib)for(const x of ib)if(x===a||(EX.get(x)&&EX.get(x).has(a)))return true;
+      return false;};
+    function gives(conds){const g=new Set();for(const c of conds){const w=WM.get(c);if(!w)continue;g.add('when:'+c);for(const t of w.gives||[])g.add(t);const s=IMP.get(c);if(s)for(const x of s){g.add('when:'+x);const wx=WM.get(x);if(wx)for(const t of wx.gives||[])g.add(t);}}return g;}
+    function phaseOf(conds){let p='any';for(const c of conds){const w=WM.get(c);const q=(w&&w.phase)||'battle';if(q==='any')continue;if(p==='any')p=q;else if(p!==q)return 'none';}return p;}
+    function condOk(conds){
+      for(let i=0;i<conds.length;i++){if(!WM.has(conds[i]))return 'unknown condition '+conds[i];
+        for(let j=i+1;j<conds.length;j++){const a=conds[i],b=conds[j];if(a===b)return 'repeated condition';if(clash(a,b))return 'conditions contradict';if(implies(a,b)||implies(b,a))return 'one condition already covers the other';}}
+      if(phaseOf(conds)==='none')return 'conditions belong to different phases';
+      return '';
+    }
+    function andOptions(conds){
+      conds=(conds||[]).filter(Boolean);if(!conds.length)return [];
+      return W.filter(w=>!conds.includes(w.id)&&!condOk(conds.concat(w.id)));
+    }
+    function actOk(conds,a,picked){
+      const d=DM.get(a);if(!d)return 'unknown action '+a;
+      const g=gives(conds),ph=phaseOf(conds),dp=d.phase||'battle';
+      if(ph==='none')return 'conditions belong to different phases';
+      if(dp!=='any'&&ph!=='any'&&ph!==dp)return 'action runs in a different phase';
+      if(dp==='prep'){for(const c of conds){const w=WM.get(c);const q=(w&&w.phase)||'battle';if(q==='battle')return 'condition is only known during the match';}}
+      if(d.need&&d.need.length&&!d.need.some(t=>g.has(t)))return 'needs '+d.need.join(' or ');
+      if(d.bad&&d.bad.some(b=>conds.includes(b)||[...g].includes('when:'+b)))return 'meaningless with that condition';
+      for(const p of picked||[]){if(p===a)return 'repeated action';const q=DM.get(p);if(!q)continue;
+        if(d.opp===p||q.opp===a)return 'actions contradict';if(d.solo||q.solo)return 'this action must be on its own';
+        if((q.phase||'battle')!==dp&&(q.phase||'battle')!=='any'&&dp!=='any')return 'actions run in different phases';
+        if(d.slot&&d.slot===q.slot)return 'both actions use the same slot ('+d.slot+')';}
+      return '';
+    }
+    function doOptions(conds,picked){conds=(conds||[]).filter(Boolean);if(!conds.length||condOk(conds))return [];return D.filter(d=>!actOk(conds,d.id,picked||[]));}
+    function validate(spec){
+      const conds=(spec&&spec.conds||[]).filter(Boolean),acts=(spec&&spec.acts||[]).filter(Boolean);
+      if(!conds.length)return {ok:false,err:'WHEN is required'};
+      if(!acts.length)return {ok:false,err:'DO is required'};
+      const ce=condOk(conds);if(ce)return {ok:false,err:ce};
+      for(let i=0;i<acts.length;i++){const e=actOk(conds,acts[i],acts.slice(0,i));if(e)return {ok:false,err:e};}
+      return {ok:true};
+    }
+    function migrate(spec){
+      const map=table.migrate||{};let changed=false;const dropped=[];
+      const mp=id=>{if(Object.prototype.hasOwnProperty.call(map,id)){changed=true;return map[id];}return id;};
+      let conds=[],acts=[];
+      for(const c of (spec.conds||[])){const n=mp(c);if(n&&WM.has(n)&&!conds.includes(n))conds.push(n);else{if(n!==c||!WM.has(c))changed=true;dropped.push(c);}}
+      for(const a of (spec.acts||[])){const n=mp(a);if(n&&DM.has(n)&&!acts.includes(n))acts.push(n);else{changed=true;dropped.push(a);}}
+      // keep the first condition, then only extra conditions that still fit
+      const keep=[];for(const c of conds){if(!condOk(keep.concat(c)))keep.push(c);else{changed=true;dropped.push(c);}}
+      const ka=[];for(const a of acts){if(!actOk(keep,a,ka))ka.push(a);else{changed=true;dropped.push(a);}}
+      return {conds:keep,acts:ka,changed,dropped};
+    }
+    return {when:W,do:D,whenById:id=>WM.get(id),doById:id=>DM.get(id),andOptions,doOptions,validate,migrate,clash,implies,gives,phaseOf,condOk,actOk};
+  }
+  const api={create};
+  if(typeof module!=='undefined'&&module.exports)module.exports=api;else root.RuleForm=api;
+})(typeof window!=='undefined'?window:globalThis);
+
+/* ProtectHold — protect a saved item (rule, preset, save slot) and require a long press to unprotect.
+ * From Pixel War 2.0 TEACH PIXIE (Arcade 2.7.86, Jay t1271).
+ *   ProtectHold.bindHold(button, {ms:1500, onDone, onTick})  -> a hold with a visible fill (CSS var --hold 0..1)
+ *   ProtectHold.guard(item, op)  -> {ok:false,err:'protected'} when item.protected, else {ok:true}
+ * Style suggestion: button{background:linear-gradient(90deg,#4a8 calc(var(--hold,0)*100%),#334 0)}
+ * Release before ms cancels and the fill snaps back. Works with mouse, touch and pen (pointer events).
+ */
+(function(root){
+  function bindHold(el,opt){
+    opt=opt||{};const ms=opt.ms||1500;let t0=0,raf=0,done=false;
+    const now=()=>(typeof performance!=='undefined'?performance.now():Date.now());
+    const set=p=>{el.style.setProperty('--hold',String(p));if(opt.onTick)opt.onTick(p);};
+    const stop=()=>{if(raf&&typeof cancelAnimationFrame!=='undefined')cancelAnimationFrame(raf);raf=0;t0=0;if(!done)set(0);};
+    const step=()=>{if(!t0)return;const p=Math.min(1,(now()-t0)/ms);set(p);if(p>=1){done=true;raf=0;t0=0;if(opt.onDone)opt.onDone();return;}raf=requestAnimationFrame(step);};
+    el.addEventListener('pointerdown',e=>{done=false;t0=now();set(0);try{el.setPointerCapture&&el.setPointerCapture(e.pointerId);}catch(_){}raf=requestAnimationFrame(step);e.preventDefault&&e.preventDefault();});
+    for(const ev of ['pointerup','pointercancel','pointerleave','lostpointercapture'])el.addEventListener(ev,stop);
+    el.addEventListener('contextmenu',e=>e.preventDefault());
+    return {cancel:stop,ms};
+  }
+  function guard(item){return item&&item.protected?{ok:false,err:'protected'}:{ok:true};}
+  const api={bindHold,guard};
+  if(typeof module!=='undefined'&&module.exports)module.exports=api;else root.ProtectHold=api;
+})(typeof window!=='undefined'?window:globalThis);
+
+/* PixelCollide — fast pixel-to-pixel collision on a uniform spatial hash grid (counting sort into typed arrays).
+ * From Pixel War 2.0 DROP (Arcade 2.7.86, Jay t1271): pixels pile up and stack like sand instead of merging into one dot.
+ *
+ *   const PC=PixelCollide.create({maxN:10000});
+ *   // every physics step, AFTER your own gravity / wall code moved the pixels:
+ *   PC.step({n,x,y,vx,vy,r,alive,W,H, iters:2,push:1,rest:0.05,fric:0.08,damp:0.3, fixed,ghost,ground,rmax});
+ *     x,y,vx,vy : typed arrays (length >= n), changed in place
+ *     r         : Float32Array radius per pixel, or one number
+ *     alive     : Uint8Array mask (1 = takes part) or a function(i)
+ *     W,H       : world bounds; pixels are kept inside [r,W-r] x [r,H-r]
+ *     fixed     : Uint8Array, 1 = resting pixel. It is an immovable obstacle (movers take the whole push) and costs ~nothing.
+ *     ghost     : Uint8Array, 1 = skip this pixel this step (e.g. a fresh spawn still leaving the emitter)
+ *     ground    : Uint8Array, 1 = this pixel is standing on something you know about (a line/wall) — counts like the floor
+ *     damp      : speed loss per step for a GROUNDED pixel in contact (floor, ground[], or a slow grounded pixel below it).
+ *                 Pixels in the air instead get viscosity `vis` (pulled toward their neighbours' mean velocity), so a
+ *                 stream that falls together keeps falling and a pile settles layer by layer from the bottom up.
+ *     groundV   : a pixel below only passes "grounded" upward while it is slower than this (default 30), so a stream
+ *                 landing on a pile does not brake the whole stream back to the emitter
+ *     airV      : two pixels both in free flight (not grounded, faster than this; default 60) do not collide, so a falling
+ *                 stream keeps the original look and costs nothing; set 0 to collide everything
+ *     heavy     : share of the push the lower, grounded pixel of a pair takes (default 0.1 = shock propagation, stacks hold)
+ *     wakeV     : impact speed into a resting pixel that wakes it (default off)
+ *   -> {pairs, contacts, woke}
+ *   PC.sleepUpdate({n,x,y,x0,y0,alive,cnt,fixed,eps,after,r,H,ground}) -> number asleep.
+ *     A SUPPORTED pixel (resting on a fixed pixel below, on the floor, on ground[i] while touching another pixel, or
+ *     grounded through a chain of slow pixels below it) that moved less than eps for `after`
+ *     steps in a row becomes fixed. Wake everything (fixed.fill(0)) when the walls/lines under a pile change.
+ *
+ * How it stays fast (3000 px ~0.3 ms desktop while flowing, ~0.1 ms settled):
+ *  - one counting sort per step (cell = 2*rmax): cellStart[] + ord[] in typed arrays, iterated in cell order
+ *  - half stencil: each cell pair is visited once (self, E, SW, S, SE), so each pair is solved exactly once
+ *  - a cell pair with no moving pixel is skipped entirely (a settled pile costs only the sort)
+ *  - no closures/polymorphism in the hot loop; allocation-free after the first step at a given size
+ */
+(function(root){
+  function create(opt){
+    opt=opt||{};let cap=Math.max(16,opt.maxN||10000);
+    let ord,cellOf,cc,sb,air,svx,svy,gb,gp,mk,rr,cStart=null,cMov=null,pos=null,gw=0,gh=0,cell=0;
+    function alloc(n){cap=n;ord=new Int32Array(n);cellOf=new Int32Array(n);cc=new Uint8Array(n);sb=new Uint8Array(n);air=new Uint8Array(n);svx=new Float32Array(n);svy=new Float32Array(n);gb=new Uint8Array(n);gp=new Uint8Array(n);mk=new Uint8Array(n);rr=new Float32Array(n);}
+    alloc(cap);
+    function sleepUpdate(a){
+      const n=a.n,x=a.x,y=a.y,x0=a.x0,y0=a.y0,al=a.alive,cnt=a.cnt,fx=a.fixed,eps=a.eps||0.04,after=a.after||30,R=a.r,H=a.H,gr=a.ground||null,rn=typeof R==='number';
+      let asleep=0;
+      for(let i=0;i<n;i++){
+        if(!al[i]){cnt[i]=0;fx[i]=0;continue;}
+        if(fx[i]){asleep++;continue;}
+        const ri=R==null?0:(rn?R:R[i]);
+        const sup=sb[i]>=2||(H!=null&&y[i]>=H-ri-0.6)||(gr!==null&&gr[i]===1&&cc[i]>0);   // a lone pixel on a line never freezes mid-slide
+        const m=Math.abs(x[i]-x0[i])+Math.abs(y[i]-y0[i]);
+        if(sup&&m<eps){if(cnt[i]<255)cnt[i]++;if(cnt[i]>=after){fx[i]=1;asleep++;}}else cnt[i]=0;
+      }
+      return asleep;
+    }
+    function step(a){
+      const n=a.n,x=a.x,y=a.y,vx=a.vx,vy=a.vy,W=a.W,H=a.H;
+      if(n>cap)alloc(n);
+      // normalise inputs into monomorphic typed arrays
+      const al=a.alive,fx=a.fixed||null,gh0=a.ghost||null,gr=a.ground||null;
+      let R=a.r;if(typeof R==='number'){rr.fill(R,0,n);R=rr;}
+      let M=mk;
+      if(typeof al==='function'){for(let i=0;i<n;i++)M[i]=al(i)?1:0;}else if(al){M=al;}else M.fill(1,0,n);
+      const iters=a.iters||2,push=a.push==null?1:a.push,rest=a.rest==null?0.05:a.rest,fric=a.fric==null?0.08:a.fric;
+      const damp=a.damp||0,vis=a.vis==null?damp*0.5:a.vis,gV=a.groundV||30,gs2=gV*gV,heavy=a.heavy==null?0.1:a.heavy,SUP=a.support==null?0.45:a.support,slide=a.slide==null?0.15:a.slide,airV=a.airV==null?60:a.airV,av2=airV*airV,wakeV=a.wakeV==null?1e9:a.wakeV;
+      let rmax=a.rmax||0;if(!rmax){for(let i=0;i<n;i++)if(M[i]&&R[i]>rmax)rmax=R[i];if(!rmax)rmax=1;}
+      // grid
+      cell=Math.max(1,rmax*2);gw=Math.ceil(W/cell)+1;gh=Math.ceil(H/cell)+1;const nc=gw*gh;
+      if(!cStart||cStart.length<nc+1){cStart=new Int32Array(nc+1);cMov=new Int32Array(nc);}
+      cc.fill(0,0,n);sb.fill(0,0,n);gp.set(gb.subarray(0,n));gb.fill(0,0,n);if(damp){svx.fill(0,0,n);svy.fill(0,0,n);}
+      // pixels in free flight (not grounded, faster than airV) pass through each other like the original stream; they still hit piles and resting pixels
+      for(let i=0;i<n;i++)air[i]=(!gp[i]&&vx[i]*vx[i]+vy[i]*vy[i]>av2)?1:0;
+      let live=0;
+      const build=()=>{
+      cStart.fill(0,0,nc+1);cMov.fill(0,0,nc);
+      live=0;
+      for(let i=0;i<n;i++){
+        if(!M[i]||(gh0!==null&&gh0[i])){cellOf[i]=-1;continue;}
+        let gx=(x[i]/cell)|0,gy=(y[i]/cell)|0;if(gx<0)gx=0;else if(gx>=gw)gx=gw-1;if(gy<0)gy=0;else if(gy>=gh)gy=gh-1;
+        const c=gy*gw+gx;cellOf[i]=c;cStart[c+1]++;if(fx===null||!fx[i])cMov[c]++;live++;
+      }
+      for(let c=0;c<nc;c++)cStart[c+1]+=cStart[c];
+      if(!pos||pos.length<nc)pos=new Int32Array(nc);
+      pos.set(cStart.subarray(0,nc));
+      for(let i=0;i<n;i++){const c=cellOf[i];if(c>=0)ord[pos[c]++]=i;}
+      };
+      let pairs=0,contacts=0,woke=0;
+      // one pair solve; fi/fj = resting flags
+      for(let it=0;it<iters;it++){
+        const first=it===0;build();
+        for(let gy=0;gy<gh;gy++)for(let gx=0;gx<gw;gx++){
+          const c=gy*gw+gx,s0=cStart[c],e0=cStart[c+1];if(s0===e0)continue;
+          for(let k=0;k<5;k++){
+            let c2;
+            if(k===0)c2=c;else if(k===1){if(gx+1>=gw)continue;c2=c+1;}
+            else{if(gy+1>=gh)continue;if(k===2){if(gx===0)continue;c2=c+gw-1;}else if(k===3)c2=c+gw;else{if(gx+1>=gw)continue;c2=c+gw+1;}}
+            if(cMov[c]===0&&cMov[c2]===0)continue;
+            const s1=cStart[c2],e1=cStart[c2+1];if(s1===e1)continue;
+            for(let p=s0;p<e0;p++){
+              const i=ord[p];const fi=fx!==null&&fx[i]===1;const ri=R[i];
+              for(let q=(k===0?p+1:s1);q<e1;q++){
+                const j=ord[q];const fj=fx!==null&&fx[j]===1;if(fi&&fj)continue;if(air[i]===1&&air[j]===1)continue;
+                pairs++;
+                const rs=ri+R[j];let dx=x[j]-x[i],dy=y[j]-y[i];const d2=dx*dx+dy*dy;if(d2>=rs*rs)continue;
+                let d=Math.sqrt(d2);
+                if(d<1e-6){dx=((i*7919+j*104729)%1000)/1000-0.5;dy=0.5;d=Math.sqrt(dx*dx+dy*dy);}
+                const nx=dx/d,ny=dy/d;   // from i to j
+                if(first){contacts++;if(cc[i]<255)cc[i]++;if(cc[j]<255)cc[j]++;
+                  if(damp){
+                    if(!fi&&!fj){svx[i]+=vx[j];svy[i]+=vy[j];svx[j]+=vx[i];svy[j]+=vy[i];
+                      if(ny>0.3){if(gp[j]&&vx[j]*vx[j]+vy[j]*vy[j]<gs2){gb[i]=1;if(ny>SUP)sb[i]+=ny>0.92?2:1;}}else if(ny<-0.3){if(gp[i]&&vx[i]*vx[i]+vy[i]*vy[i]<gs2){gb[j]=1;if(ny<-SUP)sb[j]+=ny<-0.92?2:1;}}}
+                    else if(fj){if(ny>0.3)gb[i]=1;}else if(ny<-0.3)gb[j]=1;
+                  }
+                  // cradle count for SLEEP: two supports below, or one straight below (weight 2). A pixel on one side-contact slides off instead of freezing
+                  if(fj){if(ny>SUP)sb[i]+=ny>0.92?2:1;}else if(fi){if(ny<-SUP)sb[j]+=ny<-0.92?2:1;}}
+                if(fi||fj){
+                  // resting pixel = static: the mover (m) takes the whole correction; nn points from the static one to the mover
+                  const m=fj?i:j,s=fj?-1:1,nnx=nx*s,nny=ny*s;const pen=(rs-d)*push;
+                  x[m]+=nnx*pen;y[m]+=nny*pen;
+                  const vn=vx[m]*nnx+vy[m]*nny;
+                  if(vn<0){if(-vn>wakeV){if(fj)fx[j]=0;else fx[i]=0;woke++;}
+                    vx[m]-=(1+rest)*vn*nnx;vy[m]-=(1+rest)*vn*nny;
+                    const vn2=vx[m]*nnx+vy[m]*nny,tvx=vx[m]-vn2*nnx,tvy=vy[m]-vn2*nny;vx[m]-=tvx*fric;vy[m]-=tvy*fric;}
+                }else{
+                  // shock propagation: the LOWER pixel of a pair that already stands on something (grounded last step) is heavy,
+                  // so weight flows down into the floor instead of squeezing the bottom layer
+                  let wi=0.5,wj=0.5;
+                  if(ny>0.3){if(gp[j]){wi=1-heavy;wj=heavy;}}else if(ny<-0.3){if(gp[i]){wi=heavy;wj=1-heavy;}}
+                  const pen=(rs-d)*push;
+                  x[i]-=nx*pen*wi;y[i]-=ny*pen*wi;x[j]+=nx*pen*wj;y[j]+=ny*pen*wj;
+                  const rvx=vx[j]-vx[i],rvy=vy[j]-vy[i],vn=rvx*nx+rvy*ny;
+                  if(vn<0){
+                    const jn=-(1+rest)*vn;vx[i]-=jn*nx*wi;vy[i]-=jn*ny*wi;vx[j]+=jn*nx*wj;vy[j]+=jn*ny*wj;
+                    const tvx=rvx-vn*nx,tvy=rvy-vn*ny;
+                    vx[i]+=tvx*fric*wi;vy[i]+=tvy*fric*wi;vx[j]-=tvx*fric*wj;vy[j]-=tvy*fric*wj;
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+      // bounds + damping (movers only)
+      for(let i=0;i<n;i++){
+        if(cellOf[i]<0||(fx!==null&&fx[i]===1))continue;
+        const ri=R[i];
+        if(x[i]<ri)x[i]=ri;else if(x[i]>W-ri)x[i]=W-ri;if(y[i]<ri)y[i]=ri;else if(y[i]>H-ri)y[i]=H-ri;
+        if(!damp)continue;
+        const fl=(y[i]>=H-ri-0.6||(gr!==null&&gr[i]===1))?1:0;
+        if(fl)gb[i]=1;
+        if(gb[i]){if(cc[i]>=1){const kk=(fl||sb[i]>=2)?damp:damp*slide;vx[i]*=1-kk;vy[i]*=1-kk;}}   // cradled (2 supports below / floor): settle; on one side-support: only a little, so it slides down the slope
+        else if(cc[i]>=2){const m=cc[i];vx[i]+=(svx[i]/m-vx[i])*vis;vy[i]+=(svy[i]/m-vy[i])*vis;}   // in the air: move with the neighbours
+      }
+      return {pairs,contacts,woke,live};
+    }
+    return {step,sleepUpdate,cellSize:()=>cell};
+  }
+  const api={create};
+  if(typeof module!=='undefined'&&module.exports)module.exports=api;else root.PixelCollide=api;
+})(typeof window!=='undefined'?window:globalThis);
+
+// t1271 TEACH catalog: one entry per real behavior, no repeats across tabs. Spliced into the game (also used by tests).
+const T71_CATALOG={
+when:[
+ // MY PATHS
+ {id:'has_branch',label:'I have a branch',cat:'mypaths',gives:['branch']},
+ {id:'no_branch',label:'I have no branch',cat:'mypaths',gives:['nobranch']},
+ {id:'free_slot',label:'I have a free branch slot',cat:'mypaths',gives:['slot']},
+ {id:'all_slots_full',label:'All my branch slots are full',cat:'mypaths',gives:['noslot']},
+ {id:'main_starved',label:'My main is low on flow',cat:'mypaths'},
+ {id:'branch_starved',label:'My branch is low on flow',cat:'mypaths',gives:['branch']},
+ {id:'ahead_on_flow',label:'My main has more flow than theirs',cat:'mypaths'},
+ {id:'behind_on_flow',label:'My main has less flow than theirs',cat:'mypaths'},
+ {id:'my_lane_wide',label:'My main lane is wide',cat:'mypaths',phase:'any'},
+ {id:'my_lane_narrow',label:'My main lane is narrow',cat:'mypaths',phase:'any'},
+ {id:'losing_clash',label:'One of my paths is losing a clash',cat:'mypaths',gives:['losing']},
+ {id:'winning_clash',label:'One of my paths is winning a clash',cat:'mypaths',gives:['winning']},
+ {id:'no_clash',label:'No clash is happening',cat:'mypaths'},
+ {id:'my_main_landing',label:'My main is reaching the enemy circle',cat:'mypaths'},
+ {id:'i_am_crossing_mid',label:'My pixels are crossing midfield',cat:'mypaths'},
+ {id:'my_pixels_near_enemy',label:'My pixels are near the enemy circle',cat:'mypaths'},
+ {id:'my_pixels_few',label:'I have few pixels on the field',cat:'mypaths'},
+ {id:'my_pixels_many',label:'I have many pixels on the field',cat:'mypaths'},
+ // ENEMY PATHS
+ {id:'threat_branch',label:'An enemy branch heads for my circle',cat:'enemypaths',gives:['threat','foebranch']},
+ {id:'threat_main',label:'Enemy main is hitting my circle',cat:'enemypaths',gives:['threat']},
+ {id:'enemy_near_my_circle',label:'Enemy pixels are near my circle',cat:'enemypaths',gives:['threat']},
+ {id:'foe_no_branch',label:'Enemy has no branch',cat:'enemypaths',gives:['foenobranch']},
+ {id:'foe_has_branch',label:'Enemy has a branch',cat:'enemypaths',gives:['foebranch']},
+ {id:'enemy_branch_count_1',label:'Enemy has exactly one branch',cat:'enemypaths',gives:['foebranch']},
+ {id:'enemy_branch_count_2plus',label:'Enemy has two or more branches',cat:'enemypaths',gives:['foebranch']},
+ {id:'they_just_branched',label:'Enemy just opened a branch',cat:'enemypaths',gives:['foebranch']},
+ {id:'foe_smaller',label:'Enemy pixels are smaller than mine',cat:'enemypaths',phase:'any'},
+ {id:'foe_bigger',label:'Enemy pixels are bigger than mine',cat:'enemypaths',phase:'any'},
+ {id:'foe_faster',label:'Enemy pixels are faster than mine',cat:'enemypaths',phase:'any'},
+ {id:'foe_slower',label:'Enemy pixels are slower than mine',cat:'enemypaths',phase:'any'},
+ {id:'foe_lane_wide',label:'Enemy main lane is wide',cat:'enemypaths',phase:'any'},
+ {id:'foe_lane_narrow',label:'Enemy main lane is narrow',cat:'enemypaths',phase:'any'},
+ {id:'foe_pixels_few',label:'Enemy has few pixels on the field',cat:'enemypaths'},
+ {id:'foe_pixels_many',label:'Enemy has many pixels on the field',cat:'enemypaths'},
+ {id:'enemy_crossing_mid',label:'Enemy pixels are crossing midfield',cat:'enemypaths'},
+ {id:'enemy_guarding',label:'Enemy is guarding with a branch',cat:'enemypaths',gives:['foebranch']},
+ {id:'enemy_not_guarding',label:'Enemy is not guarding',cat:'enemypaths'},
+ // DEFENSE
+ {id:'my_main_blocked_by_defense',label:'My main is blocked by a defense line',cat:'defense',phase:'any',gives:['blocked','blockedmain']},
+ {id:'my_branch_blocked_by_defense',label:'My branch is blocked by a defense line',cat:'defense',gives:['blocked','blockedbranch','branch']},
+ {id:'my_lane_blocked',label:'Any of my lanes is blocked by a defense line',cat:'defense',phase:'any',gives:['blocked']},
+ {id:'enemy_main_no_defenses',label:'Enemy main is undefended',cat:'defense',phase:'any'},
+ {id:'enemy_main_has_defenses',label:'Enemy main is defended',cat:'defense',phase:'any'},
+ {id:'enemy_branch_no_defenses',label:'An enemy branch is undefended',cat:'defense',gives:['foebranch']},
+ {id:'my_main_no_defenses',label:'My main has no defense line near it',cat:'defense',phase:'any'},
+ {id:'my_main_has_defenses',label:'My main has a defense line near it',cat:'defense',phase:'any'},
+ {id:'i_have_a_defense_line',label:'I have a defense line',cat:'defense',phase:'any'},
+ {id:'i_have_no_defense_line',label:'I have no defense line',cat:'defense',phase:'any'},
+ // CIRCLES
+ {id:'behind_hp',label:'My circle has less HP',cat:'circles'},
+ {id:'ahead_hp',label:'My circle has more HP',cat:'circles'},
+ {id:'hp_even',label:'Circle HP is even',cat:'circles'},
+ {id:'winning_big',label:'I am winning big',cat:'circles'},
+ {id:'losing_big',label:'I am losing big',cat:'circles'},
+ {id:'low_hp',label:'My circle is low',cat:'circles'},
+ {id:'critical_hp',label:'My circle is critical',cat:'circles'},
+ {id:'foe_low_hp',label:'Enemy circle is low',cat:'circles'},
+ {id:'foe_critical_hp',label:'Enemy circle is critical',cat:'circles'},
+ {id:'pool_healthy',label:'My circle is healthy',cat:'circles'},
+ // CLUMP
+ {id:'clump_ready',label:'My clump is ready',cat:'clump',gives:['clump']},
+ {id:'foe_clump_ready',label:'Enemy clump is ready',cat:'clump',gives:['foeclumpready']},
+ {id:'clump_on_field',label:'My clump is on the field',cat:'clump'},
+ {id:'foe_clump_on_field',label:'Enemy clump is on the field',cat:'clump',gives:['foeclump']},
+ {id:'they_just_clumped',label:'Enemy just fired a clump',cat:'clump',gives:['foeclump']},
+ // TIME
+ {id:'first_minute',label:'First minute',cat:'time'},
+ {id:'mid_match',label:'Mid match',cat:'time'},
+ {id:'last_minute',label:'Last minute',cat:'time'},
+ {id:'time_plenty',label:'More than 2 minutes left',cat:'time'}
+],
+do:[
+ // MY PATHS: main sliders
+ {id:'surge_flow',label:'Raise main flow',cat:'mypaths',opp:'cut_flow',slot:'mflow'},
+ {id:'cut_flow',label:'Cut main flow',cat:'mypaths',opp:'surge_flow',slot:'mflow',bad:['main_starved']},
+ {id:'speed_up',label:'Speed up the main',cat:'mypaths',opp:'slow_down',slot:'mspeed'},
+ {id:'slow_down',label:'Slow down the main',cat:'mypaths',opp:'speed_up',slot:'mspeed'},
+ {id:'widen',label:'Widen the main lane',cat:'mypaths',opp:'narrow',slot:'mwidth',bad:['my_lane_wide']},
+ {id:'narrow',label:'Narrow the main lane',cat:'mypaths',opp:'widen',slot:'mwidth',bad:['my_lane_narrow']},
+ {id:'size_up',label:'Bigger pixels on the main',cat:'mypaths',opp:'size_down',slot:'msize'},
+ {id:'size_down',label:'Smaller pixels on the main',cat:'mypaths',opp:'size_up',slot:'msize'},
+ // MY PATHS: branch sliders (need a branch)
+ {id:'surge_branch_flow',label:'Raise branch flow',cat:'mypaths',need:['branch'],opp:'cut_branch_flow',slot:'bflow'},
+ {id:'cut_branch_flow',label:'Cut branch flow',cat:'mypaths',need:['branch'],opp:'surge_branch_flow',slot:'bflow',bad:['branch_starved']},
+ {id:'speed_branch',label:'Speed up the branch',cat:'mypaths',need:['branch'],opp:'slow_branch',slot:'bspeed'},
+ {id:'slow_branch',label:'Slow down the branch',cat:'mypaths',need:['branch'],opp:'speed_branch',slot:'bspeed'},
+ {id:'widen_branch',label:'Widen the branch',cat:'mypaths',need:['branch'],opp:'narrow_branch',slot:'bwidth'},
+ {id:'narrow_branch',label:'Narrow the branch',cat:'mypaths',need:['branch'],opp:'widen_branch',slot:'bwidth'},
+ {id:'bigger_branch_pixels',label:'Bigger pixels on the branch',cat:'mypaths',need:['branch'],opp:'smaller_branch_pixels',slot:'bsize'},
+ {id:'smaller_branch_pixels',label:'Smaller pixels on the branch',cat:'mypaths',need:['branch'],opp:'bigger_branch_pixels',slot:'bsize'},
+ {id:'boost_winning_path',label:'Give the winning path more flow',cat:'mypaths',need:['winning']},
+ {id:'starve_losing_path',label:'Take flow from the losing path',cat:'mypaths',need:['losing']},
+ // MY PATHS: main vs branch (reroute / split / merge)
+ {id:'branch_flank',label:'Split the main into a flank branch',cat:'mypaths',bad:['all_slots_full'],slot:'newbr'},
+ {id:'reroute_main',label:'Reroute the main around the block (detour branch)',cat:'mypaths',need:['blockedmain','losing'],bad:['all_slots_full'],slot:'newbr'},
+ {id:'reroute_branch',label:'Reroute my branch around the block',cat:'mypaths',need:['blockedbranch'],slot:'brshape'},
+ {id:'merge_branch',label:'Merge my branch back into the main',cat:'mypaths',need:['branch'],slot:'brshape'},
+ {id:'extend_branch',label:'Extend my branch toward the enemy circle',cat:'mypaths',need:['branch'],slot:'brshape'},
+ // ENEMY PATHS
+ {id:'branch_punch',label:'Open a branch at the enemy circle',cat:'enemypaths',bad:['all_slots_full'],slot:'newbr'},
+ {id:'branch_block_enemy_main',label:'Send a branch to block the enemy main',cat:'enemypaths',bad:['all_slots_full'],slot:'newbr'},
+ {id:'branch_block_enemy_branch',label:'Send a branch to cut off an enemy branch',cat:'enemypaths',need:['foebranch'],bad:['all_slots_full'],slot:'newbr'},
+ {id:'counter_size',label:'Match the enemy pixel size',cat:'enemypaths',slot:'msize'},
+ {id:'counter_width',label:'Match the enemy lane width',cat:'enemypaths',slot:'mwidth'},
+ {id:'copy_enemy_pace',label:'Match the enemy pace',cat:'enemypaths',slot:'mspeed'},
+ // DEFENSE
+ {id:'guard',label:'Guard my circle with a branch',cat:'defense',need:['threat'],bad:['all_slots_full'],slot:'newbr'},
+ {id:'draw_defense_across_blocked_lane',label:'Draw defense across my blocked lane (before the match)',cat:'defense',need:['blocked'],phase:'prep',solo:true},
+ // CLUMP
+ {id:'fire_clump',label:'Fire my clump',cat:'clump',need:['clump'],opp:'hold_clump'},
+ {id:'hold_clump',label:'Hold my clump for 10 seconds',cat:'clump',need:['clump'],opp:'fire_clump'},
+ {id:'intercept_clump',label:'Meet the enemy clump with big pixels and a wide lane',cat:'clump',need:['foeclump','foeclumpready'],slot:'msize'}
+]};
+const T71_TABLE={
+ exclusive:[
+  ['behind_hp','ahead_hp','hp_even'],['winning_big','losing_big'],['winning_big','behind_hp'],['losing_big','ahead_hp'],['hp_even','winning_big'],['hp_even','losing_big'],
+  ['low_hp','pool_healthy'],['low_hp','foe_low_hp'],['low_hp','ahead_hp'],['foe_low_hp','behind_hp'],['critical_hp','foe_low_hp'],['foe_critical_hp','low_hp'],
+  ['first_minute','mid_match','last_minute'],['last_minute','time_plenty'],['first_minute','low_hp'],['first_minute','foe_low_hp'],
+  ['has_branch','no_branch'],['free_slot','all_slots_full'],['no_branch','all_slots_full'],
+  ['ahead_on_flow','behind_on_flow'],['my_lane_wide','my_lane_narrow'],['no_clash','losing_clash'],['no_clash','winning_clash'],
+  ['my_pixels_few','my_pixels_many'],['foe_pixels_few','foe_pixels_many'],['foe_smaller','foe_bigger'],['foe_faster','foe_slower'],['foe_lane_wide','foe_lane_narrow'],
+  ['foe_no_branch','foe_has_branch'],['enemy_branch_count_1','enemy_branch_count_2plus'],['enemy_guarding','enemy_not_guarding'],
+  ['enemy_main_no_defenses','enemy_main_has_defenses'],['my_main_no_defenses','my_main_has_defenses'],['i_have_a_defense_line','i_have_no_defense_line'],
+  ['clump_ready','clump_on_field'],['clump_ready','first_minute']
+ ],
+ implies:[
+  ['critical_hp','low_hp'],['foe_critical_hp','foe_low_hp'],['losing_big','behind_hp'],['winning_big','ahead_hp'],['low_hp','behind_hp'],['foe_low_hp','ahead_hp'],
+  ['enemy_branch_count_1','foe_has_branch'],['enemy_branch_count_2plus','foe_has_branch'],['they_just_branched','foe_has_branch'],['enemy_branch_no_defenses','foe_has_branch'],
+  ['threat_branch','foe_has_branch'],['enemy_guarding','foe_has_branch'],
+  ['branch_starved','has_branch'],['my_branch_blocked_by_defense','has_branch'],['all_slots_full','has_branch'],
+  ['my_main_blocked_by_defense','my_lane_blocked'],['my_branch_blocked_by_defense','my_lane_blocked'],
+  ['my_main_has_defenses','i_have_a_defense_line'],['i_have_no_defense_line','my_main_no_defenses'],
+  ['they_just_clumped','foe_clump_on_field']
+ ],
+ migrate:{
+  my_pixels_bigger:'foe_smaller',enemy_branch_count_0:'foe_no_branch',enemy_main_undefended:'enemy_main_no_defenses',enemy_branches_undefended:'enemy_branch_no_defenses',
+  gap_in_my_defense:'my_main_no_defenses',gap_in_enemy_defense:'enemy_main_no_defenses',wall_meter_low:null,wall_meter_full:null,
+  push_forward:'speed_up',meet_in_mid:'speed_up',stay_back:'slow_down',widen_to_block:'widen',tighten_and_speed:'narrow',go_big_sparse:'size_up',go_dense_small:'size_down',
+  conserve_pool:'cut_flow',dump_pool:'surge_flow',hold_flow_then_surge:'surge_flow',prepare_clump:null,
+  copy_enemy_width:'counter_width',copy_enemy_size:'counter_size',
+  split_main:'branch_flank',aim_left:'branch_flank',branch_to_gap:'branch_flank',seed_a_flank:'branch_flank',open_second_branch:'branch_flank',flood_the_gap:'branch_flank',guard_right:'branch_flank',
+  aim_right:'branch_punch',branch_to_circle:'branch_punch',aim_at_enemy_circle:'branch_punch',aim_at_enemy_main:'branch_block_enemy_main',pinch_their_main:'branch_block_enemy_main',
+  open_detour:'reroute_main',guard_left:'guard',
+  share_more_to_branch:'surge_branch_flow',share_more_to_main:'cut_branch_flow',split_even:null,all_in_main:null,all_in_branch:null
+ }
+};
+if(typeof module!=='undefined'&&module.exports)module.exports={T71_CATALOG,T71_TABLE};
+
+// ---- t1271 (Arcade 2.7.86): TEACH rebuild (dedupe + compatibility table), PROTECT with hold-to-unlock, DROP pixel collision ----
+(function t1271Install(){
+  const RF=window.RuleForm.create(T71_CATALOG,T71_TABLE);
+  const OLDLAB=new Map();for(const x of TEACH_WHEN.concat(TEACH_DO))if(x&&x.label)OLDLAB.set(String(x.label).trim().toLowerCase(),x.id);
+  TEACH_WHEN.length=0;for(const w of T71_CATALOG.when)TEACH_WHEN.push(w);
+  TEACH_DO.length=0;for(const d of T71_CATALOG.do)TEACH_DO.push(d);
+  const KEYPROT='pixelwar.v05.teachprot',KEYBAK='pixelwar.v05.teach.bak';
+  const CATS=[{id:'mypaths',label:'MY PATHS'},{id:'enemypaths',label:'ENEMY PATHS'},{id:'defense',label:'DEFENSE'},{id:'circles',label:'CIRCLES'},{id:'clump',label:'CLUMP'},{id:'time',label:'TIME'}];
+  const catLabel=id=>(CATS.find(c=>c.id===id)||{label:''}).label;
+  let tab='mypaths',editId=null,lastMig=null,uiMsg='';
+  const labOf=id=>{const x=RF.whenById(id)||RF.doById(id);return x?x.label:id;};
+  // ---------- rule shape v3 ----------
+  function condsOf(r){const c=[];if(!r)return c;
+    if(Array.isArray(r.conds))return r.conds.filter(Boolean).map(String);
+    if(Array.isArray(r.when))c.push(...r.when.filter(Boolean));else if(r.when)c.push(r.when);
+    const a=Array.isArray(r.ands)?r.ands:(r.and?[r.and]:[]);for(const x of a)if(x)c.push(x);return c.map(String);}
+  function actsOf(r){if(!r)return [];if(Array.isArray(r.acts))return r.acts.filter(Boolean).map(String);if(Array.isArray(r.actions))return r.actions.filter(Boolean).map(String);if(Array.isArray(r.action))return r.action.filter(Boolean).map(String);return r.action?[String(r.action)]:[];}
+  const sig=(c,a)=>c.slice().sort().join('+')+'>'+a.slice().sort().join('+');
+  const ruleSig=r=>sig(condsOf(r),actsOf(r));
+  function make(id,conds,acts,src){return {id,when:conds[0],and:conds[1]||'',ands:conds.slice(1),action:acts[0],actions:acts.slice(),
+    priority:TEACH_PRI.includes(src&&src.priority)?src.priority:'med',locked:!!(src&&src.locked),protected:!!(src&&src.protected),n:(src&&src.n)|0,w:(src&&src.w)|0};}
+  function sanitize(raw,report){
+    if(!raw||typeof raw!=='object')return null;
+    const m=RF.migrate({conds:condsOf(raw),acts:actsOf(raw)});
+    if(!m.conds.length||!m.acts.length){if(report)report.dropped++;return null;}
+    if(!RF.validate({conds:m.conds,acts:m.acts}).ok){if(report)report.dropped++;return null;}
+    if(m.changed&&report)report.changed++;
+    const id=typeof raw.id==='string'&&/^teach_\d+$/.test(raw.id)?raw.id:('teach_'+teachSeq++);
+    return make(id,m.conds,m.acts,raw);
+  }
+  function protIds(){try{const j=JSON.parse(localStorage.getItem(KEYPROT)||'[]');return Array.isArray(j)?j.map(String):[];}catch(e){return [];}}
+  teachSanitize=function(r){return sanitize(r,null);};
+  teachDump=function(r){return {id:r.id,when:r.when,and:r.ands[0]||'',ands:r.ands.slice(),action:r.actions[0],actions:r.actions.slice(),priority:r.priority,locked:!!r.locked,protected:!!r.protected,n:r.n|0,w:r.w|0};};
+  teachLoad=function(){
+    const rep={changed:0,dropped:0,total:0,parseError:false};
+    let raw=null;try{raw=localStorage.getItem(KEYTEACH);}catch(e){}
+    let j=null;try{j=JSON.parse(raw||'null');}catch(e){rep.parseError=true;}
+    const rules=[];const seen=new Set();const prot=new Set(protIds());
+    if(j&&Array.isArray(j.rules)){
+      rep.total=j.rules.length;
+      for(const r0 of j.rules){let r=null;try{r=sanitize(r0,rep);}catch(e){rep.dropped++;}
+        if(!r)continue;if(prot.has(r.id))r.protected=true;const s=ruleSig(r);if(seen.has(s)){rep.dropped++;continue;}seen.add(s);
+        if(rules.some(x=>x.id===r.id))r.id='teach_'+teachSeq++;rules.push(r);}
+    }
+    teachRules=rules;
+    teachSeq=Math.max(teachSeq,1,...teachRules.map(r=>(+String(r.id).replace(/^teach_/,''))||0))+1;
+    const old=j&&(j.v|0)<3;
+    if(j&&(rep.changed||rep.dropped||old)){
+      try{if(raw)localStorage.setItem(KEYBAK,raw);}catch(e){}
+      writeOnly();
+      uiMsg=(rep.changed||rep.dropped)?('Updated '+rep.changed+' old rule'+(rep.changed===1?'':'s')+', removed '+rep.dropped+' that no longer made sense (backup kept).'):'';
+    }
+    lastMig=rep;return rep;
+  };
+  function writeOnly(){
+    try{localStorage.setItem(KEYTEACH,JSON.stringify({kind:'pixelwar-teach-pack',v:3,rules:teachRules.map(teachDump)}));}catch(e){}
+    try{localStorage.setItem(KEYPROT,JSON.stringify(teachRules.filter(r=>r.protected).map(r=>r.id)));}catch(e){}
+  }
+  teachWrite=function(){writeOnly();teachResetBrain();if(typeof view!=='undefined'&&view==='teach')teachDraw();};
+  function specOf(spec){return {conds:condsOf(spec),acts:actsOf(spec)};}
+  teachValid=function(spec){
+    if(!spec||typeof spec!=='object')return {ok:false,err:'empty'};
+    const s=specOf(spec);if(s.conds.length>4)return {ok:false,err:'at most 3 AND conditions'};if(s.acts.length>2)return {ok:false,err:'at most 2 DO actions'};const v=RF.validate(s);if(!v.ok)return v;
+    const priority=spec.priority||'med';if(!TEACH_PRI.includes(priority))return {ok:false,err:'priority must be low, med or high'};
+    return {ok:true,when:s.conds[0],and:s.conds[1]||'',ands:s.conds.slice(1),action:s.acts[0],actions:s.acts,priority};
+  };
+  teachPreview=function(spec){
+    const s=specOf(spec||{});if(!s.conds.length)return 'WHEN … DO … PRIORITY …';
+    let t='WHEN '+labOf(s.conds[0]);for(let i=1;i<s.conds.length;i++)t+=' AND '+labOf(s.conds[i]);
+    t+=' DO '+(s.acts.length?s.acts.map(labOf).join(' AND '):'…');t+=' PRIORITY '+(TEACH_PRI.includes(spec.priority)?spec.priority:'med');return t;
+  };
+  teachAdd=function(spec){
+    const v=teachValid(spec);if(!v.ok)return v;
+    const s=specOf(spec);if(teachRules.some(r=>ruleSig(r)===sig(s.conds,s.acts)))return {ok:false,err:'that rule is already saved'};
+    const r=make('teach_'+teachSeq++,s.conds,s.acts,{priority:v.priority,locked:!!spec.locked,protected:!!spec.protected,n:spec.n,w:spec.w});
+    teachRules.push(r);teachWrite();return {ok:true,id:r.id};
+  };
+  function teachEdit(id,spec){
+    const r=teachRules.find(x=>x.id===id);if(!r)return {ok:false,err:'missing'};if(r.protected)return {ok:false,err:'protected'};
+    const v=teachValid(spec);if(!v.ok)return v;const s=specOf(spec);
+    if(teachRules.some(x=>x!==r&&ruleSig(x)===sig(s.conds,s.acts)))return {ok:false,err:'that rule is already saved'};
+    const same=ruleSig(r)===sig(s.conds,s.acts);const nr=make(r.id,s.conds,s.acts,{priority:v.priority,locked:r.locked,protected:false,n:same?r.n:0,w:same?r.w:0});
+    teachRules[teachRules.indexOf(r)]=nr;if(!same&&typeof AIMEM!=='undefined'&&AIMEM.rules)delete AIMEM.rules[r.id];teachWrite();return {ok:true,id:r.id};
+  }
+  teachRemove=function(id){const r=teachRules.find(x=>x.id===id);if(!r)return {ok:false,err:'missing'};if(r.protected)return {ok:false,err:'protected'};teachRules=teachRules.filter(x=>x!==r);teachWrite();return {ok:true};};
+  teachClear=function(){const kept=teachRules.filter(r=>r.protected);teachRules=kept;teachWrite();return {ok:true,kept:kept.length};};
+  teachLock=function(id,on){const r=teachRules.find(x=>x.id===id);if(!r)return {ok:false,err:'missing'};if(r.protected)return {ok:false,err:'protected'};r.locked=!!on;teachWrite();return {ok:true,id:r.id,locked:r.locked,priority:r.priority};};
+  function teachProtect(id){const r=teachRules.find(x=>x.id===id);if(!r)return {ok:false,err:'missing'};r.protected=true;teachWrite();return {ok:true,id};}
+  function teachUnprotect(id,opt){const r=teachRules.find(x=>x.id===id);if(!r)return {ok:false,err:'missing'};if(!(opt&&opt.held))return {ok:false,err:'hold to unlock'};r.protected=false;teachWrite();return {ok:true,id};}
+  teachLearn=function(){for(const r of teachRules){if(r.locked||r.protected)continue;
+    const rec=(typeof AIMEM!=='undefined'&&AIMEM.rules&&AIMEM.rules[r.id])||{n:r.n|0,w:r.w|0};const n=Math.max(r.n|0,rec.n|0),w=Math.max(r.w|0,rec.w|0);r.n=n;r.w=w;if(n<5)continue;
+    const rate=w/n,step=TEACH_PRI_STEP[r.priority]|0;let nx=step;if(rate<=0.4&&step>0)nx=step-1;else if(rate>=0.6&&step<2)nx=step+1;r.priority=TEACH_PRI[nx];}};
+  teachList=function(){return teachRules.map(r=>{const rec=(typeof AIMEM!=='undefined'&&AIMEM.rules&&AIMEM.rules[r.id])||{n:r.n|0,w:r.w|0};
+    const n=Math.max(r.n|0,rec.n|0),w=Math.max(r.w|0,rec.w|0);return Object.assign(teachDump(r),{n,w,winRate:n?+(w/n).toFixed(3):null,preview:teachPreview(r),cat:(RF.whenById(r.when)||{}).cat||''});});};
+  teachExport=function(){return JSON.stringify({kind:'pixelwar-teach-pack',v:3,rules:teachRules.map(teachDump)},null,2);};
+  teachParseText=function(text){
+    const out=[];const lab=s=>{const t=String(s||'').trim().toLowerCase();const hit=TEACH_WHEN.concat(TEACH_DO).find(x=>x.id===t||x.label.toLowerCase()===t);if(hit)return hit.id;
+      const mg=T71_TABLE.migrate;if(Object.prototype.hasOwnProperty.call(mg,t))return t;const old=OLDLAB.get(t);return old||null;};
+    for(const line0 of String(text||'').split(/\n+/)){const line=line0.trim();if(!line||line[0]==='#')continue;
+      const m=line.match(/^WHEN\s+(.+?)\s+DO\s+(.+?)\s+PRIORITY\s+(low|med|high)\b(.*)$/i);if(!m)continue;
+      const conds=m[1].split(/\s+AND\s+/i).map(lab),acts=m[2].split(/\s+AND\s+/i).map(lab);if(conds.some(x=>!x)||acts.some(x=>!x))continue;
+      out.push({conds,acts,priority:m[3].toLowerCase(),locked:/locked/i.test(m[4]||'')});}
+    return out;};
+  teachImport=function(text){
+    if(text==null||text==='')return {ok:false,err:'empty'};
+    let rules=null;
+    if(typeof text==='object'&&text)rules=Array.isArray(text)?text:text.rules;
+    else{const raw=String(text).trim();try{const j=JSON.parse(raw);if(j&&(Array.isArray(j.rules)||Array.isArray(j)))rules=Array.isArray(j)?j:j.rules;}catch(e){rules=null;}if(!rules)rules=teachParseText(raw);}
+    if(!Array.isArray(rules)||!rules.length)return {ok:false,err:'no rules'};
+    let n=0,skip=0,kept=0;const rep={changed:0,dropped:0};
+    for(const spec of rules){let r=null;try{r=sanitize(Object.assign({},spec,{id:undefined}),rep);}catch(e){r=null;}if(!r){skip++;continue;}
+      const ex=teachRules.find(x=>ruleSig(x)===ruleSig(r));
+      if(ex){if(ex.protected){kept++;continue;}ex.priority=r.priority;if(spec.locked!=null)ex.locked=!!spec.locked;if(spec.n)ex.n=spec.n|0;if(spec.w)ex.w=spec.w|0;n++;continue;}
+      r.protected=false;r.id='teach_'+teachSeq++;teachRules.push(r);n++;}
+    teachWrite();uiMsg='Imported '+n+' rule'+(n===1?'':'s')+(skip?', skipped '+skip+' that do not fit':'')+(kept?', '+kept+' protected rule'+(kept===1?'':'s')+' left unchanged':'')+'.';return {ok:n>0,n,skip,protectedKept:kept};};
+  // ---------- conditions (prep-safe blocked check) ----------
+  function strokeSegsOf(sd){const out=[];for(const st of (sd&&sd.strokes)||[]){if(st.gate||!st.pts)continue;for(let k=0;k+3<st.pts.length;k+=2)out.push([st.pts[k],st.pts[k+1],st.pts[k+2],st.pts[k+3]]);}return out;}
+  function blockedBy(P,foe){if(!P||!P.p||(P.p.length>>1)<2||!foe)return false;
+    const live=S.phase==='battle'?(foe.segs||[]).filter(g=>g.alive!==false).map(g=>[g.x1,g.y1,g.x2,g.y2]):strokeSegsOf(foe);if(!live.length)return false;
+    const p=P.p,R=(typeof WALL_HALF==='number'?WALL_HALF:2)+10;
+    for(let k=0;k+3<p.length;k+=2){const mx=(p[k]+p[k+2])/2,my=(p[k+1]+p[k+3])/2;for(const g of live)if(distPtSeg(mx,my,g[0],g[1],g[2],g[3])<R)return true;}return false;}
+  function firstBr(sd){for(let i=1;i<sd.paths.length;i++)if(sd.paths[i]&&pathN(sd.paths[i])>=2)return sd.paths[i];return null;}
+  const _hits=teachHits;
+  teachHits=function(id,o){
+    if(!o)return null;const yes=c=>c?[(o.mine&&o.mine[0])||true]:null;
+    const sd=S.sides[o.side|0],foe=S.sides[1-(o.side|0)];
+    switch(id){
+      case 'my_main_blocked_by_defense':return yes(blockedBy(sd.paths[0],foe));
+      case 'my_branch_blocked_by_defense':{const B=firstBr(sd);return yes(B&&blockedBy(B,foe));}
+      case 'my_lane_blocked':{const B=firstBr(sd);return yes(blockedBy(sd.paths[0],foe)||(B&&blockedBy(B,foe)));}
+      case 'foe_has_branch':return yes(brCount(foe)>0);
+      case 'foe_no_branch':return yes(brCount(foe)===0);
+      default:return _hits(id,o);
+    }
+  };
+  const isPrepRule=r=>actsOf(r).some(a=>(RF.doById(a)||{}).phase==='prep');
+  teachWhenFn=function(rule,o){
+    if(isPrepRule(rule)&&S.phase==='battle'&&!sbx())return null;
+    const c=condsOf(rule);if(!c.length)return null;const h=teachHits(c[0],o);if(!h)return null;
+    for(let i=1;i<c.length;i++)if(!teachHits(c[i],o))return null;return h;};
+  // ---------- actions: every DO is a real PixieBrain action through the same API as the player ----------
+  const curRel=(sd,P)=>onField(pset(sd,P));
+  function pickBranch(o,h){const x=h&&h.P&&h.P.id>0?h.P:(h&&h.m&&h.m.P&&h.m.P.id>0?h.m.P:null);if(x)return x;const b=(o.mine||[]).find(m=>m.id>0);return b?b.P:null;}
+  function foeMain(o){return (o.theirs||[]).find(t=>t.id===0)||null;}
+  function holdOn(side){return !!(S&&S.ai&&S.ai.t71hold&&S.tick<(S.ai.t71hold[side]|0));}
+  const _clumpShot=clumpShot;
+  clumpShot=function(side){const sd=S&&S.sides&&S.sides[side];if(sd&&!sd.human&&holdOn(side))return 0;return _clumpShot.apply(this,arguments);};
+  function drawDefenseAcross(side){
+    const sd=S.sides[side],foe=S.sides[1-side];let P=null;
+    if(blockedBy(sd.paths[0],foe))P=sd.paths[0];else{const B=firstBr(sd);if(B&&blockedBy(B,foe))P=B;}
+    if(!P||pathN(P)<3)return false;
+    // a point on my lane inside my own half, then a line across it; the drawing rules (own half, clearance from my own path, ink) still apply
+    const n=pathN(P),mid=H/2;let k=-1;
+    for(let i=1;i<n-1;i++){const y=P.p[i*2+1];if(inWallZone(side,P.p[i*2],y)&&Math.abs(y-mid)>30&&Math.abs(y-mid)<110){k=i;}}
+    if(k<0)for(let i=1;i<n-1;i++)if(inWallZone(side,P.p[i*2],P.p[i*2+1])){k=i;break;}
+    if(k<1)return false;
+    const ax=P.p[(k-1)*2],ay=P.p[(k-1)*2+1],bx=P.p[(k+1)*2]||P.p[k*2],by=P.p[(k+1)*2+1]||P.p[k*2+1],cx=P.p[k*2],cy=P.p[k*2+1];
+    const tx=bx-ax,ty=by-ay,L=Math.hypot(tx,ty)||1,nx=-ty/L,ny=tx/L;let made=0;
+    for(const sgn of [1,-1]){const sx=clamp(cx+nx*sgn*90,6,W-6),sy=cy+ny*sgn*90;const st=wallBegin(side,sx,sy,false);if(!st)continue;wallExtend(side,st,cx+nx*sgn*4,cy+ny*sgn*4);wallEnd(side,st);if(sd.strokes.indexOf(st)>=0&&st.pts.length>=4)made++;}
+    return made>0;
+  }
+  teachDoOne=function(id,o,h,a){
+    const side=o.side|0,sd=S.sides[side],M=sd.paths[0],mm=(o.mine||[]).find(m=>m.id===0);
+    const why='taught ['+id+']';const setP=(P,k,v,l)=>P?a.set(P,k,v,why+': '+l):false;
+    const mainMax=Math.min(FLOWMAX,sd.set.cap||OUTMAX);
+    const rel=P=>curRel(sd,P),spd=P=>+pset(sd,P).speed||5,wid=P=>+pset(sd,P).width||5,siz=P=>sizeOf(pset(sd,P));
+    const B=pickBranch(o,h),fm=foeMain(o);
+    const newBr=(job,opt)=>{if(o.slots<=0||!canBr(sd))return null;const Bn=aiOpenBranch(side,job,opt);if(Bn){a.did++;o.slots--;if(S.ai)S.ai.lastBr=S.tick;aiLearn('Pixie\'s book ['+(a.e?a.e.id:'?')+']: '+why);}return Bn;};
+    switch(id){
+      case 'surge_flow':return setP(M,'release',Math.min(mainMax,Math.round(rel(M)*1.25+50)),'raise main flow');
+      case 'cut_flow':return setP(M,'release',Math.max(200,Math.round(rel(M)*0.75)),'cut main flow');
+      case 'speed_up':return setP(M,'speed',Math.min(10,spd(M)+1),'speed up main');
+      case 'slow_down':return setP(M,'speed',Math.max(1,spd(M)-1),'slow down main');
+      case 'widen':return setP(M,'width',Math.min(10,wid(M)+1),'widen main');
+      case 'narrow':return setP(M,'width',Math.max(1,wid(M)-1),'narrow main');
+      case 'size_up':return setP(M,'size',stepZ(siz(M),1),'bigger main pixels');
+      case 'size_down':return setP(M,'size',stepZ(siz(M),-1),'smaller main pixels');
+      case 'surge_branch_flow':return B?setP(B,'release',Math.min(BRFMAX,Math.round(rel(B)*1.25+50)),'raise branch flow'):false;
+      case 'cut_branch_flow':return B?setP(B,'release',Math.max(200,Math.round(rel(B)*0.75)),'cut branch flow'):false;
+      case 'speed_branch':return B?setP(B,'speed',Math.min(10,spd(B)+1),'speed up branch'):false;
+      case 'slow_branch':return B?setP(B,'speed',Math.max(1,spd(B)-1),'slow down branch'):false;
+      case 'widen_branch':return B?setP(B,'width',Math.min(10,wid(B)+1),'widen branch'):false;
+      case 'narrow_branch':return B?setP(B,'width',Math.max(1,wid(B)-1),'narrow branch'):false;
+      case 'bigger_branch_pixels':return B?setP(B,'size',stepZ(siz(B),1),'bigger branch pixels'):false;
+      case 'smaller_branch_pixels':return B?setP(B,'size',stepZ(siz(B),-1),'smaller branch pixels'):false;
+      case 'boost_winning_path':{const w=(o.meets||[]).map(x=>x.m).find(m=>m&&!m.losing)||(o.mine||[]).find(m=>!m.losing);if(!w)return false;const P=w.P;return setP(P,'release',Math.min(P.id?BRFMAX:mainMax,Math.round(rel(P)*1.25+50)),'boost winning path');}
+      case 'starve_losing_path':{const l=(o.mine||[]).find(m=>m.losing);if(!l)return false;return setP(l.P,'release',Math.max(200,Math.round(rel(l.P)*0.75)),'starve losing path');}
+      case 'branch_flank':return newBr('flank');
+      case 'reroute_main':return newBr('detour')||newBr('around');
+      case 'branch_punch':return newBr('punch');
+      case 'branch_block_enemy_main':return newBr('block');
+      case 'branch_block_enemy_branch':{const F=(h&&h.F&&h.F.id>0)?h.F:((o.theirs||[]).find(t=>t.id>0)||{}).F;return F?newBr('intercept',{path:F}):false;}
+      case 'reroute_branch':{if(!B||pathN(B)<2)return false;const q=B.p,L=q.length,ex=q[L-2],ey=q[L-1],px0=q[L-4]||ex,py0=q[L-3]||ey,tx=ex-px0,ty=ey-py0,l=Math.hypot(tx,ty)||1,s=ex<W/2?1:-1;
+        return a.extend(B,clamp(ex+(-ty/l)*40*s+tx/l*30,10,W-10),clamp(ey+(tx/l)*40*s+ty/l*30,10,H-10),why+': reroute branch')>0;}
+      case 'merge_branch':{if(!B||!M||pathN(M)<3)return false;const q=B.p,ex=q[q.length-2],ey=q[q.length-1];let bd=1e9,bx=0,by=0;const n=pathN(M);
+        for(let k=Math.floor(n*0.3);k<n-1;k++){const d=Math.hypot(M.p[k*2]-ex,M.p[k*2+1]-ey);if(d<bd&&d>8){bd=d;bx=M.p[k*2];by=M.p[k*2+1];}}if(bd>=1e9)return false;return a.extend(B,bx,by,why+': merge into main')>0;}
+      case 'extend_branch':{if(!B)return false;const fc=S.sides[1-side].circle,q=B.p,ex=q[q.length-2],ey=q[q.length-1],dx=fc.x-ex,dy=fc.y-ey,d=Math.hypot(dx,dy)||1,st=Math.min(60,d);return a.extend(B,ex+dx/d*st,ey+dy/d*st,why+': extend branch')>0;}
+      case 'counter_size':return fm?setP(M,'size',fm.size,'match enemy size'):false;
+      case 'counter_width':return fm?setP(M,'width',fm.w,'match enemy width'):false;
+      case 'copy_enemy_pace':return fm?setP(M,'speed',fm.pace,'match enemy pace'):false;
+      case 'guard':{const t=(h&&h.pid!=null)?h:(o.threats&&o.threats[0]);return t?!!a.guard(t,why+': guard'):false;}
+      case 'draw_defense_across_blocked_lane':{const ok=(S.phase!=='battle'||sbx())&&drawDefenseAcross(side);if(ok)a.did++;return ok;}
+      case 'fire_clump':return !!a.clump(why+': fire clump');
+      case 'hold_clump':{if(!S.ai)return false;const ho=S.ai.t71hold||(S.ai.t71hold={});if(holdOn(side))return false;ho[side]=S.tick+600;a.did++;aiLearn('Pixie\'s book ['+(a.e?a.e.id:'?')+']: '+why+': hold clump 10 s');return true;}
+      case 'intercept_clump':{const r1=setP(M,'size',stepZ(siz(M),2),'big pixels vs clump');const r2=setP(M,'width',Math.min(10,wid(M)+2),'wide lane vs clump');return !!(r1||r2);}
+      default:return false;
+    }
+  };
+  teachUseFn=function(rule,o,h,a){let any=false;for(const id of actsOf(rule)){try{if(teachDoOne(id,o,h,a))any=true;}catch(e){}}return any;};
+  // prep-phase taught rules (draw defense): run once for Pixie after her plan, while drawing is still allowed
+  const _acs=aiCounterStart;
+  aiCounterStart=function(side){_acs.apply(this,arguments);try{t71Prep(side);}catch(e){}};
+  function t71Prep(side){
+    const sd=S.sides[side];if(!sd||sd.human||S.phase!=='prep'||!AIR.book)return 0;let n=0;
+    for(const r of teachRules){if(!isPrepRule(r))continue;let o=null;try{o=pixieSee(side);}catch(e){continue;}
+      const h=teachWhenFn(r,o);if(!h)continue;const a={did:0,e:{id:r.id},set(){return false;},guard(){return null;},branch(){return null;},extend(){return 0;},clump(){return 0;}};
+      teachUseFn(r,o,h[0],a);if(a.did){n++;if(S.ai){S.ai.t71prep=(S.ai.t71prep|0)+1;}aiLearn('Pixie\'s book ['+r.id+']: drew defense across her blocked lane');}}
+    return n;
+  }
+  // ---------- UI ----------
+  function css(){if(document.getElementById('t71css'))return;const s=document.createElement('style');s.id='t71css';s.textContent=
+    '#teach .t71row{display:flex;flex-wrap:wrap;gap:4px}#teach .t71row button{flex:1 1 22%;min-width:64px;min-height:34px;font-size:11px}'+
+    '#teach .t71hold{flex:1 1 100%!important;background:linear-gradient(90deg,#2fb36a calc(var(--hold,0)*100%),#3a2350 calc(var(--hold,0)*100%))!important;border-color:#ffcf5a!important;touch-action:none;user-select:none}'+
+    '#teach .t71prot{flex:1 1 100%!important;background:#20345a!important}'+
+    '#teach button.t71dis{opacity:.45}#teach .t71tag{display:inline-block;margin:0 4px 0 0;padding:0 5px;border-radius:5px;background:#2b3270;font:900 10px system-ui,sans-serif;color:#ffe27a}'+
+    '#teach .t71msg{min-height:14px;font:700 11px/14px system-ui,sans-serif;color:#ffd27a;margin:2px 0}#teach .t71hint{font:11px/14px system-ui,sans-serif;color:#aab3ee}'+
+    '#teach .teachRule.t71p{border-color:#ffcf5a}';document.head.appendChild(s);}
+  function form(){
+    const f=document.querySelector('#teach .teachForm');if(!f)return;
+    f.innerHTML='<div class="teachRow"><label>WHEN <select id="teachWhen"></select></label></div>'+
+      '<div class="teachRow"><label>AND <select id="teachAnd"></select></label></div>'+
+      '<div class="teachRow"><label>AND <select id="teachAnd1"></select></label></div>'+
+      '<div class="teachRow"><label>AND <select id="teachAnd2"></select></label></div>'+
+      '<div class="teachRow"><label>DO <select id="teachDo"></select></label></div>'+
+      '<div class="teachRow"><label>DO <select id="teachDo1"></select></label><label class="teachPriLab">PRIORITY <select id="teachPri"></select></label></div>'+
+      '<div id="t71hint" class="t71hint"></div><div id="teachPreview" class="teachLine">WHEN … DO … PRIORITY …</div><div id="t71msg" class="t71msg"></div>'+
+      '<div class="t71row"><button id="teachAddBtn" class="go">ADD RULE</button><button id="t71cancel" style="display:none">CANCEL EDIT</button></div>';
+    const sub=document.querySelector('#teach .sub');if(sub)sub.textContent='Pick a tab, then WHEN. Only DO and AND options that make sense with your WHEN are shown. PROTECT a rule to stop delete, edit, import and learning from changing it.';
+    for(const id of ['teachWhen','teachAnd','teachAnd1','teachAnd2','teachDo','teachDo1','teachPri'])$(id).addEventListener('change',()=>refresh(id));
+    $('teachAddBtn').addEventListener('click',()=>{const sp=read();const r=editId?teachEdit(editId,sp):teachAdd(sp);
+      if(r.ok){msg(editId?'Rule saved.':'Rule added.');editId=null;resetForm();teachDraw();}else msg('Not saved: '+r.err+'.');});
+    $('t71cancel').addEventListener('click',()=>{editId=null;resetForm();teachDraw();});
+  }
+  function msg(t){uiMsg=t||'';const m=$('t71msg');if(m)m.textContent=uiMsg;}
+  function fill(sel,items,none,keep){
+    if(!sel)return;const cur=keep!=null?keep:sel.value;sel.innerHTML='';
+    if(none){const o=document.createElement('option');o.value='';o.textContent=none;sel.appendChild(o);}
+    const groups={};for(const it of items){(groups[it.cat]||(groups[it.cat]=[])).push(it);}
+    const multi=Object.keys(groups).length>1;
+    const order=CATS.filter(c=>groups[c.id]).concat(Object.keys(groups).filter(k=>!CATS.some(c=>c.id===k)).map(k=>({id:k,label:k})));
+    for(const c of order){const g=groups[c.id];if(!g)continue;let host=sel;if(multi){host=document.createElement('optgroup');host.label=c.label;sel.appendChild(host);}
+      for(const it of g){const o=document.createElement('option');o.value=it.id;o.textContent=it.label;host.appendChild(o);}}
+    if([...sel.options].some(o=>o.value===cur))sel.value=cur;else sel.value=none?'':(sel.options[0]?sel.options[0].value:'');
+  }
+  function read(){const when=$('teachWhen').value;const ands=['teachAnd','teachAnd1','teachAnd2'].map(id=>$(id).value).filter(Boolean);
+    const acts=['teachDo','teachDo1'].map(id=>$(id).value).filter(Boolean);return {when,ands,and:ands[0]||'',actions:acts,action:acts[0],priority:$('teachPri').value||'med'};}
+  teachReadForm=read;
+  function refresh(changed,preset){
+    const W0=T71_CATALOG.when.filter(w=>w.cat===tab);
+    if(changed==='init'){fill($('teachWhen'),W0,null,preset&&preset.when);}
+    const when=$('teachWhen').value;
+    // AND boxes: each only offers conditions that fit everything picked above it, and keep the picked DOs valid
+    const pickedActs=(preset&&preset.actions)||['teachDo','teachDo1'].map(id=>$(id).value).filter(Boolean);
+    let conds=when?[when]:[];
+    const andIds=['teachAnd','teachAnd1','teachAnd2'];
+    andIds.forEach((id,i)=>{const sel=$(id);const want=preset?(preset.ands||[])[i]||'':sel.value;
+      const opts=conds.length?RF.andOptions(conds).filter(w=>!pickedActs.length||RF.validate({conds:conds.concat(w.id),acts:pickedActs.slice(0,1)}).ok):[];
+      fill(sel,opts,conds.length?'(none)':'(pick WHEN first)',want);sel.disabled=!conds.length||(i>0&&!$(andIds[i-1]).value);if(sel.disabled)sel.value='';
+      if(sel.value)conds=conds.concat(sel.value);});
+    const d0=$('teachDo'),d1=$('teachDo1');
+    const o0=RF.doOptions(conds,[]);fill(d0,o0,null,preset?(preset.actions||[])[0]:d0.value);
+    const o1=d0.value?RF.doOptions(conds,[d0.value]):[];fill(d1,o1,o1.length?'(none)':'(nothing else fits)',preset?(preset.actions||[])[1]||'':d1.value);d1.disabled=!o1.length;
+    if(changed==='init'){fill($('teachPri'),TEACH_PRI.map(p=>({id:p,label:p.toUpperCase(),cat:'x'})),null,(preset&&preset.priority)||'med');}
+    const sp=read();const v=teachValid(sp);$('teachPreview').textContent=teachPreview(sp);
+    $('teachAddBtn').disabled=!v.ok;$('teachAddBtn').textContent=editId?'SAVE CHANGES':'ADD RULE';$('t71cancel').style.display=editId?'':'none';
+    const h=$('t71hint');if(h)h.textContent=when?(o0.length+' DO option'+(o0.length===1?'':'s')+' fit'+(o0.length===1?'s':'')+' this WHEN'+(conds.length>1?' + AND':'')+'.'):'This tab has no WHEN.';
+    msg(uiMsg);
+  }
+  teachSyncPreview=function(){refresh('sync');};
+  function resetForm(){refresh('init',{when:'',ands:[],actions:[],priority:'med'});}
+  function tabs(){const box=$('teachCats');if(!box)return;box.innerHTML='';
+    for(const c of CATS){const b=document.createElement('button');const n=teachRules.filter(r=>(RF.whenById(r.when)||{}).cat===c.id).length;
+      b.textContent=c.label+(n?' ('+n+')':'');b.dataset.cat=c.id;if(c.id===tab)b.classList.add('on');
+      b.addEventListener('click',()=>{tab=c.id;editId=null;tabs();resetForm();teachDraw();});box.appendChild(b);}}
+  teachDraw=function(){
+    const list=$('teachList');if(!list)return;list.innerHTML='';
+    const rows=teachList();
+    if(!rows.length){const p=document.createElement('p');p.className='sub';p.style.display='block';p.textContent='No rules yet. Pick WHEN and DO, then ADD RULE.';list.appendChild(p);}
+    for(const r of rows){
+      const box=document.createElement('div');box.className='teachRule'+(r.protected?' t71p':'');box.dataset.id=r.id;
+      const head=document.createElement('div');head.className='teachLine';
+      const tg=document.createElement('span');tg.className='t71tag';tg.textContent=catLabel(r.cat);head.appendChild(tg);
+      head.appendChild(document.createTextNode(r.preview+(r.locked?' · LOCKED':'')+(r.protected?' · PROTECTED':'')));
+      const meta=document.createElement('div');meta.className='teachMeta';meta.textContent='Win rate: '+(r.n?((r.w|0)+'/'+(r.n|0)+' wins ('+Math.round(r.w/r.n*100)+'%)'):'no matches yet');
+      const row=document.createElement('div');row.className='t71row';
+      const mk=(t,cls,fn)=>{const b=document.createElement('button');b.textContent=t;if(cls)b.className=cls;if(fn)b.addEventListener('click',fn);row.appendChild(b);return b;};
+      const blocked=()=>{msg('Protected. Hold UNLOCK for 1.5 s first.');};
+      mk(r.locked?'UNLOCK PRI':'LOCK PRI',r.protected?'t71dis':'',()=>{if(r.protected)return blocked();teachLock(r.id,!r.locked);teachDraw();}).dataset.act='lock';
+      mk('TEST','',()=>teachTest(r.id)).dataset.act='test';
+      mk('EDIT',r.protected?'t71dis':'',()=>{if(r.protected)return blocked();editId=r.id;const w=RF.whenById(r.when);if(w)tab=w.cat;tabs();refresh('init',{when:r.when,ands:r.ands,actions:r.actions,priority:r.priority});msg('Editing this rule.');}).dataset.act='edit';
+      mk('DELETE',r.protected?'t71dis':'',()=>{const res=teachRemove(r.id);if(!res.ok)return blocked();teachDraw();}).dataset.act='delete';
+      if(r.protected){const u=mk('🔒 HOLD 1.5 s TO UNLOCK','t71hold');u.dataset.act='unprotect';
+        window.ProtectHold.bindHold(u,{ms:1500,onDone:()=>{teachUnprotect(r.id,{held:true});msg('Rule unprotected.');teachDraw();}});}
+      else mk('SAVE / PROTECT','t71prot',()=>{teachProtect(r.id);msg('Rule protected.');teachDraw();}).dataset.act='protect';
+      box.appendChild(head);box.appendChild(meta);box.appendChild(row);list.appendChild(box);
+    }
+    tabs();msg(uiMsg);
+  };
+  showTeach=function(){teachLoad();css();if(!$('teachWhen')||!$('t71cancel'))form();editId=null;tabs();resetForm();teachDraw();if(typeof showView==='function')showView('teach');};
+  if(typeof document!=='undefined'){const go=()=>{try{css();form();}catch(e){}};if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',go);else go();}
+  try{teachLoad();}catch(e){teachRules=[];}
+
+  // ---------- DROP: pixel-to-pixel collision (spatial hash) ----------
+  const PC=window.PixelCollide.create({maxN:POOL});
+  const JIT=new Float32Array(POOL);for(let i=0;i<POOL;i++){const h=Math.sin(i*12.9898)*43758.5453;JIT[i]=0.85+0.3*(h-Math.floor(h));}   // fixed per-pixel radius jitter: breaks the perfect hex stack so piles slump to a sand slope
+  const AGE=new Uint8Array(POOL),GH=new Uint8Array(POOL),GR=new Uint8Array(POOL),VY0=new Float32Array(POOL),DR=new Float32Array(POOL),DM=new Uint8Array(POOL),FX=new Uint8Array(POOL),SC=new Uint8Array(POOL),X0=new Float32Array(POOL),Y0=new Float32Array(POOL);
+  // a fresh pixel only starts to collide once it has left the emitter circle (+30), so the stream does not puff up into a cloud at the circle
+  let dropColl={pairs:0,contacts:0,n:0,ms:0,asleep:0,woke:0},wakeKey='';
+  function dropWakeAll(){FX.fill(0);SC.fill(0);}
+  const _dfm=dropFlowMove;
+  dropFlowMove=function(dt){
+    if(window.__t71NoCollide){_dfm(dt);return;}
+    // anything that changes the support of a resting pile wakes every pixel: lines drawn/erased, pixels removed, physics settings, map height
+    let act=0;for(let i=0;i<POOL;i++)if(pst[i])act++;
+    const key=DF_KEY+'|'+DS.G+'|'+DS.motion+'|'+DS.E+'|'+DS.F+'|'+worldH();
+    if(key!==wakeKey||act<dropColl.n){dropWakeAll();wakeKey=key;}
+    X0.set(px.subarray?px.subarray(0,POOL):px.slice(0,POOL));Y0.set(py.subarray?py.subarray(0,POOL):py.slice(0,POOL));
+    VY0.set(pvy.subarray?pvy.subarray(0,POOL):pvy.slice(0,POOL));
+    _dfm(dt);
+    const gHalf=0.5*DS.G*dt;
+    const t0=performance.now();let n=0,rmax=2.2;const ec=S.sides[0].circle,ecx=ec.x,ecy=ec.y,ER=(ec.r||CR)+30;
+    for(let i=0;i<POOL;i++){
+      if(pst[i]){if(!DM[i])AGE[i]=0;else if(AGE[i]<255)AGE[i]++;DM[i]=1;GR[i]=(!FX[i]&&pvy[i]<Math.min(VY0[i]+gHalf,DROP_VMAX*0.9)-1)?1:0;GH[i]=(AGE[i]<255&&Math.hypot(px[i]-ecx,py[i]-ecy)<ER)?1:0;const r=Math.max(2.2,(((ZL&&ZL.PX&&ZL.PX[psz[i]])||8)*0.3))*JIT[i];DR[i]=r;if(r>rmax)rmax=r;n++;
+        if(FX[i]){px[i]=X0[i];py[i]=Y0[i];pvx[i]=0;pvy[i]=0;}}
+      else{DM[i]=0;FX[i]=0;SC[i]=0;AGE[i]=0;GH[i]=0;GR[i]=0;}
+    }
+    let movers=0;for(let i=0;i<POOL;i++)if(DM[i]&&!FX[i])movers++;
+    if(n<2){dropColl={pairs:0,contacts:0,n,ms:0,asleep:0,woke:0};return;}
+    const cf=window.__t71cfg||{};
+    const r=PC.step({n:POOL,x:px,y:py,vx:pvx,vy:pvy,r:DR,alive:DM,ghost:GH,ground:GR,fixed:FX,wakeV:cf.wakeV||1e9,airV:cf.airV==null?20:cf.airV,W,H:worldH(),iters:cf.iters||(movers>2000?1:2),push:cf.push||1,rest:0.05,fric:cf.fric==null?0.02:cf.fric,slide:cf.slide==null?0:cf.slide,damp:cf.damp==null?0.3:cf.damp,rmax});
+    for(let i=0;i<POOL;i++)if(DM[i]&&!FX[i]&&SC[i]>=30)SC[i]=0;   // woken by an impact
+    const zone=DS.zoneOn?D.zone:null;
+    for(let i=0;i<POOL;i++){if(!DM[i])continue;if(pcap[i]&&zone){px[i]=clamp(px[i],zone.x+2,zone.x+zone.w-2);py[i]=clamp(py[i],zone.y+2,zone.y+zone.h-2);}pox[i]=px[i];poy[i]=py[i];}
+    const asleep=PC.sleepUpdate({n:POOL,x:px,y:py,x0:X0,y0:Y0,alive:DM,cnt:SC,fixed:FX,eps:cf.eps||0.1,after:cf.after||24,r:DR,H:worldH(),ground:GR});
+    dropColl={pairs:r.pairs,contacts:r.contacts,n,ms:+(performance.now()-t0).toFixed(3),asleep,woke:r.woke};
+  };
+  // ---------- DROP: no objective clutter when the goal zone is off ----------
+  // RETRY reloads the layout (which carries a zone): keep the GOAL ZONE setting the player picked instead of bringing the box back
+  const _dfr=dropFlowRetry;dropFlowRetry=function(){const r=_dfr.apply(this,arguments);try{dropApplyZone();}catch(e){}return r;};
+  const _hud=dropFlowHud;
+  dropFlowHud=function(){
+    _hud();if(!dropFlowActive()||DS.zoneOn)return;
+    const lv=D.L,ph=D.phase,nm=lv?((lv.id+1)+'. '+lv.name):'DROP';
+    const st=ph==='ready'?'DRAW lines, then START':ph==='flow'?'FLOWING…':'';
+    setT('status',nm+'  ·  '+st);const info=$('dropInfo');if(info)info.textContent=nm+'   '+(D.msg||st);
+  };
+  window.__t1271={RF,CATS,tab:()=>tab,setTab:t=>{tab=t;},teachEdit,teachProtect,teachUnprotect,condsOf,actsOf,blockedBy,drawDefenseAcross,t71Prep,holdOn,lastMig:()=>lastMig,dropColl:()=>dropColl,PC,dropWakeAll,FX,GR,SC,refresh,read,editId:()=>editId,msg:()=>uiMsg};
+})();
+
+
 window.__pw={fitSl,clumpMoment,keepMainHalf,MAINDEF,BRDEF,CLUMPHOLD,get clN(){return clN;},get battleAt(){return S.battleAt;},savePrefs,get DEFCFG(){return DEFCFG;},flowSplit,flowTarget,effFlow,clumpShot,clumpReady,clumpLeft,get OUT(){return OUT;},OUTMIN,OUTMAX,BRFMAX,pclp,pdst,get PXB(){return pixieBrain();},get PXB_OFF(){return PXB_OFF;},set PXB_OFF(v){PXB_OFF=!!v;},pixieRead0,get PixieBrain(){return typeof PixieBrain!=='undefined'?PixieBrain:null;},get S(){return S;},get CFG(){return CFG;},set CFG(v){CFG=v;},get ME(){return ME;},set ME(v){ME=v;},get selP(){return selP;},set selP(v){selP=v;},get L(){return{LX:LX,LY:LY,LS:LS};},get view(){return view;},
  C:{W,H,CAPMAX,PSP,CONTACT,STUN,MAXP,MAXSQ,DEFCFG,SHAPES,NSH,MAXCUS,POLYMAX,MX,MY},
  px,py,pvx,pvy,pox,poy,php,pst,pstun,pps,pcd,pwc,pid,psq,pslot,plu,plv,pcnt,pspm,psh,pcap,release,recall,collide,movePixels,tick,startBattle,aiPlan,aiAdapt,placeCircle,pathExtend,pathTrim,wallBegin,wallExtend,wallEnd,eraseAt,eraseStroke,
  branchBegin,branchExtend,rateOf,flowPS,onField,flowRate,clearAiMem,saveAiMem,saveAllGamesToAi,loadAiMem,get clumpVis(){return CLVIS;},get GFX(){return GFX;},setGfx,get OUTPLAY(){return OUTPLAY;},set OUTPLAY(v){OUTPLAY=+v||OUTPLAY;},rebuildLive,get AL(){return AL;},get ALN(){return ALN;},get AIMEM(){return AIMEM;},parseMem,mergeMem,migrateAiMem05,memImportText,memExportObj,memExportFile,get MEMLOG(){return MEMLOG;},memFold,memIsCont,oldMemKeys,KEYAIM,pixMemText,ZSTOPS,snapZ,zIdx,FW,FXS,get spN(){return spN;},get SC32(){return SC32;},FXL,get FXP(){return FXP;},setFxLevel,fxLevel,get VIEWXF(){return{LX,LY,LS,DPR,fw:Math.round(W*LS*DPR),fh:Math.round(H*LS*DPR)};},get scorchLive(){return scorchLive;},fwBurst,aiAdapt,aiOpenBranch,toolDown,toolMove,toolUp,wallSmooth,branchEnd,removeBranch,setSetting,setShape,setLane,laneF,laneOk,LANES,formErr,shock,disband,brLeft,brTotal,brCap,feat,shapeOkS,shName,get PRESETS(){return PRESETS;},set PRESETS(v){PRESETS=v;},addPreset,delPreset,cleanForm,loadForms,saveForms,syncForms,aiDesignForm,buildReview,resultLines,renderResult,startStage,STG,DIFFN,ED,edPoly,edSave,edChips,edLayout,edDraw,edSimplify,areaDef,sdAt,areaSd,sampleArea,lanePoly,pgc,KEYF,KEY,KEYC,setPull,setAt,setShare,pathUsed,brUsed,wallUsed,brCount,draw,laneHW,speedOf,rateOf,fPos,inShape,get stat(){return stat;},sbx,sandboxRefill,sandboxStep,setPathSetting,pfree,freePix,pfade,FADE_T,VFX,vfxStep,pbnc,get vpN(){return vpN;},VPMAX,vAdd,vX,vY,vLife,vKind,prepNeeds,tryStart,autoDefense,aiPrepPlan,wallLen,MINPATH,MINWALL,vkOf,tkOf,PACE_REF,
  setRnd(f){rnd=f;},useShape,shapeLeft,cdTicks,shapeOk,rhoAt,burnPool,loseLife,plife,qN,cntA,nearOwnWall,nearOwnPath,clrOf,cellHP,aiShapes,aiOpenBranch,brCol,BRCOL,pset,selectAt,POOL,get qHead(){return qHead;},newGame,buildWallGrid,wallsLeft,prefs,endMatch,autoStart,startWith,showView,buildCustom,get CUS(){return CUS;},CUSTOM,pathAt,restart,canWall,canDef,canBr,canMain,nearDefense,laneHW,laneHalf,aiRevisePlan,aiOpenBranch,aiBestOpening,aiDefenseRoute,aiPathClash,aiFillDens,aiZoneFoeDom,aiMirror,aiNotePlayer,rebuildSegs,crossesOwnWall,compact,rejoinOf,nearestOnPath,mergeRad,flashConn,FINGER,LOOP_CAP,get ploop(){return ploop;},aiThreats,aiOpenGuard,aiGuardStep,aiHabits,aiGuardW,AISEED,AIR,LANE_SHAPES_ON,SHAPES_OFF,aiMainContest,aiObserve,aiHabitsCommit,aiCounterHabits,aiReserve,aiBudget,KEYAI,KEY,psz,SZ_CNT,SZ_DG,SZ_HP,SZ_DMG,SZ_CT,SZ_IN,SZ_PX,SZ_MASS,DENSITY_OFF,DENS_N,HPQ,densOf,sizeOf,ZL,rebuildSZ,zq,r1,get KEYAI412(){return KEYAI412;},KEY412,get KEYAI413(){return KEYAI413;},KEY413,PIXIE_BOOK,pixieBookLive,pixieRead,pixieSee,pixieMeet,pixieAct,brSlide,aiSizeFor,KEYTEACH,TEACH_WHEN,TEACH_DO,TEACH_PRI,showTeach,teachAdd,teachList,teachPreview,teachLock,teachRemove,teachClear,teachCredit,teachLearn,teachWinRate,teachCompile,teachBook,teachExport,teachImport,teachTest,teachLoad,teachWrite,teachDraw,get KEYAI411(){return KEYAI411;},
-maybeSuggestPerf,get t1269(){return window.__t1269;},get MODE(){return MODE;},leaveDropToWar,enterDrop,showDropLevels,dropGo,dropRetry,dropReset,dropLoadLevel,dropTick,dropDraw,dropAddLine,dropSetTool,dropEraseAt,dropInkOf,dropStarCount,dropLoadSave,dropWriteSave,get D(){return D;},DROP_LEVELS,get dropSave(){return dropSave;},KEYDROP,dropInSensor,get DN(){return DN;},dx,dy,dvx,dvy,dst,enterDropFlow,enterDropSandbox,dropFlowStart,dropFlowRetry,dropFlowPeek,dropFlowPoke,dropFlowEraseAt,dropFlowAddLine,dropFlowTick,dropFlowHud,dropFlowActive,DROP_FLOW_LAYOUTS,get DROP_G(){return DROP_G;},get DS(){return DS;},dropSetLoad,dropSetWrite,dropSetBuild,dropSetTab,dropApplyZone,setMapMul,setCam,panCam,get camY(){return camY;},get MH(){return MH;},worldH,dropFreeDraw,inWallZone,wallBegin,wallExtend,wallEnd,KEYDROPF,KEYDROPSET,showDropFlowLayouts,dropFlowLoadLayout,
+maybeSuggestPerf,get t1269(){return window.__t1269;},get t1271(){return window.__t1271;},get DSX(){return DS;},get MODE(){return MODE;},leaveDropToWar,enterDrop,showDropLevels,dropGo,dropRetry,dropReset,dropLoadLevel,dropTick,dropDraw,dropAddLine,dropSetTool,dropEraseAt,dropInkOf,dropStarCount,dropLoadSave,dropWriteSave,get D(){return D;},DROP_LEVELS,get dropSave(){return dropSave;},KEYDROP,dropInSensor,get DN(){return DN;},dx,dy,dvx,dvy,dst,enterDropFlow,enterDropSandbox,dropFlowStart,dropFlowRetry,dropFlowPeek,dropFlowPoke,dropFlowEraseAt,dropFlowAddLine,dropFlowTick,dropFlowHud,dropFlowActive,DROP_FLOW_LAYOUTS,get DROP_G(){return DROP_G;},get DS(){return DS;},dropSetLoad,dropSetWrite,dropSetBuild,dropSetTab,dropApplyZone,setMapMul,setCam,panCam,get camY(){return camY;},get MH(){return MH;},worldH,dropFreeDraw,inWallZone,wallBegin,wallExtend,wallEnd,KEYDROPF,KEYDROPSET,showDropFlowLayouts,dropFlowLoadLayout,
 dropPeek,dropPoke,dropApplySol(lines){D.lines=(lines||[]).map(L=>({pts:L.pts.slice(),kind:L.kind||'normal',open:false}));dropRebuildInk();dropHud();}};
 
 // ---------- boot
