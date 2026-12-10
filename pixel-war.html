@@ -1217,7 +1217,7 @@ function pixieSee(side){const sd=S.sides[side],foe=S.sides[1-side],ai=S.ai;
 function pixieAct(side,o){const sd=S.sides[side],tag=()=>'Pixie\'s book ['+(a.e?a.e.id:'?')+']: ';const a={e:null,did:0,
   set(P,key,v,why){if(!P||sd.paths[P.id]!==P||!fin(v))return false;const s=pset(sd,P),cur=key==='size'?sizeOf(s):key==='release'?onField(s):+s[key];const nv=key==='release'?migRelease(v):key==='size'?snapZ(v):clamp(r1(v),1,10);if(Math.abs(nv-cur)<0.05)return false;
     // the older AI code wins a tie: if it moved this slider away from what the book set less than 15 s ago, the book does not fight it
-    const bk=S.ai&&S.ai.book,ok=bk?(bk.own||(bk.own={})):{},ky=P.id+':'+key+':'+(P.born|0),was=ok[ky];if(was&&Math.abs(cur-was.v)>=0.05&&S.tick-was.t<900)return false;
+    const bk=S.ai&&S.ai.book,ok=bk?(bk.own||(bk.own={})):{},ky=P.id+':'+key+':'+(P.born|0),was=ok[ky];if(was&&Math.abs(cur-was.v)>=0.05&&S.tick-was.t<900&&!(a.e&&a.e.teach))return false;
     setPathSetting(side,P.id,key,nv);ok[ky]={v:nv,t:S.tick};a.did++;aiLearn(tag()+(why||key+' '+nv));return true;},
   guard(T,why){if(!canBr(sd)||!aiFreeSlot(side))return null;const B=aiOpenGuard(side,T);if(B){a.did++;o.guardN++;o.guarded[T.pid]=1;aiLearn(tag()+why);}return B;},
   branch(job,why){if(o.slots<=0||!canBr(sd))return null;const B=aiOpenBranch(side,job);if(B){a.did++;o.slots--;if(S.ai)S.ai.lastBr=S.tick;aiLearn(tag()+why);}return B;},
@@ -1502,7 +1502,7 @@ function clumpShot(side,ax,ay){if(!clumpReady(side))return 0;const sd=S.sides[si
   if(n){sd.clumpAt=S.tick+Math.round(CFG.clumpCD*60);sd.stats.clumps=(sd.stats.clumps|0)+1;sd.stats.clumpPx=(sd.stats.clumpPx|0)+n;try{sfxPop(2);}catch(e){}}return n;}
 function pathAt(p,s,out){const n=p.length>>1;let f=s/PSP;if(f<0)f=0;if(f>n-1)f=n-1;let k=Math.floor(f);if(k>n-2)k=Math.max(0,n-2);const t=f-k;
   const ax=p[k*2],ay=p[k*2+1],bx=p[Math.min(n-1,k+1)*2],by=p[Math.min(n-1,k+1)*2+1];out[0]=ax+(bx-ax)*t;out[1]=ay+(by-ay)*t;
-  const dx=bx-ax,dy=by-ay,d=Math.hypot(dx,dy)||1;out[2]=dx/d;out[3]=dy/d;}
+  const dx=bx-ax,dy=by-ay,d=Math.sqrt(dx*dx+dy*dy)||1;out[2]=dx/d;out[3]=dy/d;}
 const tmp=[0,0,0,0];
 function squadTick(sd,spd0,dt){for(const P of sd.paths)if(P&&P.arm&&P.arm.q<0&&S.tick-P.arm.tick>CFG.armSec*60)P.arm=null;for(let qi=0;qi<MAXSQ;qi++){const q=sd.sq[qi];if(!q)continue;const P=sd.paths[q.pid];if(!P){sd.sq[qi]=null;continue;}
   q.age++;const endS=pathLen(P),fi=q.live>0?q.in4/q.live:1,adv=0.2+0.8*clamp((fi-0.3)/0.6,0,1);q.in4=0;q.adv=adv;q.s=Math.min(endS,q.s+spd0*0.97*adv*dt);frameOf(q,P);q.vx=q.tx*spd0*0.97*adv;q.vy=q.ty*spd0*0.97*adv;q.ra=q.def.rot?S.tick*0.012:0;
@@ -1537,7 +1537,7 @@ const fv=[0,0];
 function spreadIntoLane(i,P,sd,along,spd){if(!P||pathN(P)<2)return;const s=clamp(along||0,0,pathLen(P));pathAt(P.p,s,tmp);const sp=Math.hypot(pvx[i],pvy[i])||spd||1;pvx[i]=tmp[2]*sp;pvy[i]=tmp[3]*sp;pps[i]=s;pdr[i]=(rnd()-.5)*1.8;}   // keep the pixel's current world position; only take the branch's forward direction (no centerline snap, no lateral remap)
 let paP=null,paS=-1;const tmpF=new Float64Array(4);
 function freeFwd(i,p,s,lw,spd,stun,vx,vy,wob){pathAt(p,s,tmp);paP=p;paS=s;tmpF[0]=tmp[0];tmpF[1]=tmp[1];tmpF[2]=tmp[2];tmpF[3]=tmp[3];const tx=tmp[2],ty=tmp[3],lat=-(px[i]-tmp[0])*ty+(py[i]-tmp[1])*tx;let vt=vx*tx+vy*ty,vn=-vx*ty+vy*tx;if(!stun){const kk=Math.min(1,2.2*STEP);vt+=(spd-vt)*kk;vn+=pdr[i]*spd*0.55*STEP+(rnd()-.5)*spd*wob*STEP;}if((lat>lw&&vn>0)||(lat<-lw&&vn<0)){vn*=-0.35;vn+=(lat>0?-1:1)*spd*0.05;}if((lat>lw||lat<-lw)&&pdr[i]*lat>0)pdr[i]=(lat>0?-1:1)*(0.2+rnd()*0.7);fv[0]=vt*tx-vn*ty;fv[1]=vt*ty+vn*tx;}   // gentle tangent field only; pixels keep going mostly straight and wander; no pull toward the path line. 0.4.13 (t1204): a pixel that reaches the lane edge turns its own drift around, so it wanders back across the road instead of riding the edge (0.4.8-0.4.12 drift pinned ~60% of a lane to its two edges: a wide lane looked like two thin rails with an empty middle)
-function holdLane(i,p,s,lw){if(p===paP&&s===paS){tmp[0]=tmpF[0];tmp[1]=tmpF[1];tmp[2]=tmpF[2];tmp[3]=tmpF[3];}else pathAt(p,s,tmp);const tx=tmp[2],ty=tmp[3],lat=-(px[i]-tmp[0])*ty+(py[i]-tmp[1])*tx;if(lat<=lw&&lat>=-lw)return;const over=lat>0?lat-lw:lat+lw,k=over>lw?0.7:0.32;px[i]+=ty*over*k;py[i]-=tx*over*k;let vt=pvx[i]*tx+pvy[i]*ty,vn=-pvx[i]*ty+pvy[i]*tx;if((lat>0&&vn>0)||(lat<0&&vn<0))vn*=-0.4;vn+=(lat>0?-1:1)*Math.max(2,Math.hypot(pvx[i],pvy[i])*0.05);pvx[i]=vt*tx-vn*ty;pvy[i]=vt*ty+vn*tx;}   // inside the hitbox: do nothing. Soft edge only when a pixel actually leaves. Thinning pushes inward; widening does not remap.
+function holdLane(i,p,s,lw){if(p===paP&&s===paS){tmp[0]=tmpF[0];tmp[1]=tmpF[1];tmp[2]=tmpF[2];tmp[3]=tmpF[3];}else pathAt(p,s,tmp);const tx=tmp[2],ty=tmp[3],lat=-(px[i]-tmp[0])*ty+(py[i]-tmp[1])*tx;if(lat<=lw&&lat>=-lw)return;const over=lat>0?lat-lw:lat+lw,k=over>lw?0.7:0.32;px[i]+=ty*over*k;py[i]-=tx*over*k;let vt=pvx[i]*tx+pvy[i]*ty,vn=-pvx[i]*ty+pvy[i]*tx;if((lat>0&&vn>0)||(lat<0&&vn<0))vn*=-0.4;vn+=(lat>0?-1:1)*Math.max(2,Math.sqrt(pvx[i]*pvx[i]+pvy[i]*pvy[i])*0.05);pvx[i]=vt*tx-vn*ty;pvy[i]=vt*ty+vn*tx;}   // inside the hitbox: do nothing. Soft edge only when a pixel actually leaves. Thinning pushes inward; widening does not remap.
 const AL=new Int32Array(NP),ALN=new Int32Array(2);
 function rebuildLive(){ALN[0]=ALN[1]=0;for(let i=0;i<NP;i++)if(pst[i]){const s=i<POOL?0:1;AL[s*POOL+ALN[s]++]=i;}}
 const MPX=MAXP+2,pnA=new Int32Array(MPX),pexA=new Float32Array(MPX),peyA=new Float32Array(MPX),pFA=new Float32Array(MPX),pLA=new Float32Array(MPX),pTxA=new Float32Array(MPX),pTyA=new Float32Array(MPX),pSpdA=new Float32Array(MPX),pHwA=new Float32Array(MPX),pRevA=new Float32Array(MPX),pSpcA=new Float32Array(MPX),pLHA=new Float32Array(MPX),pWobA=new Float32Array(MPX);
@@ -1737,7 +1737,8 @@ function tick(){
 // ---------- RENDER (Swarm-style: DPR-native canvas, imageSmoothing off, integer-snapped, no blur)
 const canvas=document.getElementById('c'),ctx=canvas.getContext('2d',{alpha:false}),stage=document.getElementById('stage');
 let DPR=1,CW=0,CH=0,LX=0,LY=0,LS=1;
-function layout(){const w=stage.clientWidth,h=stage.clientHeight;if(!w||!h)return false;
+let STW=-1,STH=-1;try{new ResizeObserver(()=>{STW=-1;}).observe(stage);}catch(e){}
+function layout(){if(STW<0||typeof ResizeObserver==='undefined'){STW=stage.clientWidth;STH=stage.clientHeight;}const w=STW,h=STH;if(!w||!h){STW=-1;return false;}
   DPR=Math.min(3,window.devicePixelRatio||1);
   const cw=Math.round(w*DPR),ch=Math.round(h*DPR);
   if(canvas.width!==cw||canvas.height!==ch||CW!==w||CH!==h){canvas.width=cw;canvas.height=ch;canvas.style.width=w+'px';canvas.style.height=h+'px';CW=w;CH=h;}
@@ -1793,12 +1794,12 @@ function fxFrame(){const n=performance.now(),dt=FXS.t0?clamp((n-FXS.t0)/1000,0,0
 function fxHits(){for(const sd of S.sides){const h=sd.circle.hp,l=FXS.last[sd.id];if(l>=0&&h<l){FXS.pulse[sd.id]=1;if(sd.id===ME&&!S.over){FXS.shake=Math.min(1,FXS.shake+0.35);FXS.flash=Math.min(1,FXS.flash+0.5);}}FXS.last[sd.id]=h;
     FXS.pulse[sd.id]*=0.88;}FXS.shake*=0.84;FXS.flash*=0.9;if(S.phase==='prep'){FXS.shake=0;FXS.flash=0;}}
 function scorchBake(sc,fw,fh){if(!SC32)return;
-  for(let k=0;k<stN;k++){const cx=(stX[k]*sc)|0,cy=(stY[k]*sc)|0,r=Math.max(1,Math.round(stR[k]*sc*0.95)),C=SOOT[stC[k]],A=stA[k];
+  for(let k=0;k<stN;k++){const cx=(stX[k]*sc)|0,cy=(stY[k]*sc)|0,r=Math.max(1,Math.round(stR[k]*sc*0.95)),C=SOOT[stC[k]],A=stA[k];plDirty(cx-r,cy-r,cx+r+1,cy+r+1,true);
     for(let yy=-r;yy<=r;yy++){const y=cy+yy;if(y<0||y>=fh)continue;for(let xx=-r;xx<=r;xx++){const x=cx+xx;if(x<0||x>=fw)continue;const d=(xx*xx+yy*yy)/((r+0.5)*(r+0.5));if(d>1)continue;
       const a1=(A*(1-d*d*0.55))|0,o=y*fw+x,v0=SC32[o],a0=v0>>>24;let a,cc=C;if(a1>a0)a=a1;else{a=Math.min(FXP.amax||250,a0+(a1>>3));if(a<=a0)continue;if(v0!==0)cc=null;}
       SC32[o]=P32[o]=cc?((a<<24)|(cc[2]<<16)|(cc[1]<<8)|cc[0])>>>0:(((a<<24)|(v0&0xffffff))>>>0);}}}
   if(stN)scorchLive=600;stN=0;
-  if(scorchLive>0){scorchLive--;const rows=Math.max(1,Math.ceil(fh/FXP.rows)),y0=scRow,y1=Math.min(fh,y0+rows);let any=false;
+  if(scorchLive>0){scorchLive--;const rows=Math.max(1,Math.ceil(fh/FXP.rows)),y0=scRow,y1=Math.min(fh,y0+rows);let any=false;plDirty(0,y0,fw,y1,false);
     for(let o=y0*fw,e=y1*fw;o<e;o++){const v=SC32[o];if(v===0)continue;const a=v>>>24,na=FXP.fade===31?(a*31)>>5:(a*FXP.fade)>>6;P32[o]=SC32[o]=na<8?0:(((na<<24)|(v&0xffffff))>>>0);any=true;}
     scRow=y1>=fh?0:y1;if(any&&scorchLive<80)scorchLive=80;}}
 function sparksDraw(sc,fw,fh){for(let k=0;k<spN;k++){const t=spL[k]/spT[k],x=(spX[k]*sc)|0,y=(spY[k]*sc)|0;if(x<3||y<3||x>fw-7||y>fh-7)continue;const c=SPK[spC[k]];
@@ -1838,6 +1839,50 @@ function drawFinale(fx,fy,fw,fh,sc){if(!S.over){FXS.fin=-1;return;}if(FXS.fin<0)
   if(t>=12&&t<230){const a=clamp((t-12)/18,0,1)*clamp((230-t)/40,0,1),sb=sbx(),txt=w===ME?(sb?(w?'RED WINS':'BLUE WINS'):'VICTORY'):w===1-ME?(sb?(w?'RED WINS':'BLUE WINS'):'DEFEAT'):'DRAW',col=w===0?'18,181,214':w===1?'224,38,28':'200,200,220',fs=Math.round(46*sc*(0.9+0.1*clamp((t-12)/14,0,1)));
     ctx.save();ctx.globalAlpha=a;ctx.font='900 '+fs+'px system-ui,sans-serif';ctx.textAlign='center';ctx.textBaseline='middle';ctx.lineJoin='round';ctx.lineWidth=Math.max(3,6*sc);ctx.strokeStyle='rgba(11,13,28,0.85)';ctx.strokeText(txt,fx+fw/2,fy+fh/2);ctx.fillStyle='rgb('+col+')';ctx.fillText(txt,fx+fw/2,fy+fh/2);
     ctx.font='700 '+Math.round(13*sc)+'px system-ui,sans-serif';ctx.lineWidth=Math.max(2,3*sc);const sub=fmtT(S.tick)+'  ·  pools '+Math.max(0,S.sides[0].pool)+' / '+Math.max(0,S.sides[1].pool);ctx.strokeText(sub,fx+fw/2,fy+fh/2+fs*0.75);ctx.fillStyle='#f4f6ff';ctx.fillText(sub,fx+fw/2,fy+fh/2+fs*0.75);ctx.restore();}}
+// t1274 perf: dirty / content rectangles of the pixel layer (device px of PL). Exact: PL keeps everything outside the dirty rect from earlier frames.
+const PLB={px0:1e9,py0:1e9,px1:-1,py1:-1,sx0:1e9,sy0:1e9,sx1:-1,sy1:-1,ax0:1e9,ay0:1e9,ax1:-1,ay1:-1,cx0:0,cy0:0,cx1:0,cy1:0,pl:null,full:0,puts:0,area:0};
+function plDirty(x0,y0,x1,y1,content){if(x0<PLB.sx0)PLB.sx0=x0;if(y0<PLB.sy0)PLB.sy0=y0;if(x1>PLB.sx1)PLB.sx1=x1;if(y1>PLB.sy1)PLB.sy1=y1;
+  if(content){if(x0<PLB.ax0)PLB.ax0=x0;if(y0<PLB.ay0)PLB.ay0=y0;if(x1>PLB.ax1)PLB.ax1=x1;if(y1>PLB.ay1)PLB.ay1=y1;}}
+function plPut(pfw,pfh){
+  let x0=1e9,y0=1e9,x1=-1,y1=-1;
+  for(let k=0;k<dN;k++){const o=DO[k],z=DZ[k],y=(o/pfw)|0,x=o-y*pfw;if(x<x0)x0=x;if(y<y0)y0=y;if(x+z>x1)x1=x+z;if(y+z>y1)y1=y+z;}
+  const full=PLB.pl!==PL||window.__t74FullPut;
+  let dx0=Math.min(x0,PLB.px0,PLB.sx0),dy0=Math.min(y0,PLB.py0,PLB.sy0),dx1=Math.max(x1,PLB.px1,PLB.sx1),dy1=Math.max(y1,PLB.py1,PLB.sy1);
+  PLB.px0=x0;PLB.py0=y0;PLB.px1=x1;PLB.py1=y1;PLB.sx0=PLB.sy0=1e9;PLB.sx1=PLB.sy1=-1;
+  if(full){PLB.pl=PL;dx0=0;dy0=0;dx1=pfw;dy1=pfh;}
+  dx0=Math.max(0,dx0-1);dy0=Math.max(0,dy0-1);dx1=Math.min(pfw,dx1+1);dy1=Math.min(pfh,dy1+1);
+  if(dx1>dx0&&dy1>dy0){PLc.putImageData(PI,0,0,dx0,dy0,dx1-dx0,dy1-dy0);PLB.puts++;PLB.area=(dx1-dx0)*(dy1-dy0)/(pfw*pfh);}
+  // content = this frame's dots + every scorch mark (until the layer is rebuilt)
+  PLB.cx0=Math.min(x0,PLB.ax0);PLB.cy0=Math.min(y0,PLB.ay0);PLB.cx1=Math.max(x1,PLB.ax1);PLB.cy1=Math.max(y1,PLB.ay1);}
+function plDraw(fx,fy,fw,fh){if(!PL)return;const pw=PL.width,ph=PL.height;
+  if(window.__t74FullPut||PLB.pl!==PL||pw!==fw||ph!==fh){ctx.drawImage(PL,fx,fy,fw,fh);return;}   // sub-rect only at 1:1 (HIGH); scaled layers draw whole (nearest-neighbour rounding would differ)
+  const x0=Math.max(0,PLB.cx0-2),y0=Math.max(0,PLB.cy0-2),x1=Math.min(pw,PLB.cx1+2),y1=Math.min(ph,PLB.cy1+2);if(x1<=x0||y1<=y0)return;
+  const kx=fw/pw,ky=fh/ph;ctx.drawImage(PL,x0,y0,x1-x0,y1-y0,fx+x0*kx,fy+y0*ky,(x1-x0)*kx,(y1-y0)*ky);}
+function t74Strokes(ctx,X,Y,sc,noArm){
+  // paths (main black, branches purple, thin) + formation markers
+  if(!(typeof dropFlowActive==='function'&&dropFlowActive()))for(const sd of S.sides){if(!showSide(sd))continue;
+    for(const P of sd.paths){if(!P)continue;const p=P.p,n0=p.length>>1;if(n0<2)continue;const fpr=foePrep(sd),n=fpr?Math.max(2,Math.ceil(n0*clamp(S.aiRev/0.6,0,1))):n0;
+      ctx.lineCap='round';ctx.lineJoin='round';ctx.strokeStyle=P.id?brCol(P.id):(sd.id!==ME&&S.phase==='prep'?'#7a1f18':'#161616');ctx.lineWidth=Math.max(1,(sd.id===ME&&P.id===selP&&S.phase!=='prep'?2.6:1.6)*sc);ctx.beginPath();ctx.moveTo(X(p[0]),Y(p[1]));for(let k=1;k<n;k++)ctx.lineTo(X(p[k*2]),Y(p[k*2+1]));ctx.stroke();
+      if(fpr&&S.aiRev<0.6&&P.id===0){ctx.fillStyle='#e0261c';ctx.beginPath();ctx.arc(X(p[(n-1)*2]),Y(p[(n-1)*2+1]),2.5*sc,0,6.2832);ctx.fill();}
+      if(P.arm&&!noArm){pathAt(p,fPos(P),tmp);ctx.strokeStyle=P.id?brCol(P.id):'#161616';ctx.lineWidth=Math.max(1,1.2*sc);ctx.beginPath();ctx.arc(X(tmp[0]),Y(tmp[1]),3.2*sc,0,6.2832);ctx.stroke();}}
+    // detour junction marker: a small ring+dot where a branch reconnects
+    for(const P of sd.paths){if(!P||!P.id||P.rj<0)continue;const T=sd.paths[P.rjTo||0];if(!T||pathN(T)<2)continue;const k=Math.min(P.rj,(T.p.length>>1)-1),jx=T.p[k*2],jy=T.p[k*2+1];
+      ctx.strokeStyle=brCol(P.id);ctx.fillStyle=brCol(P.id);ctx.lineWidth=Math.max(1,1.5*sc);ctx.beginPath();ctx.arc(X(jx),Y(jy),3.6*sc,0,6.2832);ctx.stroke();ctx.beginPath();ctx.arc(X(jx),Y(jy),1.5*sc,0,6.2832);ctx.fill();}}
+}
+let T74SC=null,T74SCc=null,T74SK=null;const T74ST={hits:0,redraws:0};
+function t74StrokeSig(fw,fh,sc){let h=fw*7+fh*13+sc*101+ME*3+selP*17+(S.aiRev||0)*0;
+  for(const sd of S.sides){if(!showSide(sd)){h=h*1.0001+5;continue;}h+=sd.id*1000003;
+    for(const P of sd.paths){if(!P){h=h*1.0001+1;continue;}const p=P.p,n=p.length;h=h*1.0001+P.id*7919+n*31+(P.rj|0)*17+(P.rjTo|0)*13;for(let k=0;k<n;k++)h+=p[k]*((k%13)+1);}}
+  return h;}
+function t74StrokeCache(fw,fh,sc){
+  if(!T74SC||T74SC.width!==fw||T74SC.height!==fh){T74SC=document.createElement('canvas');T74SC.width=fw;T74SC.height=fh;T74SCc=T74SC.getContext('2d');T74SK=null;}
+  const k=t74StrokeSig(fw,fh,sc);if(k===T74SK){T74ST.hits++;return T74SC;}
+  T74SK=k;T74ST.redraws++;const c=T74SCc;c.setTransform(1,0,0,1,0,0);c.globalAlpha=1;c.setLineDash([]);c.lineJoin='round';c.lineCap='round';c.clearRect(0,0,fw,fh);
+  t74Strokes(c,x=>x*sc,y=>y*sc,sc,true);return T74SC;}
+function t74Arms(X,Y,sc){if(typeof dropFlowActive==='function'&&dropFlowActive())return;
+  for(const sd of S.sides){if(!showSide(sd))continue;for(const P of sd.paths){if(!P||!P.arm)continue;const p=P.p;if((p.length>>1)<2)continue;
+    pathAt(p,fPos(P),tmp);ctx.strokeStyle=P.id?brCol(P.id):'#161616';ctx.lineWidth=Math.max(1,1.2*sc);ctx.beginPath();ctx.arc(X(tmp[0]),Y(tmp[1]),3.2*sc,0,6.2832);ctx.stroke();}}
+  ctx.lineCap='round';ctx.lineJoin='round';}
 function draw(){
   if(!layout())return;if(S&&S.phase==='battle')rebuildLive();
   fxHits();const shk=(GFX<2&&FXS.shake>0.05)?FXS.shake:0;const sc=LS*DPR,fx=Math.round(LX*DPR+(shk?(Math.sin(S.tick*1.17)*.5)*5*shk:0)),fy=Math.round(LY*DPR+(shk?(Math.cos(S.tick*0.93)*.5)*5*shk:0)),fw=Math.round(W*sc),fh=Math.round(H*sc);
@@ -1861,15 +1906,8 @@ function draw(){
       for(const sg of st.segs){if(!sg.alive)continue;const f=sg.hp/(sg.max||CFG.segHP),g=Math.round(200*(1-f)),fl=S.tick-sg.hitT<6;if(sg.gate){ctx.setLineDash([3*sc,3*sc]);ctx.strokeStyle=fl?'#e0261c':(sg.side?'#d4402f':'#2f6bff');}else{ctx.setLineDash([]);ctx.strokeStyle=fl?'#e0261c':'rgb('+g+','+g+','+g+')';}
         ctx.beginPath();ctx.moveTo(X(sg.x1),Y(sg.y1));ctx.lineTo(X(sg.x2),Y(sg.y2));ctx.stroke();}}}
   ctx.setLineDash([]);
-  // paths (main black, branches purple, thin) + formation markers
-  if(!(typeof dropFlowActive==='function'&&dropFlowActive()))for(const sd of S.sides){if(!showSide(sd))continue;
-    for(const P of sd.paths){if(!P)continue;const p=P.p,n0=p.length>>1;if(n0<2)continue;const fpr=foePrep(sd),n=fpr?Math.max(2,Math.ceil(n0*clamp(S.aiRev/0.6,0,1))):n0;
-      ctx.lineCap='round';ctx.lineJoin='round';ctx.strokeStyle=P.id?brCol(P.id):(sd.id!==ME&&S.phase==='prep'?'#7a1f18':'#161616');ctx.lineWidth=Math.max(1,(sd.id===ME&&P.id===selP&&S.phase!=='prep'?2.6:1.6)*sc);ctx.beginPath();ctx.moveTo(X(p[0]),Y(p[1]));for(let k=1;k<n;k++)ctx.lineTo(X(p[k*2]),Y(p[k*2+1]));ctx.stroke();
-      if(fpr&&S.aiRev<0.6&&P.id===0){ctx.fillStyle='#e0261c';ctx.beginPath();ctx.arc(X(p[(n-1)*2]),Y(p[(n-1)*2+1]),2.5*sc,0,6.2832);ctx.fill();}
-      if(P.arm){pathAt(p,fPos(P),tmp);ctx.strokeStyle=P.id?brCol(P.id):'#161616';ctx.lineWidth=Math.max(1,1.2*sc);ctx.beginPath();ctx.arc(X(tmp[0]),Y(tmp[1]),3.2*sc,0,6.2832);ctx.stroke();}}
-    // detour junction marker: a small ring+dot where a branch reconnects
-    for(const P of sd.paths){if(!P||!P.id||P.rj<0)continue;const T=sd.paths[P.rjTo||0];if(!T||pathN(T)<2)continue;const k=Math.min(P.rj,(T.p.length>>1)-1),jx=T.p[k*2],jy=T.p[k*2+1];
-      ctx.strokeStyle=brCol(P.id);ctx.fillStyle=brCol(P.id);ctx.lineWidth=Math.max(1,1.5*sc);ctx.beginPath();ctx.arc(X(jx),Y(jy),3.6*sc,0,6.2832);ctx.stroke();ctx.beginPath();ctx.arc(X(jx),Y(jy),1.5*sc,0,6.2832);ctx.fill();}}
+  {const t74c=(!cam&&S.phase==='battle'&&!window.__t74NoStrokeCache)?t74StrokeCache(fw,fh,sc):null;   // t1274: cached path layer (exact; same strokes, drawn once)
+   if(t74c){ctx.drawImage(t74c,fx,fy);t74Arms(X,Y,sc);}else t74Strokes(ctx,X,Y,sc,false);}
     const fl=S.connFlash;if(fl&&fl.t>0){const a=Math.min(1,fl.t/14);ctx.save();ctx.globalAlpha=a;ctx.strokeStyle=fl.col||'#f4f6ff';ctx.lineWidth=Math.max(1.5,2.2*sc);ctx.beginPath();ctx.arc(X(fl.x),Y(fl.y),(8+(42-fl.t)*0.12)*sc,0,6.2832);ctx.stroke();ctx.fillStyle='#f4f6ff';ctx.font='700 '+Math.max(10,12*sc)+'px system-ui,sans-serif';ctx.textAlign='center';ctx.textBaseline='bottom';ctx.fillText('CONNECTED',X(fl.x),Y(fl.y)-10*sc);ctx.restore();}
   if(S.phase==='prep'&&(S.tool==='main'||S.tool==='branch')){const sd=S.sides[ME],P=S.tool==='main'?sd.paths[0]:(sd.paths[selP]||sd.paths[0]),p=P.p;ctx.strokeStyle=P.id?brCol(P.id):'#161616';ctx.lineWidth=Math.max(1,1.2*sc);ctx.beginPath();ctx.arc(X(p[p.length-2]),Y(p[p.length-1]),6*sc,0,6.2832);ctx.stroke();}
   // circles (ring + hp arc)
@@ -1882,7 +1920,7 @@ function draw(){
   const doFx=GFX<2, doTrail=GFX===0;
   const anyPx=S.sides[0].active+S.sides[1].active+vpN+spN+stN>0||scorchLive>0;
   if(anyPx||PLdirty||!PL||PL.width!==pfw||PL.height!==pfh){PLdirty=anyPx;
-    if(!PL||PL.width!==pfw||PL.height!==pfh){PL=document.createElement('canvas');PL.width=pfw;PL.height=pfh;PLc=PL.getContext('2d');PI=PLc.createImageData(pfw,pfh);P32=new Uint32Array(PI.data.buffer);SC32=new Uint32Array(pfw*pfh);scRow=0;dN=0;}
+    if(!PL||PL.width!==pfw||PL.height!==pfh){PL=document.createElement('canvas');PL.width=pfw;PL.height=pfh;PLc=PL.getContext('2d');PI=PLc.createImageData(pfw,pfh);P32=new Uint32Array(PI.data.buffer);SC32=new Uint32Array(pfw*pfh);scRow=0;dN=0;PLB.ax0=PLB.ay0=1e9;PLB.ax1=PLB.ay1=-1;}
     else{for(let k=0;k<dN;k++){const o0=DO[k],z=DZ[k];if(z===1)P32[o0]=SC32[o0];else for(let yy=0,o=o0;yy<z;yy++,o+=pfw)for(let xx=0;xx<z;xx++)P32[o+xx]=SC32[o+xx];}}dN=0;
     if(doFx)scorchBake(psc,pfw,pfh);const spOver=doFx&&(FXP.over||S.over);if(doFx&&!spOver)sparksDraw(psc,pfw,pfh);
     const hh=CFG.pixHP*0.25,szd=szdOf(psc);
@@ -1899,9 +1937,9 @@ function draw(){
         let o=y*pfw+x;if(dN<DMAX){DO[dN]=o;DZ[dN++]=dz;}if(dz===2){P32[o]=cf;P32[o+1]=cf;o+=pfw;P32[o]=cf;P32[o+1]=cf;}else for(let yy=0;yy<dz;yy++,o+=pfw)for(let xx=0;xx<dz;xx++)P32[o+xx]=cf;
         if(doTrail&&cl){const sp=Math.hypot(pvx[i],pvy[i])||1,tx=(x+ho-(pvx[i]/sp)*4*psc)|0,ty=(y+ho-(pvy[i]/sp)*4*psc)|0;if(tx>=0&&ty>=0&&tx<pfw&&ty<pfh){const o2=ty*pfw+tx,tf=((90<<24)|(col&0xffffff))>>>0;if(!P32[o2]){P32[o2]=tf;if(dN<DMAX){DO[dN]=o2;DZ[dN++]=1;}}}}}}
     if(doFx&&spOver)sparksDraw(psc,pfw,pfh);
-    PLc.putImageData(PI,0,0);}
+    plPut(pfw,pfh);}
   CLVIS=clN?{n:clN,orb:false,ring:false,glow:false,shield:false,blob:true,jiggle:GFX<2,trail:GFX===0,psc,scale:1}:null;
-  ctx.imageSmoothingEnabled=false;ctx.drawImage(PL,fx,fy,fw,fh);
+  ctx.imageSmoothingEnabled=false;plDraw(fx,fy,fw,fh);
   drawEdgeFlash(fx,fy,fw,fh,sc);drawFinale(fx,fy,fw,fh,sc);if(cam)ctx.restore();
   if(typeof dropFlowActive==='function'&&dropFlowActive()){if((D.tick&15)===0&&typeof dropFlowHud==='function')dropFlowHud();}
   else hud();
@@ -1968,9 +2006,9 @@ function hud(){const me=S.sides[ME],foe=S.sides[1-ME],prep=S.phase==='prep',sb=s
   // slider rows: they change the selected path only
   const nm=selP?'BRANCH '+selP:'MAIN PATH';setT('slh','PATH  ·  '+nm+(selP?'':'  ·  tap a path to switch'));$('slh').style.color=selP?brCol(selP):'#e8e8f0';
   setT('lSp','PACE\n'+(+ps.speed).toFixed(1)+' '+PW[clamp(Math.round(ps.speed),1,10)-1]);setT('lDe','DENSITY\nSIZE '+zIdx(sizeOf(ps))+'/5 '+ZW(sizeOf(ps)));setT('lWd','LANE WIDTH\n'+(+ps.width).toFixed(1)+' '+WW(ps.width));
-  const rm=$('sRe'),rmx=String(selP?BRFMAX:(typeof FLOWMAX==='number'?FLOWMAX:5000));if(rm.min!=='200'||rm.step!=='5'||rm.max!==rmx){rm.min=200;rm.max=rmx;rm.step=5;}rm.dataset.m='flow';
+  const rm=$('sRe'),rmx=String(selP?BRFMAX:(typeof FLOWMAX==='number'?FLOWMAX:5000));if(rm.min!=='200'||rm.step!=='5'||rm.max!==rmx){rm.min=200;rm.max=rmx;rm.step=5;}if(rm.dataset.m!=='flow')rm.dataset.m='flow';
   {const fs=pset(me,sP);setT('lRe','FLOW\n'+onField(fs)+(selP?' out':' total'));}rm.disabled=false;
-  {const om=String(Math.max(OUTMIN,Math.max(OUTMAX,me.set.cap||0)));const so=$('sOut');if(so.max!==om)so.max=om;so.min=OUTMIN;setT('lOut','CIRCLE OUT\n'+me.set.cap);}
+  {const om=String(Math.max(OUTMIN,Math.max(OUTMAX,me.set.cap||0)));const so=$('sOut');if(so.max!==om)so.max=om;if(so.min!==String(OUTMIN))so.min=OUTMIN;setT('lOut','CIRCLE OUT\n'+me.set.cap);}
   {const showC=!prep&&!S.over&&!!CFG.clumpOn;setD('tClump',showC?'flex':'none');if(showC){const L=clumpLeft(ME),f=L>0?1-L/Math.max(0.1,CFG.clumpCD):1,deg=Math.round(f*360),rk=deg+':'+(S.clumpArm?1:0);
     if(hudCache.ck!==rk){hudCache.ck=rk;$('cRing').style.background='conic-gradient(#ffd27a '+deg+'deg,#2a3070 '+deg+'deg)';$('tClump').classList.toggle('cd',L>0);$('tClump').classList.toggle('arm',!!S.clumpArm);}
     setT('cLab',S.clumpArm?'TAP!':L>0?Math.ceil(L)+'s':'CLUMP');}}
@@ -2062,13 +2100,20 @@ for(const q of[['sCa','cap'],['sSD','sdens'],['sCo','compact']]){$(q[0]).addEven
 // 0.4.13 (Jay t1204) + t1268: +/- nudge by the FINE step (0.1, flow 5). Hold to repeat: after 350 ms it repeats, speeding up (110 / 70 / 40 ms).
 // t1268: values change only from these buttons. The track is a visual readout — a tap or drag on it does nothing.
 function pmNudge(b){const el=$(b.dataset.for);if(!el)return false;const stp=+el.step||1,v=clamp(Math.round((+el.value+(+b.dataset.d)*stp)/stp)*stp,+el.min,+el.max),dec=(String(stp).split('.')[1]||'').length,vv=stp<1?+v.toFixed(dec):v;if(vv===+el.value)return false;el._fromPm=1;el.value=vv;el.dispatchEvent(new Event('input',{bubbles:true}));el._fromPm=0;return true;}
-function bindHold(btn,step,onEnd){if(!btn||btn._holdOn)return;btn._holdOn=1;let tmr=0,pd=0,n=0,held=false;
-  const stop=()=>{if(tmr){clearTimeout(tmr);tmr=0;}if(held){held=false;if(onEnd)onEnd();}};
-  const rep=()=>{n++;step();tmr=setTimeout(rep,n<6?110:n<16?70:40);};
-  btn.addEventListener('pointerdown',e=>{if(e.button>0)return;pd=Date.now();n=0;held=true;step();if(tmr)clearTimeout(tmr);tmr=setTimeout(rep,350);});
-  btn.addEventListener('pointerup',stop);btn.addEventListener('pointercancel',stop);btn.addEventListener('pointerleave',stop);
+function bindHold(btn,step,onEnd){if(!btn||btn._holdOn)return;btn._holdOn=1;const HOLD=500;let tmr=0,n=0,held=false,downT=0,lastDown=-1e9,snap=null,pdc=false;
+  // t1274: one press = one change. Repeat only on a real hold (500 ms, judged by the EVENT timestamps, so a tap whose pointerup was
+  // delayed by a busy frame is still one change: any repeat that slipped in is rolled back). Primary pointer only; a second down within
+  // 90 ms is a ghost; the click that follows a pointer press is ignored (keyboard / synthetic clicks still step once).
+  const stop=e=>{if(tmr){clearTimeout(tmr);tmr=0;}if(!held)return;held=false;if(n>0&&snap&&e&&e.timeStamp&&e.timeStamp-downT<HOLD)snap();if(onEnd)onEnd();};
+  const rep=()=>{if(!held)return;n++;step();tmr=setTimeout(rep,n<6?110:n<16?70:40);};
+  btn.addEventListener('pointerdown',e=>{if(e.button>0||(e.pointerType==='touch'&&e.isPrimary===false)||held)return;if(e.timeStamp-lastDown<90)return;lastDown=downT=e.timeStamp;pdc=true;n=0;held=true;
+    const el=btn.dataset&&btn.dataset.for?document.getElementById(btn.dataset.for):null;step();snap=null;
+    if(el){const after=el.value;snap=()=>{if(el.value!==after){el._fromPm=1;el.value=after;el.dispatchEvent(new Event('input',{bubbles:true}));el._fromPm=0;}};}
+    try{btn.setPointerCapture(e.pointerId);}catch(_){}
+    if(tmr)clearTimeout(tmr);tmr=setTimeout(rep,HOLD);});
+  btn.addEventListener('pointerup',stop);btn.addEventListener('pointercancel',stop);btn.addEventListener('lostpointercapture',stop);
   btn.addEventListener('contextmenu',e=>e.preventDefault());
-  btn.addEventListener('click',()=>{if(Date.now()-pd<1500)return;step();if(onEnd)onEnd();});}   // click without a pointerdown (keyboard / synthetic) still steps once
+  btn.addEventListener('click',e=>{if(pdc){pdc=false;return;}step();if(onEnd)onEnd();});}
 function bindPm(b){bindHold(b,()=>pmNudge(b),()=>{const el=$(b.dataset.for);if(el)el.dispatchEvent(new Event('change',{bubbles:true}));});}
 function lockTrack(el){if(!el||el._trackLock)return;el._trackLock=1;el.tabIndex=-1;}
 function ensurePm(el){if(!el)return;lockTrack(el);if(!el.id)el.id='r'+Math.random().toString(36).slice(2,8);
@@ -2205,7 +2250,7 @@ function frame(now){
   if(view==='app'){if(MODE==='drop'&&D&&D.mode!=='flow')dropDraw();else draw();if(MODE==='drop'&&D&&D.mode==='flow'&&typeof dropFlowHud==='function')dropFlowHud();}
 }
 document.addEventListener('visibilitychange',()=>{last=0;acc=0;});
-window.addEventListener('resize',()=>{CW=0;});window.addEventListener('orientationchange',()=>setTimeout(()=>{CW=0;},60));
+window.addEventListener('resize',()=>{CW=0;STW=-1;});window.addEventListener('orientationchange',()=>setTimeout(()=>{CW=0;},60));
 function autoStart(fill){for(const sd of S.sides)if(sd.human&&sd.paths[0].p.length<4&&sd.strokes.length===0){aiPlan(sd.id);}
   if(fill)for(const sd of S.sides)if(sd.human&&S.phase==='prep'&&prepNeeds(sd).indexOf('wall')>=0)autoDefense(sd);startBattle();}
 function tryStart(){if(S.phase!=='prep')return false;for(const sd of S.sides){if(!sd.human)continue;const n=prepNeeds(sd);if(n.length){if(CFG.duel&&sd.id!==ME){S.msg='Player '+(sd.id+1)+' must draw a '+(n[0]==='path'?'path':'defense line')+' first';}else S.msg=n[0]==='path'?'Draw your attack path first':'Draw your defense line first';return false;}}autoStart(false);return true;}
@@ -5122,12 +5167,423 @@ if(typeof module!=='undefined'&&module.exports)module.exports={T71_CATALOG,T71_T
 })();
 
 
+
+// ===== shared-mechanics (Arcade 2.7.89 / t1274): sand-grid.js =====
+/* SandGrid — real sand for falling pixels (Pixel War 2.0 DROP, Arcade 2.7.89, Jay t1274).
+ * Pixels fly with your own continuous physics; the moment one touches the pile, a line or the floor it
+ * becomes SAND: it snaps into a grid whose cell = the pixel's DRAWN size, so neighbours touch with no gap.
+ * Sand falls (gravity, several cells per step when fast), and when blocked it only slides diagonally down
+ * (both the side cell and the diagonal must be free, so it never leaks through a line). That gives:
+ *   - stacking with zero gaps (collision size = drawn size),
+ *   - an angle of repose (~45 deg grid repose, ~35 deg with `spread`) — a pixel on a gentler slope RESTS,
+ *     on a steeper one it slides off,
+ *   - pixels resting ON drawn lines instead of skating along them (lines are rasterised into solid cells).
+ * Settled sand sleeps and costs nothing; a vacated cell wakes only the 5 cells above/beside it.
+ *
+ *   const SG=SandGrid.create({maxN:10000});
+ *   SG.resize(W,H,cell)                       -> true if the grid changed (re-land your sand pixels)
+ *   SG.setSolid(sx,sy,ex,ey,n,half)           line segments (typed arrays) of half-width `half`; wakes everything
+ *   SG.land(i,x,y,vy) -> bool                 put pixel i into the grid at (x,y) (searches up for a free cell)
+ *   SG.remove(i)                              take pixel i out (died / captured / moved by someone else)
+ *   SG.step(dt,g,{spread:0.35,vmax:420})      one physics step for sand pixels; returns {awake,moved,flew}
+ *   SG.isSand(i), SG.x(i), SG.y(i)            world centre of a sand pixel; SG.flyList() = pixels that fell free
+ *   SG.occupied(x,y), SG.blocked(x,y)         grid queries in world units (pixel or line or bounds)
+ *   SG.stats() -> {sand,awake,cell,gw,gh}
+ * Cost: O(awake) per step + an O(n) counting sort of the awake list by row (bottom first). 10000 settled = ~0.
+ */
+(function(root){
+  function create(opt){
+    opt=opt||{};
+    let cap=0,mode,cx,cy,vy,acc,slp,run,aw,aw2,inAw,flyL,flyN=0,awN=0;
+    let W=0,H=0,cell=1,gw=0,gh=0,occ=null,sol=null,rowC=null,tick=0,seed=(opt.seed>>>0)||2463534242,sandN=0;
+    function rnd(){seed^=seed<<13;seed>>>=0;seed^=seed>>>17;seed^=seed<<5;seed>>>=0;return seed/4294967296;}
+    function ensure(n){
+      if(n<=cap)return;const o={mode,cx,cy,vy,acc,slp,run,inAw};cap=Math.max(n,16);
+      mode=new Uint8Array(cap);cx=new Int32Array(cap);cy=new Int32Array(cap);vy=new Float32Array(cap);acc=new Float32Array(cap);
+      slp=new Uint8Array(cap);run=new Uint8Array(cap);aw=new Int32Array(cap);aw2=new Int32Array(cap);inAw=new Uint8Array(cap);flyL=new Int32Array(cap);
+      if(o.mode){mode.set(o.mode);cx.set(o.cx);cy.set(o.cy);vy.set(o.vy);acc.set(o.acc);}
+    }
+    ensure(opt.maxN||10000);
+    function resize(w,h,c){
+      c=Math.max(0.25,c);const ngw=Math.max(1,Math.ceil(w/c)),ngh=Math.max(1,Math.ceil(h/c));
+      if(occ&&c===cell&&ngw===gw&&ngh===gh)return false;
+      W=w;H=h;cell=c;gw=ngw;gh=ngh;occ=new Int32Array(gw*gh).fill(-1);sol=new Uint8Array(gw*gh);rowC=new Int32Array(gh+1);
+      mode.fill(0);inAw.fill(0);awN=0;sandN=0;return true;
+    }
+    const free=(x,y)=>x>=0&&x<gw&&y>=0&&y<gh&&sol[y*gw+x]===0&&occ[y*gw+x]<0;
+    function wake(i){if(!inAw[i]&&mode[i]){inAw[i]=1;aw[awN++]=i;}slp[i]=0;}
+    function wakeCell(x,y){if(x<0||x>=gw||y<0||y>=gh)return;const j=occ[y*gw+x];if(j>=0)wake(j);}
+    function vacated(x,y){wakeCell(x,y-1);wakeCell(x-1,y-1);wakeCell(x+1,y-1);wakeCell(x-1,y);wakeCell(x+1,y);}
+    function put(i,x,y){cx[i]=x;cy[i]=y;occ[y*gw+x]=i;}
+    function land(i,x,y,v){
+      if(!occ)return false;if(i>=cap)ensure(i+1);if(mode[i])remove(i);
+      let gx=Math.floor(x/cell),gy=Math.floor(y/cell);gx=gx<0?0:gx>=gw?gw-1:gx;gy=gy<0?0:gy>=gh?gh-1:gy;
+      if(!free(gx,gy)){
+        let ok=0;
+        for(let d=1;d<=60&&!ok;d++){
+          const y2=gy-d;if(y2<0)break;
+          if(free(gx,y2)){gy=y2;ok=1;break;}
+          const s=(i&1)?1:-1;
+          if(free(gx+s,y2)){gx+=s;gy=y2;ok=1;break;}
+          if(free(gx-s,y2)){gx-=s;gy=y2;ok=1;break;}
+        }
+        if(!ok)return false;
+      }
+      put(i,gx,gy);mode[i]=1;sandN++;vy[i]=v>0?v:0;acc[i]=0;run[i]=0;wake(i);return true;
+    }
+    function remove(i){
+      if(i>=cap||!mode[i])return;mode[i]=0;sandN--;
+      const k=cy[i]*gw+cx[i];if(occ[k]===i){occ[k]=-1;vacated(cx[i],cy[i]);}
+    }
+    function setSolid(sx,sy,ex,ey,n,half){
+      if(!sol)return;sol.fill(0);
+      const th=Math.max(half-cell*0.3,cell*0.75);   // solid if the cell centre is inside the drawn line (minus a third of a grain): grains sit ON the line, a hair over its edge, never a seam; >=0.75 cell keeps a thin line leak-proof
+      for(let s=0;s<n;s++){
+        const ax=sx[s],ay=sy[s],bx=ex[s],by=ey[s],dx=bx-ax,dy=by-ay,l2=dx*dx+dy*dy||1e-9;
+        let x0=Math.floor((Math.min(ax,bx)-th)/cell),x1=Math.floor((Math.max(ax,bx)+th)/cell),y0=Math.floor((Math.min(ay,by)-th)/cell),y1=Math.floor((Math.max(ay,by)+th)/cell);
+        if(x0<0)x0=0;if(y0<0)y0=0;if(x1>=gw)x1=gw-1;if(y1>=gh)y1=gh-1;
+        for(let y=y0;y<=y1;y++){const py=(y+0.5)*cell;for(let x=x0;x<=x1;x++){
+          const px=(x+0.5)*cell;let t=((px-ax)*dx+(py-ay)*dy)/l2;t=t<0?0:t>1?1:t;
+          const qx=ax+dx*t-px,qy=ay+dy*t-py;if(qx*qx+qy*qy<th*th)sol[y*gw+x]=1;}}
+      }
+      // sand now inside a line is pushed up out of it; everything wakes (its support may be gone)
+      const ev=[];
+      for(let i=0;i<cap;i++)if(mode[i]){const k=cy[i]*gw+cx[i];if(sol[k]){ev.push(i);}else wake(i);}
+      for(const i of ev){const x=(cx[i]+0.5)*cell,y=(cy[i]+0.5)*cell;remove(i);if(!land(i,x,y,0)){flyL[flyN++]=i;}}
+    }
+    function wakeAll(){for(let i=0;i<cap;i++)if(mode[i])wake(i);}
+    function step(dt,g,o){
+      o=o||{};tick++;flyN=0;const spread=o.spread==null?0.35:o.spread,vmax=o.vmax||420,maxK=o.maxCells||12;
+      // bottom rows first (counting sort of the awake list by row)
+      rowC.fill(0);let n=0;
+      for(let a=0;a<awN;a++){const i=aw[a];if(!mode[i]){inAw[i]=0;continue;}aw[n++]=i;rowC[gh-1-cy[i]+1]++;}
+      for(let r=0;r<gh;r++)rowC[r+1]+=rowC[r];
+      for(let a=0;a<n;a++){const i=aw[a];aw2[rowC[gh-1-cy[i]]++]=i;}
+      awN=0;let moved=0;
+      for(let a=0;a<n;a++){
+        const i=aw2[a];inAw[i]=0;if(!mode[i])continue;
+        let x=cx[i],y=cy[i],mv=0;const x0=x,y0=y;
+        if(free(x,y+1)){
+          let v=vy[i]+g*dt;if(v>vmax)v=vmax;vy[i]=v;let ac=acc[i]+v*dt/cell,k=ac|0;if(k<1)k=1;ac-=k;if(ac<0)ac=0;acc[i]=ac;if(k>maxK)k=maxK;
+          while(k-->0&&free(x,y+1))y++;
+          mv=1;if(!free(x,y+1)){vy[i]=0;acc[i]=0;run[i]=0;}else if(run[i]<255)run[i]++;
+        }else{
+          const moving=vy[i]>0||slp[i]===0;vy[i]=0;acc[i]=0;run[i]=0;
+          const s=((i+tick)&1)?1:-1;
+          if(free(x+s,y)&&free(x+s,y+1)){x+=s;y++;mv=1;}
+          else if(free(x-s,y)&&free(x-s,y+1)){x-=s;y++;mv=1;}
+          else if(moving&&spread>0&&rnd()<spread){   // a still-moving grain can spill one more cell sideways: flattens piles toward ~35 deg
+            if(free(x+s,y)&&free(x+2*s,y)&&free(x+2*s,y+1)){x+=2*s;y++;mv=1;}
+            else if(free(x-s,y)&&free(x-2*s,y)&&free(x-2*s,y+1)){x-=2*s;y++;mv=1;}
+          }
+        }
+        if(mv){occ[y0*gw+x0]=-1;put(i,x,y);vacated(x0,y0);moved++;slp[i]=0;
+          if(run[i]>=6){flyL[flyN++]=i;}   // falling free again (off an edge): hand it back to the flight physics
+          if(!inAw[i]){inAw[i]=1;aw[awN++]=i;}}
+        else if(++slp[i]<3){if(!inAw[i]){inAw[i]=1;aw[awN++]=i;}}   // asleep after 3 still steps; neighbours wake it
+      }
+      const flew=flyN;
+      for(let f=0;f<flyN;f++){const i=flyL[f];const v=vy[i];remove(i);vy[i]=v;}
+      return {awake:awN,moved,flew};
+    }
+    return {resize,setSolid,land,remove,step,wakeAll,
+      isSand:i=>i<cap&&mode[i]===1,x:i=>(cx[i]+0.5)*cell,y:i=>(cy[i]+0.5)*cell,vy:i=>vy[i],
+      flyList:()=>flyL.subarray(0,flyN),
+      occupied:(x,y)=>{const gx=Math.floor(x/cell),gy=Math.floor(y/cell);return !(gx>=0&&gx<gw&&gy>=0&&gy<gh)||occ[gy*gw+gx]>=0;},
+      blocked:(x,y)=>{const gx=Math.floor(x/cell),gy=Math.floor(y/cell);return !free(gx,gy);},
+      solidAt:(x,y)=>{const gx=Math.floor(x/cell),gy=Math.floor(y/cell);return gx>=0&&gx<gw&&gy>=0&&gy<gh&&sol[gy*gw+gx]===1;},
+      cellOf:i=>[cx[i],cy[i]],cell:()=>cell,
+      stats:()=>({sand:sandN,awake:awN,cell,gw,gh})};
+  }
+  const api={create};
+  if(typeof module!=='undefined'&&module.exports)module.exports=api;else root.SandGrid=api;
+})(typeof window!=='undefined'?window:globalThis);
+
+// ===== t1274 (Jay TOU-11): DROP real sand — collision size = drawn size, stacking, angle of repose, rests on lines =====
+// Root cause of Jay's "pixels clump at an angle along a line with invisible gaps":
+//  (1) the collision radius was max(2.2, PX*0.3)*jitter(0.85..1.15) = a 4.4-5 world-unit disc around a dot DRAWN 1-2.5 units wide,
+//      so every pixel kept an invisible 2-3 unit ring around it (the gaps);
+//  (2) on a line a pixel only lost a % of its tangential speed per bounce and always gained g*sin(slope), so even a gentle line
+//      never held it: pixels skated down the line and jammed into a slanted clump at the low end.
+// Fix: flying pixels keep the old flight physics; on touching the pile / a line / the floor they become SAND in a grid whose
+// cell = the drawn dot size (SandGrid, shared-mechanics/sand-grid.js). Lines are rasterised into solid cells.
+(function(){
+  const SG=SandGrid.create({maxN:POOL});
+  const AGE=new Uint8Array(POOL),SEEN=new Uint8Array(POOL),X0=new Float32Array(POOL),Y0=new Float32Array(POOL),HID=new Uint8Array(POOL);
+  const BOUNCE_LAND=20;let T74B=0;
+  let lineKey='',sizeKey='',stat={sand:0,awake:0,fly:0,landed:0,flew:0,ms:0,cell:0,n:0};
+  function sandOn(){return !window.__t71NoCollide&&!window.__t74OldSand;}
+  function cellNow(){const sd=S.sides[0];let q=50;try{q=zq(sizeOf(sd.set));}catch(e){}return Math.max(0.5,Math.round(((ZL&&ZL.PX&&ZL.PX[q])||2))/2);}
+  // draw: in DROP the dot side is CEIL(cell*scale) so neighbouring grains always touch on screen (never a 1-px seam)
+  const _szd=szdOf;let SZDD=null,SZDDk='';
+  szdOf=function(sc){
+    if(!(dropFlowActive()&&sandOn()))return _szd(sc);
+    const k=sc+':'+ZL.v;if(k!==SZDDk){SZDDk=k;SZDD=new Uint8Array(101);for(let q=0;q<=100;q++)SZDD[q]=Math.max(1,Math.ceil(Math.max(0.5,Math.round(ZL.PX[q])/2)*sc-0.01));}
+    return SZDD;
+  };
+  function reLandAll(){
+    // grid changed (size / map height): every sand pixel falls again from where it is
+    for(let i=0;i<POOL;i++){if(SG.isSand(i))SG.remove(i);}
+  }
+  const prev=dropFlowMove;
+  dropFlowMove=function(dt){
+    if(!sandOn()){prev(dt);return;}
+    const t0=performance.now();
+    dropFlowEnsureGrid();
+    const H0=worldH(),cell=cellNow(),sk=cell+'|'+W+'|'+H0;
+    if(sk!==sizeKey){sizeKey=sk;SG.resize(W,H0,cell);lineKey='';reLandAll();}
+    let lh=0;for(let k=0;k<DF_N;k++)lh=(lh*31+DF_SX[k]*7+DF_SY[k]*13+DF_EX[k]*17+DF_EY[k]*19)%1e9;   // geometry, not just a counter (a new layout can reuse DF_KEY/DF_N)
+    const lk=DF_KEY+'|'+DF_N+'|'+lh+'|'+sk;
+    if(lk!==lineKey){lineKey=lk;SG.setSolid(DF_SX,DF_SY,DF_EX,DF_EY,DF_N,WALL_HALF);for(const i of SG.flyList()){pvx[i]=0;pvy[i]=0;}}
+    // sand that died, was captured or was moved by someone else (retry / erase / poke) leaves the grid
+    for(let i=0;i<POOL;i++){
+      if(!SG.isSand(i)){HID[i]=0;continue;}
+      if(!pst[i]||pcap[i]||Math.abs(px[i]-SG.x(i))>1e-3||Math.abs(py[i]-SG.y(i))>1e-3){SG.remove(i);HID[i]=0;continue;}
+      HID[i]=pst[i];pst[i]=0;   // hide sand from the flight step
+    }
+    X0.set(px.subarray?px.subarray(0,POOL):px.slice(0,POOL));Y0.set(py.subarray?py.subarray(0,POOL):py.slice(0,POOL));
+    const fl=window.__t71NoCollide;window.__t71NoCollide=true;
+    try{prev(dt);}finally{window.__t71NoCollide=fl;for(let i=0;i<POOL;i++)if(HID[i]){pst[i]=HID[i];}}
+    // flying pixels that touched sand / a line / the floor land
+    const ec=S.sides[0].circle,ecx=ec.x,ecy=ec.y,ER=(ec.r||CR)+30,ER2=ER*ER,follow=DS.motion!==0,hs=cell*0.5;
+    let fly=0,landed=0;
+    for(let i=0;i<POOL;i++){
+      if(!pst[i]){SEEN[i]=0;AGE[i]=0;continue;}
+      if(!SEEN[i]){SEEN[i]=1;AGE[i]=0;}else if(AGE[i]<255)AGE[i]++;
+      if(HID[i]||pcap[i])continue;
+      fly++;
+      const ddx=px[i]-ecx,ddy=py[i]-ecy;if(AGE[i]<255&&ddx*ddx+ddy*ddy<ER2)continue;   // fresh from the emitter: let the stream leave the circle
+      const pile=(x,y)=>(SG.occupied(x,y)&&!SG.solidAt(x,y))||y>=H0-1.9,line=follow?(()=>false):((x,y)=>SG.solidAt(x,y));
+      const sx=X0[i],sy=Y0[i],ex=px[i],ey=py[i],L=Math.hypot(ex-sx,ey-sy),ns=Math.max(1,Math.ceil(L/hs));
+      let lx=ex,ly=ey,hit=0;
+      for(let s=1;s<=ns;s++){const x=sx+(ex-sx)*s/ns,y=sy+(ey-sy)*s/ns;if(pile(x,y)){hit=1;break;}if(line(x,y)){hit=2;break;}lx=x;ly=y;}
+      if(!hit){if(pile(ex,ey+cell))hit=1;else if(line(ex,ey+cell))hit=2;else continue;}   // still in the air
+      // a LINE keeps its kind: the flight step already bounced the pixel (BOUNCE / bouncy / sticky / friction); while it is still
+      // bouncing up off the line it stays in the air, once the bounce has died it settles as sand ON the line (no skating)
+      if(hit===2&&pvy[i]<-BOUNCE_LAND){T74B++;continue;}
+      if(hit===2){lx=ex;ly=ey;hit=-2;}
+      if(SG.land(i,hit>0?lx:ex,hit>0?ly:ey,Math.max(0,pvy[i]))){landed++;px[i]=pox[i]=SG.x(i);py[i]=poy[i]=SG.y(i);pvx[i]=0;pvy[i]=0;}
+    }
+    const r=SG.step(dt,DS.G,{spread:0.35,vmax:DROP_VMAX});
+    for(const i of SG.flyList()){pvx[i]=0;pvy[i]=SG.vy(i)||DS.G*dt;}
+    const zone=DS.zoneOn?D.zone:null;let n=0;
+    for(let i=0;i<POOL;i++){
+      if(!SG.isSand(i))continue;n++;
+      const x=SG.x(i),y=SG.y(i);px[i]=pox[i]=x;py[i]=poy[i]=y;pvx[i]=0;pvy[i]=0;
+      if(zone&&x>=zone.x&&x<=zone.x+zone.w&&y>=zone.y&&y<=zone.y+zone.h){pcap[i]=1;D.filled=(D.filled|0)+1;SG.remove(i);}
+    }
+    const st=SG.stats();
+    stat={sand:st.sand,awake:r.awake,moved:r.moved,fly,landed,flew:r.flew,ms:+(performance.now()-t0).toFixed(3),cell,n};
+  };
+  // where a grain sits relative to its neighbours (tests): gap = centre distance minus drawn size
+  function gaps(){
+    const out={pairs:0,maxGap:0,overlap:0};const c=SG.cell();const ids=[];for(let i=0;i<POOL;i++)if(SG.isSand(i))ids.push(i);
+    const m=new Map();for(const i of ids){const [x,y]=SG.cellOf(i);m.set(x+','+y,i);}
+    for(const i of ids){const [x,y]=SG.cellOf(i);for(const [ax,ay] of [[1,0],[0,1]]){if(m.has((x+ax)+','+(y+ay))){out.pairs++;}}}
+    return out;
+  }
+  window.__t1274=Object.assign(window.__t1274||{},{SG,bounces:()=>T74B,sand:()=>stat,sandOn,cellNow,gaps});
+})();
+
+// ===== t1274 (Jay TOU-11): Pixie's learning that works =====
+// Root causes (tests/probe-learn74b.cjs, out20/t1274/probe-learnB-before.txt):
+//  (1) a taught rule DID fire, but Pixie's own AI undid it within seconds (aiAdapt "losing exchanges: slower", the flow budget, ...)
+//      and the book was built to back off: "if the older AI moved this slider in the last 15 s, the book does not fight it".
+//      So a taught "Raise main flow" went 1000 -> 1675 and back to 1195 two seconds later: no lasting change in play.
+//  (2) nothing showed a rule firing (only a buried lesson line "Pixie's book [teach_2]: taught [surge_flow]: ...").
+//  (3) her learning was only written at the END of a match; quitting / closing / restarting mid-match lost it.
+// Fix: a taught setting is HELD (20 s, renewed each time the rule fires): Pixie's other AI code cannot push that slider back;
+//      every fire flashes a tag over Pixie's circle + goes to a saved RULE LOG; learning is saved mid-match and on app hide.
+(function(){
+  const HOLD_T=1200,KEYLOG='pixelwar.v05.teachlog';
+  let TEACHING=null;const HOLD={};let blocked=0,held=0;
+  let FIRES=[];const LASTF={};   // live flashes this match: {t,side,text}
+  let LOG=[];try{const j=JSON.parse(localStorage.getItem(KEYLOG)||'[]');if(Array.isArray(j))LOG=j.slice(-80);}catch(e){}
+  let logDirty=false,logT=0;
+  function logWrite(force){if(!logDirty)return;const now=Date.now();if(!force&&now-logT<1500)return;logT=now;logDirty=false;try{localStorage.setItem(KEYLOG,JSON.stringify(LOG.slice(-80)));}catch(e){}}
+  function ruleNo(id){const k=teachRules.findIndex(r=>r.id===id);return k>=0?k+1:(+String(id).replace(/^teach_/,'')||0);}
+  function ruleText(r){try{const acts=(typeof actsOf==='function'?actsOf(r):[r.action]).map(teachLabel).join(' + ');return acts;}catch(e){return teachLabel(r.action);}}
+  function cur(side,id,key){const sd=S.sides[side],P=sd.paths[id];if(!P)return NaN;const s=pset(sd,P);return key==='size'?sizeOf(s):+s[key];}
+  function holdKey(side,id,key){return side+':'+id+':'+key;}
+  function note(side,id,key,v){const was=cur(side,id,key);const d=Math.sign(v-was);if(!d)return;const P=S.sides[side].paths[id];HOLD[holdKey(side,id,key)]={v,d,until:S.tick+HOLD_T,born:P?(P.born|0):0};held++;}
+  function blocks(side,id,key,v){
+    const sd=S.sides[side];if(!sd||sd.human)return false;const h=HOLD[holdKey(side,id,key)];if(!h)return false;
+    const P=sd.paths[id];if(!P||(P.born|0)!==h.born||S.tick>h.until){delete HOLD[holdKey(side,id,key)];return false;}
+    if((h.d>0&&v<h.v-1e-6)||(h.d<0&&v>h.v+1e-6)){blocked++;return true;}return false;
+  }
+  const _ss=setSetting;
+  setSetting=function(side,key,v){
+    if(S&&S.phase==='battle'){if(TEACHING)note(side,0,key,v);else if(blocks(side,0,key,v))return false;}
+    return _ss.apply(this,arguments);
+  };
+  const _sps=setPathSetting;
+  setPathSetting=function(side,id,key,v){
+    if(id!==0&&S&&S.phase==='battle'){if(TEACHING)note(side,id,key,v);else if(blocks(side,id,key,v))return false;}
+    return _sps.apply(this,arguments);
+  };
+  // a rule firing: flash + log
+  const _use=teachUseFn;
+  teachUseFn=function(rule,o,h,a){
+    const prevT=TEACHING;TEACHING=rule;const d0=a?a.did:0;let r;
+    try{r=_use.apply(this,arguments);}finally{TEACHING=prevT;}
+    // PixieBrain's rulebook counts a fire by the return value, the classic book by a.did: either one = the rule acted
+    if((a&&a.did&&a.did!==d0)||r===true){const k=rule.id;if(!(LASTF[k]>S.tick-30&&LASTF[k]<=S.tick)){LASTF[k]=S.tick;fired(rule,o&&o.side!=null?o.side:1);}}
+    return r;
+  };
+  function fired(rule,side){
+    const n=ruleNo(rule.id),txt='RULE '+n+': '+ruleText(rule);
+    FIRES.push({t:S.tick,side,text:txt});if(FIRES.length>12)FIRES.shift();
+    const st=S.sides[side];
+    LOG.push({at:Date.now(),m:(typeof AIMEM!=='undefined'?(AIMEM.matches|0)+1:0),sec:Math.round(S.tick/60),id:rule.id,n,text:ruleText(rule)});if(LOG.length>80)LOG.splice(0,LOG.length-80);
+    logDirty=true;logWrite(false);
+    const cnt=S.ai&&(S.ai.ruleFires||(S.ai.ruleFires={}));if(cnt)cnt[rule.id]=(cnt[rule.id]|0)+1;
+  }
+  // lesson text: no internal ids, no "[?]"
+  const _learn=aiLearn;
+  function clean(s){
+    s=String(s);
+    s=s.replace(/^Pixie's book \[(teach_\d+)\]: (?:taught \[[a-z0-9_]+\]: )?/,(m,id)=>'Your rule '+ruleNo(id)+' fired: ');
+    s=s.replace(/^Pixie's book \[\?\]: /,'Pixie: ').replace(/^Pixie's book \[[a-z0-9_]+\]: /,"Pixie's book: ");
+    s=s.replace(/^Pixie: taught \[([^\]]+)\]:? ?/,(m,l)=>'Your QUICK order fired: '+(teachLabel(l)||l)+(m.endsWith(': ')?' - ':''));
+    s=s.replace(/\btaught \[([a-z0-9_]+)\]: /g,'');
+    s=s.replace(/\b(q_[a-z_]+)\b/g,(m,id)=>{const l=teachLabel(id);return l&&l!==id?l:m;});
+    s=s.replace(/\bteach_(\d+)\b/g,(m,id)=>'rule '+ruleNo('teach_'+id));
+    return s;
+  }
+  aiLearn=function(note){return _learn.call(this,clean(note));};
+  // review: list the rules that fired this match
+  const _rev=buildReview;
+  buildReview=function(w){const r=_rev.apply(this,arguments);try{
+    r.lines=r.lines.map(clean);r.lessons=(r.lessons||[]).map(clean);
+    const rf=S.ai&&S.ai.ruleFires;if(rf){const ks=Object.keys(rf);if(ks.length){const t=ks.map(id=>{const R=teachRules.find(x=>x.id===id);return 'rule '+ruleNo(id)+' ('+(R?ruleText(R):id)+') x'+rf[id];}).join(', ');r.lines.splice(Math.max(1,r.lines.length-2),0,'Your taught rules fired: '+t+'.');}}
+  }catch(e){}return r;};
+  // learning survives a restart: save mid-match (every 20 s), on leaving the match and when the app is hidden/closed
+  let lastSave=0,NOSAVE=0,MEMSEEN=null;try{MEMSEEN=localStorage.getItem(KEYAI);setTimeout(()=>{try{MEMSEEN=localStorage.getItem(KEYAI);}catch(e){}},0);}catch(e){}
+  {const _sam=saveAiMem;saveAiMem=function(){const r=_sam.apply(this,arguments);try{MEMSEEN=localStorage.getItem(KEYAI);}catch(e){}return r;};}
+  function saveNow(why){
+    // only a live match has unsaved learning; outside one (menus, DROP, a reload from the title) nothing is written,
+    // so a pack/memory the player just imported or a fresh install is never overwritten by stale in-memory state.
+    if(!(S&&S.ai&&S.phase==='battle'&&!S.over))return;
+    // if the saved memory was changed by someone else since we last read/wrote it (another copy, an import, a migration), theirs wins
+    try{if(localStorage.getItem(KEYAI)!==MEMSEEN)return;}catch(e){}
+    try{
+      if(S&&S.ai&&!S.over){const L=AIMEM.lessons||(AIMEM.lessons=[]);for(const l of S.ai.lessons){if(L[L.length-1]!==l&&L.indexOf(l)<0)L.push(l);}if(L.length>60)L.splice(0,L.length-60);
+        AIMEM.partial=(AIMEM.partial|0)+(why==='hide'||why==='leave'?1:0);}
+      saveAiMem();try{MEMSEEN=localStorage.getItem(KEYAI);}catch(e){}logWrite(true);   // taught rules are already saved on every change (teachWrite); rewriting them here clobbered packs written by another copy/import
+      lastSave=Date.now();
+    }catch(e){}
+  }
+  const _tick=tick;
+  tick=function(){const r=_tick.apply(this,arguments);if(S&&S.ai&&S.phase==='battle'&&(S.tick%1200)===0&&S.tick>0)saveNow('auto');return r;};
+  const _sv=showView;
+  showView=function(v){try{if(v!=='app'&&S&&S.ai&&S.phase==='battle'&&!S.over)saveNow('leave');}catch(e){}return _sv.apply(this,arguments);};
+  const _ng=newGame;
+  newGame=function(){try{if(!NOSAVE&&S&&S.ai&&S.phase==='battle'&&!S.over)saveNow('leave');}catch(e){}FIRES=[];for(const k in HOLD)delete HOLD[k];const r=_ng.apply(this,arguments);try{MEMSEEN=localStorage.getItem(KEYAI);}catch(e){}return r;};
+  try{document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='hidden')saveNow('hide');});window.addEventListener('pagehide',()=>saveNow('hide'));}catch(e){}
+  // in-play flash over the side's circle
+  const _draw=draw;
+  draw=function(){const r=_draw.apply(this,arguments);try{
+    if(MODE==='war'&&S&&S.phase==='battle'&&FIRES.length){
+      const sc=LS*DPR,live=FIRES.filter(f=>S.tick-f.t<150&&S.tick>=f.t);if(!live.length)return r;
+      ctx.save();ctx.setTransform(1,0,0,1,0,0);const fs=Math.round(Math.max(11,12*LS)*DPR);ctx.font='800 '+fs+'px system-ui,sans-serif';ctx.textAlign='center';ctx.textBaseline='middle';
+      const bySide={};for(const f of live){(bySide[f.side]||(bySide[f.side]=[])).push(f);}
+      for(const sd in bySide){const c=S.sides[sd].circle,L=bySide[sd].slice(-3);const dir=c.y<H/2?1:-1;
+        L.forEach((f,k)=>{const age=S.tick-f.t,a=age<110?1:Math.max(0,1-(age-110)/40);const x=Math.round(LX*DPR+c.x*sc),y=Math.round(LY*DPR+(c.y+dir*(CR+16+k*(fs/sc+6)))*sc);
+          const w=ctx.measureText(f.text).width+fs;ctx.globalAlpha=a*0.92;ctx.fillStyle='#1b1300';ctx.fillRect(Math.round(x-w/2),Math.round(y-fs*0.75),Math.round(w),Math.round(fs*1.5));
+          ctx.strokeStyle='#ffc14a';ctx.lineWidth=Math.max(1,DPR);ctx.strokeRect(Math.round(x-w/2)+0.5,Math.round(y-fs*0.75)+0.5,Math.round(w)-1,Math.round(fs*1.5)-1);
+          ctx.globalAlpha=a;ctx.fillStyle='#ffe08a';ctx.fillText(f.text,x,y);});}
+      ctx.restore();}
+  }catch(e){}return r;};
+  window.__t1274=Object.assign(window.__t1274||{},{
+    holds:()=>Object.assign({},HOLD),learnStat:()=>({blocked,held,fires:FIRES.length}),fires:()=>FIRES.slice(),ruleLog:()=>LOG.slice(),clearRuleLog:()=>{LOG=[];logDirty=true;logWrite(true);},
+    saveNow,clean,KEYLOG});
+  // test hook only (window.__tt.setSeed, never called by the game): a seeded replay starts from the same learned
+  // memory every time, so seed 7 + step(600) stays reproducible now that mid-match lessons are kept.
+  try{const T=window.__tt;if(T&&typeof T.setSeed==='function'){const _ss=T.setSeed;let snap=null;
+    T.setSeed=function(){if(snap===null)snap=JSON.stringify(AIMEM);AIMEM=JSON.parse(snap);
+      let r;NOSAVE=1;try{r=_ss.apply(this,arguments);}finally{NOSAVE=0;}AIMEM=JSON.parse(snap);return r;};}}catch(e){}
+})();
+
+// ===== t1274 UI: bigger −/+ (one press = one change lives in bindHold), FLOW above the fold at 360x800, rule list never clips a card, RULE LOG =====
+(function(){
+  function css(){if(document.getElementById('t74css'))return;const s=document.createElement('style');s.id='t74css';s.textContent=[
+    // settings −/+: 48 px square on every screen size (was 36 px on phones), no double-tap zoom delay, no text selection
+    '.pm{width:48px!important;min-width:48px!important;height:48px!important;font-size:26px!important;line-height:26px!important;touch-action:manipulation;-webkit-tap-highlight-color:transparent}',
+    '.srow{height:48px!important}.srow input{height:48px!important}',
+    '.scBtn{min-width:44px!important;width:44px!important;touch-action:manipulation}',
+    '.scNav{width:44px!important;min-width:44px!important;flex:none!important}',
+    // slider label + value on ONE line (was two): PACE / DENSITY / LANE WIDTH / FLOW all fit above the fold at 360x800
+    '.lab2{white-space:normal!important}',
+    '.box{min-height:0!important;padding:1px 5px 1px!important;margin:0 0 2px!important}',
+    '.box .lab2{font-size:11px!important;line-height:13px!important;margin:0!important}',
+    '@media (min-height:601px){#panel{height:calc(52vh + 8px)!important;max-height:calc(52vh + 8px)!important}}',
+    // TEACH: the rule list always shows at least one whole card; the screen scrolls instead of clipping it
+    // the rule list box used to get only the space left under the long form (68 px at 360x800 = a card cut in half). Now: the TEACH page scrolls,
+    // the list box is as tall as its cards up to 62% of the screen (always 2+ whole cards), and the card you act on is scrolled fully into view.
+    '#teach{overflow-y:auto!important;justify-content:flex-start!important}#teach>*{flex-shrink:0!important}#teach .scWrap{flex:none!important;height:auto!important;min-height:0!important}#teach .scNav{align-self:flex-start!important;position:sticky;top:4px}#teach .scNav .scBtn{flex:none!important;height:56px!important;min-height:56px!important}',
+    '#teachList{flex:1 1 auto!important;min-width:0!important;height:auto!important;min-height:0!important;max-height:62vh!important;overflow-y:auto!important}',
+    '.t74fired{color:#ffd76a;font-weight:800}',
+    '#t74log{display:none;max-height:236px;overflow-y:auto;margin:4px 0;padding:6px 8px;background:#141a44;border:1px solid #6a5a1a;border-radius:8px;font:700 11px/15px system-ui,sans-serif;color:#ffe9a6}',
+    '#t74log.on{display:block}'
+  ].join('\n');document.head.appendChild(s);}
+  try{css();}catch(e){}
+  // ---- a vertical swipe that STARTS on a slider scrolls the panel and must not change the value.
+  // Chrome moves a range thumb on touch-down; when the browser then takes the gesture as a scroll it sends pointercancel -> put the value back.
+  // (the −/+ rows got taller in t1274, so more of each row is slider track and a scroll is more likely to start on one)
+  let RG=null;
+  document.addEventListener('pointerdown',e=>{const t=e.target;if(e.pointerType!=='touch'||!t||t.tagName!=='INPUT'||t.type!=='range'){RG=null;return;}RG={el:t,v:t.value,id:e.pointerId};},true);
+  document.addEventListener('pointercancel',e=>{if(!RG||RG.id!==e.pointerId)return;const {el,v}=RG;RG=null;if(el.value!==v){el.value=v;el.dispatchEvent(new Event('input',{bubbles:true}));el.dispatchEvent(new Event('change',{bubbles:true}));}},true);
+  document.addEventListener('pointerup',e=>{if(RG&&RG.id===e.pointerId)RG=null;},true);
+  // ---- rule list: keep the card you acted on fully in view ----
+  let FOCUS=null;
+  function alignFocus(){const L=$('teachList');if(!L||!FOCUS)return;const c=L.querySelector('.teachRule[data-id="'+FOCUS+'"]');if(!c)return;
+    const top=c.offsetTop-L.offsetTop;const bot=top+c.offsetHeight;if(top<L.scrollTop||bot>L.scrollTop+L.clientHeight)L.scrollTop=Math.max(0,Math.min(top-2,bot-L.clientHeight+2));
+    // and keep it inside the screen (the TEACH page itself scrolls)
+    const r=c.getBoundingClientRect(),vh=window.innerHeight||document.documentElement.clientHeight;if(r.top<0||r.bottom>vh)try{c.scrollIntoView({block:'nearest'});}catch(e){}}
+  function bindList(){const L=$('teachList');if(!L||L._t74)return;L._t74=1;
+    L.addEventListener('pointerdown',e=>{const c=e.target&&e.target.closest&&e.target.closest('.teachRule');if(c)FOCUS=c.dataset.id;},true);
+    L.addEventListener('click',e=>{const c=e.target&&e.target.closest&&e.target.closest('.teachRule');if(c)FOCUS=c.dataset.id;setTimeout(alignFocus,0);},true);
+    try{new ResizeObserver(()=>alignFocus()).observe(L);}catch(e){}}
+  const _td=teachDraw;
+  teachDraw=function(){const L0=$('teachList'),st=L0?L0.scrollTop:0,T=$('teach'),tt=T?T.scrollTop:0;const r=_td.apply(this,arguments);try{if(L0)L0.scrollTop=st;if(T)T.scrollTop=tt;}catch(e){}try{bindList();decorate();alignFocus();}catch(e){}return r;};
+  // ---- fire counts on each card + RULE LOG panel ----
+  function fmtSec(s){s=s|0;return Math.floor(s/60)+':'+('0'+(s%60)).slice(-2);}
+  function decorate(){const L=$('teachList');if(!L)return;const log=(window.__t1274&&window.__t1274.ruleLog)?window.__t1274.ruleLog():[];
+    for(const c of L.querySelectorAll('.teachRule')){const id=c.dataset.id;const mine=log.filter(x=>x.id===id);const m=c.querySelector('.teachMeta');if(!m||c.querySelector('.t74fired'))continue;
+      const sp=document.createElement('span');sp.className='t74fired';sp.textContent=mine.length?'  · fired '+mine.length+'x (last: match '+mine[mine.length-1].m+' at '+fmtSec(mine[mine.length-1].sec)+')':'  · not fired yet';m.appendChild(sp);}
+    let lg=$('t74log');if(!lg){lg=document.createElement('div');lg.id='t74log';const host=L.closest('.scWrap')||L;host.parentNode.insertBefore(lg,host);}
+    let btn=$('t74logBtn');const foot=document.querySelector('#teach .teachFoot');
+    if(!btn&&foot){btn=document.createElement('button');btn.id='t74logBtn';btn.textContent='RULE LOG';btn.addEventListener('click',()=>{lg.classList.toggle('on');fillLog();btn.textContent=lg.classList.contains('on')?'HIDE RULE LOG':'RULE LOG';});foot.insertBefore(btn,foot.firstChild);}
+    if(lg.classList.contains('on'))fillLog();}
+  function fillLog(){const lg=$('t74log');if(!lg)return;const log=(window.__t1274&&window.__t1274.ruleLog)?window.__t1274.ruleLog():[];
+    lg.textContent='';const h=document.createElement('div');h.textContent=log.length?'Last '+Math.min(25,log.length)+' times one of your rules fired (newest first):':'No rule has fired yet. Teach a rule, then play a match: each time Pixie uses it, it flashes over her circle and lands here.';lg.appendChild(h);
+    for(const x of log.slice(-25).reverse()){const d=document.createElement('div');d.textContent='Match '+x.m+'  '+fmtSec(x.sec)+'  ·  rule '+x.n+': '+x.text;lg.appendChild(d);}}
+  window.__t1274=Object.assign(window.__t1274||{},{alignFocus,focus:()=>FOCUS,fillLog});
+})();
+
+// ===== t1274 perf glue =====
+(function(){
+  // the old DROP puzzle renderer shares the pixel layer: after it draws, the next war/flow frame uploads the whole layer once
+  const _dd=dropDraw;dropDraw=function(){PLB.pl=null;return _dd.apply(this,arguments);};
+  // exactness probe for the cached path layer: the same frame region drawn live vs. from the cache, on a scratch canvas over the field background
+  function strokeTest(){if(!layout())return null;const sc=LS*DPR,fx=Math.round(LX*DPR),fy=Math.round(LY*DPR),fw=Math.round(W*sc),fh=Math.round(H*sc);
+    const mk=()=>{const c=document.createElement('canvas');c.width=canvas.width;c.height=canvas.height;const x=c.getContext('2d');x.drawImage(bgLayer(fw,fh),fx,fy);x.lineJoin='round';x.lineCap='round';return x;};
+    const A=mk(),B=mk();const X=x=>fx+x*sc,Y=y=>fy+y*sc;
+    t74Strokes(A,X,Y,sc,true);T74SK=null;B.drawImage(t74StrokeCache(fw,fh,sc),fx,fy);
+    const a=A.getImageData(0,0,canvas.width,canvas.height).data,b=B.getImageData(0,0,canvas.width,canvas.height).data;let n=0,mx=0,ink=0;
+    for(let i=0;i<a.length;i+=4){const d=Math.max(Math.abs(a[i]-b[i]),Math.abs(a[i+1]-b[i+1]),Math.abs(a[i+2]-b[i+2]));if(d){n++;if(d>mx)mx=d;}}
+    const bg=mk().getImageData(0,0,canvas.width,canvas.height).data;for(let i=0;i<a.length;i+=4)if(a[i]!==bg[i]||a[i+1]!==bg[i+1]||a[i+2]!==bg[i+2])ink++;
+    return {diffPx:n,maxDiff:mx,inkPx:ink,stats:T74ST};}
+  window.__t1274=Object.assign(window.__t1274||{},{PLB,PL:()=>({PL,PI,PLc}),strokeTest,strokeStats:()=>T74ST});
+})();
+
+
 window.__pw={fitSl,clumpMoment,keepMainHalf,MAINDEF,BRDEF,CLUMPHOLD,get clN(){return clN;},get battleAt(){return S.battleAt;},savePrefs,get DEFCFG(){return DEFCFG;},flowSplit,flowTarget,effFlow,clumpShot,clumpReady,clumpLeft,get OUT(){return OUT;},OUTMIN,OUTMAX,BRFMAX,pclp,pdst,get PXB(){return pixieBrain();},get PXB_OFF(){return PXB_OFF;},set PXB_OFF(v){PXB_OFF=!!v;},pixieRead0,get PixieBrain(){return typeof PixieBrain!=='undefined'?PixieBrain:null;},get S(){return S;},get CFG(){return CFG;},set CFG(v){CFG=v;},get ME(){return ME;},set ME(v){ME=v;},get selP(){return selP;},set selP(v){selP=v;},get L(){return{LX:LX,LY:LY,LS:LS};},get view(){return view;},
  C:{W,H,CAPMAX,PSP,CONTACT,STUN,MAXP,MAXSQ,DEFCFG,SHAPES,NSH,MAXCUS,POLYMAX,MX,MY},
  px,py,pvx,pvy,pox,poy,php,pst,pstun,pps,pcd,pwc,pid,psq,pslot,plu,plv,pcnt,pspm,psh,pcap,release,recall,collide,movePixels,tick,startBattle,aiPlan,aiAdapt,placeCircle,pathExtend,pathTrim,wallBegin,wallExtend,wallEnd,eraseAt,eraseStroke,
  branchBegin,branchExtend,rateOf,flowPS,onField,flowRate,clearAiMem,saveAiMem,saveAllGamesToAi,loadAiMem,get clumpVis(){return CLVIS;},get GFX(){return GFX;},setGfx,get OUTPLAY(){return OUTPLAY;},set OUTPLAY(v){OUTPLAY=+v||OUTPLAY;},rebuildLive,get AL(){return AL;},get ALN(){return ALN;},get AIMEM(){return AIMEM;},parseMem,mergeMem,migrateAiMem05,memImportText,memExportObj,memExportFile,get MEMLOG(){return MEMLOG;},memFold,memIsCont,oldMemKeys,KEYAIM,pixMemText,ZSTOPS,snapZ,zIdx,FW,FXS,get spN(){return spN;},get SC32(){return SC32;},FXL,get FXP(){return FXP;},setFxLevel,fxLevel,get VIEWXF(){return{LX,LY,LS,DPR,fw:Math.round(W*LS*DPR),fh:Math.round(H*LS*DPR)};},get scorchLive(){return scorchLive;},fwBurst,aiAdapt,aiOpenBranch,toolDown,toolMove,toolUp,wallSmooth,branchEnd,removeBranch,setSetting,setShape,setLane,laneF,laneOk,LANES,formErr,shock,disband,brLeft,brTotal,brCap,feat,shapeOkS,shName,get PRESETS(){return PRESETS;},set PRESETS(v){PRESETS=v;},addPreset,delPreset,cleanForm,loadForms,saveForms,syncForms,aiDesignForm,buildReview,resultLines,renderResult,startStage,STG,DIFFN,ED,edPoly,edSave,edChips,edLayout,edDraw,edSimplify,areaDef,sdAt,areaSd,sampleArea,lanePoly,pgc,KEYF,KEY,KEYC,setPull,setAt,setShare,pathUsed,brUsed,wallUsed,brCount,draw,laneHW,speedOf,rateOf,fPos,inShape,get stat(){return stat;},sbx,sandboxRefill,sandboxStep,setPathSetting,pfree,freePix,pfade,FADE_T,VFX,vfxStep,pbnc,get vpN(){return vpN;},VPMAX,vAdd,vX,vY,vLife,vKind,prepNeeds,tryStart,autoDefense,aiPrepPlan,wallLen,MINPATH,MINWALL,vkOf,tkOf,PACE_REF,
  setRnd(f){rnd=f;},useShape,shapeLeft,cdTicks,shapeOk,rhoAt,burnPool,loseLife,plife,qN,cntA,nearOwnWall,nearOwnPath,clrOf,cellHP,aiShapes,aiOpenBranch,brCol,BRCOL,pset,selectAt,POOL,get qHead(){return qHead;},newGame,buildWallGrid,wallsLeft,prefs,endMatch,autoStart,startWith,showView,buildCustom,get CUS(){return CUS;},CUSTOM,pathAt,restart,canWall,canDef,canBr,canMain,nearDefense,laneHW,laneHalf,aiRevisePlan,aiOpenBranch,aiBestOpening,aiDefenseRoute,aiPathClash,aiFillDens,aiZoneFoeDom,aiMirror,aiNotePlayer,rebuildSegs,crossesOwnWall,compact,rejoinOf,nearestOnPath,mergeRad,flashConn,FINGER,LOOP_CAP,get ploop(){return ploop;},aiThreats,aiOpenGuard,aiGuardStep,aiHabits,aiGuardW,AISEED,AIR,LANE_SHAPES_ON,SHAPES_OFF,aiMainContest,aiObserve,aiHabitsCommit,aiCounterHabits,aiReserve,aiBudget,KEYAI,KEY,psz,SZ_CNT,SZ_DG,SZ_HP,SZ_DMG,SZ_CT,SZ_IN,SZ_PX,SZ_MASS,DENSITY_OFF,DENS_N,HPQ,densOf,sizeOf,ZL,rebuildSZ,zq,r1,get KEYAI412(){return KEYAI412;},KEY412,get KEYAI413(){return KEYAI413;},KEY413,PIXIE_BOOK,pixieBookLive,pixieRead,pixieSee,pixieMeet,pixieAct,brSlide,aiSizeFor,KEYTEACH,TEACH_WHEN,TEACH_DO,TEACH_PRI,showTeach,teachAdd,teachList,teachPreview,teachLock,teachRemove,teachClear,teachCredit,teachLearn,teachWinRate,teachCompile,teachBook,teachExport,teachImport,teachTest,teachLoad,teachWrite,teachDraw,get KEYAI411(){return KEYAI411;},
-maybeSuggestPerf,get t1269(){return window.__t1269;},get t1271(){return window.__t1271;},get t1273(){return window.__t1273;},get DSX(){return DS;},get MODE(){return MODE;},leaveDropToWar,enterDrop,showDropLevels,dropGo,dropRetry,dropReset,dropLoadLevel,dropTick,dropDraw,dropAddLine,dropSetTool,dropEraseAt,dropInkOf,dropStarCount,dropLoadSave,dropWriteSave,get D(){return D;},DROP_LEVELS,get dropSave(){return dropSave;},KEYDROP,dropInSensor,get DN(){return DN;},dx,dy,dvx,dvy,dst,enterDropFlow,enterDropSandbox,dropFlowStart,dropFlowRetry,dropFlowPeek,dropFlowPoke,dropFlowEraseAt,dropFlowAddLine,dropFlowTick,dropFlowHud,dropFlowActive,DROP_FLOW_LAYOUTS,get DROP_G(){return DROP_G;},get DS(){return DS;},dropSetLoad,dropSetWrite,dropSetBuild,dropSetTab,dropApplyZone,setMapMul,setCam,panCam,get camY(){return camY;},get MH(){return MH;},worldH,dropFreeDraw,inWallZone,wallBegin,wallExtend,wallEnd,KEYDROPF,KEYDROPSET,showDropFlowLayouts,dropFlowLoadLayout,
+maybeSuggestPerf,get t1269(){return window.__t1269;},get t1271(){return window.__t1271;},get t1273(){return window.__t1273;},get t1274(){return window.__t1274;},get DSX(){return DS;},get MODE(){return MODE;},leaveDropToWar,enterDrop,showDropLevels,dropGo,dropRetry,dropReset,dropLoadLevel,dropTick,dropDraw,dropAddLine,dropSetTool,dropEraseAt,dropInkOf,dropStarCount,dropLoadSave,dropWriteSave,get D(){return D;},DROP_LEVELS,get dropSave(){return dropSave;},KEYDROP,dropInSensor,get DN(){return DN;},dx,dy,dvx,dvy,dst,enterDropFlow,enterDropSandbox,dropFlowStart,dropFlowRetry,dropFlowPeek,dropFlowPoke,dropFlowEraseAt,dropFlowAddLine,dropFlowTick,dropFlowHud,dropFlowActive,DROP_FLOW_LAYOUTS,get DROP_G(){return DROP_G;},get DS(){return DS;},dropSetLoad,dropSetWrite,dropSetBuild,dropSetTab,dropApplyZone,setMapMul,setCam,panCam,get camY(){return camY;},get MH(){return MH;},worldH,dropFreeDraw,inWallZone,wallBegin,wallExtend,wallEnd,KEYDROPF,KEYDROPSET,showDropFlowLayouts,dropFlowLoadLayout,
 dropPeek,dropPoke,dropApplySol(lines){D.lines=(lines||[]).map(L=>({pts:L.pts.slice(),kind:L.kind||'normal',open:false}));dropRebuildInk();dropHud();}};
 
 // ---------- boot
