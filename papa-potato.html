@@ -2,7 +2,7 @@
 <html lang="en"><head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
-<title>Papa Potato 2.1.0</title>
+<title>Papa Potato 2.2.0</title>
 <style>
 /* Papa Potato 2.0.2 (Tough & J's Arcade). Full rework: corner-iso continuous map, belts, machines, power, jams, wash room scrubbing. */
 *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
@@ -32,13 +32,15 @@ html,body{width:100%;height:100%;overflow:hidden;background:#0c1220;color:#eee;f
 #top .r3{font:700 9px/1.25 monospace;color:#fff3c0;margin-top:4px;min-height:12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 #play{grid-area:play;position:relative;overflow:hidden;background:#1b2130;touch-action:none;min-width:0;min-height:0}
 #play canvas{position:absolute;left:0;top:0;width:100%;height:100%;display:block}
-#zoom{position:absolute;right:6px;top:6px;z-index:3;display:grid;grid-template-rows:44px 44px 44px;row-gap:6px}
+#zoom{position:absolute;right:6px;top:6px;z-index:3;display:grid;grid-template-rows:44px 44px 44px 44px;row-gap:6px}
 #zoom button,#roomBtns button{width:44px;height:44px;border-radius:8px;border:2px solid #3a5070;background:rgba(14,22,38,.85);color:#ffe066;font:700 18px/1 monospace}
 #zoom button.on{border-color:#ffe066}
 #roomBtns{position:absolute;left:6px;top:6px;z-index:3;display:grid;grid-template-columns:auto auto;column-gap:6px}
 #roomBtns button{width:auto;min-width:44px;padding:0 8px;font-size:10px}
 #toast{position:absolute;left:50%;bottom:8px;transform:translateX(-50%);z-index:4;max-width:92%;background:rgba(10,14,24,.92);border:1px solid #6a5020;border-radius:6px;padding:6px 9px;font:700 10px/1.3 monospace;color:#fff3c0;pointer-events:none;text-align:center;transition:opacity .3s}
+#toast{box-sizing:border-box;max-width:calc(100% - 16px);max-height:calc(100% - 70px);overflow:hidden;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:4;bottom:10px;word-wrap:break-word}
 #toast.off{opacity:0}
+.go.hold{min-width:118px;background:linear-gradient(90deg,#d0503a calc(var(--hold,0)*100%),#3a1c18 0);border-color:#d0503a;color:#ffd9cc;touch-action:none;user-select:none;-webkit-user-select:none}
 #wantB{position:absolute;left:6px;top:56px;z-index:3;max-width:62%;min-height:44px;text-align:left;background:rgba(255,246,226,.95);border:2px solid #f08a3c;border-radius:12px 12px 12px 3px;padding:4px 8px;font:700 10px/1.25 monospace;color:#5a3a1a;box-shadow:0 2px 6px rgba(0,0,0,.35)}
 #wantB i{display:block;font-style:normal;font-size:8px;color:#b9581f;letter-spacing:.06em}
 #wantB b{color:#b9581f}
@@ -244,10 +246,10 @@ html,body{background:#24170f;color:#3a2614;font-family:"Trebuchet MS",Verdana,Ar
 </style></head><body>
 <div id="app">
  <div id="top">
-  <div class="r1"><div class="brand">PAPA POTATO<span>2.1</span></div><div class="stats"><b id="hCoins">0c</b><i id="hFood">FOOD 1</i><u id="hPeels">PEELS 0</u><span id="hLv" style="color:#9fd86a">LV 1</span></div><div class="clock" id="hClock">8:00</div></div>
+  <div class="r1"><div class="brand">PAPA POTATO<span>2.2</span></div><div class="stats"><b id="hCoins">0c</b><i id="hFood">OIL 1</i><u id="hPeels">PEELS 0</u><span id="hLv" style="color:#9fd86a">LV 1</span></div><div class="clock" id="hClock">8:00</div></div>
   <div class="r2">
-   <div class="m"><div class="k">HUNGER<span id="pH">80</span></div><div class="bar hunger" id="bH"><i></i></div></div>
-   <div class="m"><div class="k">ENERGY<span id="pE">90</span></div><div class="bar energy" id="bE"><i></i></div></div>
+   <div class="m"><div class="k">OIL<span id="pH">80</span></div><div class="bar hunger" id="bH"><i></i></div></div>
+   <div class="m"><div class="k">BATTERY<span id="pE">90</span></div><div class="bar energy" id="bE"><i></i></div></div>
    <div class="m"><div class="k">MOOD<span id="pM">60</span></div><div class="bar mood" id="bM"><i></i></div></div>
    <div class="m"><div class="k">HANDS<span id="pD">100</span></div><div class="bar hands" id="bD"><i></i></div></div>
   </div>
@@ -255,12 +257,12 @@ html,body{background:#24170f;color:#3a2614;font-family:"Trebuchet MS",Verdana,Ar
  </div>
  <div id="play"><canvas id="cv"></canvas>
   <div id="roomBtns"><button type="button" id="goK" data-tt-allow-overlap>KITCHEN</button><button type="button" id="goW" data-tt-allow-overlap>WASH</button></div>
-  <div id="zoom"><button type="button" id="zIn" data-tt-allow-overlap>+</button><button type="button" id="zOut" data-tt-allow-overlap>&minus;</button><button type="button" id="zFol" class="on" data-tt-allow-overlap>&#9678;</button></div>
+  <div id="zoom"><button type="button" id="zIn" data-tt-allow-overlap>+</button><button type="button" id="zOut" data-tt-allow-overlap>&minus;</button><button type="button" id="zFol" class="on" data-tt-allow-overlap>&#9678;</button><button type="button" id="zPause" data-tt-allow-overlap aria-label="Pause">II</button></div>
   <div id="toast" data-tt-allow-overlap class="off"></div>
   <button type="button" id="wantB" class="off" data-tt-allow-overlap></button>
   <div id="card"><div class="ct"><b id="cardT"></b><button type="button" id="cardX">&#10005;</button></div><div class="cx" id="cardX2"></div><div class="cbtn" id="cardB"></div></div>
  </div>
- <div id="orders"><button class="ob" type="button" data-o="eat">EAT</button><button class="ob" type="button" data-o="nap">NAP</button><button class="ob" type="button" data-o="clean">CLEAN</button><button class="ob" type="button" data-o="fix">FIX</button><button class="ob" type="button" data-o="work">WORK</button></div>
+ <div id="orders"><button class="ob" type="button" data-o="eat">OIL UP</button><button class="ob" type="button" data-o="nap">CHARGE</button><button class="ob" type="button" data-o="clean">CLEAN</button><button class="ob" type="button" data-o="fix">FIX</button><button class="ob" type="button" data-o="work">WORK</button></div>
  <div id="panel"><div id="cmds"></div><div id="edit"></div></div>
  <div id="nav"><button class="nb" type="button" data-n="inv">INV</button><button class="nb" type="button" data-n="radio">RADIO</button><button class="nb" type="button" data-n="shop">SHOP</button><button class="nb papa" type="button" data-n="papa">PAPA</button><button class="nb" type="button" data-n="help">HELP</button><button class="nb" type="button" data-n="edit">EDIT</button><button class="nb flow" type="button" data-n="flow" id="bFlow">FLOW<br><span class="fd"></span>ON</button></div>
  <div id="ovl"><div id="sheet"><div id="sheetHd"><b id="sheetT">SHOP</b><button type="button" id="sheetX">&#10005;</button></div><div id="sheetBody"></div></div></div>
@@ -324,12 +326,35 @@ function bob(st,dt,kick){if(dt>0.05)dt=0.05;st.v=(st.v||0)+(-30*(st.h||0)-3*(st.
 var PhysicsLite={Spring:Spring,SpringBank:SpringBank,Rope:Rope,Bits:Bits,suck:suck,blow:blow,bob:bob};
 if(typeof module!=="undefined"&&module.exports)module.exports=PhysicsLite;else root.PhysicsLite=PhysicsLite;
 })(typeof window!=="undefined"?window:this);
+/* ProtectHold — protect a saved item (rule, preset, save slot) and require a long press to unprotect.
+ * From Pixel War 2.0 TEACH PIXIE (Arcade 2.7.86, Jay t1271).
+ *   ProtectHold.bindHold(button, {ms:1500, onDone, onTick})  -> a hold with a visible fill (CSS var --hold 0..1)
+ *   ProtectHold.guard(item, op)  -> {ok:false,err:'protected'} when item.protected, else {ok:true}
+ * Style suggestion: button{background:linear-gradient(90deg,#4a8 calc(var(--hold,0)*100%),#334 0)}
+ * Release before ms cancels and the fill snaps back. Works with mouse, touch and pen (pointer events).
+ */
+(function(root){
+  function bindHold(el,opt){
+    opt=opt||{};const ms=opt.ms||1500;let t0=0,raf=0,done=false;
+    const now=()=>(typeof performance!=='undefined'?performance.now():Date.now());
+    const set=p=>{el.style.setProperty('--hold',String(p));if(opt.onTick)opt.onTick(p);};
+    const stop=()=>{if(raf&&typeof cancelAnimationFrame!=='undefined')cancelAnimationFrame(raf);raf=0;t0=0;if(!done)set(0);};
+    const step=()=>{if(!t0)return;const p=Math.min(1,(now()-t0)/ms);set(p);if(p>=1){done=true;raf=0;t0=0;if(opt.onDone)opt.onDone();return;}raf=requestAnimationFrame(step);};
+    el.addEventListener('pointerdown',e=>{done=false;t0=now();set(0);try{el.setPointerCapture&&el.setPointerCapture(e.pointerId);}catch(_){}raf=requestAnimationFrame(step);e.preventDefault&&e.preventDefault();});
+    for(const ev of ['pointerup','pointercancel','pointerleave','lostpointercapture'])el.addEventListener(ev,stop);
+    el.addEventListener('contextmenu',e=>e.preventDefault());
+    return {cancel:stop,ms};
+  }
+  function guard(item){return item&&item.protected?{ok:false,err:'protected'}:{ok:true};}
+  const api={bindHold,guard};
+  if(typeof module!=='undefined'&&module.exports)module.exports=api;else root.ProtectHold=api;
+})(typeof window!=='undefined'?window:globalThis);
 /* ===== Papa Potato 2.1.0 (t1271/t1272 rework: Papa parts, honest AUTO, upkeep, hidden dead items, washroom jobs) — simulation (fresh rework, t1213/t1223). One continuous iso map: kitchen + wash room.
    Grid tiles (1 tile = 0.6 m). Papa, the potatoes and every machine are real objects on that grid.
    No Math.random / Date in here: everything runs off the seeded RNG so setSeed(n);step(k) is repeatable. ===== */
 var PP2=(function(){
 "use strict";
-var VERSION="2.1.0",SAVE_KEY="papaPotato2.save.v1";
+var VERSION="2.2.0",SAVE_KEY="papaPotato2.save.v1";
 var W=26,H=24,DT=1/60,POT_CAP=360,PEEL_CAP=260;
 var DIRS=[[1,0],[0,1],[-1,0],[0,-1]];
 var DNAME=["EAST","SOUTH","WEST","NORTH"];
@@ -373,7 +398,7 @@ var COMMANDS=[
   {id:"rinse",name:"RINSE WHEN HANDS <",min:0,max:70,step:5,def:30,fmt:"pct",what:"He rinses at the sink built into the peel table.",effect:"Under 25% clean hands, peeling is 15% slower."},
   {id:"style",name:"PEEL STYLE",min:0,max:2,step:1,def:1,fmt:"style",what:"How carefully he peels.",effect:"NEAT x0.8 speed, 2 peels. NORMAL x1.0, 3 peels. QUICK x1.3, 5 peels."},
   {id:"autob",name:"KEEP FOOD AT LEAST",min:0,max:9,step:1,def:0,fmt:"num",what:"Buys food cans for you whenever you have the coins.",effect:"OFF = buy food in the SHOP."},
-  {id:"deliver",name:"SEND PEELED TO",min:0,max:2,step:1,def:0,fmt:"deliver",need:"roomKey",what:"Where the SHIPPING machine in the wall sends peeled potatoes.",effect:"POOL: he drops them in the kitchen side of the SHIPPING machine; the wash side spits them into the pool, where they pile up and wait for him (EMPTY POOL AT), he earns 2c the moment he drops one in, then about 4c more when he finishes it (scrub, canal, ship hole: clean = 2c + 4c = 6c). SHIP DIRTY: the machine ships them straight away, paid by dirt (dirty 2c). CARRY: he walks them through the door to the scrub tub himself."},
+  {id:"deliver",name:"SEND PEELED TO",min:0,max:2,step:1,def:0,fmt:"deliver",need:"roomKey",what:"Where the SHIPPING machine in the wall sends peeled potatoes.",effect:"POOL: he drops them in the kitchen side of the SHIPPING machine; the wash side spits them into the pool, where they pile up and wait for him (EMPTY POOL AT), he earns 0.5c the moment he drops one in, then 0.5c more if it ships clean (scrub, canal, ship hole: clean = 1c in all, dirty = 0.5c). With a canal machine set up (AUTO CLEANER, SORTER, BUBBLER), FLOW ON pulls the pool down the canal through them. SHIP DIRTY: the machine ships them straight away (dirty 0.5c). CARRY: he walks them through the door to the scrub tub himself."},
   {id:"pool",name:"EMPTY POOL AT",min:0,max:30,step:1,def:6,fmt:"num",need:"roomKey",what:"Peeled potatoes the SHIPPING machine spits into the wash-room pool wait there in a pile until he comes for them.",effect:"When the pool holds this many he walks over, scoops them out, scrubs them at the tub (SCRUB ON) and tosses them into the canal to ship. OFF = they stay in the pool (it holds 48)."},
   {id:"scrub",name:"SCRUB AT THE TUB",min:0,max:1,step:1,def:1,fmt:"onoff",need:"roomKey",what:"He scrubs dirty potatoes in the wash-room scrub tub.",effect:"ON = he scrubs what is in the tub and tosses clean ones into the canal. You can also brush them yourself with your finger."},
   {id:"fix",name:"FIX JAMS",min:0,max:1,step:1,def:1,fmt:"onoff",need:"machine",what:"He walks over and clears jammed machines.",effect:"ON = he drops his work (not eating or sleeping) to clear a jam. OFF = only when you tap the machine and press FIX."},
@@ -403,7 +428,7 @@ var UPS=[
 var UPI={};UPS.forEach(function(u){UPI[u.id]=u;});
 /* item catalog. cat: mach | belt | floor | rug | wall | basin | tool | key | theme. w,d = footprint tiles at r=0. room: k / w / any. */
 var ITEMS=[
-  {id:"roomKey",name:"ROOM KEY",lv:1,price:40,cat:"key",fx:"Unlocks the metal door to the wash room. Then the SHIPPING machine in the wall drops peeled potatoes into the wash-room pool instead of shipping them dirty. Also: SEND PEELED TO, SCRUB and the ship hole (clean potatoes pay 5c)."},
+  {id:"roomKey",name:"ROOM KEY",lv:1,price:40,cat:"key",fx:"Unlocks the metal door to the wash room. Then the SHIPPING machine in the wall drops peeled potatoes into the wash-room pool instead of shipping them dirty. Also: SEND PEELED TO, SCRUB and the ship hole (a clean potato pays 1c, a dirty one 0.5c)."},
   {id:"betterPeeler",name:"BETTER PEELER",lv:1,price:20,cat:"tool",fx:"Equip on Papa (INV). Peeling 10% faster. You see it in his hand."},
   {id:"carrySack",name:"CARRY SACK",lv:1,price:18,cat:"tool",fx:"Equip on Papa (INV). He carries 3 potatoes at a time in a sack on his back (more with BIGGER SACK). He sets it down beside the bed before he naps."},
   {id:"broomDustpan",name:"BROOM + DUSTPAN",lv:1,price:16,cat:"tool",fx:"Equip on Papa (INV). Sweeps twice as fast. It leans against the kitchen wall by the door; he only carries it while he sweeps, then puts it back."},
@@ -441,15 +466,15 @@ var ITEMS=[
   {id:"fan",name:"FLOOR FAN",lv:3,price:26,cat:"floor",w:1,d:1,room:"any",fx:"Blows loose peels across the floor into one pile in front of it (one sweep instead of many). The peel mess slows him at most 15%, not 30%."},
   {id:"duck",name:"RUBBER DUCK",lv:3,price:12,cat:"basin",fx:"WASH POOL (INV). Floats on the pool and herds the waiting potatoes into one bunch: he scoops them out twice as fast. It bobs on real buoyancy."},
   {id:"stringLights",name:"STRING LIGHTS",lv:3,price:22,cat:"wall",w:2,room:"k",fx:"WALL. Night shift (8 PM to 6 AM): he works 4% faster. They twinkle."},
-  {id:"neonSign",name:"NEON OPEN SIGN",lv:3,price:30,cat:"wall",w:1,room:"k",fx:"WALL. Every 20th potato shipped gets a +1c tip. It buzzes and blinks."},
+  {id:"neonSign",name:"NEON OPEN SIGN",lv:3,price:30,cat:"wall",w:1,room:"k",fx:"WALL. Every 20th potato shipped gets a +0.5c tip. It buzzes and blinks."},
   {id:"bookshelf",name:"BOOKSHELF",lv:3,price:28,cat:"floor",w:2,d:1,room:"k",fx:"Buying the next LEVEL costs 10% less."},
   {id:"catBed",name:"CAT BED + CAT",lv:3,price:35,cat:"floor",w:1,d:1,room:"k",fx:"A cat wanders the kitchen and naps here. His naps restore 10% faster."},
   {id:"toyBoat",name:"TOY BOAT",lv:3,price:16,cat:"basin",fx:"WASH CANAL (INV). The current is 15% stronger. It sails the canal."},
   {id:"tvArmchair",name:"TV + ARMCHAIR",lv:4,price:90,cat:"floor",w:2,d:2,room:"k",fx:"TV ON + WATCH WHEN: he sits and gets energy back."},
   {id:"roundRug",name:"ROUND BRAID RUG",lv:4,price:30,cat:"rug",w:2,d:2,room:"any",fx:"CARPET. Grabbing, peeling and dropping are 8% faster on it."},
-  {id:"canalCleaner",name:"AUTO CLEANER",lv:3,price:120,cat:"canal",w:1,d:1,room:"w",load:2,fx:"Sits OVER the canal: place it on a canal tile. Potatoes float in, pass through slowly and come out the other side clean, still in the canal. Slower than Papa's hand scrub and a clean one pays 1c less at the ship hole, but it takes none of Papa's time. Needs power, can jam."},
+  {id:"canalCleaner",name:"AUTO CLEANER",lv:3,price:120,cat:"canal",w:1,d:1,room:"w",load:2,fx:"Sits OVER the canal: place it on a canal tile. Potatoes float in, pass through slowly and come out the other side clean, still in the canal. Slower than Papa's hand scrub, but it takes none of Papa's time. Needs power, can jam."},
   {id:"sorter",name:"SORTER",lv:3,price:90,cat:"canal",w:1,d:1,room:"w",load:1,fx:"Sits OVER the canal: place it on a canal tile. Dirty or bad potatoes get sent back to the pool, good clean ones float on to the ship hole. Needs power, can jam."},
-  {id:"dryer",name:"DRYER",lv:3,price:110,cat:"canal",w:1,d:1,room:"w",load:2,custom:"dryer",fx:"CUSTOM GAME. Sits OVER the canal: blows the potatoes dry, so each one sells for 1c more. Needs power, can jam."},
+  {id:"dryer",name:"DRYER",lv:3,price:110,cat:"canal",w:1,d:1,room:"w",load:2,custom:"dryer",fx:"CUSTOM GAME. Sits OVER the canal: blows the potatoes dry, so each one sells for 0.25c more. Needs power, can jam."},
   {id:"bubbler",name:"BUBBLER",lv:3,price:150,cat:"canal",w:1,d:1,room:"w",load:4,custom:"bubbler",fx:"CUSTOM GAME. Sits OVER the canal: bubbles scrub potatoes clean fast, at full current. Uses a lot of power (load 4). Can jam."},
   {id:"washer",name:"WASHER DRUM",lv:4,price:220,cat:"mach",w:3,d:2,room:"any",stack:true,load:3,fx:"Dirty peeled potatoes go in the back and come out clean from the front. Can jam (soap clog)."},
   {id:"trophyShelf",name:"TROPHY SHELF",lv:4,price:40,cat:"wall",w:2,room:"k",fx:"WALL. A cup per level reached and a gold cup per 500 shipped: he works 1% faster per cup (max +3%)."},
@@ -471,7 +496,7 @@ var JOB={roomKey:"Opens the wash room + pool route",betterPeeler:"Peels 10% fast
   compost:"Swept peels -> 1c per 10",wallpaper:"Kitchen wall look",belt:"Moves potatoes",generator:"Powers belts + machines",hopper:"Pulls raw from the pile",plant:"Watered = less tired",lamp:"ON = peels 8% faster",
   potsPans:"Swing when he passes. Food -1c",floorTiles:"Kitchen floor look",autoPeeler:"Peels raw on a belt",radio:"Music: less tired, +5%",rug:"Near it: hunger -20%",fan:"Blows peels into one pile",
   duck:"Herds the pool: scoop 2x faster",stringLights:"+4% work at night (look)",catBed:"A cat. Naps 10% faster",tvArmchair:"Rest spot (WATCH WHEN)",canalCleaner:"Cleans potatoes in the canal",
-  sorter:"Sends dirty ones back",dryer:"Dry = +1c each",bubbler:"Fast canal scrub",washer:"Washes peeled on a belt",towelRack:"Dries wet floor 3x faster",soap:"Tub scrub 30% faster",bubbles:"Pool soaks potatoes clean",
+  sorter:"Sends dirty ones back",dryer:"Dry = +0.25c each",bubbler:"Fast canal scrub",washer:"Washes peeled on a belt",towelRack:"Dries wet floor 3x faster",soap:"Tub scrub 30% faster",bubbles:"Pool soaks potatoes clean",
   partyHat:"Look",beanie:"Look",bowTie:"Look",sunglasses:"Look",topHat:"Look",catToy:"Yarn ball the cat bats",stDisco:"New radio station"};
 /* 2.1.0: Papa's robot PARTS (bought in the PAPA tab). Each stage is visible on him. */
 var PARTS=[
@@ -480,7 +505,7 @@ var PARTS=[
   {id:"move",name:"WHEELS",stages:[{n:"ONE WHEEL",p:0},{n:"TREADS",p:500,fx:"Tank treads: 25% faster, belts don't slow him."}]},
   {id:"wash",name:"WASHING",stages:[{n:"HANDS",p:0},{n:"SCRUBBER + MOP",p:420,needKey:1,fx:"Spinning scrubber: tub scrub 2x. Mops wet floor as he rolls."}]}];
 var PARTI={};PARTS.forEach(function(p){PARTI[p.id]=p;});
-var UPKEEP=0.02;   /* 2.1.0: coins per second per running power load unit (belt 1, hopper 2, peeler 3...) */
+var UPKEEP=0.0035;   /* 2.2.0: scaled with the new pay (a clean potato 6c -> 1c) so machines stay worth running */   /* 2.1.0: coins per second per running power load unit (belt 1, hopper 2, peeler 3...) */
 var ITEMI={};ITEMS.forEach(function(it){ITEMI[it.id]=it;});
 HIDDEN.forEach(function(id){if(ITEMI[id])ITEMI[id].hide=1;});for(var _j in JOB)if(ITEMI[_j])ITEMI[_j].job=JOB[_j];
 var STARTERS={
@@ -489,6 +514,37 @@ var STARTERS={
   bed:{name:"BED",w:2,d:3,room:"any",fx:"Where he naps."},
   tub:{name:"SCRUB TUB",w:2,d:1,room:"w",fx:"Soapy tub in the wash room. Peeled potatoes go in (he carries them or a belt feeds it). Scrub them clean (he does with SCRUB ON, or brush them with your finger). If a belt sits at its front, clean ones roll out onto it."}
 };
+/* 2.2.0 (Jay t1275): Papa is a robot. Every human word in his text becomes a robot one: food -> oil cans, hunger -> OIL,
+   energy -> BATTERY, nap -> charge, bed -> charge station. Ids and save keys stay the same (old saves load). The cat stays a cat.
+   robo() only changes plain text; robo.html() skips anything inside <tags>. */
+var ROBO_PROT=[["CAT BED","\u0001A"],["cat bed","\u0001B"],["Cat bed","\u0001C"],["cat naps","\u0001D"],["The cat","\u0001E"],["the cat","\u0001F"]];
+var ROBO_MAP=[["FOOD COOLER","OIL RACK"],["food cooler","oil rack"],["BIGGER COOLER","BIGGER OIL RACK"],["SMALL COOLER","SMALL OIL RACK"],["COOLER","OIL RACK"],["Cooler","Oil rack"],["cooler","oil rack"],
+  ["FOOD CANS","OIL CANS"],["FOOD CAN","OIL CAN"],["Food cans","Oil cans"],["food cans","oil cans"],["food can","oil can"],["FOOD","OIL"],["Food","Oil"],["food","oil"],
+  ["HUNGRY","LOW ON OIL"],["hungry","low on oil"],["HUNGER","OIL"],["Hunger","Oil"],["hunger","oil"],
+  ["ENERGY","BATTERY"],["Energy","Battery"],["energy","battery"],
+  ["NAPS","CHARGES"],["Naps","Charges"],["naps","charges"],["Napped","Charged"],["napped","charged"],["napping","charging"],["NAP","CHARGE"],["Nap","Charge"],["nap","charge"],
+  ["goes to bed","hangs on his charger"],["SOFT BED","FAST CHARGER"],["BASIC COT","SPARE CHARGER"],["A second bed","A second charger"],["BED","CHARGE STATION"],["Bed","Charger"],["beds","chargers"],["bed","charger"],
+  ["EAT","OIL UP"],["Eat","Oil up"],["eating","oiling up"],["eats","oils up"],["eat","oil up"],["Ate","Drank"],["ate","drank"],
+  ["Meals","Oil-ups"],["meals","oil-ups"],["meal","oil-up"],
+  ["A SNACK","AN OIL TOP-UP"],["a snack","an oil top-up"],["SNACKS","TOP-UPS"],["snacks","top-ups"],["SNACK","TOP-UP"],["snack","top-up"],
+  ["dozes","powers down"],["dozing","powering down"],["doze","power down"],["asleep","on standby"],["sleeping","charging"],["sleep","standby"],["slept","charged"],
+  ["less tired","saves battery"],["TIRED","LOW BATTERY"],["tired","low on battery"],["rested","charged"],["Tastier","Richer"]];
+var ROBO_RX=ROBO_MAP.map(function(m){return [new RegExp("(^|[^A-Za-z])"+m[0].replace(/[+]/g,"\\\\+")+"(?![A-Za-z])","g"),m[1]];});
+function robo(t){if(typeof t!=="string"||!t)return t;var i;for(i=0;i<ROBO_PROT.length;i++)t=t.split(ROBO_PROT[i][0]).join(ROBO_PROT[i][1]);
+  for(i=0;i<ROBO_RX.length;i++)t=t.replace(ROBO_RX[i][0],"$1"+ROBO_RX[i][1]);
+  for(i=0;i<ROBO_PROT.length;i++)t=t.split(ROBO_PROT[i][1]).join(ROBO_PROT[i][0]);return t;}
+robo.html=function(h){if(typeof h!=="string")return h;return h.split(/(<[^>]*>|&[a-z#0-9]+;)/).map(function(x){return x.charAt(0)==="<"||x.charAt(0)==="&"?x:robo(x);}).join("");};
+COMMANDS.forEach(function(c){c.name=robo(c.name);c.what=robo(c.what);c.effect=robo(c.effect);});
+UPS.forEach(function(u){u.name=robo(u.name);u.fx=robo(u.fx);});
+ITEMS.forEach(function(it){it.name=robo(it.name);it.fx=robo(it.fx);});
+for(var jk in JOB)JOB[jk]=robo(JOB[jk]);
+for(var sk in STARTERS){STARTERS[sk].name=robo(STARTERS[sk].name);STARTERS[sk].fx=robo(STARTERS[sk].fx);}
+/* hand-tuned robot lines where a plain swap reads wrong */
+STARTERS.cooler.name="OIL + BATTERY RACK";STARTERS.cooler.fx="Holds his oil cans (6, more with BIGGER OIL RACK).";
+STARTERS.bed.name="CHARGE STATION";STARTERS.bed.fx="He hangs here to charge his battery.";
+(function(){var cb=ITEMS.filter(function(it){return it.id==="catBed";})[0];if(cb)cb.fx="A real cat wanders the kitchen and naps here. Papa charges 10% faster with it around.";
+  var tv=ITEMS.filter(function(it){return it.id==="tvArmchair";})[0];if(tv)tv.fx="TV ON + WATCH WHEN: he sits and tops his battery back up.";})();
+JOB.catBed="A cat. Charges 10% faster";
 var THEMES={wall:["CLASSIC","MINT STRIPE","ROSE TILE","NAVY PANEL"],floor:["CLASSIC","BLACK + WHITE","TERRACOTTA","OAK PLANK"]};
 var LEVEL_PRICE=[0,0,80,160,280,450];
 var MACH={hopper:1,autoPeeler:1,washer:1,canalCleaner:1,sorter:1,dryer:1,bubbler:1};
@@ -522,10 +578,10 @@ P.reset=function(seed){
     box:box,ups:{},inv:{},owned:{},equip:{betterPeeler:false,carrySack:false,broomDustpan:false},
     objs:[],pots:[],peels:[],
     papa:{x:6.5,y:13.5,dir:1,fx:0,fy:1,hunger:80,energy:90,hands:100,mood:60,hold:[],sack:{on:true,x:0,y:0},task:null,joy:0,wantFlash:0,broomHeld:0,path:[],lazy:false,order:null,walkT:0,moving:false,radioT:60,where:"k"},
-    cat:{x:4.5,y:14.5,tx:4.5,ty:14.5,st:"sit",t:2,face:1,fx:0,fy:1},plant:{dry:0},basin:{duck:false,toyBoat:false,bubbles:false},flowOff:0,custom:{dryer:0,bubbler:0},
+    cat:{x:4.5,y:14.5,tx:4.5,ty:14.5,st:"sit",t:2,face:1,fx:0,fy:1},plant:{dry:0},basin:{duck:false,toyBoat:false,bubbles:false},flowOff:0,autoOn:0,autoRate:0,autoAcc:0,autoPaid:0,pullT:0,custom:{dryer:0,bubbler:0},
     decor:{wall:0,floor:0,radioSt:0,radioVol:6,radioNear:1},tips:0,msg:"Welcome to PAPA POTATO 2. He works on his own: set his COMMAND BOXES below.",msgT:0,lastJam:null,
     pile:C.potTotal,ret:[],acc:{hat:"chef",glasses:0,bow:0,toy:0},want:null,wantT:150,lastAway:null,calFlipT:-99,shipT:-99,
-    parts:{clean:0,arms:0,move:0,wash:0},puddles:[],upAcc:0,upPaid:0,stats:{peeled:0,machPeeled:0,scrubbed:0,brushed:0,jams:0,fixed:0,beltMoved:0,doorTrips:0,washed:0,drumWashed:0,sackDowns:0,poolRuns:0,wantsMet:0,sorted:0,autoCleaned:0,dried:0}};
+    parts:{clean:0,arms:0,move:0,wash:0},puddles:[],upAcc:0,upPaid:0,stats:{peeled:0,machPeeled:0,scrubbed:0,brushed:0,jams:0,fixed:0,beltMoved:0,doorTrips:0,washed:0,drumWashed:0,sackDowns:0,poolRuns:0,wantsMet:0,sorted:0,autoCleaned:0,dried:0,pulled:0}};
   UPS.forEach(function(u){this.s.ups[u.id]=0;},this);
   this.addObj("table",5,9,0,true);this.addObj("cooler",11,5,0,true);this.addObj("bed",FIX.bedHome.x,FIX.bedHome.y,0,true);this.addObj("tub",19,4,0,true);
   this.dirtyGrid=true;this._grid=null;this.power=null;this.events=[];
@@ -537,7 +593,10 @@ P.objsOf=function(id){return this.s.objs.filter(function(o){return o.id===id;});
 P.placed=function(id){for(var i=0;i<this.s.objs.length;i++)if(this.s.objs[i].id===id)return true;return false;};
 P.up=function(id){return this.s.ups[id]|0;};
 P.key=function(){return (this.s.owned.roomKey|0)>0;};
-P.say=function(m){this.s.msg=m;this.s.msgT=this.s.t;};
+P.say=function(m){this.s.msg=robo(m);this.s.msgT=this.s.t;};
+/* 2.2.0 AUTO: rate = his measured share of the grind (coins/s, from PPAway.measure); he lounges, the machines keep running */
+P.setAuto=function(on,rate){var s=this.s;s.autoOn=on?1:0;if(typeof rate==="number"&&isFinite(rate)&&rate>=0)s.autoRate=Math.min(5,rate);if(on){s.papa.order=null;if(s.papa.task&&s.papa.task.type!=="lounge"){var t=s.papa.task;if(t.lying||t.sit){if(t.ox!=null){s.papa.x=t.ox;s.papa.y=t.oy;}}s.papa.task=null;s.papa.path=[];s.papa.moving=false;}this.say("AUTO ON: Papa kicks back. He still earns his usual rate.");}else{if(s.papa.task&&s.papa.task.type==="lounge"){s.papa.task=null;}this.say("AUTO OFF: back to work.");}};
+
 P.emit=function(e){if(this.events.length<80)this.events.push(e);};
 P.pot=function(u){var a=this.s.pots;for(var i=0;i<a.length;i++)if(a[i].u===u)return a[i];return null;};
 P.newPot=function(k,mode){if(this.s.pots.length>=POT_CAP)return null;var p={u:this.s.uid++,k:k,d:1,sl:0,m:mode,x:0,y:0};this.s.pots.push(p);return p;};
@@ -639,12 +698,14 @@ P.frontOut=function(o){var f=fp(o),d=DIRS[o.r],cx,cy;
 P.touchesPile=function(o){var f=fp(o),Q=FIX.pile;var ox=Math.max(0,Math.min(f.x+f.w,Q.x+Q.w)-Math.max(f.x,Q.x)),oy=Math.max(0,Math.min(f.y+f.h,Q.y+Q.h)-Math.max(f.y,Q.y));
   var adjX=(f.x+f.w===Q.x||Q.x+Q.w===f.x)&&oy>0,adjY=(f.y+f.h===Q.y||Q.y+Q.h===f.y)&&ox>0;return adjX||adjY;};
 /* ---------- economy ---------- */
-P.potValue=function(p,via){var v=p.k===0?1:(p.d<=0.15?4:p.d<=0.55?3:2);if(via==="hole"&&p.k===1&&p.d<=0.15)v=p.ac?4:5;if(p.dry&&p.k===1)v+=1;if(p.sl)v=Math.max(1,v-1);return v;};
+/* 2.2.0 (Jay t1275): a dirty peeled potato pays 0.5c, a clean one 1c. Raw (unpeeled) 0.25c, DRYER +0.25c, a bad (soggy) one 0.25c less.
+   Coins move in quarter steps, so the sums stay exact. Shop prices did not change: the grind is the game. */
+P.potValue=function(p,via){var v=p.k===0?0.25:(p.d<=0.15?1:0.5);if(p.dry&&p.k===1)v+=0.25;if(p.sl)v=Math.max(0.25,v-0.25);return v;};
 /* 2.0.2 (Jay t1240): a potato that went through the wall SHIPPING machine into the pool was already paid DROP_PAY at the drop.
    When he finishes it later (scrub, canal, ship hole) he gets the rest: a clean one pays 4c more (2c + 4c = 6c in all), a dirty one less. */
-var DROP_PAY=2;
-P.ship=function(p,via){var v=this.potValue(p,via);if(p.pre)v=Math.max(0,v-1);this.s.shipped++;if(p.k===1&&p.d<=0.15)this.s.shippedClean++;
-  if(this.placed("neonSign")&&this.s.shipped%20===0){v+=1;this.s.tips++;}
+var DROP_PAY=0.5;   /* 2.2.0: the drop prepays 0.5c; the rest comes when it ships (a clean one: 0.5c + 0.5c = 1c in all) */
+P.ship=function(p,via){var v=this.potValue(p,via);if(p.pre)v=Math.max(0,v-p.pre);this.s.shipped++;if(p.k===1&&p.d<=0.15)this.s.shippedClean++;
+  if(this.placed("neonSign")&&this.s.shipped%20===0){v+=0.5;this.s.tips++;}
   this.s.coins+=v;this.s.earned+=v;if(via==="chute")this.s.shipT=this.s.t;this.emit({e:"coin",v:v,tot:v+(p.pre||0),via:via,x:via==="hole"?25.5:via==="chute"?13.5:p.x,y:via==="hole"?0.4:via==="chute"?15:p.y});this.killPot(p);};
 /* 2.0.2: into the kitchen side of the wall SHIPPING machine; ~1.2 s later the wash side spits it into the pool */
 P.toScanner=function(p){p.m="scan";p.t=0;p.x=13.5;p.y=15;this.s.shipT=this.s.t;
@@ -805,6 +866,7 @@ P.decide=function(){
   p.task=null;p.path=[];
   var lazyAt=this.placed("photos")?20:C.lazyLow;p.lazy=p.hunger<lazyAt||p.energy<lazyAt;
   var ord=p.order;p.order=null;
+  var aE=p.autoEat;p.autoEat=0;if(s.autoOn&&!(ord&&aE)){if(ord){s.autoOn=0;this.say("AUTO OFF: you gave him an order.");}else{/* 2.2.0: he walks to his chair by the charge station even with a full sack (it stays on his back), so he never lounges on a belt */if(1){var bedsA=s.objs.filter(function(o){return o.id==="bed"||o.id==="basicCot";}),sp=bedsA.length?around(fp(bedsA[0])).filter(function(t){return me.walkable(t[0],t[1])&&!s.objs.some(function(o){if(o.wall)return false;var q=fp(o);return t[0]>=q.x&&t[0]<q.x+q.w&&t[1]>=q.y&&t[1]<q.y+q.h;});}):[];if(sp.length&&this.startTask(this.mkTask("lounge",bedsA[0]),sp))return;p.task=this.mkTask("lounge",null);p.task.stage="act";return;}}}
   /* sack left by the bed: pick it back up once he is rested */
   if(p.sack&&!p.sack.on&&p.energy>=30&&ord!=="nap"){var sx=Math.floor(p.sack.x),sy=Math.floor(p.sack.y);var sp0=[[sx,sy]].concat(around({x:sx,y:sy,w:1,h:1})).filter(function(t){return me.walkable(t[0],t[1]);});
     if(this.startTask(this.mkTask("pickSack"),sp0)){if(ord)p.order=ord;return;}p.sack.on=true;}   /* t1244: an order given while he goes for his sack is kept (it used to be dropped) */
@@ -876,19 +938,19 @@ P.buyPart=function(id){var d=PARTI[id];if(!d)return {ok:false,why:"no such part"
   this.s.papa.joy=60;this.s.papa.wantFlash=2;this.say("PAPA UPGRADE: "+nx.n+"! "+(nx.fx||""));this.emit({e:"part",id:id,n:l+1});return {ok:true};};
 /* runs every step: auto-suction, mop, fan wind, pool soak, wet floor drying, machine upkeep */
 P.stepParts=function(dt){var s=this.s,p=s.papa,me=this,PL=typeof PhysicsLite!=="undefined"?PhysicsLite:null;if(!PL)return;
-  if(s.parts.clean>=3&&s.peels.length){var resting=p.task&&p.task.stage==="act"&&(p.task.type==="nap"&&p.task.lying||p.task.type==="watch"||p.task.type==="doze");
+  if(s.parts.clean>=3&&s.peels.length){var resting=p.task&&p.task.stage==="act"&&(p.task.type==="nap"&&p.task.lying||p.task.type==="watch"||p.task.type==="doze"||p.task.type==="lounge");
     if(!resting){var n=PL.suck(s.peels,p.x,p.y,1.7,0.32,0.9,dt,function(){s.swept++;s.stats.sucked=(s.stats.sucked|0)+1;if(me.placed("compost")){s.compostAcc++;if(s.compostAcc>=10){s.compostAcc=0;s.coins++;s.earned++;}}});if(n)this.emit({e:"suck",n:n});}}
   if(s.puddles.length){var dry=dt/(this.placed("towelRack")?40:120),mop=s.parts.wash>=1&&p.where==="w";
     for(var i=s.puddles.length-1;i>=0;i--){var q=s.puddles[i];q.a-=dry;if(mop&&Math.hypot(q.x-p.x,q.y-p.y)<1.0){q.a-=dt*1.6;if(q.a<=0)s.stats.mopped=(s.stats.mopped|0)+1;}if(q.a<=0)s.puddles.splice(i,1);}}
   if(s.peels.length&&(s.tick%3)===0){var fans=this.objsOf("fan");for(var k=0;k<fans.length;k++){var f=fans[k],ff=fp(f),d=DIRS[f.r|0];PL.blow(s.peels,ff.x+0.5,ff.y+0.5,d[0],d[1],4.5,0.55,1.6,dt*3,{x0:0.35,x1:13.65,y0:0.35,y1:19.6});}}
   if(s.basin.bubbles&&this.key()){var sm=this.placed("soap")?1.15:1;for(var j=0;j<s.pots.length;j++){var z=s.pots[j];if(z.m==="pool"&&z.k===1&&z.d>0.15)z.d=Math.max(0.15,z.d-C.soakPool*2.5*sm*dt);}}
   if((s.tick%30)===0)this._load=this.runLoad();var L=this._load||0;
-  if(L>0){s.upAcc+=L*UPKEEP*dt;while(s.upAcc>=1&&s.coins>=1){s.upAcc-=1;s.coins--;s.upPaid++;}if(s.upAcc>60)s.upAcc=60;}};
+  if(L>0){s.upAcc+=L*UPKEEP*dt;while(s.upAcc>=0.5&&s.coins>=0.5){s.upAcc-=0.5;s.coins-=0.5;s.upPaid+=0.5;}if(s.upAcc>60)s.upAcc=60;}};
 /* power load of everything that is running right now (on, powered, not jammed; belts only while BELT SPEED > 0) */
 P.runLoad=function(){var s=this.s,L=0,me=this;if(!s.objs.length)return 0;s.objs.forEach(function(o){var l=LOAD[o.id];if(!l)return;if(o.id==="belt"){if(s.box.belts>0&&me.powered(o))L+=l;return;}if(o.on&&!o.jam&&s.box.mspeed>0&&me.powered(o))L+=l;});return L;};
 P.stepPapa=function(dt){
   var s=this.s,p=s.papa,b=s.box,me=this;
-  var dr=DRN[b.pace]||1,t0=p.task,rest=t0&&t0.stage==="act"&&(t0.type==="nap"&&t0.lying||t0.type==="doze"||t0.type==="watch");
+  var dr=DRN[b.pace]||1,t0=p.task,rest=t0&&t0.stage==="act"&&(t0.type==="nap"&&t0.lying||t0.type==="doze"||t0.type==="watch"||t0.type==="lounge");
   var hd=C.hungerDrain*dr;if(rest)hd=C.hungerNap;if(this.onRug("rug")||this.nearRug(3))hd*=0.8;if(this.placed("fruitBowl")&&p.where==="k")hd*=0.9;if(this.placed("aquarium"))hd*=0.95;
   var ed=C.energyDrain*dr;if(this.onRug("kitchenMat"))ed*=0.7;if(this.placed("plant")&&s.plant.dry<60&&p.where==="k")ed*=0.9;if(b.radio>0&&this.placed("radio"))ed*=p.where==="w"?0.9:0.8;if(p.where==="w"&&this.placed("towelRack"))ed*=0.85;if(this.placed("aquarium"))ed*=0.95;
   p.hunger=clamp(p.hunger-hd*dt,0,130);if(!rest)p.energy=clamp(p.energy-ed*dt,0,100);
@@ -908,10 +970,13 @@ P.stepPapa=function(dt){
     return;
   }
   p.moving=false;
-  var c0=this.tgtCenter(t);if(["doze","idle","nap","watch"].indexOf(t.type)<0)this.facePt(c0[0],c0[1]);
+  var c0=this.tgtCenter(t);if(["doze","idle","nap","watch","lounge"].indexOf(t.type)<0)this.facePt(c0[0],c0[1]);
   t.t+=dt;var wm=this.workMul(),rr=this.onRug("roundRug")?1.08:1;
   switch(t.type){
     case "idle":if(t.t>0.6)p.task=null;break;
+    case "lounge":{if(!s.autoOn){p.task=null;break;}if(p.order){s.autoOn=0;this.say("AUTO OFF: you gave him an order.");p.task=null;break;}
+      /* AUTO: he reboots jammed machines by remote from his chair, 12 s after they jam */
+      var jl=this.jammed();for(var ji=0;ji<jl.length;ji++){var jo=jl[ji];jo.jt=(jo.jt||0)+dt;if(jo.jt>=12){jo.jam=0;jo.jt=0;s.stats.fixed++;this.emit({e:"fixed",x:jo.x+0.5,y:jo.y+0.5});this.say("Papa reboots the "+itemDef(jo.id).name.toLowerCase()+" from his deck chair.");}}p.energy=clamp(p.energy+C.tvRegen*0.5*dt,0,100);if(p.hunger<20&&s.food>0){p.task=null;p.order="eat";p.autoEat=1;}break;}
     case "doze":if(!t.sd){t.sd=1;this.sackDown();}p.energy=clamp(p.energy+C.dozeRegen*dt,0,100);if(p.energy>=60)p.task=null;break;
     case "grab":{var cap=this.carryCap(),gt=C.grab*(this.placed("sackPile")?0.8:1)*(s.parts.arms>=1?0.6:1)/wm/rr;
       if(t.t>=gt){t.t=0;if(s.pile<=0){if(!p.hold.length)this.say("The raw pile is empty: potatoes come back down the return pipe as you ship them.");p.task=null;break;}
@@ -1017,8 +1082,16 @@ P.stepMachines=function(dt){
     for(var qi=1;qi<L2.length;qi++){var pv=L2[qi-1],pc=L2[qi];if(pc.c<pv.c+0.3){var cp=capOf(pc.c);pc.c=Math.min(pv.c+0.3,Math.max(pc.c,cp));}}
     for(qi=L2.length-2;qi>=0;qi--){if(L2[qi].c>L2[qi+1].c-0.3)L2[qi].c=Math.max(0,L2[qi+1].c-0.3);}
     L2.forEach(function(p){var pos=me.canalPos(p.c);p.x=pos.x;p.y=pos.y;});}
-  /* the pool: peeled potatoes gather in a heap under the SHIPPING machine's spout and wait there until Papa comes for them (EMPTY POOL AT) */
+  /* 2.2.0 (Jay t1276 bug): with FLOW ON the current pulls potatoes out of the pool heap into the canal head, one at a time with a gap,
+     so they ride through every canal machine to the SHIP hole. The SORTER still sends dirty ones back to the pool; they go round again
+     and soak cleaner each lap. FLOW OFF = the heap stays and waits for Papa (EMPTY POOL AT), like before. */
   if(canalTail<0)canalTail=0;
+  /* only with a canal machine set up (AUTO CLEANER, SORTER or BUBBLER, switched on): with no machines the pool waits for Papa's scrub tub as before */
+  var feed=cms.some(function(m){return m.o.on&&m.o.id!=="dryer";});s.poolFeed=feed?1:0;
+  if(on&&feed&&this.key()){s.pullT=Math.min(1.5,(s.pullT||0)+pull*dt);
+    if(s.pullT>=1&&canalTail>=0.45){var pq=null;s.pots.forEach(function(p){if(p.m==="pool"&&(!pq||(p.pt||0)<(pq.pt||0)||((p.pt||0)===(pq.pt||0)&&p.u<pq.u)))pq=p;});
+      if(pq){s.pullT-=1;pq.m="canal";pq.c=0.05;pq.cm=null;pq.vx=0;var hp=this.canalPos(pq.c);pq.x=hp.x;pq.y=hp.y;s.stats.pulled=(s.stats.pulled|0)+1;this.emit({e:"splash",x:hp.x,y:hp.y,small:1});}else s.pullT=Math.min(s.pullT,1);}}
+  else s.pullT=0;
 };
 P.stepCat=function(dt){var s=this.s,c=s.cat;if(!this.placed("catBed"))return;var bed=this.objsOf("catBed")[0],bf=fp(bed);c.t-=dt;
   if(c.st==="walk"){var dx=c.tx-c.x,dy=c.ty-c.y,d=Math.hypot(dx,dy);if(d<0.05){var atBed=Math.hypot(c.x-bf.x-0.5,c.y-bf.y-0.5)<0.2;c.st=atBed?"nap":"sit";c.t=atBed?8+this.rng()*8:2+this.rng()*4;}
@@ -1032,14 +1105,19 @@ P.step=function(dt){
   if(this.placed("plant"))s.plant.dry=Math.min(100,s.plant.dry+dt/6);
   if(s.ret.length){var n0=s.ret.length;s.ret=s.ret.filter(function(t){return t>s.t;});if(s.ret.length<n0){s.pile+=n0-s.ret.length;this.emit({e:"land",n:n0-s.ret.length});}}
   this.stepWant(dt);
-  this.stepPapa(dt);this.stepParts(dt);this.stepMachines(dt);this.stepCat(dt);this.layout();
+  var eA=s.earned;this.stepPapa(dt);this.stepParts(dt);this.stepMachines(dt);this.stepCat(dt);this.layout();
+  /* 2.2.0 AUTO: autoRate = the room's measured gross grind rate (coins/s, with Papa working). The machines still earn for real;
+     AUTO tops up only the difference, so the total stays at the grind rate and is never counted twice. */
+  /* the live grind rate: gross coins/s in 30 s windows while you play (AUTO off), smoothed; AUTO uses it */
+  if(!s.autoOn){s.grW=(s.grW||0)+dt;s.grE=(s.grE||0)+(s.earned-eA);if(s.grW>=30){var wr=s.grE/s.grW;var gn=(s.grN|0)+1;s.grRate=gn<=6?((s.grRate||0)*(gn-1)+wr)/gn:s.grRate*0.85+wr*0.15;s.grN=gn;/* plain mean of the first 3 min, then a slow EMA (about 3 min) so one lucky window does not swing it */s.grW=0;s.grE=0;}}
+  if(s.autoOn&&s.autoRate>0){s.autoAcc=Math.max(-3,(s.autoAcc||0)+s.autoRate*dt-(s.earned-eA));if(s.autoAcc>=0.5){var ga2=Math.floor(s.autoAcc*2)/2;s.autoAcc-=ga2;s.coins+=ga2;s.earned+=ga2;s.autoPaid=(s.autoPaid||0)+ga2;}}
 };
 /* ---------- Papa's wants: food when he's hungry, and little things he'd like (hats, shades, a bow tie, a cat toy) ---------- */
 var ACC_HAT={partyHat:"party",beanie:"beanie",topHat:"top"};
 P.wantables=function(){var s=this.s,me=this;return ITEMS.filter(function(it){if(s.owned[it.id]|0)return false;if(it.cat==="station")return (s.owned.radio|0)>0;return it.cat==="acc"&&it.lv<=Math.max(s.level,2)&&(it.id!=="catToy"||me.placed("catBed"));});};
 P.pickWant=function(rng){var s=this.s,p=s.papa;rng=rng||this.rng;
-  if(p.hunger<45&&s.food<=1)return {id:"snack",kind:"food",name:"A SNACK",price:this.foodPrice(),t0:s.t};
-  var L=this.wantables();if(!L.length||rng()<0.25)return p.hunger<70?{id:"snack",kind:"food",name:"A SNACK",price:this.foodPrice(),t0:s.t}:null;
+  if(p.hunger<45&&s.food<=1)return {id:"snack",kind:"food",name:robo("A SNACK"),price:this.foodPrice(),t0:s.t};
+  var L=this.wantables();if(!L.length||rng()<0.25)return p.hunger<70?{id:"snack",kind:"food",name:robo("A SNACK"),price:this.foodPrice(),t0:s.t}:null;
   /* a station he can hear about beats a hat: if the radio is his and the new station isn't, he usually wants that first */
   var stn=L.filter(function(x){return x.cat==="station";});var it=stn.length&&rng()<0.6?stn[0]:L[Math.floor(rng()*L.length)];return {id:it.id,kind:it.cat==="station"?"station":"acc",name:it.name,price:it.price,t0:s.t};};
 P.stepWant=function(dt){var s=this.s,p=s.papa;if(p.joy>0)p.joy=Math.max(0,p.joy-dt);if(p.wantFlash>0)p.wantFlash=Math.max(0,p.wantFlash-dt);
@@ -1087,7 +1165,7 @@ P.saveStr=function(){var s=this.s,me=this,pend=0;s.pots.forEach(function(p){if(p
   var pool=[],poolPre=[];s.pots.forEach(function(p){if((p.m==="pool"||p.m==="scan")&&pool.length<C.poolCap){pool.push(Math.round(p.d*100)/100);poolPre.push(p.pre?1:0);}});   /* 2.0.2: which pool potatoes already paid their 2c at the drop */
   pend=0;s.pots.forEach(function(p){if(p.k===1&&p.m!=="pool"&&p.m!=="scan")pend+=Math.max(0,me.potValue(p,"chute")-(p.pre?DROP_PAY:0));});
   var o={v:1,ver:VERSION,t:s.t,coins:s.coins+pend,pile:s.pile+s.ret.length,pool:pool,poolPre:poolPre,acc:s.acc,want:s.want,wantT:s.wantT,savedAt:s.savedAt||0,lastAway:s.lastAway,level:s.level,food:s.food,shipped:s.shipped,earned:s.earned,shippedClean:s.shippedClean,swept:s.swept,compostAcc:s.compostAcc,lastPayDay:s.lastPayDay,tips:s.tips,
-    box:s.box,ups:s.ups,inv:s.inv,owned:s.owned,equip:s.equip,basin:s.basin,flowOff:s.flowOff?1:0,custom:s.custom,decor:s.decor,plant:s.plant,stats:s.stats,parts:s.parts,puddles:s.puddles.map(function(q){return {x:Math.round(q.x*100)/100,y:Math.round(q.y*100)/100,a:Math.round(q.a*100)/100,r:q.r};}),upAcc:Math.round(s.upAcc*100)/100,upPaid:s.upPaid,papa:{hunger:s.papa.hunger,energy:s.papa.energy,hands:s.papa.hands},
+    box:s.box,ups:s.ups,inv:s.inv,owned:s.owned,equip:s.equip,basin:s.basin,flowOff:s.flowOff?1:0,autoOn:s.autoOn?1:0,autoRate:s.autoRate||0,autoAcc:Math.round((s.autoAcc||0)*100)/100,autoPaid:s.autoPaid||0,grRate:Math.round((s.grRate||0)*1e4)/1e4,grN:s.grN|0,custom:s.custom,decor:s.decor,plant:s.plant,stats:s.stats,parts:s.parts,puddles:s.puddles.map(function(q){return {x:Math.round(q.x*100)/100,y:Math.round(q.y*100)/100,a:Math.round(q.a*100)/100,r:q.r};}),upAcc:Math.round(s.upAcc*100)/100,upPaid:s.upPaid,papa:{hunger:s.papa.hunger,energy:s.papa.energy,hands:s.papa.hands},
     peels:s.peels.slice(-120),
     objs:s.objs.map(function(q){return {id:q.id,x:q.x,y:q.y,r:q.r,wall:q.wall,on:q.on};})};
   return JSON.stringify(o);};
@@ -1102,7 +1180,7 @@ P.load=function(str){var d;try{d=JSON.parse(str);}catch(e){return false;}if(!d||
   if(d.basin)for(k in s.basin)s.basin[k]=!!d.basin[k]&&(s.owned[k]|0)>0;
   if(d.decor){if(okn(d.decor.wall,0,3))s.decor.wall=d.decor.wall|0;if(okn(d.decor.floor,0,3))s.decor.floor=d.decor.floor|0;if(okn(d.decor.radioSt,0,3))s.decor.radioSt=d.decor.radioSt|0;if(okn(d.decor.radioVol,0,10))s.decor.radioVol=d.decor.radioVol|0;s.decor.radioNear=d.decor.radioNear?1:0;}
   if(d.plant&&okn(d.plant.dry,0,100))s.plant.dry=d.plant.dry;
-  s.flowOff=d.flowOff===1?1:0;if(d.custom&&typeof d.custom==="object")for(k in s.custom)s.custom[k]=d.custom[k]?1:0;
+  s.flowOff=d.flowOff===1?1:0;s.autoOn=d.autoOn===1?1:0;if(okn(d.autoRate,0,5))s.autoRate=d.autoRate;if(okn(d.autoAcc,-3,1))s.autoAcc=d.autoAcc;if(okn(d.autoPaid,0,1e12))s.autoPaid=d.autoPaid;if(okn(d.grRate,0,50))s.grRate=d.grRate;if(okn(d.grN,0,1e9))s.grN=d.grN|0;if(d.custom&&typeof d.custom==="object")for(k in s.custom)s.custom[k]=d.custom[k]?1:0;
   if(d.stats)for(k in s.stats)if(okn(d.stats[k],0,1e12))s.stats[k]=d.stats[k];
   var old=d.ver==="2.0.0"||d.ver==="2.0.1";
   if(okn(d.pile,0,C.potTotal))s.pile=d.pile|0;
@@ -1112,12 +1190,12 @@ P.load=function(str){var d;try{d=JSON.parse(str);}catch(e){return false;}if(!d||
   if(Array.isArray(d.pool)){s.pile=Math.max(0,Math.min(s.pile,C.potTotal-s.pots.length));}
   if(d.acc&&typeof d.acc==="object"){var A=s.acc;if(["chef","party","beanie","top","none"].indexOf(d.acc.hat)>=0)A.hat=d.acc.hat;A.glasses=d.acc.glasses?1:0;A.bow=d.acc.bow?1:0;A.toy=d.acc.toy?1:0;
     ITEMS.forEach(function(it){if(it.cat==="acc"&&!(s.owned[it.id]|0)&&me.wearing(it.id)&&it.slot!=="hat")A[it.slot]=0;});if(A.hat!=="chef"){var hid=null;for(var hk in ACC_HAT)if(ACC_HAT[hk]===A.hat)hid=hk;if(!hid||!(s.owned[hid]|0))A.hat="chef";}}
-  if(d.want&&typeof d.want==="object"&&(d.want.id==="snack"||(ITEMI[d.want.id]&&(ITEMI[d.want.id].cat==="acc"||ITEMI[d.want.id].cat==="station")))&&okn(d.want.price,0,999)){var wc=d.want.id==="snack"?"food":ITEMI[d.want.id].cat;s.want={id:d.want.id,kind:wc,name:d.want.id==="snack"?"A SNACK":ITEMI[d.want.id].name,price:d.want.price|0,t0:0};}
+  if(d.want&&typeof d.want==="object"&&(d.want.id==="snack"||(ITEMI[d.want.id]&&(ITEMI[d.want.id].cat==="acc"||ITEMI[d.want.id].cat==="station")))&&okn(d.want.price,0,999)){var wc=d.want.id==="snack"?"food":ITEMI[d.want.id].cat;s.want={id:d.want.id,kind:wc,name:d.want.id==="snack"?robo("A SNACK"):ITEMI[d.want.id].name,price:d.want.price|0,t0:0};}
   if(s.decor.radioSt===3&&!(s.owned.stDisco|0))s.decor.radioSt=0;
   if(d.parts&&typeof d.parts==="object")PARTS.forEach(function(pd){var v=d.parts[pd.id];if(okn(v,0,pd.stages.length-1))s.parts[pd.id]=v|0;});
   if((s.owned.broomDustpan|0)&&s.parts.clean<1)s.parts.clean=1;   /* 2.1.0: an owned BROOM + DUSTPAN is CLEANING stage 1 */
   if(Array.isArray(d.puddles))d.puddles.slice(0,24).forEach(function(q){if(q&&okn(q.x,15,26)&&okn(q.y,0,16)&&okn(q.a,0,1))s.puddles.push({x:+q.x,y:+q.y,a:+q.a,r:okn(q.r,0.1,0.6)?+q.r:0.3});});
-  if(okn(d.upAcc,0,60))s.upAcc=+d.upAcc;if(okn(d.upPaid,0,1e12))s.upPaid=d.upPaid|0;
+  if(okn(d.upAcc,0,60))s.upAcc=+d.upAcc;if(okn(d.upPaid,0,1e12))s.upPaid=Math.floor(d.upPaid*2)/2;
   if(okn(d.wantT,0,1e6))s.wantT=d.wantT;if(okn(d.savedAt,0,1e15))s.savedAt=d.savedAt;if(d.lastAway&&typeof d.lastAway==="object")s.lastAway=d.lastAway;
   var pa=d.papa||{};["hunger","energy","hands"].forEach(function(k){if(okn(pa[k],0,130))s.papa[k]=pa[k];});
   if(Array.isArray(d.peels))d.peels.slice(-PEEL_CAP).forEach(function(q){if(q&&okn(q.x,0,W)&&okn(q.y,0,H))s.peels.push({x:q.x,y:q.y,a:(q.a|0)%6,c:(q.c|0)%3});});
@@ -1134,11 +1212,11 @@ P.load=function(str){var d;try{d=JSON.parse(str);}catch(e){return false;}if(!d||
     if(it.cat==="wall"){var w={id:o.id,wall:o.wall==="W"?"W":"N",x:o.x|0,y:o.y|0};if(me.wallFree(w)){var n=me.addObj(o.id,w.x,w.y,0);n.wall=w.wall;}else s.inv[o.id]=(s.inv[o.id]|0)+1;return;}
     var c=me.canPlace(o.id,o.x|0,o.y|0,(o.r|0)%4);if(c.ok){var n2=me.addObj(o.id,o.x|0,o.y|0,(o.r|0)%4);if(n2.on!=null)n2.on=o.on===0?0:1;}else s.inv[o.id]=(s.inv[o.id]|0)+1;});
   var t=this.papaTile();s.papa.x=t[0]+0.5;s.papa.y=t[1]+0.5;this.dirtyGrid=true;this.power=null;return true;};
-return {PARTS:PARTS,PARTI:PARTI,UPKEEP:UPKEEP,HIDDEN:HIDDEN,JOB:JOB,Sim:Sim,VERSION:VERSION,SAVE_KEY:SAVE_KEY,W:W,H:H,DT:DT,DIRS:DIRS,KIT:KIT,WSH:WSH,DOOR:DOOR,FIX:FIX,CANAL_TILES:CANAL_TILES,CANAL_PTS:CANAL_PTS,CANAL_LEN:CANAL_LEN,
+return {robo:robo,PARTS:PARTS,PARTI:PARTI,UPKEEP:UPKEEP,HIDDEN:HIDDEN,JOB:JOB,Sim:Sim,VERSION:VERSION,SAVE_KEY:SAVE_KEY,W:W,H:H,DT:DT,DIRS:DIRS,KIT:KIT,WSH:WSH,DOOR:DOOR,FIX:FIX,CANAL_TILES:CANAL_TILES,CANAL_PTS:CANAL_PTS,CANAL_LEN:CANAL_LEN,
   COMMANDS:COMMANDS,BOX:BOX,UPS:UPS,UPI:UPI,ITEMS:ITEMS,ITEMI:ITEMI,STARTERS:STARTERS,THEMES:THEMES,LEVEL_PRICE:LEVEL_PRICE,PACE:PACE,STYLE:STYLE,SPEED_NAME:SPEED_NAME,SPEEDV:SPEEDV,DELIVER:DELIVER,
   itemDef:itemDef,heapSlots:heapSlots,HEAP:HEAP,ACC_HAT:ACC_HAT,mkRng:mkRng,fp:fp,roomOf:roomOf,isCanal:isCanal,isCanalM:isCanalM,CANALM:CANALM,SHIP_C:SHIP_C,isPool:isPool,isWater:isWater,fixedBlock:fixedBlock,isMach:isMach,LOAD:LOAD,C:C,POT_CAP:POT_CAP,PEEL_CAP:PEEL_CAP,DNAME:DNAME,inRect:inRect,around:around};
 })();
-/* ===== Papa Potato 2.1.0 — AUTO MODE. 2.1.0 (t1271: "made 250,000c in one day"): output is 30% of the honest live rate (was 50% of a sample that could
+/* ===== Papa Potato 2.2.0: away pays EFF 1.0 of the measured live rate (Jay t1275: AUTO earns at the grind rate). Was 2.1.0 — AUTO MODE. 2.1.0 (t1271: "made 250,000c in one day"): output is 30% of the honest live rate (was 50% of a sample that could
    overcount 2.9x), it only builds up for 8 hours per trip (then Papa powers down to save his battery), machines pay UPKEEP while they run,
    and one trip pays at most 1500c. Old notes: AUTO MODE: what Papa got up to while you were away (t1231/t1232).
    Unlimited time away, simulated in blocks (weeks resolve in a few ms). Papa mostly kicks it (naps, eats, radio, the cat,
@@ -1147,13 +1225,13 @@ return {PARTS:PARTS,PARTI:PARTI,UPKEEP:UPKEEP,HIDDEN:HIDDEN,JOB:JOB,Sim:Sim,VERS
    jammed until he gets up to fix them. A clock that went backwards counts as zero time. Seeded: same seed = same story. ===== */
 var PPAway=(function(){
 "use strict";
-var S=PP2,EFF=0.30,MAX_ACCRUE=8*3600,TRIP_CAP=1500,MIN_AWAY=30,MIN_WORK=0.15,MIN_PAY_AWAY=60;   /* 2.0.2: short trips still get a little guaranteed work (15% of the time, far under the 50% ceiling) */
+var S=PP2,EFF=1.0,MAX_ACCRUE=8*3600,TRIP_CAP=1500,MIN_AWAY=30,MIN_WORK=0.15,MIN_PAY_AWAY=60;   /* 2.0.2: short trips still get a little guaranteed work (15% of the time, far under the 50% ceiling) */
 function fmtDur(sec){sec=Math.max(0,Math.round(sec));var d=Math.floor(sec/86400),h=Math.floor(sec%86400/3600),m=Math.floor(sec%3600/60);
   if(d)return d+"d"+(h?" "+h+"h":"");if(h)return h+"h"+(m?" "+m+"m":"");if(m)return m+"m";return sec+"s";}
 function clockAt(ms){var d=new Date(ms),h=d.getHours(),m=d.getMinutes(),ap=h<12?"am":"pm",hh=h%12||12;return hh+(m?":"+(m<10?"0":"")+m:"")+ap;}
 function dayAt(ms,startMs){var a=new Date(startMs),b=new Date(ms);a.setHours(0,0,0,0);b.setHours(0,0,0,0);return Math.round((b-a)/86400000);}
 /* live rates of THIS setup: a 2-minute sample on a copy (once with Papa, once machines only) */
-function measure(sim,seed){
+function measure(sim,seed,opt){
   function copy(){var a=new S.Sim(seed);a.load(sim.saveStr());var n=0;a.s.pots=a.s.pots.filter(function(p){if(p.m==="pool"){n++;return false;}return true;});a.s.pile=Math.min(S.C.potTotal,a.s.pile+n);
     a.s.papa.hunger=85;a.s.papa.energy=90;a.s.want=null;a.s.wantT=1e9;a.s.objs.forEach(function(o){o.jam=0;});return a;}
   function run(a,secs){var s=a.s,e0=s.earned,p0=s.stats.peeled,m0=s.stats.machPeeled,sh0=s.shipped,c0=s.shippedClean,j0=s.stats.jams,dt=1/20,n=Math.round(secs/dt);
@@ -1163,9 +1241,10 @@ function measure(sim,seed){
   var machs=sim.s.objs.filter(function(o){return S.isMach(o.id)&&o.on;});
   if(machs.length){var b=copy();b.decide=function(){this.s.papa.task={type:"idle",stage:"act",t:-1e9,target:null};this.s.papa.path=[];};b.s.papa.task=null;for(var w2=0;w2<800;w2++)b.step(1/20);mach=run(b,T);for(var kk in mach)if(kk!=="jam"&&full[kk]!==undefined)mach[kk]=Math.min(mach[kk],full[kk]);}
   /* coins per peeled potato: what the sample really paid (2.0.2 POOL route: 2c at the wall machine + about 4c when finished = 6c clean), or what this route pays once it has warmed up */
-  var bx=sim.s.box,k0=sim.key(),route=!k0||bx.deliver===1?(bx.wash>0&&sim.placed("sink")?3:2):(bx.deliver===2?((bx.scrub>0&&sim.objsOf("tub").length)||sim.placed("washer")?5:3):((bx.scrub>0&&sim.objsOf("tub").length)||(sim.placed("washer")||sim.placed("canalCleaner")||sim.placed("bubbler"))?6:4));if(k0&&bx.deliver===0&&sim.s.flowOff)route=2;   /* FLOW OFF: only the 2c at the drop comes in */
+  var bx=sim.s.box,k0=sim.key(),route=!k0||bx.deliver===1?0.5:(bx.deliver===2?((bx.scrub>0&&sim.objsOf("tub").length)||sim.placed("washer")?1:0.5):((bx.scrub>0&&sim.objsOf("tub").length)||(sim.placed("washer")||sim.placed("canalCleaner")||sim.placed("bubbler"))?1:0.5));if(k0&&bx.deliver===0&&sim.s.flowOff)route=0.5;   /* 2.2.0 pay: clean 1c, dirty 0.5c; FLOW OFF: only the 0.5c at the drop comes in */
   var vpp=full.ship*T>=8?Math.min(route,Math.max(route*0.6,full.coin/full.ship)):route;   /* 2.1.0: never more per potato than the route really pays */
-  [full,mach].forEach(function(r){var pe=r.peel+r.mpeel;if(pe*vpp>r.coin){r.coin=pe*vpp;r.ship=Math.max(r.ship,pe);if(vpp>=5)r.clean=Math.max(r.clean,pe);}});
+  /* opt.raw (in-game AUTO): only what the sample really paid, no per-potato estimate */
+  if(!(opt&&opt.raw))[full,mach].forEach(function(r){var pe=r.peel+r.mpeel;if(pe*vpp>r.coin){r.coin=pe*vpp;r.ship=Math.max(r.ship,pe);if(vpp>=1)r.clean=Math.max(r.clean,pe);}});
   var pap={};for(var k in full)pap[k]=Math.max(0,full[k]-(k==="jam"?0:mach[k]));
   return {full:full,mach:mach,papa:pap,machs:machs,vpp:vpp};}
 function run(sim,nowMs,savedAtMs,seed){
@@ -1177,12 +1256,12 @@ function run(sim,nowMs,savedAtMs,seed){
   var rng=S.mkRng(((seed>>>0)^Math.floor(savedAtMs/1000))>>>0||1),M=measure(sim,(seed>>>0)||1),p=s.papa,b=s.box,key=sim.key();
   var B=Math.max(Math.min(300,el),el/20000),nB=Math.ceil(el/B);
   var hunger=p.hunger,energy=p.energy,food=s.food,wallet=0,saving=0,earned=0,spent=0,want=s.want,jammed=0,nm=M.machs.length,machNames=M.machs.map(function(o){return S.itemDef(o.id).name.toLowerCase();});
-  var poolN=s.pots.filter(function(q){return q.m==="pool";}).length,pool0=poolN,poolPay=(b.scrub>0&&sim.objsOf("tub").length)?5:3;
+  var poolN=s.pots.filter(function(q){return q.m==="pool";}).length,pool0=poolN,poolPay=(b.scrub>0&&sim.objsOf("tub").length)||sim.placed("canalCleaner")||sim.placed("bubbler")?0.5:0;   /* 2.2.0: the 0.5c drop is already paid; a clean finish pays 0.5c more */
   var load=sim.runLoad?sim.runLoad():0,upk=0,poolCoin=0,acc={peel:0,mpeel:0,ship:0,clean:0,coin:0},tot={naps:0,meals:0,jams:0,fixed:0,bought:[]},workSec=0,act=null,actLeft=0,tl=[],wants=[],cur=null,wantPeel=0,wantNote=null;
   var has=function(id){return sim.placed(id);},spice=has("spiceRack")?65:55,baseMood=sim.moodCalc()+(p.hunger<25?15:0)+(p.energy<25?15:0);
   function label(k,d){var D=fmtDur(d);switch(k){case "nap":return "Napped "+D;case "eat":return "Had a snack";case "radio":return "Listened to the radio "+D;case "cat":return "Petted the cat "+D;case "tv":return "Watched TV in the armchair "+D;
     case "sit":return "Sat and hummed a tune "+D;case "wander":return "Wandered around the kitchen "+D;case "pool":return "Watched the potatoes bob in the pool "+D;case "work":return "Worked "+D;}return k+" "+D;}
-  function push(t,txt){tl.push({t:t,txt:txt});}
+  function push(t,txt){tl.push({t:t,txt:S.robo(txt)});}
   function close(t){if(!cur)return;var txt=label(cur.k,t-cur.t0);if(cur.k==="work"){var pe=Math.floor(acc.peel+acc.mpeel)-cur.p0,sh=Math.floor(acc.ship)-cur.s0;txt="Worked "+fmtDur(t-cur.t0)+": peeled "+pe+(sh>0?", shipped "+sh:"");}
     if(cur.k!=="eat")push(cur.t0,txt);if(wantNote&&!wantNote.next){wantNote.next=cur.k;}cur=null;}
   function begin(k,t){if(cur&&cur.k===k)return;close(t);cur={k:k,t0:t,p0:Math.floor(acc.peel+acc.mpeel),s0:Math.floor(acc.ship)};
@@ -1190,7 +1269,9 @@ function run(sim,nowMs,savedAtMs,seed){
   var thenWord={nap:"napped",radio:"listened to the radio",cat:"petted the cat",tv:"watched TV",sit:"sat back and hummed",wander:"wandered around",pool:"watched the pool",work:"kept working"};
   for(var bi=0;bi<nB;bi++){var t=bi*B,dt=Math.min(B,el-t);if(dt<=0)break;
     var mood=Math.max(0,Math.min(100,baseMood-(hunger<25?15:0)-(energy<25?15:0)));
-    /* machines keep going (half speed) until something jams */
+    /* 2.2.0: FLOW ON pulls the pool down the canal on its own (about one every 3 s) */
+    if(poolN>0&&key&&!s.flowOff&&sim.canalMachs().some(function(m){return m.o.on&&m.o.id!=="dryer";})){var dq=Math.min(poolN,Math.floor(0.35*dt+rng()));poolN-=dq;acc.ship+=dq;acc.coin+=dq*poolPay;poolCoin+=dq*poolPay;if(poolPay>0)acc.clean+=dq;}
+    /* machines keep going until something jams */
     if(nm&&jammed<nm){var run=1-jammed/nm;acc.mpeel+=EFF*M.mach.mpeel*dt*run;acc.ship+=EFF*M.mach.ship*dt*run;acc.clean+=EFF*M.mach.clean*dt*run;var mc=EFF*M.mach.coin*dt*run;acc.coin+=mc;if(M.mach.coin>0)upk+=EFF*S.UPKEEP*load*dt*run;
       var pj=1-Math.exp(-EFF*Math.max(M.full.jam,0.0006*nm)*dt*run);if(rng()<pj){jammed++;tot.jams++;push(t+rng()*dt,"The "+machNames[Math.floor(rng()*nm)]+" jammed");}}
     /* wants: food when hungry, or a little something he'd like */
@@ -1199,7 +1280,7 @@ function run(sim,nowMs,savedAtMs,seed){
     /* coins he makes while he wants something go into his own savings for it; the rest is yours */
     var gain=acc.coin-earned;earned+=gain;if(want){saving+=gain;}else wallet+=gain;
     if(want&&saving>=want.price){saving-=want.price;wallet+=saving;saving=0;spent+=want.price;
-      var pe2=Math.floor(acc.peel+acc.mpeel)-wantPeel;wantNote={txt:"Wanted "+want.name.toLowerCase()+(pe2>0?", peeled "+pe2:", had the coins saved")+", bought "+(want.kind==="food"?"a snack":"the "+want.name.toLowerCase()),wait:true};wants.push(wantNote);
+      var pe2=Math.floor(acc.peel+acc.mpeel)-wantPeel;wantNote={txt:"Wanted "+want.name.toLowerCase()+(pe2>0?", peeled "+pe2:", had the coins saved")+", bought "+(want.kind==="food"?"a snack":"the "+want.name.toLowerCase()),wait:true};wantNote.txt=S.robo(wantNote.txt);wants.push(wantNote);
       if(want.kind==="food")food++;else if(want.kind==="station"){sim.gainStation(want.id);tot.bought.push(want.name);}else{s.owned[want.id]=(s.owned[want.id]|0)+1;sim.wear(want.id,true);tot.bought.push(want.name);}
       push(t,"Bought "+(want.kind==="food"?"a snack":"the "+want.name.toLowerCase())+" ("+want.price+"c)");want=null;baseMood=Math.min(100,baseMood+4);}
     /* eating comes first */
@@ -1215,7 +1296,7 @@ function run(sim,nowMs,savedAtMs,seed){
     if(act==="work"){if(jammed){tot.fixed+=jammed;push(t,"Fixed "+(jammed>1?jammed+" jammed machines":"the jam"));jammed=0;}
       var eff=Math.max(0.6,Math.min(1,0.55+mood/200))*(energy<25?0.6:1)*(hunger<25?0.6:1);workSec+=dt;if(!(M.mach.coin>0))upk+=EFF*S.UPKEEP*load*dt;   /* 2.1.0: machines that only produce while he works (POOL route) only draw power then */
       acc.peel+=EFF*eff*M.papa.peel*dt;acc.ship+=EFF*eff*M.papa.ship*dt;acc.clean+=EFF*eff*M.papa.clean*dt;acc.coin+=EFF*eff*M.papa.coin*dt;
-      if(poolN>0&&key){var dn=Math.min(poolN,Math.floor(EFF*eff*dt/20+rng()));poolN-=dn;acc.ship+=dn;acc.coin+=dn*poolPay;poolCoin+=dn*poolPay;if(poolPay===5)acc.clean+=dn;}
+      if(poolN>0&&key){var dn=Math.min(poolN,Math.floor(EFF*eff*dt/20+rng()));poolN-=dn;acc.ship+=dn;acc.coin+=dn*poolPay;poolCoin+=dn*poolPay;if(poolPay>0)acc.clean+=dn;}
       hunger-=dt*100/(150*60)*1.5;energy-=dt*100/(4*3600)*2.5;}
     else if(act==="nap"){energy=Math.min(100,energy+dt*100/(50*60));hunger-=dt*100/(150*60)*0.4;if(energy>=95)actLeft=0;}
     else{hunger-=dt*100/(150*60);energy=Math.max(0,energy-dt*100/(8*3600)*(act==="tv"?-1.5:1));}
@@ -1234,7 +1315,7 @@ function run(sim,nowMs,savedAtMs,seed){
   /* at least 1 coin back from any trip of a minute or more, as long as the 50% ceiling allows a whole coin */
   if(el>=MIN_PAY_AWAY&&wallet<1&&EFF*M.full.coin*el>=1){var top=1-wallet;wallet=1;earned+=top;if(acc.peel+acc.mpeel<1)acc.peel=1;if(acc.ship<1)acc.ship=1;}
   var upkPaid=Math.min(Math.floor(upk),Math.max(0,Math.floor(wallet)));wallet-=upkPaid;var capped=false;if(wallet>TRIP_CAP){wallet=TRIP_CAP;capped=true;}
-  var coins=Math.max(0,Math.floor(wallet)),ship=Math.floor(acc.ship),clean=Math.min(ship,Math.floor(acc.clean)),pe=Math.floor(acc.peel),mpe=Math.floor(acc.mpeel);
+  var coins=Math.max(0,Math.floor(wallet*2)/2),ship=Math.floor(acc.ship),clean=Math.min(ship,Math.floor(acc.clean)),pe=Math.floor(acc.peel),mpe=Math.floor(acc.mpeel);
   s.coins+=coins;s.earned+=Math.floor(earned);s.shipped+=ship;s.shippedClean+=clean;s.stats.peeled+=pe;s.stats.machPeeled+=mpe;s.stats.jams+=tot.jams;s.stats.fixed+=tot.fixed;s.stats.wantsMet+=wants.filter(function(w){return w.next;}).length;
   s.food=Math.min(sim.cooCap(),food);p.hunger=hunger;p.energy=energy;s.want=want?{id:want.id,kind:want.kind,name:want.name,price:want.price,t0:s.t}:null;
   var left=jammed;M.machs.forEach(function(o){if(left>0){o.jam=1;left--;s.lastJam=o.u;}});
@@ -1454,7 +1535,15 @@ function cyl(x,y,r,z0,h,c,top){var a=P(x,y,z0),b=P(x,y,z0+h),rx=r*45.25*Z,ry=r*2
   ctx.beginPath();ctx.ellipse(b[0],b[1],rx,ry,0,0,6.2832);ctx.fillStyle=top||shade(c,1.1);ctx.fill();ctx.stroke();}
 function shadow(x,y,r,a){isoCirc(x,y,0,r,"rgba(0,0,0,"+(a||0.22)+")");}
 function line(a,b,c,w){ctx.beginPath();ctx.moveTo(a[0],a[1]);ctx.lineTo(b[0],b[1]);ctx.strokeStyle=c;ctx.lineWidth=(w||1)*Math.max(0.5,Z);ctx.stroke();}
-function txt(s,x,y,size,c,al){ctx.font="bold "+Math.max(7,Math.round(size*Z))+"px monospace";ctx.textAlign=al||"center";ctx.textBaseline="middle";ctx.fillStyle=c;ctx.fillText(s,x,y);}
+var LQ=null;   /* 2.2.0: label queue while the depth-sorted list draws */
+function txt(s,x,y,size,c,al){if(LQ){LQ.push({s:s,x:x,y:y,fs:Math.max(7,Math.round(size*Z)),c:c,al:al||"center",a:ctx.globalAlpha,m:ctx.getTransform?ctx.getTransform():null});return;}txt0(s,x,y,size,c,al);}
+function flushLabels(pb,B){var q=LQ;LQ=null;if(!q)return;D.lastLabels=[];q.forEach(function(L){ctx.save();if(L.m)ctx.setTransform(L.m);ctx.font="bold "+L.fs+"px monospace";ctx.textAlign=L.al;ctx.textBaseline="middle";
+  var w=ctx.measureText(String(L.s)).width,xc=L.al==="left"?L.x+w/2:L.al==="right"?L.x-w/2:L.x,m=L.m,hit=false,X=xc,Y=L.y,hw=w/2,hh=L.fs*0.6;
+  if(m&&B){X=(m.a*xc+m.c*L.y+m.e-B.e)/(B.a||1);Y=(m.b*xc+m.d*L.y+m.f-B.f)/(B.d||1);hw=hw*Math.abs(m.a/(B.a||1));hh=hh*Math.abs(m.d/(B.d||1));}
+  if(pb)hit=X+hw>pb[0]&&X-hw<pb[2]&&Y+hh>pb[1]&&Y-hh<pb[3];
+  D.lastLabels.push({s:String(L.s),x:X,y:Y,w:hw*2,h:hh*2,hit:hit});
+  ctx.globalAlpha=L.a*(hit?0.12:1);ctx.fillStyle=L.c;ctx.fillText(L.s,L.x,L.y);ctx.restore();});}
+function txt0(s,x,y,size,c,al){ctx.font="bold "+Math.max(7,Math.round(size*Z))+"px monospace";ctx.textAlign=al||"center";ctx.textBaseline="middle";ctx.fillStyle=c;ctx.fillText(s,x,y);}
 /* faces of a wall plane (for wall items): N wall = plane y=0 (u along x), W wall = plane x=0 (u along y) */
 function wallPt(wall,u,h,off){off=off||0.02;return wall==="N"?P(u,off,h):P(off,u,h);}
 function wallQuad(wall,u0,u1,h0,h1,c,st){poly([wallPt(wall,u0,h0),wallPt(wall,u1,h0),wallPt(wall,u1,h1),wallPt(wall,u0,h1)],c,st);}
@@ -1764,7 +1853,7 @@ function drawChute(sim){var x=6,y=0;box(x,y,2,0.7,0,1.9,"#7d8a94");
   poly([P(x+0.1,y+0.7,0.55),P(x+1.9,y+0.7,0.55),P(x+1.9,y+1.0,0.45),P(x+0.1,y+1.0,0.45)],"#9aa8b2",OUT);
   var fl=Math.sin(T*3)*0.08;poly([P(x+0.3,y+0.71,1.35),P(x+1.7,y+0.71,1.35),P(x+1.7,y+0.71+fl,1.0),P(x+0.3,y+0.71+fl,1.0)],"rgba(60,70,80,0.85)");
   var lp=P(x+1.85,y+0.7,1.6);ctx.beginPath();ctx.arc(lp[0],lp[1],2.2*Z,0,6.28);ctx.fillStyle=(Math.floor(T*1.5)%2)?"#7dff9a":"#2c6a3c";ctx.fill();
-  var sg=P(x+1,y+0.7,2.15);txt("SHIP 2-4c",sg[0],sg[1],8,"#ffe9a8");}
+  var sg=P(x+1,y+0.7,2.15);txt("SHIP 0.5-1c",sg[0],sg[1],8,"#ffe9a8");}
 function scanner(x,y,side,sim){box(x,y,2,2,0,1.9,"#5e6f7e");box(x+0.1,y+0.1,1.8,1.8,1.9,0.12,"#4b5966");
   /* screen on the south face with an x-ray potato */
   var s0=P(x+0.3,y+2,0.85),s1=P(x+1.7,y+2,0.85),s2=P(x+1.7,y+2,1.65),s3=P(x+0.3,y+2,1.65);poly([s0,s1,s2,s3],"#0d2a1c","#000");
@@ -1896,6 +1985,64 @@ function drawCooler(sim,o,small){var f=S.fp(o),x=f.x+0.1,y=f.y+0.1,w=f.w-0.2,d=f
   var on=sim.s.food>0;var lp=P(x+w,y+d*0.5,hh-0.2);ctx.fillStyle=on?"#6fe08c":"#d0503a";ctx.beginPath();ctx.arc(lp[0],lp[1],2.6*Z,0,6.28);ctx.fill();
   if(on){var fr=(T*0.6)%1;ctx.globalAlpha=0.4*(1-fr);ell(x+w/2,y+d/2,hh+0.2+fr*0.4,6+fr*6,3+fr*3,"#e8f6ff");ctx.globalAlpha=1;}
   var lb=P(x+w/2,y+d,0.25);txt(small?"+2":sim.s.food+"/"+sim.cooCap(),lb[0],lb[1],7,"#234");}
+/* 2.2.0 (Jay t1275): robot gear. CHARGE STATION (was the bed): a floor pad, a post with a battery display and an arm with a hook.
+   Papa hangs from the hook to charge; the display fills with his battery. The SPARE CHARGER (was the cot) is the slim one. */
+function chargerH(){return 0.42+(90*PS)/ZP;}
+function drawCharger(sim,o,spare){var f=S.fp(o),p=sim.s.papa,on=p.task&&p.task.type==="nap"&&p.task.lying&&p.task.target===o,cx=f.x+f.w/2,cy=f.y+f.h/2,alongY=f.h>=f.w,ph=chargerH();
+  shadow(cx,cy,spare?0.8:1.25);
+  box(f.x+0.1,f.y+0.1,f.w-0.2,f.h-0.2,0,0.1,"#454d57",{top:"#58616c"});
+  topQuad(f.x+0.22,f.y+0.22,f.w-0.44,f.h-0.44,0.105,"#343a42");
+  /* yellow + black hazard ticks on the pad edge */
+  var nT=Math.max(2,Math.round((alongY?f.h:f.w)*2));for(var i=0;i<nT;i++){var u=(i+0.5)/nT;var hx=alongY?f.x+f.w-0.16:f.x+0.15+u*(f.w-0.3),hy=alongY?f.y+0.15+u*(f.h-0.3):f.y+f.h-0.16;topQuad(hx-0.05,hy-0.05,0.1,0.1,0.106,i%2?"#1b1b1b":"#e2b93b");}
+  isoCirc(cx,cy,0.11,spare?0.32:0.5,on?"rgba(90,255,140,"+(0.18+0.12*Math.sin(T*4))+")":"rgba(80,170,255,0.10)",on?"#7dff9a":"#6fb6ff",1.4);
+  var px=alongY?cx:f.x+0.28,py=alongY?f.y+0.28:cy;
+  box(px-0.13,py-0.13,0.26,0.26,0.1,ph+0.05,spare?"#7a848e":"#66717c",{top:"#9aa6b1"});
+  if(alongY)box(px-0.07,py-0.07,0.14,cy-py+0.14,ph,0.13,"#7c8792",{top:"#a6b2bd"});else box(px-0.07,py-0.07,cx-px+0.14,0.14,ph,0.13,"#7c8792",{top:"#a6b2bd"});
+  var hk=P(cx,cy,ph);
+  if(!on){var sw=0;line(hk,[hk[0]+sw,hk[1]+18*Z],"#1b1f24",1.6);ctx.fillStyle="#d9b23a";ctx.fillRect(hk[0]+sw-2.6*Z,hk[1]+18*Z,5.2*Z,5*Z);ctx.fillStyle="#555";ctx.fillRect(hk[0]+sw-1.6*Z,hk[1]+23*Z,1*Z,2*Z);ctx.fillRect(hk[0]+sw+0.6*Z,hk[1]+23*Z,1*Z,2*Z);}
+  ctx.fillStyle="#aab4be";ctx.beginPath();ctx.arc(hk[0],hk[1]+2*Z,2.4*Z,0,6.28);ctx.fill();
+  /* battery display on the post */
+  var dp=P(px,py,ph*0.58),W=14*Z,Hh=8*Z,e=Math.max(0,Math.min(1,p.energy/100));
+  ctx.fillStyle="#0e151c";ctx.fillRect(dp[0]-W/2-2*Z,dp[1]-Hh/2-2*Z,W+4*Z,Hh+4*Z);
+  ctx.strokeStyle=on?"#7dff9a":"#6fb6ff";ctx.lineWidth=Math.max(0.6,0.9*Z);ctx.strokeRect(dp[0]-W/2,dp[1]-Hh/2,W-2.5*Z,Hh);ctx.fillStyle=ctx.strokeStyle;ctx.fillRect(dp[0]+W/2-2.5*Z,dp[1]-1.5*Z,2*Z,3*Z);
+  var fe=on?Math.min(1,e+((T*0.7)%1)*0.15):e;ctx.fillStyle=on?"#5ef08a":(e<0.25?"#ff6a4d":"#6fb6ff");ctx.fillRect(dp[0]-W/2+1.2*Z,dp[1]-Hh/2+1.2*Z,(W-4.9*Z)*fe,Hh-2.4*Z);
+  if(on){ctx.fillStyle="#ffe27a";ctx.beginPath();ctx.moveTo(dp[0]+0.5*Z,dp[1]-Hh/2-0.5*Z);ctx.lineTo(dp[0]-2.5*Z,dp[1]+0.8*Z);ctx.lineTo(dp[0]-0.2*Z,dp[1]+0.8*Z);ctx.lineTo(dp[0]-1*Z,dp[1]+Hh/2+0.5*Z);ctx.lineTo(dp[0]+2.5*Z,dp[1]-0.8*Z);ctx.lineTo(dp[0]+0.2*Z,dp[1]-0.8*Z);ctx.closePath();ctx.fill();}
+  var lt=P(px,py,ph+0.2);ctx.fillStyle=on?(Math.floor(T*2)%2?"#7dff9a":"#2f7a45"):"#6fb6ff";ctx.beginPath();ctx.arc(lt[0],lt[1],2.4*Z,0,6.28);ctx.fill();}
+function drawPapaHanging(sim,o){var f=S.fp(o),cx=f.x+f.w/2,cy=f.y+f.h/2,ph=chargerH(),hk=P(cx,cy,ph),ft=P(cx,cy,0.42),k=Z*PS,sw=Math.sin(T*1.3)*0.05;
+  var sp=P(cx,cy,0.11);ctx.fillStyle="rgba(0,0,0,0.28)";ctx.beginPath();ctx.ellipse(sp[0],sp[1],11*k,4*k,0,0,6.28);ctx.fill();
+  ctx.save();ctx.translate(hk[0],hk[1]);ctx.rotate(sw);ctx.translate(-hk[0],-hk[1]);
+  drawPapaBody(ft,1,{face:true,mir:false,tt:T,still:true,flat:true,expr:"charge",acc:sim.s.acc||{},parts:sim.s.parts||{},hands:function(cx2,sy,k2,m){var a=Math.sin(T*1.3)*1.5*k2;return {l:[cx2+12*k2*m+a,sy+44*k2],r:[cx2-12*k2*m+a,sy+44*k2]};}});
+  /* the charge cable comes down from the hook to a clip on top of his hat, drawn over him so you see what holds him */
+  var top=[ft[0],ft[1]-88*k];seg([hk[0],hk[1]+2*Z],top,"#1b1f24",1.8*k);ctx.fillStyle="#d9b23a";ctx.fillRect(top[0]-3*k,top[1]-1*k,6*k,4*k);ctx.strokeStyle="#5a4a10";ctx.lineWidth=Math.max(0.5,0.6*k);ctx.strokeRect(top[0]-3*k,top[1]-1*k,6*k,4*k);
+  ctx.restore();
+  if(!NOPART&&Math.random()<0.1)part({k:"spark",x:cx+(Math.random()-0.5)*0.4,y:cy+(Math.random()-0.5)*0.4,h:1.1+Math.random()*0.8,vx:(Math.random()-0.5)*1.2,vy:(Math.random()-0.5)*1.2,vh:0.8,t:0,life:0.5,c:"#7dff9a"});}
+/* oil can + battery sprites (his "food") */
+function oilCan(x,y,k,tilt){ctx.save();ctx.translate(x,y);if(tilt)ctx.rotate(tilt);var lw=Math.max(0.5,0.6*k);
+  ctx.fillStyle="#c8322a";ctx.fillRect(-3.2*k,-8.5*k,6.4*k,8.5*k);ctx.fillStyle="#e9c14a";ctx.fillRect(-3.2*k,-5.8*k,6.4*k,2.2*k);ctx.fillStyle="#7d1d18";ctx.fillRect(-3.2*k,-8.5*k,6.4*k,1.2*k);
+  ctx.strokeStyle="#4a1410";ctx.lineWidth=lw;ctx.strokeRect(-3.2*k,-8.5*k,6.4*k,8.5*k);seg([1.4*k,-8.5*k],[4.6*k,-12.5*k],"#aab3bb",1.3*k);ctx.restore();}
+function battery(x,y,k){ctx.save();ctx.translate(x,y);var lw=Math.max(0.5,0.6*k);ctx.fillStyle="#2f8f4e";ctx.fillRect(-2.8*k,-9*k,5.6*k,9*k);ctx.fillStyle="#1d1d1d";ctx.fillRect(-2.8*k,-9*k,5.6*k,2.4*k);
+  ctx.fillStyle="#cfd6dc";ctx.fillRect(-1.1*k,-10.5*k,2.2*k,1.5*k);ctx.strokeStyle="#123";ctx.lineWidth=lw;ctx.strokeRect(-2.8*k,-9*k,5.6*k,9*k);
+  ctx.fillStyle="#ffe27a";ctx.beginPath();ctx.moveTo(0.6*k,-6*k);ctx.lineTo(-1.4*k,-3*k);ctx.lineTo(0*k,-3*k);ctx.lineTo(-0.6*k,-0.8*k);ctx.lineTo(1.4*k,-3.8*k);ctx.lineTo(0*k,-3.8*k);ctx.closePath();ctx.fill();ctx.restore();}
+/* OIL + BATTERY RACK (was the food cooler): a steel cabinet with his oil cans and batteries on top */
+function drawOilRack(sim,o,small){var f=S.fp(o),x=f.x+0.08,y=f.y+0.08,w=f.w-0.16,d=f.h-0.16,hh=small?0.6:0.9;shadow(x+w/2,y+d/2,0.55);
+  box(x,y,w,d,0,hh,"#5d6873",{top:"#7a8792"});box(x-0.01,y-0.01,w+0.02,d+0.02,hh*0.55,0.12,"#d9822b");
+  var n=small?2:Math.min(sim.s.food,6);for(var i=0;i<n;i++){var gx=x+w*(0.2+0.3*(i%3)),gy=y+d*(0.28+0.44*Math.floor(i/3)),a=P(gx,gy,hh);if(i%2===0)oilCan(a[0],a[1]+1*Z,Z*0.75);else battery(a[0],a[1]+1*Z,Z*0.75);}
+  var on=sim.s.food>0;var lp=P(x+w,y+d*0.5,hh-0.2);ctx.fillStyle=on?"#6fe08c":"#d0503a";ctx.beginPath();ctx.arc(lp[0],lp[1],2.6*Z,0,6.28);ctx.fill();
+  var lb=P(x+w/2,y+d,0.25);txt(small?"+2":sim.s.food+"/"+sim.cooCap(),lb[0],lb[1],7,"#fff");}
+/* 2.2.0 AUTO: Papa kicks back in a deck chair beside his charger, hands behind his head, shades on */
+function drawPapaLounge(sim){var s=sim.s,p=s.papa,pt=P(p.x,p.y,0),k=Z*PS,m=(p.fx-p.fy)<-0.01?-1:1,sway=Math.sin(T*0.9)*0.04;D.lounge=(D.lounge|0)+1;
+  shadow(p.x,p.y,0.6,0.25);var bx=pt[0],by=pt[1],lw=Math.max(0.6,0.8*k);
+  ctx.save();ctx.translate(bx,by);ctx.scale(m,1);
+  seg([-15*k,0],[9*k,-17*k],"#9a6a35",2.4*k,"#4a2e14");seg([12*k,0],[-11*k,-21*k],"#9a6a35",2.4*k,"#4a2e14");
+  ctx.save();ctx.beginPath();ctx.moveTo(-8*k,-15*k);ctx.lineTo(-24*k,-50*k);ctx.lineTo(-14*k,-53*k);ctx.lineTo(3*k,-17*k);ctx.lineTo(16*k,-14*k);ctx.lineTo(13*k,-10*k);ctx.closePath();ctx.clip();
+  for(var i=-3;i<8;i++){ctx.fillStyle=i%2?"#f3efe4":"#2f8fd0";ctx.beginPath();ctx.moveTo(-30*k+i*6*k,0);ctx.lineTo(-24*k+i*6*k,0);ctx.lineTo(-6*k+i*6*k,-60*k);ctx.lineTo(-12*k+i*6*k,-60*k);ctx.closePath();ctx.fill();}ctx.restore();
+  ctx.strokeStyle="#4a2e14";ctx.lineWidth=lw;ctx.beginPath();ctx.moveTo(-8*k,-15*k);ctx.lineTo(-24*k,-50*k);ctx.lineTo(-14*k,-53*k);ctx.lineTo(3*k,-17*k);ctx.lineTo(16*k,-14*k);ctx.lineTo(13*k,-10*k);ctx.closePath();ctx.stroke();
+  ctx.restore();
+  ctx.save();ctx.translate(bx,by-10*k);ctx.rotate(-0.38*m+sway);ctx.translate(-bx,-(by-10*k));
+  drawPapaBody([bx+2*k*m,by-2*k],1,{face:true,mir:m<0,tt:T,sit:true,flat:true,still:true,expr:"relax",acc:s.acc||{},parts:s.parts||{},
+    hands:function(cx,sy,k2,mm){return {l:[cx+13*k2*mm,sy+12*k2],r:[cx-13*k2*mm,sy+12*k2]};}});
+  ctx.restore();
+  if(!NOPART&&Math.random()<0.025)part({k:"txt",x:p.x+0.2,y:p.y-0.2,h:2.0,vh:0.4,t:0,life:1.6,s:"\u266a",c:"#ffe27a"});}
 function drawBed(sim,o,cot){var f=S.fp(o),x=f.x,y=f.y,p=sim.s.papa,sl=p.task&&p.task.type==="nap"&&p.task.lying&&p.task.target===o;shadow(x+f.w/2,y+f.h/2,1.5);
   if(cot){box(x+0.05,y+0.05,f.w-0.1,f.h-0.1,0.25,0.12,"#556b3a");[[0.05,0.05],[f.w-0.15,0.05],[0.05,f.h-0.15],[f.w-0.15,f.h-0.15]].forEach(function(l){box(x+l[0],y+l[1],0.1,0.1,0,0.25,"#333");});
     topQuad(x+0.15,y+0.15,f.w-0.3,0.5,0.4,"#e9e4d4",OUT);sheen(x+0.1,y+0.7,f.w-0.2,f.h-0.8,0.38,0.2,0.25);var tg=P(x+f.w,y+f.h*0.5,0.3),sw=0;line(tg,[tg[0]+sw,tg[1]+9*Z],"#888",1);ctx.fillStyle="#f3e2a0";ctx.fillRect(tg[0]+sw-5*Z,tg[1]+9*Z,10*Z,7*Z);}
@@ -2046,7 +2193,10 @@ function screenFace(x,y,w,h,k,e,C,t){var g=C.glow,lw=Math.max(0.8,1.3*k);ctx.sav
     /* low battery icon, blinking */
     if(Math.floor(t*2)%2){ctx.strokeRect(x+w*0.3,y-h*0.38,3.4*k,1.8*k);ctx.fillStyle=C.glow2;ctx.fillRect(x+w*0.3+0.3*k,y-h*0.38+0.3*k,0.9*k,1.2*k);}}
   else if(e==="eat"){eyes("happy");var fill=(t*0.8)%1;ctx.strokeRect(x-3.6*k,my-1.2*k,7.2*k,3*k);ctx.fillRect(x+3.6*k,my-0.4*k,0.8*k,1.4*k);ctx.fillRect(x-3.1*k,my-0.7*k,6.2*k*fill,2*k);}
-  else if(e==="sleep"){eyes("line");ctx.beginPath();ctx.arc(x,my-0.8*k,1.3*k,0.3,2.84);ctx.stroke();var zt=(t*0.7)%1;ctx.globalAlpha=1-zt;ctx.font="bold "+Math.max(6,Math.round(4*k))+"px monospace";ctx.textAlign="center";ctx.textBaseline="middle";ctx.fillText("z",x+w*0.3+zt*1.5*k,y-h*0.25-zt*2*k);ctx.globalAlpha=1;}
+  else if(e==="sleep"){eyes("line");ctx.beginPath();ctx.arc(x,my-0.8*k,1.3*k,0.3,2.84);ctx.stroke();var zt=(t*0.7)%1;ctx.globalAlpha=1-zt;ctx.font="bold "+Math.max(6,Math.round(4*k))+"px monospace";ctx.textAlign="center";ctx.textBaseline="middle";ctx.strokeRect(x+w*0.26,y-h*0.36-zt*1.5*k,3.6*k,1.8*k);if(Math.floor(t*2)%2){ctx.fillStyle="#ff6a4d";ctx.fillRect(x+w*0.26+0.3*k,y-h*0.36-zt*1.5*k+0.3*k,0.8*k,1.2*k);}ctx.globalAlpha=1;}
+  else if(e==="charge"){eyes("line");var cf=(t*0.6)%1;ctx.strokeStyle="#7dff9a";ctx.strokeRect(x-4.2*k,my-1.8*k,8*k,3.6*k);ctx.fillStyle="#7dff9a";ctx.fillRect(x+3.8*k,my-0.8*k,1*k,1.6*k);ctx.fillRect(x-3.6*k,my-1.2*k,6.8*k*cf,2.4*k);}
+  else if(e==="relax"){ctx.fillStyle="#0b0b0b";[-1,1].forEach(function(sd){ctx.beginPath();ctx.ellipse(x+sd*ex,ey,3.2*k,2.3*k,0,0,6.28);ctx.fill();});ctx.strokeStyle="#0b0b0b";ctx.beginPath();ctx.moveTo(x-ex+2*k,ey-0.6*k);ctx.lineTo(x+ex-2*k,ey-0.6*k);ctx.stroke();
+    ctx.strokeStyle=g;ctx.fillStyle=g;ctx.fillRect(x-ex-1.6*k,ey-1.2*k,1.2*k,0.8*k);ctx.beginPath();ctx.arc(x,my-2.2*k,3.6*k,0.3,2.85);ctx.stroke();}
   else if(e==="wow"){eyes("wow");ctx.beginPath();ctx.arc(x,my,1.4*k,0,6.28);ctx.stroke();}
   ctx.lineCap="butt";ctx.restore();}
 /* accessories Papa can own (bought by you or by himself in AUTO MODE) */
@@ -2191,7 +2341,8 @@ function drawToss(sim){var p=sim.s.papa,t=p.task;if(!t||t.type!=="drop"||t.stage
   var r=3.4*Math.max(0.6,Z)*q.s;ctx.save();ctx.translate(q.x,q.y);ctx.rotate(f*7);ctx.fillStyle="#e2c27a";ctx.strokeStyle="#7a5a2a";ctx.lineWidth=Math.max(1,Z);
   ctx.beginPath();ctx.ellipse(0,0,r*1.3,r,0,0,6.283);ctx.fill();ctx.stroke();ctx.restore();}
 function drawPapa(sim){var s=sim.s,p=s.papa,t=p.task,act=t&&t.stage==="act",ty=t?t.type:"idle";
-  if(act&&(ty==="nap"&&t.lying||ty==="watch"&&t.sit))return;   /* the bed / armchair draws him */
+  if(act&&(ty==="nap"&&t.lying||ty==="watch"&&t.sit))return;   /* the charge station / armchair draws him */
+  if(act&&ty==="lounge"){drawPapaLounge(sim);return;}
   var pt=P(p.x,p.y,0),scx=p.fx-p.fy,scy=(p.fx+p.fy),mir=scx<-0.01,front=scy>=-0.01||ty==="doze";
   var held=p.hold.map(function(u){return sim.pot(u);}).filter(Boolean),sackOn=s.equip.carrySack&&p.sack.on,broom=s.equip.broomDustpan&&!!p.broomHeld;
   var mood=p.mood==null?60:p.mood,busy=act&&["peel","fix","scrub","sweep","rinse","washRaw","water","tune","toss","drop","grab"].indexOf(ty)>=0,ex;
@@ -2223,9 +2374,11 @@ function drawPapa(sim){var s=sim.s,p=s.papa,t=p.task,act=t&&t.stage==="act",ty=t
     o.front=function(cx,sy,k,m,h){frontExtra(cx,sy,k,m,h);var a=Math.sin(T*14);seg(h.r,[h.r[0]+6*k*m,h.r[1]+2*k+a*1.5*k],"#9aa3ab",1.8*k,"#5c646b");ctx.strokeStyle="#9aa3ab";ctx.lineWidth=1.4*k;ctx.beginPath();ctx.arc(h.r[0]+7*k*m,h.r[1]+2*k+a*1.5*k,1.8*k,0,5);ctx.stroke();
       if(Math.random()<0.2)part({k:"spark",x:p.x+(sim.tgtCenter(t)[0]-p.x)*0.5,y:p.y+(sim.tgtCenter(t)[1]-p.y)*0.5,h:1.0,vx:(Math.random()-0.5)*2,vy:(Math.random()-0.5)*2,vh:1.5,t:0,life:0.4,c:"#ffe27a"});};}
   else if(act&&ty==="eat"){var up=0.5+0.5*Math.sin(T*3);o.mouth=up>0.75&&(Math.floor(T*8)%2)?"open":"";
-    o.hands=function(cx,sy,k,m){return {l:[cx+6*k*m,sy+15*k],r:[cx+(4-1*up)*k*m,sy+16*k-up*15*k]};};
-    o.front=function(cx,sy,k,m,h){frontExtra(cx,sy,k,m,h);ctx.fillStyle="#d33";ctx.fillRect(h.l[0]-2.4*k,h.l[1]-4*k,4.8*k,5.5*k);ctx.fillStyle="#ddd";ctx.fillRect(h.l[0]-2.4*k,h.l[1]-4.6*k,4.8*k,1.1*k);seg(h.r,[h.r[0]+1.5*k*m,h.r[1]-3*k],"#c9d2d8",0.9*k);};}
-  else if(act&&ty==="doze"){o.sit=true;o.eyesClosed=true;o.nod=true;o.hands=function(cx,sy,k,m){return {l:[cx+13*k*m,sy+24*k],r:[cx+9*k*m,sy+26*k]};};if(Math.random()<0.03)part({k:"z",x:p.x,y:p.y,h:1.8,vh:0.5,t:0,life:2});}
+    o.hands=function(cx,sy,k,m){return {l:[cx+12*k*m,sy+40*k],r:[cx+(9+2*up)*k*m,sy+28*k-up*6*k]};};
+    /* 2.2.0: he oils up: tips an oil can into the fuel port on his chest (the screen shows the tank filling) */
+    o.front=function(cx,sy,k,m,h){frontExtra(cx,sy,k,m,h);var port=[cx+3*k*m,sy+40*k];ctx.fillStyle="#2a2f36";ctx.beginPath();ctx.arc(port[0],port[1],2.2*k,0,6.28);ctx.fill();
+      oilCan(h.r[0],h.r[1]+3*k,k*0.9,-(0.9+0.5*up)*m);var sp=[h.r[0]-5*k*m,h.r[1]-4*k];if(up>0.35){ctx.strokeStyle="rgba(230,170,40,0.9)";ctx.lineWidth=Math.max(0.6,1.1*k);ctx.beginPath();ctx.moveTo(sp[0],sp[1]);ctx.quadraticCurveTo(sp[0]-1*k*m,(sp[1]+port[1])/2,port[0],port[1]-1*k);ctx.stroke();}};}
+  else if(act&&ty==="doze"){o.sit=true;o.eyesClosed=true;o.nod=true;o.hands=function(cx,sy,k,m){return {l:[cx+13*k*m,sy+24*k],r:[cx+9*k*m,sy+26*k]};};if(Math.random()<0.02)part({k:"txt",x:p.x,y:p.y,h:1.9,vh:0.3,t:0,life:1.4,s:"LOW",c:"#ff6a4d"});}
   else if(act&&ty==="water"){o.hands=function(cx,sy,k,m){return {l:[cx+9*k*m,sy+14*k],r:[cx+11*k*m,sy+12*k]};};o.front=function(cx,sy,k,m,h){frontExtra(cx,sy,k,m,h);ctx.fillStyle="#4a8fd0";ctx.fillRect(h.r[0]-2.5*k,h.r[1]-1*k,6*k,5*k);seg([h.r[0]+3.5*k*m,h.r[1]+1*k],[h.r[0]+9*k*m,h.r[1]+4*k],"#4a8fd0",1.4*k);if(Math.random()<0.4)part({k:"drop",x:p.x+(sim.tgtCenter(t)[0]-p.x)*0.6,y:p.y+(sim.tgtCenter(t)[1]-p.y)*0.6,h:0.8,vx:0,vy:0,vh:-0.5,t:0,life:0.4});};}
   else if(act&&(ty==="rinse"||ty==="washRaw")){o.lean=2;o.hands=function(cx,sy,k,m){var a=Math.sin(T*12)*1.6*k;return {l:[cx+12*k*m-a,sy+17*k],r:[cx+9*k*m+a,sy+16*k]};};if(Math.random()<0.3)part({k:"drop",x:p.x+(sim.tgtCenter(t)[0]-p.x)*0.5,y:p.y+(sim.tgtCenter(t)[1]-p.y)*0.5,h:0.9,vx:(Math.random()-0.5),vy:(Math.random()-0.5),vh:1,t:0,life:0.4});}
   else if(act&&ty==="tune"){o.hands=function(cx,sy,k,m){return {l:[cx+5*k*m,sy+26*k],r:[cx+13*k*m,sy+12*k+Math.sin(T*8)*k]};};}
@@ -2349,8 +2502,8 @@ function render(c,sim,view){
     if(cat==="canal"){list.push({d:o.x+o.y+0.2,o:o,f:function(){var see=view.edit&&view.sel!==o.u;if(see)ctx.globalAlpha=0.45;drawCanalMachBack(sim,o);ctx.globalAlpha=1;}});
       list.push({d:o.x+o.y+1.9,o:o,nh:1,wx:o.x+0.5,wy:o.y+0.5,wr:1,f:function(){var see=view.edit&&view.sel!==o.u;if(see)ctx.globalAlpha=0.45;drawCanalMachFront(sim,o);ctx.globalAlpha=1;if(view.sel===o.u)selBox(o);}});return;}
     var fp0=S.fp(o);list.push({d:objDepth(o),o:o,wx:fp0?fp0.x+fp0.w/2:o.x+0.5,wy:fp0?fp0.y+fp0.h/2:o.y+0.5,wr:fp0?Math.max(fp0.w,fp0.h):2,f:function(){var see=view.edit&&heightOf(o.id)>0.8&&view.sel!==o.u;if(see)ctx.globalAlpha=0.45;
-      switch(o.id){case "table":drawTable(sim,o);break;case "cooler":drawCooler(sim,o,false);break;case "bed":drawBed(sim,o,false);if(pt&&pt.type==="nap"&&pt.lying&&pt.target===o)drawPapaLying(sim,o);break;
-      case "basicCot":drawBed(sim,o,true);if(pt&&pt.type==="nap"&&pt.lying&&pt.target===o)drawPapaLying(sim,o);break;
+      switch(o.id){case "table":drawTable(sim,o);break;case "cooler":drawOilRack(sim,o,false);break;case "bed":drawCharger(sim,o,false);if(pt&&pt.type==="nap"&&pt.lying&&pt.target===o)drawPapaHanging(sim,o);break;
+      case "basicCot":drawCharger(sim,o,true);if(pt&&pt.type==="nap"&&pt.lying&&pt.target===o)drawPapaHanging(sim,o);break;
       case "tub":drawTub(sim,o);break;case "hopper":drawHopper(sim,o);break;case "autoPeeler":drawPeeler(sim,o);break;case "washer":drawWasher(sim,o);break;case "generator":drawGenerator(sim,o);break;
       case "tvArmchair":drawFloorDecor(sim,o);if(pt&&pt.type==="watch"&&pt.sit&&pt.target===o)drawPapaSitting(sim,o);break;
       default:drawFloorDecor(sim,o);}
@@ -2374,14 +2527,18 @@ function render(c,sim,view){
       ctx.strokeStyle="rgba(255,200,220,0.8)";ctx.beginPath();ctx.arc(0,0,r*0.6,0.3,2.6);ctx.moveTo(-r*0.8,-r*0.2);ctx.quadraticCurveTo(0,r*0.3,r*0.8,-r*0.3);ctx.stroke();ctx.restore();
       var tl=P(yx+0.25,yy+0.2,0.01);ctx.strokeStyle="#d8507a";ctx.lineWidth=Math.max(0.6,0.8*Z);ctx.beginPath();ctx.moveTo(a[0]+r*0.6,a[1]+r*0.5);ctx.quadraticCurveTo(tl[0],a[1]+r,tl[0]+6*Z,tl[1]);ctx.stroke();}});}
   list.sort(function(a,b){return a.d-b.d;});
-  pm();var cm=60*Z+40;list=list.filter(function(e){if(e.wx==null)return true;var r=(e.wr||1)*36*Z+cm,X=sx(e.wx,e.wy),Y=sy(e.wx,e.wy,0);return X>-r&&X<CW+r&&Y>-r-150*Z&&Y<CH+r;});
+  pm();var B0=ctx.getTransform?ctx.getTransform():null;LQ=[];var cm=60*Z+40;list=list.filter(function(e){if(e.wx==null)return true;var r=(e.wr||1)*36*Z+cm,X=sx(e.wx,e.wy),Y=sy(e.wx,e.wy,0);return X>-r&&X<CW+r&&Y>-r-150*Z&&Y<CH+r;});
   if(PF&&D.prof.each){for(var i=0;i<list.length;i++){var t0=performance.now();list[i].f();if(D.prof.flush)ctx.getImageData(0,0,1,1);var k=list[i].o?list[i].o.id:(list[i].f.toString().slice(12,40));D.prof.each[k]=(D.prof.each[k]||0)+performance.now()-t0;}}else for(var i=0;i<list.length;i++)list[i].f();pm();
   drawBasin(sim);
   /* see-through Papa: when a huge machine hides him you still see where he is */
   var pd=p.x+p.y,psx=sx(p.x,p.y),psy=sy(p.x,p.y,0),hid=list.some(function(e){if(e.d<=pd+0.01||e.wx==null||e.nh)return false;
     var hh=e.o?heightOf(e.o.id):1.3;if(hh<0.5)return false;var X=sx(e.wx,e.wy),Y=sy(e.wx,e.wy,0),r=(e.wr||1)*40*Z+30*Z;return Math.abs(X-psx)<r&&psy<Y+20*Z&&psy>Y-(hh*ZP+60)*Z;});
   if(atShip)hid=false;
-  if(D.dbgHide&&D.dbgHide.papa)hid=false;D.lastHid=!!hid;var pt2=p.task;if(hid&&!(pt2&&pt2.stage==="act"&&((pt2.type==="nap"&&pt2.lying)||(pt2.type==="watch"&&pt2.sit)))){NOPART=true;ctx.globalAlpha=0.3;drawPapa(sim);ctx.globalAlpha=1;NOPART=false;}
+  if(D.dbgHide&&D.dbgHide.papa)hid=false;D.lastHid=!!hid;var pt2=p.task;if(hid&&!(pt2&&pt2.stage==="act"&&((pt2.type==="nap"&&pt2.lying)||(pt2.type==="watch"&&pt2.sit)||pt2.type==="lounge"))){NOPART=true;ctx.globalAlpha=0.3;drawPapa(sim);ctx.globalAlpha=1;NOPART=false;}
+  /* Papa's screen box (standing, hanging on the charger, in the armchair or lounging) */
+  var pk=Z*PS,phz=pt2&&pt2.stage==="act"&&((pt2.type==="nap"&&pt2.lying)||(pt2.type==="watch"&&pt2.sit))?0.42:0,pp=P(p.x,p.y,phz),pwid=(pt2&&pt2.type==="lounge"?30:22)*pk;
+  D.papaRect=[pp[0]-pwid,pp[1]-82*pk,pp[0]+pwid,pp[1]+6*pk];
+  flushLabels(D.papaRect,B0);
   drawParts();
   if(view.edit)drawEditOverlay(sim,view);
   if(view.marks)view.marks.forEach(function(m){var a=P(m.x,m.y,m.h||0);ctx.strokeStyle=m.c||"#fff";ctx.lineWidth=2;ctx.beginPath();ctx.arc(a[0],a[1],m.r||10,0,6.28);ctx.stroke();});
@@ -2469,7 +2626,7 @@ function frame(ts){requestAnimationFrame(frame);
   if(frameN%30===0){refreshPanel();radioSync();}
   if(frameN%300===0)saveGame();}
 /* ---------- HUD ---------- */
-var TASKTXT={idle:"waiting for work",doze:"dozing on the floor (out of energy)",grab:"grabbing raw potatoes",trayTake:"taking potatoes off the tray",washRaw:"rinsing raw potatoes at the sink",peel:"peeling",drop:"dropping off peeled potatoes",toTub:"loading the scrub tub",scrub:"scrubbing potatoes",tubTake:"taking clean ones out of the tub",toss:"tossing potatoes into the canal",eat:"eating",nap:"napping",watch:"watching TV",rinse:"rinsing his hands",water:"watering the plant",tune:"tuning the radio",fix:"clearing a jam",sweep:"sweeping peels",pickSack:"picking his sack back up",poolTake:"scooping potatoes out of the pool"};
+var TASKTXT={idle:"waiting for work",doze:"dozing on the floor (out of energy)",grab:"grabbing raw potatoes",trayTake:"taking potatoes off the tray",washRaw:"rinsing raw potatoes at the sink",peel:"peeling",drop:"dropping off peeled potatoes",toTub:"loading the scrub tub",scrub:"scrubbing potatoes",tubTake:"taking clean ones out of the tub",toss:"tossing potatoes into the canal",eat:"eating",nap:"napping",watch:"watching TV",rinse:"rinsing his hands",water:"watering the plant",tune:"tuning the radio",fix:"clearing a jam",sweep:"sweeping peels",pickSack:"picking his sack back up",lounge:"kicking back in his deck chair (AUTO)",poolTake:"scooping potatoes out of the pool"};
 function taskLine(){var p=sim.s.papa,t=p.task;if(!t)return p.lazy?"Papa is AUTO-LAZY (tired)":"Papa is waiting for work";var s=TASKTXT[t.type]||t.type;
   if(t.stage==="walk")s="walking: "+s;if(p.hold.length)s+=" · holding "+p.hold.length;return "Papa: "+s;}
 var hudCache={};
@@ -2478,16 +2635,16 @@ function setBar(id,v,low){var k=id+"b";v=Math.max(0,Math.min(100,v));var r=Math.
 var lastMsg="",toastT=0;
 var wantSig="-";
 function updateHud(){var s=sim.s,p=s.papa;
-  setTxt("hCoins",s.coins+"c");setTxt("hFood","FOOD "+s.food+"/"+sim.cooCap());setTxt("hPeels","PEELS "+s.peels.length);$("hPeels").className=s.peels.length>45?"messy":"";
+  setTxt("hCoins",fmtC(s.coins)+"c");setTxt("hFood","OIL "+s.food+"/"+sim.cooCap());setTxt("hPeels","PEELS "+s.peels.length);$("hPeels").className=s.peels.length>45?"messy":"";
   setTxt("hLv","LV "+s.level);flowMark();var m=sim.shiftMin(),hh=Math.floor(m/60),mm=Math.floor(m%60);setTxt("hClock",((hh+11)%12+1)+":"+(mm<10?"0":"")+mm+(hh<12?" AM":" PM"));
   var mood=Math.round(p.mood);setTxt("pH",Math.round(p.hunger)+"");setTxt("pE",Math.round(p.energy)+"");setTxt("pM",mood+"");setTxt("pD",Math.round(p.hands)+"");
   setBar("bH",p.hunger,25);setBar("bE",p.energy,25);setBar("bM",mood,30);setBar("bD",p.hands,25);
-  setTxt("hState",taskLine());
+  setTxt("hState",S.robo(taskLine()));
   if(s.msg!==lastMsg){lastMsg=s.msg;toast(s.msg);}
   var w=s.want,wk=w?w.id+"|"+(s.coins>=w.price?1:0):"";if(wk!==wantSig){wantSig=wk;var wb=$("wantB");if(!w)wb.className="off";else{wb.className=s.coins>=w.price?"":"poor";wb.innerHTML='<i>PAPA WANTS</i> '+esc(w.name)+' <b>'+w.price+'c</b><span>'+(s.coins>=w.price?"GET IT":"NEED "+w.price+"c")+'</span>';}}
   if(toastT&&view.t>toastT){toastT=0;$("toast").className="off";}
   var jam=sim.jammed().length>0,ob=document.querySelectorAll(".ob");for(var i=0;i<ob.length;i++){var o=ob[i].getAttribute("data-o"),cls="ob"+((p.order===o||(o==="work"&&!p.order))?" on":"")+(o==="fix"&&jam?" alert":"");if(ob[i].className!==cls)ob[i].className=cls;}}
-function toast(m){if(!m)return;var t=$("toast");t.textContent=m;t.className="";toastT=view.t+4.5;}
+function toast(m){if(!m)return;m=S.robo(String(m));var t=$("toast");t.textContent=m;t.className="";toastT=view.t+4.5;}
 /* ---------- command boxes ---------- */
 function fmtV(c,v){switch(c.fmt){case "pace":return S.PACE[v]||v;case "pct":return v<=0&&c.min===0?"OFF":v+"%";case "num":return v<=0?"OFF":String(v);case "style":return (S.STYLE[v]||{}).n||v;
   case "deliver":return S.DELIVER[v]||v;case "onoff":return v?"ON":"OFF";case "speed":return S.SPEED_NAME[v]||v;}return String(v);}
@@ -2495,10 +2652,10 @@ function needOk(n){if(!n)return true;if(n==="roomKey")return sim.key();if(n==="m
 function needTxt(n){if(n==="roomKey")return "Needs the ROOM KEY (SHOP)";if(n==="machine")return "Place a machine first";if(n==="belt")return "Place a belt first";var it=S.itemDef(n);return "Place the "+(it?it.name:n)+" first";}
 var panelSig="";
 /* 2.1.0: command boxes in 5 groups (tabs), two columns, no paging */
-var CGROUPS=[["body","BODY","eat · nap",["pace","eat","nap","wake","autob"]],["work","WORK","peel · clean",["style","clean","rinse","wash"]],["wash","WASH","pool · scrub",["deliver","pool","scrub"]],["mach","MACHINE","belts · jams",["fix","belts","mspeed"]],["room","ROOM","tv · radio",["water","tv","watch","lamp","radio"]]];
+var CGROUPS=[["body","BODY","oil · charge",["pace","eat","nap","wake","autob"]],["work","WORK","peel · clean",["style","clean","rinse","wash"]],["wash","WASH","pool · scrub",["deliver","pool","scrub"]],["mach","MACHINE","belts · jams",["fix","belts","mspeed"]],["room","ROOM","tv · radio",["water","tv","watch","lamp","radio"]]];
 var cmdGroup="body";
 /* 2.1.0: short box labels that fit a half-width box (full names stay in HELP and the tap-for-info text) */
-var SHORTN={pace:"PACE",eat:"EAT IF HUNGRY",nap:"NAP IF TIRED",wake:"NAP UNTIL >",autob:"KEEP FOOD",style:"PEEL STYLE",clean:"SWEEP AT",rinse:"RINSE AT",wash:"WASH FIRST",deliver:"SEND TO",pool:"EMPTY POOL AT",scrub:"SCRUB TUB",fix:"FIX JAMS",belts:"BELT SPEED",mspeed:"MACH SPEED",water:"WATER AT",tv:"TV",watch:"TV IF TIRED",lamp:"LAMP",radio:"RADIO"};
+var SHORTN={pace:"PACE",eat:"OIL UP AT",nap:"CHARGE AT",wake:"CHARGE TO",autob:"KEEP OIL",style:"PEEL STYLE",clean:"SWEEP AT",rinse:"RINSE AT",wash:"WASH FIRST",deliver:"SEND TO",pool:"EMPTY POOL AT",scrub:"SCRUB TUB",fix:"FIX JAMS",belts:"BELT SPEED",mspeed:"MACH SPEED",water:"WATER AT",tv:"TV",watch:"TV IF LOW",lamp:"LAMP",radio:"RADIO"};
 function groupOf(id){for(var i=0;i<CGROUPS.length;i++)if(CGROUPS[i][3].indexOf(id)>=0)return CGROUPS[i][0];return "body";}
 function buildCmds(){var h="";S.COMMANDS.forEach(function(c,i){var ok=needOk(c.need),v=sim.s.box[c.id];
   h+='<div class="cb'+(ok?"":" lock")+'" data-c="'+c.id+'" data-g="'+groupOf(c.id)+'"><button class="pm" type="button" data-d="-1" data-c="'+c.id+'">&minus;</button><div class="mid"><div class="nm"><span title="'+esc(c.name)+'">'+esc(SHORTN[c.id]||c.name)+'</span><b id="cv_'+c.id+'">'+esc(fmtV(c,v))+'</b></div>'+
@@ -2523,11 +2680,11 @@ $("cmds").addEventListener("input",function(e){var r=e.target;if(r.tagName!=="IN
 $("cmds").addEventListener("change",function(){saveGame();});
 $("orders").addEventListener("click",function(e){var b=e.target.closest?e.target.closest("button[data-o]"):null;if(!b)return;var o=b.getAttribute("data-o");
   if(o==="fix"){var j=sim.jammed();if(!j.length){toast("Nothing is jammed.");return;}sim.sendFix(j[0].u);toast("Papa is on his way to clear the jam.");}
-  else{sim.order(o);toast({eat:"EAT: he heads for the cooler.",nap:"NAP: he sets the sack down and goes to bed.",clean:"CLEAN: he sweeps up the peels.",work:"WORK: back to his job."}[o]);}
+  else{sim.order(o);toast({eat:"OIL UP: he heads for the oil rack.",nap:"CHARGE: he sets the sack down and hangs on his charger.",clean:"CLEAN: he sweeps up the peels.",work:"WORK: back to his job."}[o]);}
   setFollow(true);updateHud();});
 /* ---------- the info card (tap a thing) ---------- */
 var cardFor=null;
-function showCard(title,text,btns,tag){cardFor=tag||null;$("cardT").textContent=title;$("cardX2").innerHTML=text;var h="";(btns||[]).forEach(function(b){h+='<button type="button" data-k="'+b[0]+'">'+b[1]+'</button>';});$("cardB").innerHTML=h;$("cardB").style.display=btns&&btns.length?"grid":"none";$("card").className="show";}
+function showCard(title,text,btns,tag){cardFor=tag||null;$("cardT").textContent=S.robo(title);$("cardX2").innerHTML=S.robo.html(text);var h="";(btns||[]).forEach(function(b){h+='<button type="button" data-k="'+b[0]+'">'+b[1]+'</button>';});$("cardB").innerHTML=h;$("cardB").style.display=btns&&btns.length?"grid":"none";$("card").className="show";}
 function hideCard(){cardFor=null;$("card").className="";}
 $("cardX").addEventListener("click",hideCard);
 function machState(o){if(o.jam)return "JAMMED";if(!sim.powered(o))return "NO POWER";if(!o.on)return "OFF";if(sim.s.box.mspeed<=0)return "MACHINE SPEED OFF";return "RUNNING";}
@@ -2580,7 +2737,7 @@ function tapAt(px,py,mode){Dr.setView(ctx,view.w,view.h,view.z,view.cx,view.cy,v
   if(ob){if(ob.id==="belt"){var rr=sim.rotate(ob.u);if(rr.ok){toast("Belt now heading "+S.DNAME[ob.r]+".");saveGame();}if(cardFor===ob.u)objCard(ob);return;}objCard(ob);return;}
   var tx=Math.floor(w.x),ty=Math.floor(w.y);
   if(S.inRect(tx,ty,S.FIX.pile)){showCard("RAW POTATO PILE",sim.s.pile+" of "+S.C.potTotal+" raw potatoes. Papa grabs them here, or a POTATO HOPPER touching the pile sucks them up. Every potato that leaves rolls back out of the return pipe at the left end, so it never runs out.",[],null);return;}
-  if(S.inRect(tx,ty,S.FIX.scanK)||S.inRect(tx,ty,S.FIX.scanW)||(tx===14&&(ty===14||ty===15))){showCard("SHIPPING MACHINE","One machine built into the wall between the kitchen and the wash room. Papa drops peeled potatoes in the kitchen side (or a belt heading EAST into it). "+(sim.key()?(sim.s.box.deliver===1?"SEND PEELED TO is SHIP DIRTY, so it ships them right away (dirty 2c, half clean 3c, clean 4c).":"He earns 2c for each one the moment it goes in. The wash side spits them into the pool, where they pile up and wait until Papa goes into the wash room (EMPTY POOL AT), scrubs them and sends them down the canal to the ship hole: about 4c more each (clean 2c + 4c = 6c). If the pool is full it ships them dirty."):"The wash room is still locked, so it ships them right away, paid by dirt (dirty 2c). Buy the ROOM KEY and they drop into the wash-room pool instead."),[],null);return;}
+  if(S.inRect(tx,ty,S.FIX.scanK)||S.inRect(tx,ty,S.FIX.scanW)||(tx===14&&(ty===14||ty===15))){showCard("SHIPPING MACHINE","One machine built into the wall between the kitchen and the wash room. Papa drops peeled potatoes in the kitchen side (or a belt heading EAST into it). "+(sim.key()?(sim.s.box.deliver===1?"SEND PEELED TO is SHIP DIRTY, so it ships them right away (dirty 0.5c, clean 1c).":"He earns 0.5c for each one the moment it goes in. The wash side spits them into the pool, where they pile up and wait until Papa goes into the wash room (EMPTY POOL AT), scrubs them and sends them down the canal to the ship hole: 0.5c more each when clean (1c in all). With a canal machine set up and FLOW ON, the current pulls them out of the pool through the machines by itself. If the pool is full it ships them dirty."):"The wash room is still locked, so it ships them right away, (dirty 0.5c). Buy the ROOM KEY and they drop into the wash-room pool instead."),[],null);return;}
   if(tx===S.FIX.gate.x&&ty===S.FIX.gate.y){flowToggle();return;}
   if(tx===S.FIX.drain.x&&ty===S.FIX.drain.y){showCard("SHIP DRAIN","The end of the canal. Potatoes float over the lip, drop through the grate frame into the ship drain and are sold. Clean ones pay the most.",[],null);return;}
   if(S.isWater(tx,ty)){showCard(S.isPool(tx,ty)?"WASH POOL":"CANAL","Peeled potatoes soak clean slowly while the current carries them to the ship drain at the end. Brush them with your finger to clean them faster. The red wheel is the FLOW tap (tap it): OFF stops the canal and it backs up. AUTO CLEANER and SORTER (SHOP) sit over the canal.",[],null);return;}
@@ -2588,6 +2745,7 @@ function tapAt(px,py,mode){Dr.setView(ctx,view.w,view.h,view.z,view.cx,view.cy,v
 $("zIn").addEventListener("click",function(){setZoom(view.z*1.2,view.w/2,view.h/2);});
 $("zOut").addEventListener("click",function(){setZoom(view.z/1.2,view.w/2,view.h/2);});
 $("zFol").addEventListener("click",function(){setFollow(!follow);});
+$("zPause").addEventListener("click",function(){if(sheet==="pause")closeSheet();else openSheet("pause");});
 $("goK").addEventListener("click",function(){setFollow(false);view.cx=7;view.cy=12;draw();});
 $("goW").addEventListener("click",function(){setFollow(false);view.cx=20;view.cy=8;draw();});
 /* ---------- EDIT: place / move / turn / store, every item placed freely by the real rules ---------- */
@@ -2639,8 +2797,8 @@ $("edit").addEventListener("click",function(e){var b=e.target.closest?e.target.c
   if(k==="store"&&sel){r=sim.store(sel.u);toast(r.ok?"Stored in INV.":r.why);if(r.ok)view.sel=0;refreshEdit();saveGame();return;}});
 /* ---------- sheets: SHOP / INV / HELP / RADIO ---------- */
 var sheet=null;
-function openSheet(k){sheet=k;$("ovl").className="show";$("sheetT").textContent={papa:"PAPA · ROBOT PARTS",shop:"SHOP",inv:"INVENTORY",help:"HELP",radio:"RADIO",away:"WHILE YOU WERE GONE"}[k];buildSheet();$("sheetBody").scrollTop=0;navMark();if(k==="papa")drawPapaCv();}
-function closeSheet(){sheet=null;$("ovl").className="";navMark();saveGame();}
+function openSheet(k){if(k==="pause"){pzOn=true;paused=true;}else if(pzOn){pzOn=false;paused=false;last=0;acc=0;}sheet=k;$("ovl").className="show";$("sheetT").textContent={pause:"PAUSED",papa:"PAPA · ROBOT PARTS",shop:"SHOP",inv:"INVENTORY",help:"HELP",radio:"RADIO",away:"WHILE YOU WERE GONE"}[k];buildSheet();$("sheetBody").scrollTop=0;navMark();if(k==="papa")drawPapaCv();}
+function closeSheet(){if(pzOn){pzOn=false;paused=false;last=0;acc=0;}sheet=null;$("ovl").className="";navMark();saveGame();}
 $("sheetX").addEventListener("click",closeSheet);
 function navMark(){var b=document.querySelectorAll(".nb");for(var i=0;i<b.length;i++){var n=b[i].getAttribute("data-n");if(n==="flow"){flowMark();continue;}b[i].className="nb"+((n===sheet)||(n==="edit"&&view.edit)?" on":"");}}
 /* 2.0.2 t1242: canal FLOW (the nav button and the tap on the canal do the same thing) */
@@ -2649,7 +2807,20 @@ function flowToggle(){if(!sim.key()){toast("The canal is behind the locked door:
 $("nav").addEventListener("click",function(e){var b=e.target.closest?e.target.closest("button[data-n]"):null;if(!b)return;var n=b.getAttribute("data-n");
   if(n==="flow"){flowToggle();return;}
   if(n==="edit"){if(sheet)closeSheet();if(view.edit)exitEdit();else enterEdit();return;}if(sheet===n){closeSheet();return;}openSheet(n);});
-function buildSheet(){var h=sheet==="papa"?buildPapa():sheet==="shop"?buildShop():sheet==="inv"?buildInv():sheet==="help"?buildHelp():sheet==="away"?buildAway():buildRadio();$("sheetBody").innerHTML=h;}
+function buildSheet(){var h=sheet==="pause"?buildPause():sheet==="papa"?buildPapa():sheet==="shop"?buildShop():sheet==="inv"?buildInv():sheet==="help"?buildHelp():sheet==="away"?buildAway():buildRadio();$("sheetBody").innerHTML=sheet==="radio"?h:S.robo.html(h);
+  if(sheet==="pause"){var hb=$("rsHold");if(hb&&window.ProtectHold)ProtectHold.bindHold(hb,{ms:1500,onTick:function(p){hb.textContent=p>0&&p<1?"HOLD… "+Math.round(p*100)+"%":"HOLD TO RESTART";},onDone:doRestart});}}
+/* 2.2.0 coins come in 0.25c steps */
+function fmtC(n){return String(Math.round((+n||0)*100)/100);}
+/* 2.2.0 PAUSE sheet (Jay t1275): RESUME, AUTO, RESTART (hold to confirm), HELP. The game stops while it is open. */
+var pzOn=false;
+function buildPause(){var s=sim.s,h='<div class="sec">PAUSED</div><p>The game is stopped while this is open.</p>';
+  h+=row("RESUME","Back to the kitchen.",btn("pz:resume","RESUME"));
+  h+=row("AUTO <b>"+(s.autoOn?"ON":"OFF")+"</b>","Papa kicks back in a deck chair by his charge station. The room keeps earning his usual grind rate"+(s.autoOn&&s.autoRate>0?" (about "+fmtC(Math.round(s.autoRate*3600*4)/4)+"c an hour before upkeep, machines included)":"")+". Jams reboot on their own. Any order turns AUTO off.",btn("pz:auto",s.autoOn?"TURN OFF":"TURN ON",s.autoOn?"done":""));
+  h+=row("RESTART","A brand new game: coins, items, rooms and Papa's parts start over. Hold the button 1.5 s.",'<button class="go hold" type="button" id="rsHold">HOLD TO RESTART</button>');
+  h+=row("HELP","How everything works.",btn("go:help","HELP"));return h;}
+function toggleAuto(){if(sim.s.autoOn){sim.setAuto(false);}else if((sim.s.grN|0)>=4&&sim.s.grRate>0){sim.setAuto(true,sim.s.grRate);}else{sim.s.autoOn=0;var M=null;try{M=PPAway.measure(sim,(sim.seed||seed0)>>>0,{raw:true});}catch(x){M=null;}var rate=M&&M.full&&M.full.coin>0?M.full.coin:0;sim.setAuto(true,rate);}
+  saveGame();updateHud();toast(sim.s.msg);}
+function doRestart(){sim.reset(seed0);try{var ls=store();if(ls)ls.removeItem(S.SAVE_KEY);}catch(x){}closeSheet();panelSig="";refreshPanel();updateHud();toast("New game started.");saveGame();}
 function btn(act,label,cls){return '<button class="go'+(cls?" "+cls:"")+'" type="button" data-act="'+act+'">'+label+'</button>';}
 function row(nm,fx,btns){return '<div class="row"><div class="tx"><div class="nm">'+nm+'</div>'+(fx?'<div class="fx">'+fx+'</div>':'')+'</div>'+(btns?'<div class="btns">'+btns+'</div>':'')+'</div>';}
 function buildAway(){var r=sim.s.lastAway,h="";if(!r)return row("NOTHING YET","Close the game and come back later: Papa keeps going on his own (AUTO MODE).","");
@@ -2665,7 +2836,7 @@ function buildAway(){var r=sim.s.lastAway,h="";if(!r)return row("NOTHING YET","C
   if(r.upkeep)h+='<p class="wl">Machine upkeep (power) while you were gone: <b>-'+r.upkeep+'c</b>.</p>';
   if(r.poweredDown>0)h+='<p class="wl">After 8 h his battery ran low: he powered down on the charger for '+esc(PPAway.fmtDur(r.poweredDown))+'.</p>';
   if(r.capped)h+='<p class="wl warn">A trip pays at most '+r.tripCap+'c. Come back and play to earn the full rate.</p>';
-  h+='<p class="note">AUTO MODE: Papa mostly kicks it while you are away and works in bursts: about 30% of what he makes while you watch, for up to 8 h, minus machine upkeep, max 1500c a trip. A clock that goes backwards counts as no time.</p></div>';
+  h+='<p class="note">AUTO MODE: Papa mostly kicks it while you are away and works in bursts, and the kitchen pays about what he makes while you watch, for up to 8 h, minus machine upkeep, max 1500c a trip. A clock that goes backwards counts as no time.</p></div>';
   h+=btn("awayok","NICE","")+'';return h;}
 var SECS=[["key","KEY + TOOLS"],["mach","MACHINES + BELTS (LV 2+)"],["floor","FLOOR ITEMS"],["rug","CARPETS"],["wall","WALL ITEMS"],["basin","WASH POOL TOYS"],["acc","FOR PAPA (COSMETIC)"],["theme","LOOKS"]];
 /* 2.1.0: SHOP = tabs + tiles (short name, one-line job, price). Dead items are hidden (not deleted). */
@@ -2691,7 +2862,7 @@ function buildShop(){var s=sim.s,h="",lp=sim.levelPrice(),c=s.coins,up=sim._load
   if(shopTab==="tools"||shopTab==="kitchen")h+='<p class="note" style="font:400 8.5px/1.3 Verdana,sans-serif;color:#8a6a4a;margin:6px 2px">Tap an item on the map for the full text. Items that did nothing you could feel are retired from the shop; if you own one it still works.</p>';
   return h;}
 /* 2.1.0: PAPA tab: his robot parts. Every stage shows on him. */
-function buildPapa(){var s=sim.s,c=s.coins,h='<div class="papaTop"><canvas id="papaCv" width="264" height="300"></canvas><p><b>Papa is a robot.</b> Give him parts: each one is a real job and you can see it on him. You have <b>'+c+'c</b>.<br><br>AUTO MODE pays about 30% of what he makes while you watch, for up to 8 h, max 1500c a trip.</p></div>';
+function buildPapa(){var s=sim.s,c=s.coins,h='<div class="papaTop"><canvas id="papaCv" width="264" height="300"></canvas><p><b>Papa is a robot.</b> Give him parts: each one is a real job and you can see it on him. You have <b>'+c+'c</b>.<br><br>AUTO (pause menu, or closing the game) pays about what he makes while you watch, for up to 8 h, max 1500c a trip, minus upkeep.</p></div>';
   S.PARTS.forEach(function(pd){var l=s.parts[pd.id]|0;if(pd.id==="clean"&&l===0&&(s.owned.broomDustpan|0))l=1;var nx=pd.stages[l+1];
     h+='<div class="track"><div class="th">'+pd.name+'</div><div class="steps">';pd.stages.forEach(function(st,i){h+='<div class="step'+(i<=l?" have":i===l+1?" next":"")+'">'+(i<=l?"&#10003; ":"")+esc(st.n)+'<small>'+(i===0?"start":i<=l?"yours":st.p+"c")+'</small></div>';});h+='</div>';
     if(nx){var lock=nx.needKey&&!sim.key();h+='<div class="tx2"><span>'+esc(nx.fx||"")+(lock?" Needs the ROOM KEY.":"")+'</span>'+btn("part:"+pd.id,lock?"KEY":"BUY<br>"+nx.p+"c",lock?"lock":(c>=nx.p?"":"poor"))+'</div>';}
@@ -2737,12 +2908,12 @@ function buildInv(){var s=sim.s,h="";
   h+=row("NEW GAME","Wipes this Papa Potato 2 save and starts over.",btn("reset","RESET","poor"));
   return h;}
 function buildHelp(){var h='<div class="help">';
-  var cu=sim.s.custom;h+='<div class="sec">CUSTOM GAME</div><p>Extra ideas that are not in the normal game. Turn one on and it shows up in the SHOP.</p>'+row("DRYER <b>"+(cu.dryer?"ON":"OFF")+"</b>","Over the canal: dries potatoes, +1c each when sold.",btn("custom:dryer",cu.dryer?"ON":"OFF",cu.dryer?"done":""))+row("BUBBLER <b>"+(cu.bubbler?"ON":"OFF")+"</b>","Over the canal: cleans fast at full current, uses a lot of power.",btn("custom:bubbler",cu.bubbler?"ON":"OFF",cu.bubbler?"done":""));
+  var cu=sim.s.custom;h+='<div class="sec">CUSTOM GAME</div><p>Extra ideas that are not in the normal game. Turn one on and it shows up in the SHOP.</p>'+row("DRYER <b>"+(cu.dryer?"ON":"OFF")+"</b>","Over the canal: dries potatoes, +0.25c each when sold.",btn("custom:dryer",cu.dryer?"ON":"OFF",cu.dryer?"done":""))+row("BUBBLER <b>"+(cu.bubbler?"ON":"OFF")+"</b>","Over the canal: cleans fast at full current, uses a lot of power.",btn("custom:bubbler",cu.bubbler?"ON":"OFF",cu.bubbler?"done":""));
   h+='<div class="sec">HOW IT WORKS</div><p><b>Papa works on his own.</b> He grabs raw potatoes from the pile, peels them at the peel table and drops them in the <b>SHIPPING</b> machine in the wall. You set how he works with the <b>COMMAND BOXES</b> (+ and &minus;, or slide). The big buttons <b>EAT NAP CLEAN FIX WORK</b> are one-time orders.</p>';
-  h+='<p><b>Money:</b> raw 1c · shipped straight from the SHIPPING machine: dirty 2c, half clean 3c, clean 4c · <b>POOL route: 2c the moment he drops it in the SHIPPING machine, then about 4c more when he finishes it in the wash room (clean = 6c in all)</b>. Peeled potatoes come out dirty.</p>';
+  h+='<p><b>Money (2.2):</b> a dirty peeled potato pays <b>0.5c</b>, a clean one <b>1c</b> (raw 0.25c, DRYER +0.25c). <b>POOL route:</b> 0.5c the moment he drops it in the SHIPPING machine, then 0.5c more if it ships clean. Peeled potatoes come out dirty. Shop prices did not change: it is a grind.</p><p><b>PAUSE (II, top right):</b> RESUME, <b>AUTO</b> (Papa kicks back in his deck chair, the room keeps earning his grind rate) and <b>RESTART</b> (hold the button 1.5 s).</p>';
   h+='<p><b>The map:</b> one kitchen and one wash room. The camera follows Papa (&#9678;). Drag to look around, pinch or + / &minus; to zoom, KITCHEN / WASH jump the view. Papa walks through the metal door with whatever he carries (it needs the <b>ROOM KEY</b>).</p>';
-  h+='<div class="sec">THE PILE</div><p>The raw pile is the big 0.4.11 mound along the bottom kitchen wall (852 potatoes). Every potato that leaves (shipped, or dropped) rolls back out of the return pipe at its left end onto the pile, so the pile shrinks while lots are in play and grows back as you ship.</p><div class="sec">AUTO MODE + PAPA\'S WANTS</div><p>Close the game and Papa carries on alone. He mostly <b>kicks it</b> (naps, snacks, the radio, the cat, the armchair) and works in bursts when his mood, energy and hunger allow, at most half as fast as when you watch. Machines still jam and wait for him. When you come back, <b>WHILE YOU WERE GONE</b> shows what he did.</p><p>Papa has <b>wants</b>: a snack when he is hungry, a hat, shades, a bow tie, a cat toy, and once he has a radio, a new station (<b>DISCO SPUD</b>). When he wants something he works for it, buys it with what he earned and goes back to relaxing. In play, the <b>PAPA WANTS</b> bubble lets you get it for him (mood up).</p><div class="sec">WASH ROOM</div><p>The <b>SHIPPING</b> machine is built into the wall: Papa feeds it from the kitchen side and the wash side spits the potatoes into the pool (<b>SEND PEELED TO POOL</b>, the default once you have the ROOM KEY). They pile up there and <b>wait for Papa</b>: when the pool holds <b>EMPTY POOL AT</b> potatoes he walks over, scoops them out, scrubs them at the tub (SCRUB ON) and tosses them into the canal, which carries them to the ship hole. <b>SHIP DIRTY</b> ships them straight from the machine instead. <b>CARRY</b> makes Papa walk them through the door to the scrub tub and scrub them himself. And <b>you can scrub</b>: tap or swipe dirty potatoes in the pool, canal or tub to brush them clean.</p>';
-  h+='<div class="sec">THE CANAL</div><p>Papa tosses peeled potatoes in at the canal head; the current carries them to the <b>SHIP DRAIN</b> at the end, where they drop in and are sold. The red wheel on the canal is the <b>FLOW</b> tap (or the FLOW button): OFF stops the current, potatoes wait where they are and the canal backs up; ON lets them float on. <b>AUTO CLEANER</b> and <b>SORTER</b> (SHOP, LV 3) sit over a canal tile: the cleaner cleans potatoes as they float through (slower than Papa, a clean one pays 1c less, no Papa time; with a working cleaner he skips the scrub tub), the sorter sends dirty or bad ones back to the pool. Both need power and can jam (FIX JAMS). A jammed one blocks the canal.</p>';
+  h+='<div class="sec">THE PILE</div><p>The raw pile is the big 0.4.11 mound along the bottom kitchen wall (852 potatoes). Every potato that leaves (shipped, or dropped) rolls back out of the return pipe at its left end onto the pile, so the pile shrinks while lots are in play and grows back as you ship.</p><div class="sec">AUTO MODE + PAPA\'S WANTS</div><p>Close the game and Papa carries on alone. He mostly <b>kicks it</b> (naps, snacks, the radio, the cat, the armchair) and works in bursts when his mood, energy and hunger allow, at his normal grind rate. Machines still jam and wait for him. When you come back, <b>WHILE YOU WERE GONE</b> shows what he did.</p><p>Papa has <b>wants</b>: a snack when he is hungry, a hat, shades, a bow tie, a cat toy, and once he has a radio, a new station (<b>DISCO SPUD</b>). When he wants something he works for it, buys it with what he earned and goes back to relaxing. In play, the <b>PAPA WANTS</b> bubble lets you get it for him (mood up).</p><div class="sec">WASH ROOM</div><p>The <b>SHIPPING</b> machine is built into the wall: Papa feeds it from the kitchen side and the wash side spits the potatoes into the pool (<b>SEND PEELED TO POOL</b>, the default once you have the ROOM KEY). With <b>FLOW ON</b> and a canal machine (bubbler, cleaner or sorter) running, the pool feeds them into the canal one by one and the current carries each one through every machine to the ship hole. Otherwise they pile up there and <b>wait for Papa</b>: when the pool holds <b>EMPTY POOL AT</b> potatoes he walks over, scoops them out, scrubs them at the tub (SCRUB ON) and tosses them into the canal, which carries them to the ship hole. <b>SHIP DIRTY</b> ships them straight from the machine instead. <b>CARRY</b> makes Papa walk them through the door to the scrub tub and scrub them himself. And <b>you can scrub</b>: tap or swipe dirty potatoes in the pool, canal or tub to brush them clean.</p>';
+  h+='<div class="sec">THE CANAL</div><p>Papa tosses peeled potatoes in at the canal head, and once a canal machine is set up (AUTO CLEANER, SORTER, BUBBLER) FLOW ON also pulls potatoes out of the pool heap on its own; it carries them through every canal machine to the <b>SHIP DRAIN</b> at the end, where they drop in and are sold. The red wheel on the canal is the <b>FLOW</b> tap (or the FLOW button): OFF stops the current, potatoes wait where they are and the canal backs up; ON lets them float on. <b>AUTO CLEANER</b> and <b>SORTER</b> (SHOP, LV 3) sit over a canal tile: the cleaner cleans potatoes as they float through (slower than Papa, no Papa time; with a working cleaner he skips the scrub tub), the sorter sends dirty or bad ones back to the pool. Both need power and can jam (FIX JAMS). A jammed one blocks the canal.</p>';
   h+='<div class="sec">BELTS + MACHINES (LV 2+)</div><p>Belts are single tiles: place them one by one in EDIT (the next tile is ready ahead after each), tap a belt to turn it. Potatoes ride the belts for real into whatever is ahead: the peel table tray, a machine\'s back, the SHIPPING machine (heading EAST into its kitchen side), the scrub tub or the water.</p>';
   h+='<p><b>POTATO HOPPER</b> touching the raw pile pumps raw potatoes out of its spout. <b>AUTO PEELER</b>: raw in the back, peeled out the front (arrow). <b>WASHER DRUM</b>: dirty peeled in, clean out. Machines and belts need <b>power</b>: the wall outlet powers 5 load nearby, a <b>GENERATOR</b> powers 12 in its blue ring. Belt 1, hopper 2, peeler 3, washer 3. Machines sometimes <b>JAM</b> (red light, smoke): FIX JAMS sends Papa, or press FIX.</p>';
   h+='<div class="sec">PAPA</div><p>Watch his bars: hunger, energy, mood, clean hands. Feed him when hunger is low. He sets his sack down before a nap and picks it up after. The broom and dustpan only ever appear in his hands: he carries them to the mess and sweeps with them.</p>';
@@ -2793,6 +2964,7 @@ $("sheetBody").addEventListener("click",function(e){var b=e.target.closest?e.tar
   if(p[0]==="radio"){radioAct(a.slice(6));return;}
   if(p[0]==="stab"){shopTab=p[1];buildSheet();$("sheetBody").scrollTop=0;return;}
   if(p[0]==="go"){openSheet(p[1]);return;}
+  if(p[0]==="pz"){if(p[1]==="resume"){closeSheet();return;}if(p[1]==="auto"){toggleAuto();buildSheet();return;}}
   if(p[0]==="part"){r=sim.buyPart(p[1]);if(r.ok){buildSheet();updateHud();saveGame();toast(sim.s.msg);return;}}
   if(a==="lv")r=sim.buyLevel();
   else if(p[0]==="food")r=sim.buyFood(+p[1]);
