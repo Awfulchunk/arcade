@@ -5086,7 +5086,7 @@ const ARENA_CORE = [
     box(18, 500, LW - 36, 348, bad ? '#ff3b5c' : '#1e3a5f');
     lc.textAlign = 'left'; lc.font = 'bold 13px monospace';
     let y = 524;
-    const row = (k, v, color) => { lc.fillStyle = '#7dd3fc'; lc.fillText(k, 32, y); lc.fillStyle = color || '#e2e8f0'; wrapText(v, 190, y, LW - 220, 16, 3); y += 24; };
+    const row = (k, v, color) => { lc.fillStyle = '#7dd3fc'; lc.fillText(k, 32, y); lc.fillStyle = color || '#e2e8f0'; const ny = wrapText(v, 190, y, LW - 220, 16, 3); y = Math.max(y + 24, ny + 8); };
     row('ORGAN', f + '  (' + o.name + ')');
     row('REAL JS', (o.compiled && o.compiled.ok ? 'compiled ✔ ' : 'COMPILE FAILED ✖ ') + o.source.split('\n').filter(l => /function\s+\w+/.test(l)).map(l => (/function\s+(\w+)/.exec(l) || [])[1] + '()').join(' '));
     row('RUNTIME', (o.lastRunMs || 0).toFixed(3) + ' ms step' + (o.drawMs != null ? '  •  ' + o.drawMs.toFixed(3) + ' ms draw()' : '') + '  •  runs ' + o.runs + '  •  tick ' + E.tick);
@@ -5094,8 +5094,8 @@ const ARENA_CORE = [
     row('FNV-1a', o.checksum + (o.godId ? '  •  God ' + o.godId : ''));
     const st = E.shelixState(f);
     row('GOD CODE', o.kind === 'god' ? '—' : (o.god ? (o.god.valid ? 'VALID ' + o.god.actual : o.god.reason) : '—') + "  •  S'Helix " + st, st === 'OK' ? '#3dff9a' : st === 'TAMPERED' ? '#ffc94a' : '#ff3b5c');
-    if (wd) row('WATCHDOG', wd.id + ' → ' + wd.status + (wd.telemetry && !wd.telemetry.broken ? ' • alarm=' + wd.telemetry.alarm : wd.telemetry ? ' • watchdog code broken' : ''), faulted(wd) ? '#ff8fa3' : '#e2e8f0');
-    if (wc) row('WHITE CELL', wc.id + ' on ' + wc.linkDesc + ' → ' + wc.status + (wc.telemetry ? (wc.telemetry.blocked ? ' • packet BLOCKED' : ' • packet filtered & passed') : ''), faulted(wc) ? '#ff8fa3' : '#e2e8f0');
+    if (wd) row('WATCHDOG', wd.id + ' → ' + wd.status + (wd.telemetry && !wd.telemetry.broken ? ' • alarm=' + wd.telemetry.alarm : wd.telemetry ? ' • watchdog code broken' : '') + (function () { const IM = window.LH2Immune; const t = E.organs[wd.watchTarget]; const f = IM && t && t.tri && IM.faults[t.tri]; const txt = f ? ' • BEHAVIORAL ALARM: ' + f.faults.join(' | ') : (wd.telemetry && wd.telemetry.behavioral && wd.telemetry.behavioral.length ? ' • BEHAVIORAL: ' + wd.telemetry.behavioral.join(' | ') : ''); return txt.length > 110 ? txt.slice(0, 108) + '…' : txt; })(), (faulted(wd) || (wd.telemetry && wd.telemetry.alarm) || (window.LH2Immune && E.organs[wd.watchTarget] && LH2Immune.faults[E.organs[wd.watchTarget].tri])) ? '#ff8fa3' : '#e2e8f0');
+    if (wc) row('WHITE CELL', wc.id + ' on ' + wc.linkDesc + ' → ' + wc.status + (wc.telemetry ? (wc.telemetry.quarantine ? ' • QUARANTINED: packet BLOCKED' : wc.telemetry.blocked ? ' • packet BLOCKED' : ' • packet filtered & passed') : '') + (function () { const IM = window.LH2Immune; if (!IM) return ''; const q = Object.keys(IM.quarantine).filter(k => IM.quarantine[k].by === wc.id || (IM.quarantine[k].wcs || []).includes(wc.id)); const mine = o.tri && Object.keys(IM.quarantine).filter(k => IM.quarantine[k].tri === o.tri); const ks = q.length ? q : (mine || []); return ks.length ? ' • QUARANTINE ' + ks.join(',') : ''; })(), (function () { const IM = window.LH2Immune; return faulted(wc) || (IM && o.tri && Object.values(IM.quarantine).some(q => q.tri === o.tri)); })() ? '#ff8fa3' : '#e2e8f0');
     if (o.lastError && (o.status === 'ERROR' || o.status === 'DEAD')) {
       lc.fillStyle = '#ffc2cd'; lc.font = 'bold 12px monospace';
       y = wrapText('❌ ' + o.lastError.text, 32, y + 4, LW - 64, 16, 3);
@@ -5147,7 +5147,9 @@ const ARENA_CORE = [
     row('TARGET ORGAN', tid + '  status ' + t.status);
     row('ACTUAL FNV-1a (live source)', actual, g && actual === g.sealedHash ? '#3dff9a' : '#ffc94a');
     row('SEALED HASH', g ? g.sealedHash : '—');
-    row('GOD VERDICT', v.valid ? 'VALID' : (v.reason || '—') + (v.fuse ? " · S'Helix fuse" : ''), v.valid ? '#3dff9a' : '#ff8fa3');
+    { const IM = window.LH2Immune; const pf = IM && (IM.proofs[tid] || (t.tri && IM.proofs[t.tri])); const qq = IM && t.tri && Object.keys(IM.quarantine).filter(k => IM.quarantine[k].tri === t.tri);
+      const extra = pf ? (' • PROOF ' + pf.result + ' ' + pf.ticks + ' ticks' + (pf.result === 'PASS' ? ' spd ' + pf.metrics.meanSpeed + ' nan ' + pf.metrics.nan : '')) : (qq && qq.length ? ' • PROOF PENDING (quarantine ' + qq.join(',') + ')' : '');
+      row('GOD VERDICT', (v.valid ? 'VALID' : (v.reason || '—') + (v.fuse ? " · S'Helix fuse" : '')) + extra, pf ? (pf.result === 'PASS' ? '#3dff9a' : '#ff3b5c') : v.valid ? '#3dff9a' : '#ff8fa3'); }
     row('GOD CODE SELF-SEAL', g ? g.selfSeal + (VM.fnv1a(g.source) === g.selfSeal ? '  (intact)' : '  (GOD CODE EDITED → ' + VM.fnv1a(g.source) + ')') : '—', g && VM.fnv1a(g.source) === g.selfSeal ? '#3dff9a' : '#ff8fa3');
     // real god code source listing
     box(18, 590, LW - 36, 258, '#fbbf24');
@@ -5671,24 +5673,52 @@ const ARENA_CORE = [
 
   // ---------------- Petri drops ----------------
   function statements(src) {
-    const out = []; let depth = 0, cur = '', q = null;
+    const out = []; let cur = '', q = null;
     const BT = String.fromCharCode(96);
+    let paren = 0, brack = 0; const brace = [];
+    let prevSig = '', prevWord = '';
+    // Is the '{' at this point a BLOCK opener (statement block) or an OBJECT literal?
+    const blockKind = () => {
+      if (prevSig === ')') return 'block';                 // if (...) {, for (...) {, while (...) {, function f() {
+      if (prevSig === '}') return 'block';
+      if (prevSig === '>') return 'block';                 // arrow body () => {
+      if (/^(else|do|try|finally)$/.test(prevWord)) return 'block';
+      if (prevSig === ';') return 'block';                 // bare block after a statement
+      if (prevSig === '') return 'block';
+      return 'obj';                                        // = {, ( {, , {, : {, return {, [ {
+    };
+    const depth0 = () => paren === 0 && brack === 0 && brace.length === 0;
+    const stripLead = (t) => t.replace(/^(?:\s|\/\/[^\n]*|\/\*[\s\S]*?\*\/)+/, '');
     for (let i = 0; i < src.length; i++) {
       const ch = src[i];
       cur += ch;
       if (q) { if (ch === q && src[i - 1] !== '\\') q = null; continue; }
-      if (ch === '"' || ch === "'" || ch === BT) { q = ch; continue; }
-      if (ch === '/' && src[i + 1] === '/') { const e = src.indexOf('\n', i); const seg = e < 0 ? src.slice(i + 1) : src.slice(i + 1, e); cur += seg; i += seg.length; continue; }
-      if (ch === '{') depth++;
-      else if (ch === '}') { depth--; if (depth <= 0) { depth = 0; out.push(cur.trim()); cur = ''; } }
-      else if (ch === ';' && depth === 0) { out.push(cur.trim()); cur = ''; }
-      else if (ch === '\n' && depth === 0 && /^\s*(const|let|var)\b/.test(cur) && !/=\s*$/.test(cur)) { out.push(cur.trim()); cur = ''; }
+      if (ch === '"' || ch === "'" || ch === BT) { q = ch; prevSig = ch; prevWord = ''; continue; }
+      if (ch === '/' && src[i + 1] === '/') { const e = src.indexOf('\n', i); const j = e < 0 ? src.length - 1 : e - 1; const seg = src.slice(i + 1, j + 1); cur += seg; i += seg.length; continue; }
+      if (ch === '/' && src[i + 1] === '*') { const e = src.indexOf('*/', i + 2); const j = e < 0 ? src.length - 1 : e + 1; const seg = src.slice(i + 1, j + 1); cur += seg; i += seg.length; continue; }
+      if (ch === '(') paren++;
+      else if (ch === ')') { if (paren > 0) paren--; }
+      else if (ch === '[') brack++;
+      else if (ch === ']') { if (brack > 0) brack--; }
+      else if (ch === '{') brace.push(blockKind());
+      else if (ch === '}') {
+        const kind = brace.pop() || 'block';
+        if (kind === 'block' && depth0() && !/^else\b/.test(stripLead(src.slice(i + 1)))) { out.push(cur.trim()); cur = ''; }
+      }
+      else if (ch === ';' && depth0()) { out.push(cur.trim()); cur = ''; }
+      else if (ch === '\n' && depth0() && /^\s*(const|let|var)\b/.test(cur) && !/[=+\-*\/%&|^,(\[{?:.]\s*$/.test(cur.replace(/\/\/[^\n]*$/, '')) && !/\b(const|let|var)\s*$/.test(cur)) {
+        const rest = stripLead(src.slice(i + 1));
+        if (rest && !/^[.+\-*\/%<>=!&|^,?:)\]}]/.test(rest)) { out.push(cur.trim()); cur = ''; }
+      }
+      if (!/\s/.test(ch)) { prevSig = ch; if (/[\w$]/.test(ch)) prevWord += ch; else prevWord = ''; }
     }
     if (cur.trim()) out.push(cur.trim());
     const merged = [];
     for (const s of out) { if (/^else\b/.test(s) && merged.length) merged[merged.length - 1] += ' ' + s; else merged.push(s); }
     return merged.filter(s => s && !/^\/\//.test(s));
   }
+  // v2.5.0: every recombined statement must be standalone-valid JS; stray fragments (e.g. a lone ");") are dropped, never spliced.
+  function standaloneOk(s) { try { new Function('sensors', 'body', 'world', 'ax', 'ay', 'mem', s); return true; } catch (e) { return false; } }
   function extractThinkBody(src) {
     const m = /function\s+think\s*\([^)]*\)\s*\{/.exec(src);
     if (!m) return null;
@@ -5699,13 +5729,13 @@ const ARENA_CORE = [
   V.recombine = function (dropped, base) {
     const dThink = extractThinkBody(dropped);
     let dParts;
-    if (dThink != null) dParts = statements(dThink).filter(s => s !== ';');
+    if (dThink != null) dParts = statements(dThink).filter(s => s !== ';' && standaloneOk(s));
     else {
       // dropped plain code (not a think brain): turn simple expressions/statements into real steering contributions where possible
-      dParts = statements(dropped).filter(s => !/^function\s+\w+/.test(s));
+      dParts = statements(dropped).filter(s => !/^function\s+\w+/.test(s) && standaloneOk(s));
     }
     const bBody = extractThinkBody(base) || '';
-    const bParts = statements(bBody).filter(s => s !== ';');
+    const bParts = statements(bBody).filter(s => s !== ';' && standaloneOk(s));
     const h = parseInt(VM.fnv1a(dropped + '|' + base).slice(0, 6), 16);
     const out = [];
     const n = Math.max(dParts.length, bParts.length);
@@ -5717,7 +5747,7 @@ const ARENA_CORE = [
     let helpers = '';
     if (dThink == null) helpers = statements(dropped).filter(s => /^function\s+\w+/.test(s)).join('\n');
     let rseq = 0;
-    const body = out.filter(s => s.trim() !== ';').map(s => s.replace(/^return\b\s*([^;]*);?\s*$/, (m, ex) => '{ const rv' + (++rseq) + ' = (' + ex + '); if (rv' + rseq + ' && Number.isFinite(rv' + rseq + '.ax)) { ax += rv' + rseq + '.ax; ay += rv' + rseq + '.ay; } }')).map((s, si) => [s, si]).map(([s, si]) => s.replace(/^\s*(let|const|var)\s+([^;\n]*)/g, (m, kw, rest) => kw + ' ' + rest.replace(/(^|,\s*)(ax|ay|mem)\b/g, '$1dropped_$2')).replace(/(^|[^\w.$])(ax|ay|mem)\b/g, (m, pre, v) => /\b(let|const|var)\s+$/.test(pre) ? m : pre + v)).map((s, si) => s.replace(/dropped_/g, 'd' + si + '_'));
+    const body = out.filter(s => s.trim() !== ';').map(s => s.replace(/^return\b\s*([^;]*);?\s*$/, (m, ex) => '{ const rv' + (++rseq) + ' = (' + ex + '); if (rv' + rseq + ' && Number.isFinite(rv' + rseq + '.ax)) { ax += rv' + rseq + '.ax; ay += rv' + rseq + '.ay; } }')).map((s, si) => [s, si]).map(([s, si]) => s.replace(/^\s*(let|const|var)\s+([^;\n]*)/g, (m, kw, rest) => kw + ' ' + rest.replace(/(^|,\s*)(?:d\d+_)?(ax|ay|mem)\b/g, '$1dropped_$2')).replace(/(^|[^\w.$])(ax|ay|mem)\b/g, (m, pre, v) => /\b(let|const|var)\s+$/.test(pre) ? m : pre + v)).map((s, si) => s.replace(/dropped_/g, 'd' + si + '_'));
     return [helpers, '// 💧 Drop-recombined brain: ' + dParts.length + ' dropped statement(s) scrambled with ' + bParts.length + ' host statement(s), FNV seed ' + VM.fnv1a(dropped + '|' + base),
       'function think(sensors, body, world) {', '  let ax = 0, ay = 0;', '  const mem = body.mem || (body.mem = {});', '  sensors = sensors || {}; sensors.wall = sensors.wall || { left: 99, right: 99, top: 99, bottom: 99 };',
       body.map(s => '  ' + s.replace(/\n/g, '\n  ')).join('\n'), '  if (!Number.isFinite(ax)) ax = 0; if (!Number.isFinite(ay)) ay = 0;', '  return { ax: ax, ay: ay };', '}', ''].join('\n');
@@ -6272,8 +6302,8 @@ const ARENA_CORE = [
   const M = window.LH2V231 = {};
   const isPhone = () => window.innerWidth <= 860;
 
-  document.querySelector('.brand small').innerHTML = 'v2.4.0<span class="v231-lineage" style="position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap"> · PHASE 2 · v2.0.0 lineage · REAL CODE</span>';
-  document.title = "L'Helix'2 Phase 2 v2.4.0";
+  document.querySelector('.brand small').innerHTML = 'v2.5.0<span class="v231-lineage" style="position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap"> · PHASE 2 · v2.0.0 lineage · REAL CODE · v2.4.0</span>';
+  document.title = "L'Helix'2 Phase 2 v2.5.0";
   const brand = document.querySelector('.brand');
   brand.childNodes[0].nodeValue = "L'HELIX'2 ";
 
@@ -7238,6 +7268,7 @@ const ARENA_CORE = [
   function callOrgan(o, name, args) {
     const r = VM.callFresh(o.compiled, name, args, o.source);
     o.runs++; o.lastRunMs = r.ms;
+    if (root.LH2Immune && root.LH2Immune.noteOrgan) root.LH2Immune.noteOrgan(o);
     if (!r.ok) { o.lastError = r.error; o.status = 'ERROR'; if (r.error.name === 'CircuitBreaker') E.stats.cbTrips++; }
     else if (o.status === 'ERROR') { o.status = 'OK'; o.lastError = null; }
     return r;
@@ -7261,9 +7292,11 @@ const ARENA_CORE = [
     const id = CONN[p][k], o = E.organs[id], rank = k + 1;
     const key = 'C' + p + '-' + (p + 1) + 'R' + rank;
     if (!o) return;
-    const blockedBy = armBlocked(id);
+    const quar = root.LH2Immune && root.LH2Immune.isQuarantined(key);
+    const blockedBy = armBlocked(id) || (quar ? quar.by : null);
     if (dead(o) || blockedBy) {
-      const why = blockedBy ? ('Link White Cell ' + blockedBy + ' blocked') : ('connector ' + (o ? o.status : 'missing'));
+      const why = quar ? ('QUARANTINE by ' + quar.by + ' (' + quar.tri + ': ' + quar.reason + ')') : blockedBy ? ('Link White Cell ' + blockedBy + ' blocked') : ('connector ' + (o ? o.status : 'missing'));
+      if (quar) bus.bag[rank][p + 1] = {};
       bus.links[key] = { transferred: 0, severed: true, reason: why };
       bus.severedLog.push(key);
       o.pipeBus = { channel: CHANNEL[rank], transferred: 0, severed: true, why };
@@ -7397,6 +7430,397 @@ const ARENA_CORE = [
   if (typeof document !== 'undefined') requestAnimationFrame(overlayLoop);
 
   P.describe = function (id) { const o = E.organs[id]; if (!o || !o.pipeRole) return null; return { role: o.pipeRole, rank: o.pipeRank, bus: o.pipeBus || null }; };
+})(typeof window !== 'undefined' ? window : globalThis);
+
+/* ==== v250-immune.js ==== */
+/* L'Helix'2 v2.5.0 - PASS #2: BEHAVIORAL IMMUNE DEFENSE. Zero new organs.
+ * Deepens the EXISTING Watchdogs (WD-*), White Cells (WC-* / WC-LINK-*) and S'Helix God Codes (GOD-*) so they
+ * catch SILENT logic sabotage: JS that compiles and runs fine but breaks the game (NaN/Infinity, frozen motion,
+ * inverted gravity, zeroed / runaway damage, runaway loops / circuit-breaker trips, silent dead pipeline ranks).
+ * Every verdict comes from real executable JS: the Watchdog's own watchOrgan() source, the Link White Cell's own
+ * filterLink() source and the organ's own S'Helix verifyGodCode() source, all run through the Circuit-Breaker VM
+ * against the live world.bus / simulation state. */
+(function (root) {
+  'use strict';
+  const E = root.LH2Engine, VM = root.LH2VM, P = root.LH2Pipeline;
+  if (!E || !P) return;
+  const I = root.LH2Immune = { version: '2.5.0', faults: {}, quarantine: {}, proofs: {}, log: [], stats: { scans: 0, alarms: 0, quarantines: 0, unlocks: 0, proofFail: 0 }, frozenRun: 0, collateral: {}, scanMs: 0, avgScanMs: 0 };
+  const fin = Number.isFinite;
+  const r4 = (v) => typeof v === 'number' ? (fin(v) ? +v.toFixed(4) : String(v)) : v;
+
+  // ---------- existing organs get deeper REAL source (still the same organs, same God Codes re-sealed) ----------
+  function installSources() {
+    for (const id of E.wdIds) {
+      const o = E.organs[id]; if (!o || o.v250) continue;
+      const t = o.watchTarget;
+      o.source = [
+        '// ' + id + ': real Watchdog clamped on ' + t + '. Runs a live integrity check every patrol pass.',
+        '// v2.5.0: also detects SILENT behavioral sabotage (valid JS that runs but breaks the game).',
+        'function watchOrgan(s) {',
+        '  const faults = [];',
+        '  if (s.status === "ERROR") faults.push("RUNTIME_ERROR");',
+        '  if (s.status === "DEAD") faults.push("POWER_CUT");',
+        '  if (s.godValid === false) faults.push("GOD_" + (s.godReason || "INVALID"));',
+        '  const b = s.behavior;',
+        '  const behavioral = [];',
+        '  if (b) {',
+        '    if (b.nan && b.nan.length) behavioral.push("BEHAVIOR_NAN: " + b.nan.join(", "));',
+        '    if (b.frozen) behavioral.push("BEHAVIOR_FROZEN: " + b.frozen);',
+        '    if (b.invertedGravity) behavioral.push("BEHAVIOR_INVERTED_GRAVITY: " + b.invertedGravity);',
+        '    if (b.zeroDamage) behavioral.push("BEHAVIOR_ZERO_DAMAGE: " + b.zeroDamage);',
+        '    if (b.runawayDamage) behavioral.push("BEHAVIOR_RUNAWAY_DAMAGE: " + b.runawayDamage);',
+        '    if (b.runawayLoop) behavioral.push("BEHAVIOR_RUNAWAY_LOOP: " + b.runawayLoop);',
+        '    if (b.deadRank) behavioral.push("BEHAVIOR_DEAD_RANK: " + b.deadRank);',
+        '  }',
+        '  for (let i = 0; i < behavioral.length; i++) faults.push(behavioral[i]);',
+        '  return { target: s.id, alarm: faults.length > 0, faults: faults, behavioral: behavioral, checkedAt: s.tick, live: b ? b.live : null };',
+        '}',
+        ''].join('\n');
+      o.lastGoodSource = o.source; o.v250 = true;
+      const c = VM.compileBound(o.source, o.exports || ['watchOrgan']); o.compiled = c; o.checksum = VM.fnv1a(o.source);
+      if (o.godId && E.organs[o.godId]) E.organs[o.godId].sealedHash = VM.fnv1a(o.source);
+    }
+    for (const id of E.wlIds) {
+      const o = E.organs[id]; if (!o || o.v250) continue;
+      o.source = o.source.replace('function filterLink(packet, meta) {\n',
+        'function filterLink(packet, meta) {\n  if (meta && meta.quarantine) return null;   // v2.5.0: behavioral quarantine - poisoned bus data is cut here\n');
+      o.lastGoodSource = o.source; o.v250 = true;
+      const c = VM.compileBound(o.source, o.exports || ['filterLink']); o.compiled = c; o.checksum = VM.fnv1a(o.source);
+      if (o.godId && E.organs[o.godId]) E.organs[o.godId].sealedHash = VM.fnv1a(o.source);
+    }
+    E.verifyGods();
+    for (const id of E.order) { const o = E.organs[id]; if (o.tri && o.v250Base == null) o.v250Base = o.source; }
+  }
+
+  // v2.5.0: called by the pipeline right after each triangle / connector runs its real JS, so a NaN that a
+  // later organ or the sanitizer quietly scrubs is still caught and attributed to the organ that produced it.
+  I.noteOrgan = function (o) {
+    const B = E.world.bodies; const bad = [];
+    for (let i = 0; i < B.length; i++) { const b = B[i];
+      if (!fin(b.x) || !fin(b.y) || !fin(b.vx) || !fin(b.vy) || (typeof b.hp === 'number' && !fin(b.hp))) bad.push('body#' + b.id + ' x=' + b.x + ' y=' + b.y + ' vx=' + b.vx + ' vy=' + b.vy);
+      if (bad.length >= 3) break; }
+    if (bad.length) {
+      if (!I.nanSeenOrgan || I.nanSeenOrgan.tick !== E.tick) I.nanSeenOrgan = { tick: E.tick, tri: o.tri || null, id: o.id, bad };
+    }   // kept for this tick even if a later organ scrubs it
+  };
+
+  // ---------- live behavioral evidence (real simulation + world.bus state) ----------
+  function scanNumbers(obj, path, out, depth) {
+    if (obj == null || depth > 3) return;
+    if (typeof obj === 'number') { if (!fin(obj)) out.push(path + '=' + String(obj)); return; }
+    if (typeof obj !== 'object') return;
+    if (Array.isArray(obj)) { for (let i = 0; i < obj.length && i < 64; i++) scanNumbers(obj[i], path + '[' + i + ']', out, depth + 1); return; }
+    for (const k in obj) { if (k === 'put' || k === 'get' || k === 'transfer' || k === 'bag') continue; scanNumbers(obj[k], path + '.' + k, out, depth + 1); }
+  }
+  const triOf = (c, r) => P.triId(c, r);
+  function gather() {
+    const w = E.world, bus = w.bus || {};
+    const ev = {};   // tri -> evidence
+    const add = (tri, k, v) => { if (!tri) return; (ev[tri] = ev[tri] || {})[k] = v; };
+    const B = w.bodies;
+    // NaN / Infinity in bodies
+    const badBodies = [];
+    for (let i = 0; i < B.length; i++) {
+      const b = B[i];
+      for (const k of ['x', 'y', 'vx', 'vy', 'hp', 'energy', 'r']) if (typeof b[k] === 'number' && !fin(b[k])) badBodies.push('body#' + b.id + '.' + k + '=' + String(b[k]));
+      if (b.nan && I.nanSeen && E.tick - I.nanSeen.tick < 90) badBodies.push('body#' + b.id + ' went non-finite (sanitized)');
+    }
+    I.nanNow = badBodies.length > 0;
+    if (I.nanNow) I.nanTick = E.tick;
+    if (!badBodies.length && I.nanTick != null && E.tick - I.nanTick < 90 && I.nanSample) badBodies.push.apply(badBodies, I.nanSample);
+    if (I.nanNow) I.nanSample = badBodies.slice(0, 4);
+    const nanBus = [];
+    for (let k = 1; k <= 6; k++) scanNumbers(bus['r' + k], 'bus.r' + k, nanBus, 0);
+    scanNumbers(w.params, 'params', nanBus, 0);
+    if (I.nanSeenOrgan && E.tick - I.nanSeenOrgan.tick < 60) {
+      const so = E.organs[I.nanSeenOrgan.id];
+      if (so && (so.v250Base == null || so.source !== so.v250Base)) {
+        const t = so && so.tri ? so.tri : 'M0-T2';
+        add(t, 'nan', ['right after ' + I.nanSeenOrgan.id + ' ran (tick ' + I.nanSeenOrgan.tick + ')'].concat(I.nanSeenOrgan.bad));
+      }
+    }
+    if (badBodies.length) {
+      // attribute: any pipeline triangle whose own output holds non-finite numbers, else the motion organs
+      let attributed = false;
+      for (let c = 0; c < 6; c++) for (let r = 1; r <= 6; r++) {
+        const id = triOf(c, r), o = E.organs[id]; if (!o) continue;
+        const mine = []; scanNumbers(o.telemetry, 'telemetry', mine, 0); scanNumbers(o.pipeBus && o.pipeBus.out, 'out', mine, 0);
+        if (mine.length) { add(o.tri, 'nan', badBodies.slice(0, 3).concat(mine.slice(0, 3))); attributed = true; }
+      }
+      if (!attributed) for (const t of ['M0-T1', 'M1-T1', 'M2-T1', 'M0-T2']) add(t, 'nan', badBodies.slice(0, 4));
+    }
+    if (nanBus.length) {
+      let attributed = false;
+      for (let c = 0; c < 6; c++) for (let r = 2; r <= 6; r++) {
+        const o = E.organs[triOf(c, r)]; if (!o) continue;
+        const mine = []; scanNumbers(o.pipeBus && o.pipeBus.out, 'out', mine, 0);
+        if (mine.length && nanBus.some(s => s.indexOf('bus.r' + r) === 0)) { add(o.tri, 'nan', nanBus.slice(0, 4)); attributed = true; }
+      }
+      if (!attributed) add('M0-T2', 'nan', nanBus.slice(0, 4));
+    }
+    // frozen / stalled motion
+    const dyn = B.filter(b => !b.static && b.kind !== 'projectile');
+    const still = dyn.filter(b => !(Math.hypot(b.vx || 0, b.vy || 0) >= 3)).length;
+    const allStill = dyn.length >= 3 && still === dyn.length;
+    I.frozenRun = allStill ? I.frozenRun + 1 : 0;
+    if (I.frozenRun >= 30) {
+      let who = null;
+      for (const t of ['M0-T2', 'M2-T1', 'M0-T1', 'M1-T2']) { const o = E.organs[triOfT(t)]; if (o && o.v250Base != null && o.source !== o.v250Base) { who = t; break; } }
+      if (!who) who = 'M0-T2';
+      add(who, 'frozen', still + '/' + dyn.length + ' active bodies stalled (speed < 3) for ' + I.frozenRun + ' ticks');
+    }
+    // inverted gravity: real probe of the live SHAPE-GRAVITY code on a sandbox body + live params sign
+    const g = E.organs[triOfT('M0-T1')];
+    if (g && g.compiled && g.status !== 'ERROR' && g.status !== 'DEAD') {
+      const probe = { w: 400, h: 400, params: { gravity: 900, drag: 1, restitution: 0.5 }, bodies: [{ id: -1, x: 200, y: 50, vx: 0, vy: 0, r: 5, gravityScale: 1, static: false, kind: 'ball' }] };
+      const pr = VM.callFresh(g.compiled, 'step', [probe, 1 / 60], g.source);
+      if (pr.ok) {
+        const vy = probe.bodies[0].vy;
+        if (fin(vy) && vy < -1e-9) add('M0-T1', 'invertedGravity', 'probe body vy=' + r4(vy) + ' after one gravity step (expected > 0 = downward)');
+        else if (fin(vy) && Math.abs(vy) < 1e-12 && w.params.gravity > 0) add('M0-T1', 'invertedGravity', 'probe body did not respond to gravity (vy=0)');
+      }
+    }
+    if (typeof w.params.gravity === 'number' && w.params.gravity < 0) add('M0-T1', 'invertedGravity', 'world.params.gravity=' + r4(w.params.gravity) + ' (sign flipped)');
+    // damage
+    const hits = (bus.r3 && bus.r3.hits) || [];
+    const dO = E.organs[triOfT('M1-T5')];
+    if (dO && hits.length) {
+      const evs = (bus.r5 && bus.r5.damageEvents) || [];
+      const total = bus.r5 ? bus.r5.damageTotal : undefined;
+      const ran = bus.ran && bus.ran['M1-T5'];
+      if (ran && (evs.length === 0 || !(total > 0) || evs.some(e => !(e.dmg > 0)))) add('M1-T5', 'zeroDamage', hits.length + ' hit(s) this tick but damage=' + r4(total) + ' over ' + evs.length + ' event(s)');
+      const big = evs.filter(e => e.dmg > 1000);
+      if (big.length) add('M1-T5', 'runawayDamage', 'damage ' + r4(big[0].dmg) + ' per hit > 1000 (instant-kill abuse)');
+    }
+    // runaway loops / circuit breaker / >5ms
+    for (let c = 0; c < 6; c++) for (let r = 1; r <= 6; r++) {
+      const o = E.organs[triOf(c, r)]; if (!o) continue;
+      const err = (o.lastError && o.lastError.text) || (o.pipeBus && o.pipeBus.err) || '';
+      if (/CircuitBreaker/.test(err)) add(o.tri, 'runawayLoop', 'circuit breaker tripped: ' + err.slice(0, 90));
+      else if ((o.lastRunMs || 0) > 5) add(o.tri, 'runawayLoop', 'step took ' + o.lastRunMs.toFixed(2) + ' ms > 5 ms budget');
+    }
+    // silent dead pipeline ranks (ran OK but published nothing)
+    const EXPECT = { 2: ['dragApplied', 'impulses', 'evadeVecs', 'shotsReady', 'bounces', 'trailVerts'], 3: ['scans', 'pairs', 'sightlines', 'hits', 'wallAlerts', 'sparks'], 4: ['spawns', 'staggered', 'flanks', 'aimVectors', 'safeVecs', 'bars'], 5: ['energyRegen', 'damageEvents', 'combo', 'kills', 'rulesState', 'hudRendered'], 6: ['committed', 'waves', 'memEntries', 'cleaned', 'clamped', 'frameDone'] };
+    for (let c = 0; c < 6; c++) for (let r = 2; r <= 6; r++) {
+      const o = E.organs[triOf(c, r)]; if (!o || !bus.ran || !bus.ran[o.tri]) continue;
+      const key = EXPECT[r][c];
+      const rank = bus['r' + r] || {};
+      if (!(key in rank) && o.v250Base != null && o.source !== o.v250Base) add(o.tri, 'deadRank', 'rank ' + r + ' key "' + key + '" missing from world.bus.r' + r + ' although ' + o.tri + ' ran OK');
+    }
+    // live metrics for the proof record
+    const speeds = dyn.map(b => Math.hypot(b.vx || 0, b.vy || 0));
+    I.live = { tick: E.tick, bodies: dyn.length, meanSpeed: r4(speeds.reduce((s, v) => s + v, 0) / Math.max(1, speeds.length)), gravity: r4(w.params.gravity), hits: hits.length, damageTotal: r4(bus.r5 ? bus.r5.damageTotal : 0), nan: badBodies.length + nanBus.length, ranks: [2, 3, 4, 5, 6].map(k => Object.keys(bus['r' + k] || {}).length).join('/'), frozenRun: I.frozenRun };
+    for (const t in ev) ev[t].live = I.live;
+    return ev;
+  }
+  function triOfT(t) { const m = /^M(\d)-T(\d)$/.exec(t); return P.triId(+m[1], +m[2]); }
+  I.gather = gather;
+
+  // ---------- Watchdogs: run their own real watchOrgan() with live behavioral evidence ----------
+  I.evidence = {};
+  function runWatchdogs() {
+    const t0 = performance.now();
+    I.stats.scans++;
+    const ev = gather();
+    I.evidence = ev;
+    for (const id of E.wdIds) {
+      const o = E.organs[id], t = E.organs[o.watchTarget]; if (!t) continue;
+      if (!o.compiled || o.status === 'DEAD') { o.telemetry = { broken: true }; continue; }
+      const b = ev[t.tri] || null;
+      const r = VM.callFresh(o.compiled, 'watchOrgan', [{ id: t.id, status: t.status, godValid: t.god ? t.god.valid : true, godReason: t.god ? t.god.reason : null, tick: E.tick, behavior: b }], o.source);
+      o.runs = (o.runs || 0) + 1;
+      if (r.ok && r.value && typeof r.value === 'object') { o.telemetry = r.value; if (o.status !== 'TAMPERED') { o.status = 'OK'; o.lastError = null; } }
+      else { o.telemetry = { broken: true }; }
+    }
+    // behavioral alarms -> White Cell quarantine
+    const now = {};
+    for (const t in ev) {
+      const wdId = E.wdOf[triOfT(t)]; const wd = E.organs[wdId];
+      const beh = wd && wd.telemetry && Array.isArray(wd.telemetry.behavioral) ? wd.telemetry.behavioral : [];
+      if (!beh.length) continue;
+      now[t] = beh;
+      if (!I.faults[t]) { I.stats.alarms++; I.log.push({ tick: E.tick, event: 'ALARM', tri: t, wd: wdId, faults: beh.slice() }); }
+      I.faults[t] = { wd: wdId, faults: beh.slice(), since: I.faults[t] ? I.faults[t].since : E.tick, organ: triOfT(t) };
+      quarantineFor(t, beh);
+    }
+    // collateral stall: bodies frozen only because another organ poisoned them (e.g. NaN scrubbed to 0) belong to that root cause
+    const edited = (t) => { const o = E.organs[triOfT(t)]; return !!o && o.v250Base != null && o.source !== o.v250Base; };
+    if (now['M0-T2'] && now['M0-T2'].every(f => /^BEHAVIOR_FROZEN/.test(f)) && !edited('M0-T2')) {
+      const root = Object.keys(now).find(t => t !== 'M0-T2' && edited(t));
+      if (root) { I.collateral['M0-T2'] = root; delete now['M0-T2']; }
+    }
+    // stale records whose organ is back on its healthy baseline and whose live symptom is gone -> release
+    for (const t of Object.keys(I.faults).concat(Object.values(I.quarantine).map(q => q.tri))) {
+      if (now[t] || edited(t)) continue;
+      if (I.faults[t] || Object.values(I.quarantine).some(q => q.tri === t)) { unlock(t); I.log.push({ tick: E.tick, event: 'RELEASE', tri: t, why: 'organ on healthy baseline and symptom gone' }); }
+    }
+    for (const t in I.faults) if (!now[t]) { /* behavior recovered on its own: keep quarantine until a proof passes */ I.faults[t].clearedLive = true; }
+    // keep quarantined Link White Cells showing their real quarantine verdict (rotating guard passes overwrite telemetry)
+    for (const ck in I.quarantine) for (const id of I.quarantine[ck].wcs || []) { const wc = E.organs[id]; if (wc) wc.telemetry = Object.assign({}, wc.telemetry || {}, { passed: false, blocked: true, quarantine: true, reason: I.quarantine[ck].reason }); }
+    I.scanMs = performance.now() - t0; I.avgScanMs += (I.scanMs - I.avgScanMs) / Math.min(I.stats.scans, 120);
+  }
+  I.runWatchdogs = runWatchdogs;
+
+  // Red Connectors that carry this triangle's output onward (right neighbours on its rank + the rank below)
+  function connectorsFor(t) {
+    const m = /^M(\d)-T(\d)$/.exec(t); const c = +m[1], r = +m[2];
+    const out = [];
+    const key = (p, rank) => 'C' + p + '-' + (p + 1) + 'R' + rank;
+    if (c < 5) out.push(key(c, Math.min(5, Math.max(1, r))));
+    if (c > 0) out.push(key(c - 1, Math.min(5, Math.max(1, r))));
+    if (r < 5) { if (c < 5) out.push(key(c, r + 1)); if (c > 0) out.push(key(c - 1, r + 1)); }
+    return [...new Set(out)];
+  }
+  I.connectorsFor = connectorsFor;
+  function connOrganFor(connKey) {
+    const m = /^C(\d)-(\d)R(\d)$/.exec(connKey); if (!m) return null;
+    return E.LAT_CONN_IDS[+m[1]][+m[3] - 1];
+  }
+  function linkWcFor(connKey) {
+    const cid = connOrganFor(connKey);
+    return E.wlIds.filter(id => E.organs[id].armConn === cid);
+  }
+  function quarantineFor(t, beh) {
+    const reason = beh.join(' | ');
+    for (const ck of connectorsFor(t)) {
+      if (I.quarantine[ck] && I.quarantine[ck].tri === t) { I.quarantine[ck].reason = reason; continue; }
+      if (I.quarantine[ck]) continue;
+      // REAL Link White Cells clamped on this connector decide: their own filterLink() returns null under quarantine
+      const wcs = linkWcFor(ck); let blocked = false, by = null;
+      for (const id of wcs) {
+        const wc = E.organs[id]; if (!wc.compiled || wc.status === 'DEAD') continue;
+        const r = VM.callFresh(wc.compiled, 'filterLink', [{ tick: E.tick, quarantineProbe: true }, { id, tick: E.tick, quarantine: true }], wc.source);
+        if (r.ok && r.value == null) { blocked = true; by = id; wc.telemetry = Object.assign({}, wc.telemetry || {}, { passed: false, blocked: true, quarantine: true, reason }); }
+      }
+      if (!blocked) continue;
+      I.quarantine[ck] = { tri: t, organ: triOfT(t), reason, by, since: E.tick, wcs };
+      I.stats.quarantines++;
+      I.log.push({ tick: E.tick, event: 'QUARANTINE', conn: ck, tri: t, by, reason });
+    }
+  }
+  I.isQuarantined = (ck) => I.quarantine[ck] || null;
+
+  // downstream protection check: which ranks 3-6 received data through quarantined connectors
+  I.downstream = function () {
+    const bus = E.world.bus || { links: {} };
+    return Object.keys(I.quarantine).map(ck => ({ conn: ck, link: bus.links[ck] || null }));
+  };
+
+  // ---------- behavioral sandbox proof (multi-tick, real simulation) ----------
+  function proof(organId, via) {
+    const o = E.organs[organId]; if (!o) return { result: 'FAIL', reason: 'no organ ' + organId };
+    const t = o.tri;
+    const wasPaused = E.paused; E.paused = true;
+    // the proof runs real live ticks, but it is a verification, not game time: keep the engine clock where it was
+    const clock = { tick: E.tick, time: E.time, wtime: E.world.time, frames: E.stats.frames };
+    const savedFaults = I.faults; const savedFrozen = I.frozenRun;
+    const ticks = 12; const samples = []; let fail = null;
+    I.proving = true;
+    for (let i = 0; i < ticks; i++) {
+      E.frame(1 / 60, true);
+      const ev = gather();
+      const mine = t ? ev[t] : null;
+      const any = Object.keys(ev);
+      samples.push(I.live);
+      if (mine) { fail = Object.keys(mine).filter(k => k !== 'live').map(k => k + ': ' + mine[k]).join(' | '); break; }
+      if (!t && any.length) { fail = any.join(','); break; }
+    }
+    I.proving = false;
+    E.paused = wasPaused;
+    E.tick = clock.tick; E.time = clock.time; E.world.time = clock.wtime; E.stats.frames = clock.frames;
+    // S'Helix seal check by the organ's own real God Code
+    let seal = null;
+    const g = o.godId ? E.organs[o.godId] : (o.kind === 'god' ? o : null);
+    if (g && g.compiled) { const tgt = E.organs[g.target]; const r = VM.callFresh(g.compiled, 'verifyGodCode', [tgt.source, g.sealedHash], g.source); seal = r.ok ? r.value : { valid: false, reason: 'GOD_CODE_THREW' }; }
+    const hashOk = o.v250Base == null || o.source === o.v250Base;
+    const statusOk = !['ERROR', 'DEAD'].includes(o.status);
+    const pass = !fail && statusOk && hashOk;
+    const last = samples[samples.length - 1] || {};
+    const rec = { organ: organId, tri: t || null, via, tick: E.tick, ticks: samples.length, result: pass ? 'PASS' : 'FAIL',
+      reason: pass ? null : (fail ? 'behavioral fault still present: ' + fail : !statusOk ? 'organ status ' + o.status : 'restored source != last good source'),
+      seal: seal ? (seal.valid ? 'VALID ' + seal.actual : 'MISMATCH ' + seal.actual + ' vs ' + seal.expected) : 'n/a',
+      metrics: last };
+    I.proofs[organId] = rec;
+    if (t) I.proofs[t] = rec;
+    if (pass && t) unlock(t, rec); else if (!pass) I.stats.proofFail++;
+    I.log.push({ tick: E.tick, event: 'PROOF_' + rec.result, organ: organId, via, reason: rec.reason });
+    return rec;
+  }
+  I.proof = proof;
+  function unlock(t, rec) {
+    delete I.faults[t];
+    for (const ck in I.quarantine) if (I.quarantine[ck].tri === t) {
+      for (const id of I.quarantine[ck].wcs || []) { const wc = E.organs[id]; if (wc && wc.telemetry && wc.telemetry.quarantine) wc.telemetry = Object.assign({}, wc.telemetry, { blocked: false, passed: true, quarantine: false }); }
+      I.log.push({ tick: E.tick, event: 'UNLOCK', conn: ck, tri: t });
+      delete I.quarantine[ck]; I.stats.unlocks++;
+    }
+  }
+  I.quarantinedOrgan = (organId) => { const o = E.organs[organId]; if (!o) return null; const t = o.kind === 'god' ? (E.organs[o.target] || {}).tri : o.tri; return t && (I.faults[t] || Object.values(I.quarantine).some(q => q.tri === t)) ? t : null; };
+
+  // ---------- hooks into existing engine paths ----------
+  installSources();
+  const origReset = E.resetAll;
+  E.resetAll = function () { const r = origReset.apply(this, arguments); installSources(); I.faults = {}; I.quarantine = {}; I.proofs = {}; I.frozenRun = 0; return r; };
+  const origPipe = E.pipelinePass;
+  E.pipelinePass = function (dt) {
+    const r = origPipe.apply(this, arguments);
+    runWatchdogs();
+    if (E.autoDefend && !I.proving && E.tick % 20 === 0 && (Object.keys(I.faults).length || Object.keys(I.quarantine).length)) I.autoPass();
+    return r;
+  };
+
+  // Silent sabotage compiles and runs cleanly, so applySource() accepted it as lastGoodSource. The immune
+  // restore therefore rolls back to the healthy baseline snapshot taken when the organ sources were installed.
+  function restoreBaseline(id) {
+    const o = E.organs[id]; if (!o) return false;
+    const base = o.v250Base != null ? o.v250Base : o.lastGoodSource;
+    if (o.source !== base) { E.recordDiff(id, o.source, base, 'Behavioral immune restore (healthy baseline)'); o.source = base; }
+    E.applySource(id, base, { silent: true });
+    o.lastGoodSource = base;
+    if (o.godId && E.organs[o.godId]) E.organs[o.godId].sealedHash = VM.fnv1a(o.source);
+    E.verifyGods();
+    return o.source === base;
+  }
+  I.restoreBaseline = restoreBaseline;
+  const targetId = (id) => { const o = E.organs[id]; return o && o.kind === 'god' ? o.target : id; };
+  const origRollback = E.rollback;
+  E.rollback = function (id) {
+    const q = I.quarantinedOrgan(id);
+    let r;
+    if (q) { restoreBaseline(targetId(id)); r = { ok: true, status: E.organs[targetId(id)].status, behavioralRestore: true }; }
+    else r = origRollback.apply(this, arguments);
+    if (q) proof(targetId(id), "S'Helix rollback");
+    return r;
+  };
+  const origReseal = E.resealSHelix;
+  E.resealSHelix = function (id) { const q = I.quarantinedOrgan(id); const r = origReseal.apply(this, arguments); if (q) { restoreBaseline(targetId(id)); proof(targetId(id), "S'Helix re-seal"); } return r; };
+  const origWC = E.runWhiteCells;
+  E.runWhiteCells = function () {
+    const before = Object.keys(I.faults);
+    const r = origWC.apply(this, arguments);
+    for (const t of before) {
+      const o = E.organs[triOfT(t)];
+      restoreBaseline(o.id);
+      proof(o.id, E.autoDefend ? 'White Cell Auto-Defend' : 'White Cell manual repair');
+    }
+    if (before.length && E.autoDefend) { /* proof decides unlock */ }
+    return r;
+  };
+  // manual repair entry point (existing White Cell patrol button path is runWhiteCells)
+  I.manualRepair = function () { return E.runWhiteCells(); };
+
+  // Auto-Defend: behavioral sabotage leaves status OK/TAMPERED, so the status scanner alone may miss it.
+  // Every 20 ticks with Auto-Defend ON, quarantined organs are restored from baseline and must pass the proof.
+  I.autoPass = function () {
+    if (!E.autoDefend) return [];
+    const done = [];
+    for (const t of Object.keys(I.faults).concat(Object.values(I.quarantine).map(q => q.tri))) {
+      if (done.includes(t)) continue;
+      const o = E.organs[triOfT(t)]; if (!o) continue;
+      restoreBaseline(o.id); proof(o.id, 'White Cell Auto-Defend'); done.push(t);
+    }
+    return done;
+  };
 })(typeof window !== 'undefined' ? window : globalThis);
 
 </script>
