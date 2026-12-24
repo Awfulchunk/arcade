@@ -1,0 +1,2124 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<title>Helix Project v2.0.0</title>
+<style>
+  html, body { margin:0; padding:0; width:100%; height:100%; overflow:hidden; background:#070b14; touch-action:none; overscroll-behavior:none; position:fixed; inset:0; }
+  canvas { display:block; width:100%; height:100%; touch-action:none; background:#070b14; }
+</style>
+</head>
+<body>
+<canvas id="c"></canvas>
+<script>
+(function () {
+"use strict";
+
+const VERSION = "2.0.0";
+const TAU = Math.PI * 2;
+
+// ---------- slim world layout ----------
+const WORLD_W = 720, WORLD_H = 1480;
+const CX = 360;
+const COL_X = [188, 302, 416, 530];
+const HALF_W = 12;
+const TRI_HALF = 34;
+const BRAIN_C = { x: 360, y: 86 };
+const BRAIN_R = 34;
+const TANK = { x: 142, y: 168, w: 436, h: 70 };
+const STOMACH = { x: 136, y: 1048, w: 448, h: 176 };
+const TANK_BOT = TANK.y + TANK.h;
+const COL_TOP = TANK_BOT;
+const COL_BOT = STOMACH.y;
+const ARROW_RANKS = [[400, 512], [700, 812]];
+const CONN_TOP = [COL_TOP, 540];
+const CONN_KNEE = [478, 778];
+const PASSAGE_Y = [[268, 352], [575, 665]];
+const NECK_L = 350, NECK_R = 370;
+
+const BOOT_BLANK = 0, BOOT_STAGED = 1, BOOT_LIVE = 2;
+const AVOID = 0, HIDE = 1, SPOOF = 2, ASSIMILATE = 3, CHEW = 4, SWARM = 5, FLOW = 6, HEAL = 7;
+const MAX_SLOTS = 6;
+const CMD_NAMES = ["Avoid White Cells","Hide Code","Spoof Scan","Assimilate & Clone","Chew Outline","Swarm Flock","Pixel-Flow Surge","Heal / Boost"];
+const SHORT = ["AVOID","HIDE","SPOOF","CLONE","CHEW","SWARM","FLOW","HEAL"];
+const COLORS = ["#7fd3ff","#9b8cff","#ffd166","#ff6b9d","#ff8a3d","#5ee6a8","#3fc1ff","#b6ff5e"];
+const OUTFITS = ["sensor-whip cilia","swept stealth fins","armored shield plates","hooked injector tendrils","serrated saw-fangs","chevron speed-barbs","ribbed pressure ridges","crystalline repair prongs"];
+const STOMACH_CMD_NAMES = ["Wall-Repair","Replace Dead Cell","Reinforce Column"];
+const HELP = {
+  pause: "Pause opens the in-game menu. Settings live inside Pause, not as a separate button.",
+  zoom: "1x shows the whole slim Helix. 2x focuses a chamber. 3x is a close-up of germs and God Code. Pinch, drag, or double-tap also zoom.",
+  spy: "Stomach Spy jumps to 2x on the Stomach and shows which command germs are on, the last dispatch, and Brain memory.",
+  boot: "BOOT: T SOUL starts as a blank outline. Drop the purple T Soul into the Brain to boot in stages. INSTANT uses a separate staged path so the first frames do not hitch.",
+  drawer: "Slide the Petri Dish drawer up from the bottom. Drag the handle or tap the bar. No tabs.",
+  petri: "Everything for Petri is a tool here. Tap a command germ and the Main Virus swims over and eats it. Its spike outfit changes. Purge / Spit undoes the last meal.",
+  godcode: "The outline is real God Code. Walls have HP, crack when chewed, and only a Repair Germ that swims to the breach can restore them.",
+  brain: "White Cells teach the Brain a killed Virus signature. The same signature gets spotted faster next time.",
+  virus: "Tap the Main Virus to tune each eaten command from Sneaky/Slow to Aggressive. Clones keep the settings they inherited, locked."
+};
+
+function clamp(v, a, b) { return v < a ? a : v > b ? b : v; }
+function lerp(a, b, t) { return a + (b - a) * t; }
+function dist(ax, ay, bx, by) { const dx = ax - bx, dy = ay - by; return Math.hypot(dx, dy); }
+function finite(n) { return typeof n === "number" && isFinite(n); }
+
+let rngState = 20261224;
+function rand() {
+  rngState |= 0; rngState = rngState + 0x6D2B79F5 | 0;
+  let t = Math.imul(rngState ^ rngState >>> 15, 1 | rngState);
+  t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t;
+  return ((t ^ t >>> 14) >>> 0) / 4294967296;
+}
+function randRange(a, b) { return a + (b - a) * rand(); }
+function randInt(a, b) { return a + Math.floor(rand() * (b - a + 1)); }
+
+function Genome(locked) {
+  this.slots = [];
+  this.locked = !!locked;
+  this.genes = [0, 1, 2, 3];
+  this.shape = 0;
+}
+Genome.prototype.has = function (c) { return this.slots.some(s => s.cmd === c); };
+Genome.prototype.intensity = function (c) {
+  const s = this.slots.find(s => s.cmd === c);
+  return s ? s.intensity : 0;
+};
+Genome.prototype.add = function (c, inten) {
+  if (this.locked || this.slots.length >= MAX_SLOTS) return false;
+  this.slots.push({ cmd: c, intensity: clamp(inten == null ? 0.45 : inten, 0, 1) });
+  return true;
+};
+Genome.prototype.spitLast = function () {
+  if (this.locked || !this.slots.length) return -1;
+  return this.slots.pop().cmd;
+};
+Genome.prototype.setIntensity = function (i, v) {
+  if (this.locked || i < 0 || i >= this.slots.length) return false;
+  this.slots[i].intensity = clamp(v, 0, 1);
+  return true;
+};
+Genome.prototype.aggro = function () {
+  if (!this.slots.length) return 0.4;
+  return this.slots.reduce((t, s) => t + s.intensity, 0) / this.slots.length;
+};
+Genome.prototype.duplicate = function (lockedCopy) {
+  const g = new Genome(lockedCopy);
+  g.slots = this.slots.map(s => ({ cmd: s.cmd, intensity: s.intensity }));
+  g.genes = this.genes.slice();
+  g.shape = this.shape;
+  return g;
+};
+Genome.prototype.signature = function () {
+  const parts = this.slots.map(s => s.cmd + ":" + Math.round(s.intensity * 4));
+  parts.sort();
+  return parts.join(",") + "|a" + Math.round(this.aggro() * 4);
+};
+Genome.prototype.signatureLabel = function () {
+  if (!this.slots.length) return "plain";
+  return this.slots.map(s => SHORT[s.cmd]).join("+") + " @" + Math.round(this.aggro() * 100) + "%";
+};
+Genome.prototype.spikeOutfit = function () {
+  if (!this.slots.length) return ["neutral stubs"];
+  return this.slots.map(s => OUTFITS[s.cmd]);
+};
+function mixGenes(a, b) {
+  const out = [];
+  for (let i = 0; i < 4; i++) out.push(i % 2 === 0 ? a[i] : b[i]);
+  return out;
+}
+
+function seek(px, py, tx, ty, maxSpeed) {
+  const dx = tx - px, dy = ty - py;
+  const d = Math.hypot(dx, dy);
+  if (d < 0.001) return { x: 0, y: 0 };
+  return { x: dx / d * maxSpeed, y: dy / d * maxSpeed };
+}
+function arrive(px, py, tx, ty, maxSpeed, slow) {
+  slow = slow || 40;
+  const dx = tx - px, dy = ty - py;
+  const d = Math.hypot(dx, dy);
+  if (d < 0.001) return { x: 0, y: 0 };
+  const sp = maxSpeed * clamp(d / slow, 0.15, 1);
+  return { x: dx / d * sp, y: dy / d * sp };
+}
+function flee(px, py, tx, ty, maxSpeed, radius) {
+  const dx = px - tx, dy = py - ty;
+  const d = Math.hypot(dx, dy);
+  if (d >= radius || d < 0.001) return { x: 0, y: 0 };
+  const k = (1 - d / radius) * maxSpeed;
+  return { x: dx / d * k, y: dy / d * k };
+}
+function flock(me, others, radius, maxSpeed) {
+  let sx = 0, sy = 0, ax = 0, ay = 0, cx = 0, cy = 0, n = 0;
+  for (const o of others) {
+    if (o.id === me.id) continue;
+    const dx = o.pos.x - me.pos.x, dy = o.pos.y - me.pos.y;
+    const d = Math.hypot(dx, dy);
+    if (d > radius || d < 0.001) continue;
+    n++;
+    if (d < radius * 0.35) { const k = 1 - d / (radius * 0.35); sx -= dx / d * k; sy -= dy / d * k; }
+    ax += o.vel.x; ay += o.vel.y;
+    cx += o.pos.x; cy += o.pos.y;
+  }
+  if (!n) return { x: 0, y: 0 };
+  let vx = sx * 1.4 * maxSpeed, vy = sy * 1.4 * maxSpeed;
+  const al = Math.hypot(ax, ay);
+  if (al > 0.001) { vx += ax / al * maxSpeed * 0.5; vy += ay / al * maxSpeed * 0.5; }
+  cx = cx / n - me.pos.x; cy = cy / n - me.pos.y;
+  const cl = Math.hypot(cx, cy);
+  if (cl > 0.001) { vx += cx / cl * maxSpeed * 0.6; vy += cy / cl * maxSpeed * 0.6; }
+  return { x: vx, y: vy };
+}
+
+function pointInPoly(px, py, poly) {
+  let inside = false;
+  for (let i = 0, j = poly.length - 1; i < poly.length; j = i++) {
+    const a = poly[i], b = poly[j];
+    if (((a.y > py) !== (b.y > py)) && (px < (b.x - a.x) * (py - a.y) / ((b.y - a.y) || 1e-9) + a.x)) inside = !inside;
+  }
+  return inside;
+}
+function closestOnSeg(px, py, a, b) {
+  const abx = b.x - a.x, aby = b.y - a.y;
+  const l2 = abx * abx + aby * aby;
+  if (l2 < 0.0001) return { x: a.x, y: a.y };
+  const t = clamp(((px - a.x) * abx + (py - a.y) * aby) / l2, 0, 1);
+  return { x: a.x + abx * t, y: a.y + aby * t };
+}
+function rectPoly(r) {
+  return [{ x: r.x, y: r.y }, { x: r.x + r.w, y: r.y }, { x: r.x + r.w, y: r.y + r.h }, { x: r.x, y: r.y + r.h }];
+}
+function inRect(px, py, r) { return px >= r.x && px <= r.x + r.w && py >= r.y && py <= r.y + r.h; }
+
+const sim = {
+  boot_state: BOOT_BLANK,
+  boot_mode_instant: false,
+  boot_queue: [],
+  boot_steps_done: 0,
+  boot_frames: 0,
+  boot_max_per_frame: 0,
+  soul_dropped: false,
+  segs: [],
+  chambers: [],
+  joints: [],
+  boxes: [],
+  passages: [],
+  windows: [],
+  bridges: [],
+  germs: [],
+  next_id: 1,
+  time: 0,
+  ticks: 0,
+  flowTime: 0,
+  pressure: 1,
+  stomach_commands: [],
+  stomach_log: [],
+  stomach_dispatch_timer: 0,
+  helix_strength: 1,
+  repairs_done: 0,
+  replacements_done: 0,
+  reinforcements: 0,
+  stomach_sabotage: 0,
+  petri_germs: [],
+  main_virus: null,
+  spit_pile: [],
+  eaten_count: 0,
+  brain_memory: {},
+  detection_log: [],
+  brain_corruption: 0,
+  takeover: false,
+  takeover_time: 0,
+  viruses_killed: 0,
+  clones_spawned: 0,
+  hybrids: 0,
+  dock_locks: 0,
+  dock_fights: 0,
+  scans: 0,
+  events: [],
+  dead_cells: [],
+  samples: []
+};
+
+function seg(a, b, region) {
+  sim.segs.push({ id: sim.segs.length, a: { x: a.x, y: a.y }, b: { x: b.x, y: b.y }, hp: 100, max_hp: 100, region: region, repair_claimed: -1, flash: 0 });
+}
+function columnWall(cx, side) {
+  const hw = HALF_W * side, tw = TRI_HALF * side;
+  const pts = [{ x: cx + hw, y: COL_TOP }];
+  for (const rank of ARROW_RANKS) {
+    pts.push({ x: cx + hw, y: rank[0] });
+    pts.push({ x: cx + tw, y: rank[1] });
+    pts.push({ x: cx + hw, y: rank[1] });
+  }
+  pts.push({ x: cx + hw, y: COL_BOT });
+  return pts;
+}
+function columnPoly(cx) {
+  const p = [];
+  p.push({ x: cx - HALF_W, y: COL_TOP });
+  for (const rank of ARROW_RANKS) {
+    p.push({ x: cx - HALF_W, y: rank[0] });
+    p.push({ x: cx - TRI_HALF, y: rank[1] });
+    p.push({ x: cx - HALF_W, y: rank[1] });
+  }
+  p.push({ x: cx - HALF_W, y: COL_BOT });
+  p.push({ x: cx + HALF_W, y: COL_BOT });
+  for (let i = ARROW_RANKS.length - 1; i >= 0; i--) {
+    const rank = ARROW_RANKS[i];
+    p.push({ x: cx + HALF_W, y: rank[1] });
+    p.push({ x: cx + TRI_HALF, y: rank[1] });
+    p.push({ x: cx + HALF_W, y: rank[0] });
+  }
+  p.push({ x: cx + HALF_W, y: COL_TOP });
+  return p;
+}
+function vlineOpen(x, y0, y1, gaps, region) {
+  const cuts = [];
+  for (const g of gaps) if (g[1] > y0 && g[0] < y1) cuts.push([Math.max(g[0], y0), Math.min(g[1], y1)]);
+  cuts.sort((a, b) => a[0] - b[0]);
+  let cur = y0;
+  for (const c of cuts) {
+    if (c[0] - cur > 1) seg({ x: x, y: cur }, { x: x, y: c[0] }, region);
+    cur = Math.max(cur, c[1]);
+  }
+  if (y1 - cur > 1) seg({ x: x, y: cur }, { x: x, y: y1 }, region);
+}
+function hlineOpen(y, x0, x1, gaps, region) {
+  const cuts = [];
+  for (const g of gaps) if (g[1] > x0 && g[0] < x1) cuts.push([Math.max(g[0], x0), Math.min(g[1], x1)]);
+  cuts.sort((a, b) => a[0] - b[0]);
+  let cur = x0;
+  for (const c of cuts) {
+    if (c[0] - cur > 1) seg({ x: cur, y: y }, { x: c[0], y: y }, region);
+    cur = Math.max(cur, c[1]);
+  }
+  if (x1 - cur > 1) seg({ x: cur, y: y }, { x: x1, y: y }, region);
+}
+function columnGaps(c, side) {
+  if (side < 0 && c === 0) return [];
+  if (side > 0 && c === 3) return [];
+  return PASSAGE_Y.map(p => p.slice());
+}
+function connectorPoly(band, gap) {
+  const xl = COL_X[gap] + HALF_W + 7;
+  const xr = COL_X[gap + 1] - HALF_W - 7;
+  const top = CONN_TOP[band];
+  const knee = CONN_KNEE[band];
+  const vy = ARROW_RANKS[band][1];
+  const mid = (xl + xr) * 0.5;
+  return [{ x: xl, y: top }, { x: xr, y: top }, { x: xr, y: knee }, { x: mid, y: vy }, { x: xl, y: knee }];
+}
+
+function buildLayout() {
+  sim.segs = []; sim.chambers = []; sim.joints = []; sim.boxes = []; sim.passages = []; sim.windows = []; sim.bridges = [];
+  const bp = [];
+  for (let i = 0; i < 36; i++) {
+    const a = TAU * i / 36;
+    bp.push({ x: BRAIN_C.x + Math.cos(a) * BRAIN_R, y: BRAIN_C.y + Math.sin(a) * BRAIN_R });
+  }
+  for (let i = 0; i < 36; i++) {
+    const a = bp[i], b = bp[(i + 1) % 36];
+    const m = { x: (a.x + b.x) / 2, y: (a.y + b.y) / 2 };
+    if (m.y > BRAIN_C.y && Math.abs(m.x - BRAIN_C.x) < 11) continue;
+    seg(a, b, "brain");
+  }
+  for (let i = 0; i < 5; i++) {
+    const a = -Math.PI * 0.82 + Math.PI * 0.64 * i / 4;
+    const s = { x: BRAIN_C.x + Math.cos(a) * BRAIN_R, y: BRAIN_C.y + Math.sin(a) * BRAIN_R };
+    seg(s, { x: s.x + Math.cos(a) * 22, y: s.y + Math.sin(a) * 22 }, "brain-ray");
+  }
+  const brainBottom = BRAIN_C.y + BRAIN_R;
+  seg({ x: NECK_L, y: brainBottom - 2 }, { x: NECK_L, y: TANK.y }, "stem");
+  seg({ x: NECK_R, y: brainBottom - 2 }, { x: NECK_R, y: TANK.y }, "stem");
+
+  const tl = TANK.x, tr = TANK.x + TANK.w, tt = TANK.y, tb = TANK_BOT;
+  hlineOpen(tt, tl, tr, [[NECK_L, NECK_R]], "tank");
+  seg({ x: tr, y: tt }, { x: tr, y: tb }, "tank");
+  seg({ x: tl, y: tt }, { x: tl, y: tb }, "tank");
+  const mouths = COL_X.map(cx => [cx - HALF_W, cx + HALF_W]);
+  const connMouths = [];
+  for (let gap = 0; gap < 3; gap++) {
+    const xl = COL_X[gap] + HALF_W + 7;
+    const xr = COL_X[gap + 1] - HALF_W - 7;
+    connMouths.push([xl, xr]);
+  }
+  hlineOpen(tb, tl, tr, mouths.concat(connMouths), "tank");
+  sim.chambers.push({ name: "brain", poly: bp, kind: "brain" });
+  sim.chambers.push({ name: "tank", poly: rectPoly(TANK), kind: "tank" });
+
+  for (let c = 0; c < 4; c++) {
+    const cx = COL_X[c];
+    for (const side of [-1, 1]) {
+      const pts = columnWall(cx, side);
+      const gaps = columnGaps(c, side);
+      for (let i = 0; i < pts.length - 1; i++) {
+        const a = pts[i], b = pts[i + 1];
+        if (Math.abs(a.x - b.x) < 0.01) vlineOpen(a.x, Math.min(a.y, b.y), Math.max(a.y, b.y), gaps, "col" + c);
+        else seg(a, b, "col" + c);
+      }
+    }
+    const poly = columnPoly(cx);
+    const fill = poly.map(v => ({ x: v.x, y: v.y <= COL_TOP + 0.1 ? v.y - 8 : (v.y >= COL_BOT - 0.1 ? v.y + 8 : v.y) }));
+    sim.chambers.push({ name: "col" + c, poly: fill, kind: "column" });
+  }
+
+  for (let band = 0; band < 2; band++) {
+    for (let gap = 0; gap < 3; gap++) {
+      const poly = connectorPoly(band, gap);
+      const xl = poly[0].x, xr = poly[1].x, top = poly[0].y, knee = poly[2].y, vy = poly[3].y;
+      const mid = (xl + xr) * 0.5;
+      sim.boxes.push({ rect: { x: xl, y: top, w: xr - xl, h: knee - top }, gap, band, poly, v: { x: mid, y: vy } });
+      if (band === 1) seg(poly[0], poly[1], "box");
+      const pg = [PASSAGE_Y[band]];
+      vlineOpen(xr, top, knee, pg, "box");
+      vlineOpen(xl, top, knee, pg, "box");
+      seg(poly[2], poly[3], "box");
+      seg(poly[3], poly[4], "box");
+      sim.chambers.push({ name: "box" + band + "_" + gap, poly, kind: "box" });
+
+      // Inner square floats centered, detached from strands and from the shield walls.
+      const ww = Math.min(34, (xr - xl) * 0.42);
+      const wh = 34;
+      const sq = { x: mid - ww / 2, y: top + (knee - top) * 0.28, w: ww, h: wh };
+      sim.windows.push(sq);
+      const sqPts = rectPoly(sq);
+      for (let i = 0; i < 4; i++) seg(sqPts[i], sqPts[(i + 1) % 4], "window");
+
+      const py0 = PASSAGE_Y[band][0], py1 = PASSAGE_Y[band][1];
+      const lc = COL_X[gap] + HALF_W;
+      const rc = COL_X[gap + 1] - HALF_W;
+      sim.passages.push({ x: lc - 3, y: py0, w: xl - lc + 6, h: py1 - py0 });
+      sim.passages.push({ x: xr - 3, y: py0, w: rc - xr + 6, h: py1 - py0 });
+
+      const jy = sq.y + sq.h * 0.5;
+      const leftJoint = { x: (lc + sq.x) * 0.5, y: jy };
+      const rightJoint = { x: (sq.x + sq.w + rc) * 0.5, y: jy };
+      sim.joints.push({ pos: leftJoint, box: sim.boxes.length - 1, shape: (gap + band) % 3, occupant: -1, lock: 0, col: gap });
+      sim.joints.push({ pos: rightJoint, box: sim.boxes.length - 1, shape: (gap + band + 1) % 3, occupant: -1, lock: 0, col: gap + 1 });
+      // (2) strand connectors bridge strand -> joint -> floating square. They are links, not sealed walls.
+      sim.bridges.push({ strand: { x: lc, y: jy }, joint: leftJoint, square: { x: sq.x, y: jy }, jointIndex: sim.joints.length - 2 });
+      sim.bridges.push({ strand: { x: rc, y: jy }, joint: rightJoint, square: { x: sq.x + sq.w, y: jy }, jointIndex: sim.joints.length - 1 });
+    }
+  }
+
+  const sl = STOMACH.x, sr = STOMACH.x + STOMACH.w, stp = STOMACH.y, sb = STOMACH.y + STOMACH.h;
+  hlineOpen(stp, sl, sr, mouths, "stomach");
+  seg({ x: sr, y: stp }, { x: sr, y: sb }, "stomach");
+  seg({ x: sl, y: stp }, { x: sl, y: sb }, "stomach");
+  seg({ x: sl, y: sb }, { x: sr, y: sb }, "stomach");
+  sim.chambers.push({ name: "stomach", poly: rectPoly(STOMACH), kind: "stomach" });
+  buildSamples();
+}
+
+function insideAny(px, py) {
+  for (const ch of sim.chambers) if (pointInPoly(px, py, ch.poly)) return true;
+  for (const j of sim.joints) if (dist(px, py, j.pos.x, j.pos.y) < 16) return true;
+  for (const pr of sim.passages) if (inRect(px, py, pr)) return true;
+  for (const w of sim.windows) if (inRect(px, py, w)) return true;
+  if (px >= NECK_L - 2 && px <= NECK_R + 2 && py >= BRAIN_C.y && py <= TANK.y + 8) return true;
+  return false;
+}
+function chamberAt(px, py) {
+  for (const ch of sim.chambers) if (pointInPoly(px, py, ch.poly)) return ch.name;
+  return "";
+}
+function buildSamples() {
+  sim.samples = [];
+  for (let x = 8; x < WORLD_W; x += 8) {
+    for (let y = 8; y < WORLD_H; y += 8) {
+      if (insideAny(x, y)) sim.samples.push({ x, y });
+    }
+  }
+}
+function nearestInside(px, py) {
+  let best = { x: px, y: py }, bd = Infinity;
+  for (const q of sim.samples) {
+    const d = (px - q.x) * (px - q.x) + (py - q.y) * (py - q.y);
+    if (d < bd) { bd = d; best = q; }
+  }
+  return { x: best.x, y: best.y };
+}
+function regionPoint(region) {
+  if (region === "brain") return { x: BRAIN_C.x + randRange(-16, 16), y: BRAIN_C.y + randRange(-14, 14) };
+  if (region === "tank") return { x: randRange(TANK.x + 16, TANK.x + TANK.w - 16), y: randRange(TANK.y + 12, TANK_BOT - 10) };
+  if (region === "stomach") return { x: randRange(STOMACH.x + 22, STOMACH.x + STOMACH.w - 22), y: randRange(STOMACH.y + 24, STOMACH.y + STOMACH.h - 18) };
+  if (region.indexOf("col") === 0) {
+    const c = +region.slice(3);
+    return { x: COL_X[c] + randRange(-5, 5), y: randRange(COL_TOP + 24, COL_BOT - 24) };
+  }
+  if (region.indexOf("box") === 0) {
+    for (const b of sim.boxes) if ("box" + b.band + "_" + b.gap === region) return { x: b.rect.x + b.rect.w / 2, y: b.rect.y + b.rect.h * 0.45 };
+  }
+  return { x: 360, y: 640 };
+}
+function nearestCol(x) {
+  let best = 0, bd = Infinity;
+  for (let c = 0; c < 4; c++) { const d = Math.abs(COL_X[c] - x); if (d < bd) { bd = d; best = c; } }
+  return best;
+}
+function routeWaypoint(p, goal) {
+  const a = chamberAt(p.x, p.y), b = chamberAt(goal.x, goal.y);
+  if (a === b && a !== "") return goal;
+  if (a === "stomach" && b !== "stomach") {
+    const c = nearestCol(goal.x);
+    if (p.y > STOMACH.y + 16 && Math.abs(p.x - COL_X[c]) > 16) return { x: COL_X[c], y: STOMACH.y + 70 };
+    return { x: COL_X[c], y: COL_BOT - 28 };
+  }
+  if (b === "stomach" && a !== "stomach") {
+    let c = nearestCol(p.x);
+    if (a.indexOf("col") === 0) c = +a.slice(3);
+    if (p.y < COL_BOT - 16) return { x: COL_X[c], y: COL_BOT - 8 };
+    return goal;
+  }
+  if (a === "brain" && b !== "brain") return p.y < BRAIN_C.y + BRAIN_R ? { x: 360, y: (BRAIN_C.y + TANK.y) / 2 } : goal;
+  if (b === "brain" && a !== "brain") {
+    if (a === "tank") return Math.abs(p.x - 360) < 14 ? { x: 360, y: BRAIN_C.y + 8 } : { x: 360, y: TANK.y + 28 };
+    if (p.y > COL_TOP + 8) return { x: a.indexOf("col") === 0 ? p.x : COL_X[nearestCol(p.x)], y: COL_TOP - 16 };
+    return { x: 360, y: BRAIN_C.y + 8 };
+  }
+  if (a === "tank") {
+    if (b.indexOf("col") === 0) return { x: COL_X[+b.slice(3)], y: COL_TOP + 22 };
+    return { x: COL_X[nearestCol(goal.x)], y: COL_TOP + 22 };
+  }
+  if (b === "tank") {
+    let c = nearestCol(p.x);
+    if (a.indexOf("col") === 0) c = +a.slice(3);
+    return { x: COL_X[c], y: TANK.y + 30 };
+  }
+  let c2 = nearestCol(p.x);
+  if (a.indexOf("col") === 0) c2 = +a.slice(3);
+  if (b.indexOf("col") === 0 && a.indexOf("col") === 0) {
+    if (goal.y < 700) return { x: COL_X[c2], y: TANK.y + 28 };
+    return { x: COL_X[c2], y: COL_BOT - 8 };
+  }
+  return goal;
+}
+
+function spawn(kind, pos, home) {
+  const g = {
+    id: sim.next_id++, kind, pos: { x: pos.x, y: pos.y }, vel: { x: 0, y: 0 }, home: home || "",
+    alive: true, hp: 100, target: { x: pos.x, y: pos.y }, retarget: 0, state: "wander",
+    timer: 0, genome: null, link: -1, scan: 0, cmd: -1, on: false,
+    job_seg: -1, job_pos: { x: pos.x, y: pos.y }, phase: rand() * TAU, age: 0,
+    genes: [randInt(0, 9), randInt(0, 9), randInt(0, 9), randInt(0, 9)],
+    shape: randInt(0, 2), hybrid: false, dock: -1, detected_at: -1,
+    deploy_time: sim.time, is_clone: false, parent: -1, friendly: false, flash: 0, scan_cool: 0
+  };
+  sim.germs.push(g);
+  return g;
+}
+function germById(id) { return sim.germs.find(g => g.id === id) || null; }
+function aliveCount() { return sim.germs.filter(g => g.alive).length; }
+function logEvent(t) {
+  sim.events.push("[" + sim.time.toFixed(1) + "] " + t);
+  if (sim.events.length > 40) sim.events.shift();
+}
+
+function resetPetri() {
+  sim.petri_germs = [];
+  sim.spit_pile = [];
+  sim.main_virus = { id: -100, kind: "main_virus", pos: { x: 270, y: 160 }, vel: { x: 0, y: 0 }, genome: new Genome(false), eat_target: -1, flash: 0, retarget: 0, target: { x: 270, y: 160 } };
+}
+function resetBlank() {
+  sim.boot_state = BOOT_BLANK;
+  sim.boot_queue = [];
+  sim.boot_steps_done = 0;
+  sim.boot_frames = 0;
+  sim.boot_max_per_frame = 0;
+  sim.soul_dropped = false;
+  sim.germs = [];
+  sim.dead_cells = [];
+  for (const s of sim.segs) { s.hp = 100; s.max_hp = 100; s.repair_claimed = -1; }
+  for (const j of sim.joints) { j.occupant = -1; j.lock = 0; }
+  sim.stomach_commands = [];
+  sim.stomach_log = [];
+  sim.helix_strength = 1;
+  sim.pressure = 1;
+  sim.repairs_done = 0;
+  sim.replacements_done = 0;
+  sim.reinforcements = 0;
+  sim.stomach_sabotage = 0;
+  sim.brain_corruption = 0;
+  sim.takeover = false;
+  sim.events = [];
+  resetPetri();
+}
+function queueBoot() {
+  sim.boot_queue = [];
+  for (let i = 0; i < 6; i++) sim.boot_queue.push({ kind: "brain_germ", region: "brain" });
+  for (let i = 0; i < 8; i++) sim.boot_queue.push({ kind: "helix_cell", region: "tank" });
+  for (let c = 0; c < 4; c++) {
+    for (let i = 0; i < 5; i++) sim.boot_queue.push({ kind: "helix_cell", region: "col" + c });
+    sim.boot_queue.push({ kind: "docker", region: "col" + c });
+  }
+  for (let b = 0; b < 2; b++) for (let gp = 0; gp < 3; gp++) sim.boot_queue.push({ kind: "helix_cell", region: "box" + b + "_" + gp });
+  for (let i = 0; i < 4; i++) sim.boot_queue.push({ kind: "white", region: "col" + i });
+  for (const c of [0, 1, 2]) {
+    sim.boot_queue.push({ kind: "stomach_cmd", region: "stomach", cmd: c });
+    sim.boot_queue.push({ kind: "stomach_cmd", region: "stomach", cmd: c });
+  }
+  for (let i = 0; i < 3; i++) sim.boot_queue.push({ kind: "stomach_white", region: "stomach" });
+  for (let i = 0; i < 6; i++) sim.boot_queue.push({ kind: "helix_cell", region: "stomach" });
+  sim.boot_state = BOOT_STAGED;
+  sim.boot_frames = 0;
+  sim.boot_steps_done = 0;
+}
+function dropTsoul() {
+  if (sim.boot_state !== BOOT_BLANK) return false;
+  sim.soul_dropped = true;
+  sim.boot_mode_instant = false;
+  logEvent("T Soul dropped into the Brain");
+  queueBoot();
+  return true;
+}
+function instantBoot() {
+  if (sim.boot_state !== BOOT_BLANK) return false;
+  sim.boot_mode_instant = true;
+  sim.soul_dropped = true;
+  logEvent("Instant Boot");
+  queueBoot();
+  return true;
+}
+function processBoot() {
+  if (sim.boot_state !== BOOT_STAGED) return;
+  sim.boot_frames++;
+  const per = sim.boot_mode_instant ? 3 : 2;
+  let n = 0;
+  while (n < per && sim.boot_queue.length) {
+    const step = sim.boot_queue.shift();
+    const g = spawn(step.kind, regionPoint(step.region), step.region);
+    if (step.kind === "stomach_cmd") { g.cmd = step.cmd; sim.stomach_commands.push(g.id); }
+    if (step.kind === "docker") g.shape = randInt(0, 2);
+    n++;
+    sim.boot_steps_done++;
+  }
+  sim.boot_max_per_frame = Math.max(sim.boot_max_per_frame, n);
+  if (!sim.boot_queue.length) { sim.boot_state = BOOT_LIVE; logEvent("Helix is alive"); }
+}
+
+function damagedSegments() {
+  return sim.segs.filter(s => s.hp < s.max_hp - 0.01 && s.region.indexOf("brain-ray") !== 0);
+}
+function integrity() {
+  let t = 0, m = 0;
+  for (const s of sim.segs) { t += s.hp; m += s.max_hp; }
+  return t / Math.max(m, 1);
+}
+function segMid(s) { return { x: (s.a.x + s.b.x) / 2, y: (s.a.y + s.b.y) / 2 }; }
+function nearestWall(p, onlyDamaged) {
+  let best = null, bd = Infinity;
+  for (const s of sim.segs) {
+    if (s.region.indexOf("brain-ray") === 0) continue;
+    if (onlyDamaged && s.hp >= s.max_hp - 0.01) continue;
+    const q = closestOnSeg(p.x, p.y, s.a, s.b);
+    const d = dist(p.x, p.y, q.x, q.y);
+    if (d < bd) { bd = d; best = s; }
+  }
+  return best;
+}
+function damageSegment(id, amount) {
+  const s = sim.segs[id];
+  if (!s) return;
+  s.hp = Math.max(0, s.hp - amount);
+  s.flash = 0.4;
+}
+function inChoke(p) {
+  for (const band of ARROW_RANKS) if (p.y > band[0] - 5 && p.y < band[0] + 20) return true;
+  return false;
+}
+function flowCurrent(p, choke, surge) {
+  const base = 26 * sim.pressure;
+  const pulse = 1 + 0.35 * Math.sin(sim.flowTime * 1.7 + p.y * 0.01);
+  let vx = Math.sin(sim.flowTime * 0.9 + p.y * 0.02) * 6;
+  let vy = base * pulse;
+  if (choke) vy *= 1.6;
+  const k = 1 + surge * 1.5;
+  return { x: vx * k, y: vy * k };
+}
+function move(g, desired, dt, maxSpeed) {
+  const d = Math.hypot(desired.x, desired.y);
+  if (d > maxSpeed) { desired = { x: desired.x / d * maxSpeed, y: desired.y / d * maxSpeed }; }
+  const t = clamp(dt * 4, 0, 1);
+  g.vel.x = lerp(g.vel.x, desired.x, t);
+  g.vel.y = lerp(g.vel.y, desired.y, t);
+  g.pos.x += g.vel.x * dt;
+  g.pos.y += g.vel.y * dt;
+}
+function wander(g, dt, region) {
+  g.retarget -= dt;
+  if (g.retarget <= 0 || dist(g.pos.x, g.pos.y, g.target.x, g.target.y) < 8) {
+    g.retarget = randRange(1.5, 3.5);
+    g.target = regionPoint(region || "tank");
+  }
+  return arrive(g.pos.x, g.pos.y, g.target.x, g.target.y, 34);
+}
+function memoryFactor(v) {
+  if (!v.genome) return 0;
+  return sim.brain_memory[v.genome.signature()] || 0;
+}
+
+function brainGerm(g, dt) {
+  let region = g.home;
+  const v = wander(g, dt, region);
+  g.timer -= dt;
+  if (g.timer <= 0) {
+    g.timer = randRange(6, 12);
+    if (region === "brain" && rand() < 0.6) g.home = "col" + randInt(0, 3);
+    else if (region !== "brain" && rand() < 0.4) g.home = "brain";
+  }
+  for (const o of sim.germs) {
+    if (o.id === g.id || !o.alive) continue;
+    if ((o.kind === "helix_cell" || o.kind === "brain_germ" || o.kind === "docker") && !o.hybrid && dist(g.pos.x, g.pos.y, o.pos.x, o.pos.y) < 14) {
+      if (rand() < dt * 0.8) {
+        o.genes = mixGenes(g.genes, o.genes);
+        o.hybrid = true;
+        sim.hybrids++;
+        o.flash = 0.8; g.flash = 0.8;
+        logEvent("Brain germ mixed genes");
+      }
+      break;
+    }
+  }
+  move(g, v, dt, 40);
+}
+function helixCell(g, dt) {
+  const v = wander(g, dt, g.home || "tank");
+  const ch = chamberAt(g.pos.x, g.pos.y);
+  if (ch.indexOf("col") === 0) {
+    const f = flowCurrent(g.pos, inChoke(g.pos), 0);
+    v.x += f.x * 0.25; v.y += f.y * 0.25;
+  }
+  move(g, v, dt, 40);
+}
+function killVirus(v) {
+  v.alive = false;
+  sim.viruses_killed++;
+  if (v.genome) {
+    const sig = v.genome.signature();
+    sim.brain_memory[sig] = (sim.brain_memory[sig] || 0) + 1;
+    logEvent("White Cell killed virus [" + v.genome.signatureLabel() + "]; Brain remembers (" + sim.brain_memory[sig] + ")");
+  }
+  sim.dead_cells.push({ x: v.pos.x, y: v.pos.y });
+}
+function scanTick(w, t, dt) {
+  let rate = 1;
+  const hostile = (t.kind === "virus" || t.kind === "clone") && !t.friendly;
+  if (hostile && t.genome) {
+    const mem = memoryFactor(t);
+    rate *= 1 + 0.9 * mem;
+    if (t.genome.has(SPOOF)) rate *= 1 - 0.65 * (1 - 0.5 * t.genome.intensity(SPOOF)) * (1 / (1 + mem));
+    if (t.genome.has(HIDE)) rate *= 1 - 0.4 * (1 - t.genome.intensity(HIDE));
+  }
+  w.scan += dt * rate;
+  if (t.detected_at < 0 && hostile && w.scan > 0.25) {
+    t.detected_at = sim.time - t.deploy_time;
+    sim.detection_log.push({ sig: t.genome ? t.genome.signature() : "", t: t.detected_at, id: t.id });
+  }
+  if (w.scan >= 1.6) {
+    w.link = -1; w.scan = 0;
+    t.scan_cool = sim.time + 4;
+    if (hostile) killVirus(t);
+    else t.flash = 0.3;
+  }
+}
+function whiteCell(g, dt) {
+  if (g.link >= 0) {
+    const t = germById(g.link);
+    if (!t || !t.alive) { g.link = -1; g.scan = 0; }
+    else {
+      const v = arrive(g.pos.x, g.pos.y, t.pos.x + 16, t.pos.y, 50, 20);
+      move(g, v, dt, 60);
+      if (dist(g.pos.x, g.pos.y, t.pos.x, t.pos.y) < 60) scanTick(g, t, dt);
+      return;
+    }
+  }
+  const v2 = wander(g, dt, g.home);
+  g.timer -= dt;
+  if (g.timer <= 0) { g.timer = randRange(8, 14); g.home = "col" + randInt(0, 3); }
+  let best = null, bd = 150;
+  for (const o of sim.germs) {
+    if (!o.alive || o.id === g.id) continue;
+    if (o.kind === "virus" || o.kind === "clone" || o.kind === "helix_cell" || o.kind === "brain_germ" || o.kind === "docker") {
+      const d = dist(g.pos.x, g.pos.y, o.pos.x, o.pos.y);
+      let priority = d;
+      if (o.kind === "virus" || o.kind === "clone") {
+        priority -= 60 * memoryFactor(o);
+        if (o.genome && o.genome.has(HIDE)) priority += 70 * (1 - o.genome.intensity(HIDE));
+      }
+      if (priority < bd && (o.scan_cool || 0) <= sim.time) { bd = priority; best = o; }
+    }
+  }
+  if (best) { g.link = best.id; g.scan = 0; sim.scans++; }
+  move(g, v2, dt, 55);
+}
+function docker(g, dt) {
+  if (g.dock >= 0) {
+    const j = sim.joints[g.dock];
+    g.timer -= dt;
+    const v = arrive(g.pos.x, g.pos.y, j.pos.x, j.pos.y, 40, 12);
+    move(g, { x: v.x * 0.3, y: v.y * 0.3 }, dt, 40);
+    if (g.timer <= 0) { j.occupant = -1; j.lock = 0; g.dock = -1; g.retarget = 0; }
+    return;
+  }
+  let best = -1, bd = 420;
+  for (let i = 0; i < sim.joints.length; i++) {
+    const j = sim.joints[i];
+    if (j.occupant >= 0) continue;
+    const d = dist(g.pos.x, g.pos.y, j.pos.x, j.pos.y);
+    if (d < bd) { bd = d; best = i; }
+  }
+  if (best >= 0) {
+    const j = sim.joints[best];
+    move(g, arrive(g.pos.x, g.pos.y, j.pos.x, j.pos.y, 46, 30), dt, 50);
+    if (dist(g.pos.x, g.pos.y, j.pos.x, j.pos.y) < 12) {
+      if (j.occupant >= 0) return;
+      j.occupant = g.id;
+      g.dock = best;
+      if (g.shape === j.shape) {
+        j.lock = 1; g.timer = randRange(5, 9); sim.dock_locks++; g.state = "locked";
+      } else {
+        g.state = "mismatch"; j.lock = -1; sim.dock_fights++; g.hp -= 55; g.timer = 1.2; g.flash = 0.6;
+        if (g.hp <= 0) { g.alive = false; sim.dead_cells.push({ x: g.pos.x, y: g.pos.y }); j.occupant = -1; logEvent("Docking mismatch at (2) joint: germ killed"); }
+        else logEvent("Docking mismatch at (2) joint: germ fought and was hurt");
+      }
+    }
+    return;
+  }
+  move(g, wander(g, dt, g.home), dt, 40);
+}
+function dockAttempt(germId, jointIdx) {
+  const g = germById(germId);
+  const j = sim.joints[jointIdx];
+  if (!g || !j) return "busy";
+  if (j.occupant >= 0 && j.occupant !== germId) {
+    const other = germById(j.occupant);
+    if (other && other.alive) {
+      if (g.shape === other.shape) { sim.dock_locks++; j.lock = 1; return "lock"; }
+      sim.dock_fights++;
+      g.hp -= 55; other.hp -= 55;
+      if (g.hp <= 0) { g.alive = false; sim.dead_cells.push({ x: g.pos.x, y: g.pos.y }); }
+      if (other.hp <= 0) { other.alive = false; sim.dead_cells.push({ x: other.pos.x, y: other.pos.y }); j.occupant = -1; }
+      return "fight";
+    }
+  }
+  if (g.dock >= 0) sim.joints[g.dock].occupant = -1;
+  g.pos = { x: j.pos.x, y: j.pos.y };
+  j.occupant = g.id;
+  g.dock = jointIdx;
+  if (g.shape === j.shape) { j.lock = 1; g.timer = 6; g.state = "locked"; sim.dock_locks++; return "lock"; }
+  j.lock = -1; g.state = "mismatch"; g.timer = 1.2; sim.dock_fights++; g.hp -= 55;
+  if (g.hp <= 0) { g.alive = false; sim.dead_cells.push({ x: g.pos.x, y: g.pos.y }); j.occupant = -1; }
+  return "fight";
+}
+
+function tickStomach(dt) {
+  sim.stomach_dispatch_timer -= dt;
+  if (sim.stomach_sabotage > 0) sim.stomach_sabotage = Math.max(0, sim.stomach_sabotage - dt * 0.05);
+  if (sim.stomach_dispatch_timer > 0) return;
+  sim.stomach_dispatch_timer = Math.max(0.6, 1.6 / sim.helix_strength) * (1 + sim.stomach_sabotage * 3);
+  const foremen = sim.germs.filter(g => g.alive && g.kind === "stomach_white");
+  if (!foremen.length) return;
+  const foreman = foremen[randInt(0, foremen.length - 1)];
+  const dmg = damagedSegments();
+  let cmd = -1, segId = -1;
+  if (dmg.length) {
+    cmd = 0;
+    let worst = null, wh = Infinity;
+    for (const s of dmg) {
+      if (s.repair_claimed >= 0) {
+        const rc = germById(s.repair_claimed);
+        if (rc && rc.alive) continue;
+      }
+      if (s.hp < wh) { wh = s.hp; worst = s; }
+    }
+    if (!worst) cmd = -1; else segId = worst.id;
+  } else if (sim.dead_cells.length) cmd = 1;
+  else if (rand() < 0.25 && sim.helix_strength < 2.5) cmd = 2;
+  if (cmd < 0) return;
+  let cg = null;
+  for (const id of sim.stomach_commands) {
+    const c = germById(id);
+    if (c && c.alive && c.cmd === cmd && !c.on) { cg = c; break; }
+  }
+  if (!cg) {
+    for (const id of sim.stomach_commands) {
+      const c = germById(id);
+      if (c && c.alive && c.cmd === cmd) { cg = c; break; }
+    }
+  }
+  if (!cg) return;
+  foreman.target = { x: cg.pos.x, y: cg.pos.y };
+  foreman.link = cg.id;
+  cg.on = true;
+  cg.timer = 3;
+  const workerKind = ["repair", "replace", "reinforce"][cmd];
+  const w = spawn(workerKind, cg.pos, "stomach");
+  w.cmd = cmd;
+  if (cmd === 0) { w.job_seg = segId; sim.segs[segId].repair_claimed = w.id; }
+  else if (cmd === 1) w.job_pos = sim.dead_cells.shift();
+  else w.job_pos = regionPoint("col" + randInt(0, 3));
+  sim.stomach_log.push({ cmd: STOMACH_CMD_NAMES[cmd], t: sim.time, foreman: foreman.id, worker: w.id, seg: segId });
+  if (sim.stomach_log.length > 30) sim.stomach_log.shift();
+  logEvent("Stomach White Cell switched ON " + STOMACH_CMD_NAMES[cmd] + " command germ");
+}
+function stomachActive() {
+  const out = [];
+  for (const id of sim.stomach_commands) {
+    const c = germById(id);
+    if (c && c.alive) out.push({ cmd: STOMACH_CMD_NAMES[c.cmd], on: c.on });
+  }
+  return out;
+}
+function worker(g, dt) {
+  if (g.kind === "repair") {
+    const s = g.job_seg >= 0 ? sim.segs[g.job_seg] : null;
+    if (!s || s.hp >= s.max_hp - 0.01) { g.kind = "helix_cell"; g.home = "stomach"; return; }
+    const m = segMid(s);
+    const wp = routeWaypoint(g.pos, m);
+    move(g, arrive(g.pos.x, g.pos.y, wp.x, wp.y, 95, 40), dt, 95);
+    if (dist(g.pos.x, g.pos.y, m.x, m.y) < 28) {
+      s.hp = Math.min(s.max_hp, s.hp + 22 * sim.helix_strength * dt);
+      s.flash = 0.2;
+      if (s.hp >= s.max_hp - 0.01) {
+        s.hp = s.max_hp; s.repair_claimed = -1; sim.repairs_done++;
+        g.kind = "helix_cell"; g.home = "stomach";
+        logEvent("Repair germ restored God Code wall #" + s.id);
+      }
+    }
+  } else if (g.kind === "replace") {
+    const wp = routeWaypoint(g.pos, g.job_pos);
+    move(g, arrive(g.pos.x, g.pos.y, wp.x, wp.y, 90, 40), dt, 90);
+    if (dist(g.pos.x, g.pos.y, g.job_pos.x, g.job_pos.y) < 20) {
+      sim.replacements_done++;
+      g.kind = "helix_cell";
+      g.home = chamberAt(g.pos.x, g.pos.y) || "stomach";
+      logEvent("Replacement cell took over a dead cell's spot");
+    }
+  } else if (g.kind === "reinforce") {
+    const wp = routeWaypoint(g.pos, g.job_pos);
+    move(g, arrive(g.pos.x, g.pos.y, wp.x, wp.y, 90, 40), dt, 90);
+    if (dist(g.pos.x, g.pos.y, g.job_pos.x, g.job_pos.y) < 20) {
+      sim.reinforcements++;
+      sim.helix_strength = Math.min(2.5, sim.helix_strength + 0.05);
+      sim.pressure = sim.helix_strength;
+      const col = chamberAt(g.pos.x, g.pos.y);
+      for (const s of sim.segs) if (s.region === col) { s.max_hp = Math.min(160, s.max_hp + 4); s.hp = Math.min(s.max_hp, s.hp + 4); }
+      g.kind = "helix_cell";
+      g.home = col || "stomach";
+    }
+  }
+}
+function healBoost(g, dt) {
+  const s = nearestWall(g.pos, true);
+  if (s) {
+    const m = segMid(s);
+    move(g, arrive(g.pos.x, g.pos.y, m.x, m.y, 80, 40), dt, 80);
+    if (dist(g.pos.x, g.pos.y, m.x, m.y) < 26) {
+      s.hp = Math.min(s.max_hp, s.hp + 30 * dt);
+      s.flash = 0.2;
+      if (s.hp >= s.max_hp - 0.01) sim.repairs_done++;
+    }
+  } else {
+    move(g, wander(g, dt, g.home), dt, 40);
+    sim.helix_strength = Math.min(2.5, sim.helix_strength + dt * 0.01);
+  }
+}
+function stomachWhite(g, dt) {
+  if (g.link >= 0) {
+    const t = germById(g.link);
+    if (t && t.alive) {
+      move(g, arrive(g.pos.x, g.pos.y, t.pos.x, t.pos.y, 46, 18), dt, 50);
+      t.timer -= dt;
+      if (t.timer <= 0) { t.on = false; g.link = -1; }
+      return;
+    }
+    g.link = -1;
+  }
+  move(g, wander(g, dt, "stomach"), dt, 36);
+}
+
+function tickEcosystem(dt) {
+  for (const g of sim.germs) {
+    if (!g.alive) continue;
+    g.age += dt;
+    if (g.flash > 0) g.flash -= dt;
+    if (g.kind === "brain_germ") brainGerm(g, dt);
+    else if (g.kind === "helix_cell") helixCell(g, dt);
+    else if (g.kind === "white") whiteCell(g, dt);
+    else if (g.kind === "docker") docker(g, dt);
+    else if (g.kind === "repair" || g.kind === "replace" || g.kind === "reinforce") worker(g, dt);
+    else if (g.kind === "heal_boost") healBoost(g, dt);
+    else if (g.kind === "stomach_white") stomachWhite(g, dt);
+    else if (g.kind === "stomach_cmd") {
+      move(g, wander(g, dt, "stomach"), dt, 22);
+      if (g.on) { g.timer -= dt; if (g.timer <= 0) g.on = false; }
+    }
+  }
+}
+
+function dropCommandGerm(cmd) {
+  const p = { x: randRange(40, 500), y: randRange(50, 280) };
+  sim.petri_germs.push({ id: sim.next_id++, cmd, pos: p, phase: rand() * TAU });
+  return sim.next_id - 1;
+}
+function tickPetri(dt) {
+  for (const pg of sim.petri_germs) {
+    pg.pos.x += Math.cos(sim.time * 0.8 + pg.phase) * 8 * dt;
+    pg.pos.y += Math.sin(sim.time * 1.1 + pg.phase) * 8 * dt;
+    pg.pos.x = clamp(pg.pos.x, 24, 516);
+    pg.pos.y = clamp(pg.pos.y, 30, 300);
+  }
+  const mv = sim.main_virus;
+  if (mv.flash > 0) mv.flash -= dt;
+  const genome = mv.genome;
+  let best = -1, bd = Infinity;
+  if (genome.slots.length < MAX_SLOTS) {
+    for (let i = 0; i < sim.petri_germs.length; i++) {
+      const d = dist(mv.pos.x, mv.pos.y, sim.petri_germs[i].pos.x, sim.petri_germs[i].pos.y);
+      if (d < bd) { bd = d; best = i; }
+    }
+  }
+  let v;
+  if (best >= 0) {
+    mv.eat_target = sim.petri_germs[best].id;
+    v = seek(mv.pos.x, mv.pos.y, sim.petri_germs[best].pos.x, sim.petri_germs[best].pos.y, 78);
+    if (bd < 26) {
+      const cmd = sim.petri_germs[best].cmd;
+      if (genome.add(cmd, 0.45)) { sim.eaten_count++; mv.flash = 0.5; logEvent("Main Virus ate " + CMD_NAMES[cmd]); }
+      sim.petri_germs.splice(best, 1);
+      mv.eat_target = -1;
+    }
+  } else {
+    mv.eat_target = -1;
+    mv.retarget = (mv.retarget || 0) - dt;
+    if (mv.retarget <= 0) { mv.retarget = 2.5; mv.target = { x: randRange(60, 480), y: randRange(60, 270) }; }
+    v = arrive(mv.pos.x, mv.pos.y, mv.target.x, mv.target.y, 30);
+  }
+  const t = clamp(dt * 4, 0, 1);
+  mv.vel.x = lerp(mv.vel.x, v.x, t);
+  mv.vel.y = lerp(mv.vel.y, v.y, t);
+  mv.pos.x = clamp(mv.pos.x + mv.vel.x * dt, 36, 504);
+  mv.pos.y = clamp(mv.pos.y + mv.vel.y * dt, 40, 290);
+}
+function purgeSpit() {
+  const c = sim.main_virus.genome.spitLast();
+  if (c >= 0) { const id = dropCommandGerm(c); sim.spit_pile.push(id); logEvent("Main Virus spat out " + CMD_NAMES[c]); }
+  return c;
+}
+function deployVirus(region) {
+  if (sim.boot_state === BOOT_BLANK) return null;
+  const g = spawn("virus", regionPoint(region), region);
+  g.genome = sim.main_virus.genome.duplicate(false);
+  g.friendly = g.genome.has(HEAL) && !(g.genome.has(CHEW) || g.genome.has(ASSIMILATE));
+  g.deploy_time = sim.time;
+  g.home = region;
+  logEvent("Virus deployed into " + region + " [" + g.genome.signatureLabel() + "]");
+  return g;
+}
+function deployHeal() {
+  if (sim.boot_state === BOOT_BLANK) return null;
+  const g = spawn("heal_boost", regionPoint("tank"), "tank");
+  g.friendly = true;
+  return g;
+}
+function assimilate(v, o) {
+  o.converted = true;
+  const c = spawn("clone", o.pos, o.home);
+  c.genome = v.genome.duplicate(true);
+  c.is_clone = true;
+  c.parent = v.id;
+  c.deploy_time = sim.time;
+  o.alive = false;
+  sim.clones_spawned++;
+  v.flash = 0.5;
+  logEvent("Assimilate & Clone: clone #" + c.id + " spawned with locked settings");
+  return c;
+}
+function tickViruses(dt) {
+  const pack = sim.germs.filter(g => g.alive && (g.kind === "virus" || g.kind === "clone"));
+  const whites = sim.germs.filter(g => g.alive && g.kind === "white");
+  let brainGain = 0;
+  for (const v of pack) {
+    if (!v.alive) continue;
+    v.age += dt;
+    const gen = v.genome;
+    const aggro = gen ? gen.aggro() : 0.4;
+    const speed = lerp(28, 95, aggro);
+    const ch = chamberAt(v.pos.x, v.pos.y);
+    let desired = wander(v, dt, v.home || "col0");
+    let acting = "wander";
+    if (v.friendly) {
+      const s = nearestWall(v.pos, true);
+      if (s) {
+        const m = segMid(s);
+        desired = arrive(v.pos.x, v.pos.y, m.x, m.y, speed, 40);
+        if (dist(v.pos.x, v.pos.y, m.x, m.y) < 26) { s.hp = Math.min(s.max_hp, s.hp + 26 * dt); s.flash = 0.2; }
+      } else {
+        sim.helix_strength = Math.min(2.5, sim.helix_strength + dt * 0.02);
+      }
+      move(v, desired, dt, speed);
+      continue;
+    }
+    let nw = null, nwd = Infinity;
+    for (const w of whites) {
+      const d = dist(v.pos.x, v.pos.y, w.pos.x, w.pos.y);
+      if (d < nwd) { nwd = d; nw = w; }
+    }
+    if (ch === "stomach") {
+      sim.stomach_sabotage = Math.min(1, sim.stomach_sabotage + dt * 0.08 * (0.5 + aggro));
+      for (const id of sim.stomach_commands) {
+        const c = germById(id);
+        if (c && c.alive && dist(v.pos.x, v.pos.y, c.pos.x, c.pos.y) < 18 && gen && gen.has(ASSIMILATE)) {
+          c.on = false;
+          sim.stomach_sabotage = Math.min(1, sim.stomach_sabotage + dt * 0.5);
+        }
+      }
+    }
+    if (gen && gen.has(CHEW)) {
+      const ci = gen.intensity(CHEW);
+      const wall = nearestWall(v.pos, false);
+      if (wall) {
+        const q = closestOnSeg(v.pos.x, v.pos.y, wall.a, wall.b);
+        if (aggro > 0.3 || dist(v.pos.x, v.pos.y, q.x, q.y) < 40) { desired = arrive(v.pos.x, v.pos.y, q.x, q.y, speed, 30); acting = "chew"; }
+        if (dist(v.pos.x, v.pos.y, q.x, q.y) < 18 && wall.hp > 0) damageSegment(wall.id, (6 + 16 * ci) * dt * lerp(0.5, 1.3, aggro));
+      }
+    }
+    if (gen && gen.has(ASSIMILATE)) {
+      let best = null, bd = 260;
+      for (const o of sim.germs) {
+        if (o.alive && (o.kind === "helix_cell" || o.kind === "brain_germ" || o.kind === "docker") && !o.converted) {
+          const d = dist(v.pos.x, v.pos.y, o.pos.x, o.pos.y);
+          if (d < bd) { bd = d; best = o; }
+        }
+      }
+      if (best) {
+        desired = seek(v.pos.x, v.pos.y, best.pos.x, best.pos.y, speed);
+        acting = "hunt";
+        if (bd < 16) assimilate(v, best);
+      }
+    }
+    if (gen && (gen.has(ASSIMILATE) || gen.has(CHEW) || !gen.slots.length) && acting !== "hunt") {
+      if (ch !== "brain" && aggro >= 0.35) {
+        let to = { x: BRAIN_C.x, y: BRAIN_C.y };
+        if (ch.indexOf("col") === 0 || ch === "stomach" || ch.indexOf("box") === 0) {
+          to = ch !== "tank" ? { x: v.pos.x, y: TANK.y + 30 } : { x: BRAIN_C.x, y: BRAIN_C.y };
+          if (ch === "stomach") to = { x: COL_X[nearestCol(v.pos.x)], y: COL_BOT - 10 };
+        }
+        const sk = seek(v.pos.x, v.pos.y, to.x, to.y, speed);
+        desired = { x: desired.x * 0.4 + sk.x * 0.8, y: desired.y * 0.4 + sk.y * 0.8 };
+      }
+    }
+    if (ch === "brain" || dist(v.pos.x, v.pos.y, BRAIN_C.x, BRAIN_C.y) < BRAIN_R) {
+      brainGain += dt * (0.6 + 1.2 * aggro) * (1 + 0.25 * (gen ? gen.slots.length : 0)) * (0.6 / sim.helix_strength);
+      acting = "hijack";
+    }
+    if (gen && gen.has(SWARM)) {
+      const f = flock(v, pack, 120, speed);
+      desired.x += f.x * (0.5 + gen.intensity(SWARM));
+      desired.y += f.y * (0.5 + gen.intensity(SWARM));
+    }
+    if (gen && gen.has(FLOW) && ch.indexOf("col") === 0) {
+      const f = flowCurrent(v.pos, inChoke(v.pos), gen.intensity(FLOW));
+      desired.x += f.x * 0.8; desired.y += f.y * 0.8;
+    }
+    if (gen && gen.has(AVOID) && nw) {
+      const ai = gen.intensity(AVOID);
+      const radius = 90 + 120 * (1 - ai);
+      const fl = flee(v.pos.x, v.pos.y, nw.pos.x, nw.pos.y, speed * 1.3, radius);
+      desired.x += fl.x * 1.6; desired.y += fl.y * 1.6;
+    } else if (nw && aggro < 0.35 && gen && gen.has(HIDE)) {
+      const fl = flee(v.pos.x, v.pos.y, nw.pos.x, nw.pos.y, speed, 70);
+      desired.x += fl.x * 0.5; desired.y += fl.y * 0.5;
+    }
+    v.state = acting;
+    move(v, desired, dt, speed * 1.4);
+  }
+  if (brainGain > 0 && !sim.takeover) {
+    sim.brain_corruption = Math.min(100, sim.brain_corruption + brainGain);
+    if (sim.brain_corruption >= 100) { sim.takeover = true; sim.takeover_time = sim.time; logEvent("BRAIN TAKEN OVER"); }
+  } else if (brainGain === 0 && !sim.takeover && sim.brain_corruption > 0) {
+    sim.brain_corruption = Math.max(0, sim.brain_corruption - dt * 0.8 * sim.helix_strength);
+  }
+}
+function containAll() {
+  for (const g of sim.germs) {
+    if (!g.alive) continue;
+    if (!finite(g.pos.x) || !finite(g.pos.y)) { g.pos = { x: 360, y: 190 }; g.vel = { x: 0, y: 0 }; continue; }
+    if (!insideAny(g.pos.x, g.pos.y)) {
+      const n = nearestInside(g.pos.x, g.pos.y);
+      g.pos.x = n.x; g.pos.y = n.y;
+      g.vel.x *= -0.2; g.vel.y *= -0.2;
+    }
+  }
+}
+function tick(dt) {
+  dt = clamp(dt, 0, 0.05);
+  sim.ticks++;
+  sim.time += dt;
+  sim.flowTime += dt;
+  processBoot();
+  for (const s of sim.segs) if (s.flash > 0) s.flash = Math.max(0, s.flash - dt);
+  if (sim.boot_state !== BOOT_BLANK) {
+    tickEcosystem(dt);
+    tickStomach(dt);
+    tickViruses(dt);
+  }
+  tickPetri(dt);
+  containAll();
+  sim.germs = sim.germs.filter(g => g.alive);
+}
+function validate() {
+  const errs = [];
+  for (const g of sim.germs) {
+    if (!finite(g.pos.x) || !finite(g.pos.y) || !finite(g.vel.x) || !finite(g.vel.y) || !finite(g.hp)) errs.push("NaN germ " + g.id);
+  }
+  for (const s of sim.segs) if (!finite(s.hp) || !finite(s.max_hp)) errs.push("NaN seg " + s.id);
+  if (!finite(sim.brain_corruption)) errs.push("NaN corruption");
+  if (!finite(sim.main_virus.pos.x) || !finite(sim.main_virus.pos.y)) errs.push("NaN main virus");
+  return errs;
+}
+
+buildLayout();
+resetBlank();
+
+// ---------------- UI / camera ----------------
+const canvas = document.getElementById("c");
+const ctx = canvas.getContext("2d");
+const ui = {
+  w: 390, h: 844, dpr: 1,
+  zoomLevel: 1,
+  camX: 360, camY: 700, zoom: 0.4,
+  targetX: 360, targetY: 700, targetZoom: 0.4,
+  fit: 0.4,
+  drawer: 0, drawerTarget: 0,
+  paused: false, settings: false,
+  help: "",
+  spy: false,
+  bootInstant: false,
+  selectedSlot: 0,
+  deployIdx: 0,
+  bannerDismissed: false,
+  soul: { x: 0, y: 0 },
+  dragSoul: false,
+  buttons: [],
+  pointers: new Map(),
+  pinch: null,
+  pan: null,
+  lastTap: 0,
+  lastTapPos: null,
+  drawerDrag: false,
+  virusDrag: false,
+  virusDragPos: null,
+  moved: 0
+};
+const DEPLOY = ["brain", "col0", "col1", "col2", "col3", "stomach"];
+
+function topH() { return 108; }
+function drawerClosedH() { return 64; }
+function drawerOpenH() { return Math.min(ui.h * 0.78, 640); }
+function drawerTop() {
+  const closed = ui.h - drawerClosedH();
+  const open = ui.h - drawerOpenH();
+  return lerp(closed, open, ui.drawer);
+}
+function viewRect() {
+  return { x: 0, y: topH(), w: ui.w, h: Math.max(80, drawerTop() - topH()) };
+}
+function computeFit() {
+  const vr = viewRect();
+  const helixW = 470;
+  const helixH = 1240;
+  ui.fit = Math.min((vr.w - 28) / helixW, (vr.h - 16) / helixH);
+}
+function zoomValue(level) {
+  if (level === 1) return ui.fit;
+  if (level === 2) return ui.fit * 1.9;
+  return ui.fit * 3.15;
+}
+function setZoomLevel(level, focus) {
+  ui.zoomLevel = level;
+  ui.spy = false;
+  computeFit();
+  ui.targetZoom = zoomValue(level);
+  if (level === 1) { ui.targetX = 360; ui.targetY = 640; }
+  else if (focus) { ui.targetX = focus.x; ui.targetY = focus.y; }
+}
+function spyStomach() {
+  ui.spy = true;
+  ui.zoomLevel = 2;
+  computeFit();
+  ui.targetZoom = zoomValue(2);
+  ui.targetX = 360;
+  ui.targetY = STOMACH.y + STOMACH.h * 0.42;
+}
+function worldToScreen(p) {
+  const vr = viewRect();
+  return {
+    x: vr.x + vr.w / 2 + (p.x - ui.camX) * ui.zoom,
+    y: vr.y + vr.h / 2 + (p.y - ui.camY) * ui.zoom
+  };
+}
+function screenToWorld(p) {
+  const vr = viewRect();
+  return {
+    x: ui.camX + (p.x - (vr.x + vr.w / 2)) / ui.zoom,
+    y: ui.camY + (p.y - (vr.y + vr.h / 2)) / ui.zoom
+  };
+}
+function resize() {
+  ui.dpr = Math.min(window.devicePixelRatio || 1, 2.5);
+  ui.w = Math.max(1, window.innerWidth);
+  ui.h = Math.max(1, window.innerHeight);
+  canvas.width = Math.round(ui.w * ui.dpr);
+  canvas.height = Math.round(ui.h * ui.dpr);
+  canvas.style.width = ui.w + "px";
+  canvas.style.height = ui.h + "px";
+  computeFit();
+  if (ui.zoomLevel === 1 && !ui.spy) ui.targetZoom = ui.fit;
+}
+window.addEventListener("resize", resize);
+
+function hitButton(x, y) {
+  for (let i = ui.buttons.length - 1; i >= 0; i--) {
+    const b = ui.buttons[i];
+    if (x >= b.x && x <= b.x + b.w && y >= b.y && y <= b.y + b.h) return b;
+  }
+  return null;
+}
+function addBtn(x, y, w, h, id) { ui.buttons.push({ x, y, w, h, id }); }
+
+function roundRect(x, y, w, h, r) {
+  r = Math.min(r, w / 2, h / 2);
+  ctx.beginPath();
+  ctx.moveTo(x + r, y);
+  ctx.arcTo(x + w, y, x + w, y + h, r);
+  ctx.arcTo(x + w, y + h, x, y + h, r);
+  ctx.arcTo(x, y + h, x, y, r);
+  ctx.arcTo(x, y, x + w, y, r);
+  ctx.closePath();
+}
+function btn(x, y, w, h, id, label, fill, tc, fs) {
+  roundRect(x, y, w, h, 7);
+  ctx.fillStyle = fill || "#1d2a45";
+  ctx.fill();
+  ctx.strokeStyle = "rgba(255,255,255,0.16)";
+  ctx.lineWidth = 1;
+  ctx.stroke();
+  ctx.fillStyle = tc || "#fff";
+  ctx.font = "600 " + (fs || 13) + "px sans-serif";
+  ctx.textAlign = "center";
+  ctx.textBaseline = "middle";
+  ctx.fillText(label, x + w / 2, y + h / 2 + 0.5, w - 6);
+  addBtn(x, y, w, h, id);
+}
+function helpBtn(cx, cy, key) {
+  ctx.beginPath();
+  ctx.arc(cx, cy, 8, 0, TAU);
+  ctx.fillStyle = "#243656";
+  ctx.fill();
+  ctx.strokeStyle = "#f0b35a";
+  ctx.lineWidth = 1;
+  ctx.stroke();
+  ctx.fillStyle = "#ffe7b0";
+  ctx.font = "700 11px sans-serif";
+  ctx.textAlign = "center";
+  ctx.textBaseline = "middle";
+  ctx.fillText("?", cx, cy + 0.5);
+  addBtn(cx - 10, cy - 10, 20, 20, "help:" + key);
+}
+
+function wallColor(s, live) {
+  if (!live) return "rgba(214, 164, 86, 0.38)";
+  if (s.hp <= 0) return "#5a2430";
+  if (s.hp < s.max_hp * 0.6) return "#e07a3a";
+  if (s.flash > 0) return "#ffe7a8";
+  return "#f0b35a";
+}
+function drawWalls(live) {
+  ctx.lineCap = "round";
+  ctx.lineJoin = "round";
+  for (const s of sim.segs) {
+    const a = worldToScreen(s.a), b = worldToScreen(s.b);
+    const link = s.region === "bridge";
+    ctx.strokeStyle = wallColor(s, live);
+    ctx.lineWidth = Math.max(1.1, (s.region === "window" ? 1.3 : 2.1) * Math.min(1.4, ui.zoom / ui.fit));
+    if (s.hp <= 0 && live) {
+      ctx.setLineDash([3, 4]);
+      ctx.strokeStyle = "#7a3040";
+    } else ctx.setLineDash([]);
+    ctx.beginPath();
+    ctx.moveTo(a.x, a.y);
+    ctx.lineTo(b.x, b.y);
+    ctx.stroke();
+    if (live && s.hp > 0 && s.hp < s.max_hp * 0.6) {
+      const m = { x: (a.x + b.x) / 2, y: (a.y + b.y) / 2 };
+      ctx.strokeStyle = "#ffd0a0";
+      ctx.beginPath();
+      ctx.moveTo(m.x - 3, m.y - 3);
+      ctx.lineTo(m.x + 3, m.y + 2);
+      ctx.stroke();
+    }
+  }
+  ctx.setLineDash([]);
+  // (2) strand connector bridges: strand -> joint -> floating square
+  for (const br of sim.bridges) {
+    const a = worldToScreen(br.strand), j = worldToScreen(br.joint), q = worldToScreen(br.square);
+    ctx.strokeStyle = live ? "rgba(240,179,90,0.95)" : "rgba(214,164,86,0.4)";
+    ctx.lineWidth = Math.max(1, 1.4 * Math.min(1.3, ui.zoom / Math.max(ui.fit, 0.01)));
+    ctx.beginPath();
+    ctx.moveTo(a.x, a.y);
+    ctx.lineTo(j.x, j.y);
+    ctx.lineTo(q.x, q.y);
+    ctx.stroke();
+  }
+}
+function drawJoints(live) {
+  for (const j of sim.joints) {
+    const p = worldToScreen(j.pos);
+    const r = Math.max(5.5, 7.2 * ui.zoom / Math.max(ui.fit, 0.01) * 0.55);
+    ctx.beginPath();
+    ctx.arc(p.x, p.y, r, 0, TAU);
+    ctx.fillStyle = j.lock > 0 ? "#1d4a38" : j.lock < 0 ? "#4a1d28" : "#122033";
+    ctx.fill();
+    ctx.strokeStyle = live ? "#f3d7a0" : "rgba(214,164,86,0.45)";
+    ctx.lineWidth = 1.2;
+    ctx.stroke();
+    ctx.fillStyle = live ? "#ffe7b0" : "rgba(230,210,170,0.55)";
+    ctx.font = "700 " + Math.max(7, r * 1.15) + "px sans-serif";
+    ctx.textAlign = "center";
+    ctx.textBaseline = "middle";
+    ctx.fillText("2", p.x, p.y + 0.4);
+  }
+}
+function drawInterior(live) {
+  ctx.fillStyle = live ? "rgba(18, 42, 62, 0.55)" : "rgba(16, 28, 42, 0.28)";
+  for (const ch of sim.chambers) {
+    ctx.beginPath();
+    ch.poly.forEach((p, i) => {
+      const s = worldToScreen(p);
+      if (i === 0) ctx.moveTo(s.x, s.y); else ctx.lineTo(s.x, s.y);
+    });
+    ctx.closePath();
+    ctx.fill();
+  }
+}
+function labelAt(world, text, color) {
+  const p = worldToScreen(world);
+  ctx.fillStyle = color;
+  ctx.font = "600 10px sans-serif";
+  ctx.textAlign = "center";
+  ctx.textBaseline = "middle";
+  ctx.fillText(text, p.x, p.y);
+}
+
+function poly(pts, fill) {
+  ctx.beginPath();
+  pts.forEach((p, i) => { if (i === 0) ctx.moveTo(p.x, p.y); else ctx.lineTo(p.x, p.y); });
+  ctx.closePath();
+  ctx.fillStyle = fill;
+  ctx.fill();
+}
+/* Menacing pathogen, inner nucleus, no eyes. */
+function drawVirus(p, r, genome, rot, friendly) {
+  const cmds = genome ? genome.slots.map(s => s.cmd) : [];
+  const membrane = friendly ? "#16402c" : "#4a1220";
+  const rim = friendly ? "#3f9a62" : "#8e2438";
+  if (genome && genome.has(HIDE)) {
+    ctx.beginPath(); ctx.arc(p.x, p.y, r * 2.1, 0, TAU); ctx.fillStyle = "rgba(107,102,158,0.13)"; ctx.fill();
+  }
+  const n = cmds.length ? 12 : 10;
+  for (let i = 0; i < n; i++) {
+    const a = rot * 0.12 + TAU * i / n;
+    const d = { x: Math.cos(a), y: Math.sin(a) };
+    const t = { x: -d.y, y: d.x };
+    if (!cmds.length) spikeBase(p, d, t, r, rim);
+    else spikeCmd(p, d, t, r, cmds[i % cmds.length]);
+  }
+  ctx.beginPath(); ctx.arc(p.x, p.y, r, 0, TAU); ctx.fillStyle = membrane; ctx.fill();
+  ctx.strokeStyle = rim; ctx.lineWidth = Math.max(1.4, r * 0.09); ctx.stroke();
+  ctx.beginPath(); ctx.arc(p.x, p.y, r * 0.66, 0, TAU); ctx.strokeStyle = rim; ctx.lineWidth = Math.max(1.1, r * 0.06); ctx.stroke();
+  ctx.beginPath(); ctx.arc(p.x + r * 0.06, p.y + r * 0.04, r * 0.36, 0, TAU);
+  ctx.fillStyle = friendly ? "#082015" : "#1c0710"; ctx.fill();
+  for (let k = 0; k < 6; k++) {
+    const va = rot * 0.12 + TAU * k / 6 + 0.3;
+    ctx.beginPath();
+    ctx.moveTo(p.x + Math.cos(va) * r * 0.66, p.y + Math.sin(va) * r * 0.66);
+    ctx.lineTo(p.x + Math.cos(va) * r * 0.9, p.y + Math.sin(va) * r * 0.9);
+    ctx.strokeStyle = rim; ctx.lineWidth = Math.max(1, r * 0.05); ctx.stroke();
+  }
+  if (!genome) return;
+  for (let i = 0; i < genome.slots.length; i++) {
+    const a = -Math.PI / 2 + TAU * i / MAX_SLOTS;
+    ctx.beginPath();
+    ctx.arc(p.x + Math.cos(a) * r * 0.62, p.y + Math.sin(a) * r * 0.62, Math.max(1.6, r * 0.11), 0, TAU);
+    ctx.fillStyle = COLORS[genome.slots[i].cmd];
+    ctx.fill();
+  }
+}
+function spikeBase(p, d, t, r, col) {
+  poly([
+    { x: p.x + d.x * r * 0.9 + t.x * r * 0.17, y: p.y + d.y * r * 0.9 + t.y * r * 0.17 },
+    { x: p.x + d.x * r * 1.32, y: p.y + d.y * r * 1.32 },
+    { x: p.x + d.x * r * 0.9 - t.x * r * 0.17, y: p.y + d.y * r * 0.9 - t.y * r * 0.17 }
+  ], col);
+}
+function spikeCmd(p, d, t, r, cmd) {
+  const col = COLORS[cmd];
+  const P = (along, side) => ({ x: p.x + d.x * r * along + t.x * r * side, y: p.y + d.y * r * along + t.y * r * side });
+  if (cmd === SPOOF) {
+    poly([P(0.92, 0.46), P(1.34, 0.40), P(1.52, 0.18), P(1.52, -0.18), P(1.34, -0.40), P(0.92, -0.46)], col);
+  } else if (cmd === HIDE) {
+    poly([P(0.9, -0.22), P(1.25, 0.05), P(1.85, 0.62), P(1.2, 0.30)], "rgba(155,140,255,0.6)");
+  } else if (cmd === AVOID) {
+    ctx.strokeStyle = col; ctx.lineWidth = Math.max(1, r * 0.06);
+    ctx.beginPath(); ctx.moveTo(P(0.9, 0).x, P(0.9, 0).y); ctx.lineTo(P(1.6, -0.05).x, P(1.6, -0.05).y); ctx.lineTo(P(2.25, 0.18).x, P(2.25, 0.18).y); ctx.stroke();
+    const tip = P(2.25, 0.18);
+    ctx.beginPath(); ctx.arc(tip.x, tip.y, Math.max(1.2, r * 0.08), 0, TAU); ctx.fillStyle = col; ctx.fill();
+  } else if (cmd === CHEW) {
+    poly([P(0.9, 0.30), P(1.35, 0.26), P(1.22, 0.12), P(1.62, 0.08), P(1.42, -0.04), P(1.95, 0), P(1.42, -0.10), P(1.2, -0.16), P(1.32, -0.28), P(0.9, -0.30)], col);
+  } else if (cmd === ASSIMILATE) {
+    const elbow = P(1.55, 0);
+    const hook = { x: elbow.x + t.x * r * 0.42 + d.x * r * 0.18, y: elbow.y + t.y * r * 0.42 + d.y * r * 0.18 };
+    ctx.strokeStyle = col; ctx.lineWidth = Math.max(1.3, r * 0.09);
+    ctx.beginPath(); ctx.moveTo(P(0.9, 0).x, P(0.9, 0).y); ctx.lineTo(elbow.x, elbow.y); ctx.lineTo(hook.x, hook.y); ctx.lineTo(hook.x - d.x * r * 0.38, hook.y - d.y * r * 0.38); ctx.stroke();
+  } else if (cmd === SWARM) {
+    ctx.strokeStyle = col; ctx.lineWidth = Math.max(1.3, r * 0.09);
+    for (let k = 0; k < 2; k++) {
+      const off = 0.95 + 0.42 * k;
+      const a = P(off - 0.18, 0.34), b = P(off + 0.30, 0), c = P(off - 0.18, -0.34);
+      ctx.beginPath(); ctx.moveTo(a.x, a.y); ctx.lineTo(b.x, b.y); ctx.lineTo(c.x, c.y); ctx.stroke();
+    }
+  } else if (cmd === FLOW) {
+    ctx.strokeStyle = col; ctx.lineWidth = Math.max(1.3, r * 0.1);
+    ctx.beginPath(); ctx.moveTo(P(0.9, 0).x, P(0.9, 0).y); ctx.lineTo(P(1.85, 0).x, P(1.85, 0).y); ctx.stroke();
+    for (let k = 0; k < 3; k++) {
+      const c0 = P(1.1 + 0.26 * k, 0);
+      const wdt = r * (0.34 - 0.07 * k);
+      ctx.beginPath(); ctx.moveTo(c0.x - t.x * wdt, c0.y - t.y * wdt); ctx.lineTo(c0.x + t.x * wdt, c0.y + t.y * wdt); ctx.stroke();
+    }
+  } else if (cmd === HEAL) {
+    poly([P(0.9, 0.16), P(1.45, 0.14), P(1.9, 0), P(1.45, -0.14), P(0.9, -0.16)], "rgba(93,255,210,0.9)");
+  } else spikeBase(p, d, t, r, col);
+}
+
+function germColor(g) {
+  if (g.kind === "brain_germ") return "#c9a6ff";
+  if (g.kind === "white" || g.kind === "stomach_white") return "#e8f6ff";
+  if (g.kind === "stomach_cmd") return g.on ? "#ffe08a" : "#8aa0b8";
+  if (g.kind === "repair") return "#7dffb0";
+  if (g.kind === "replace") return "#9ad0ff";
+  if (g.kind === "reinforce") return "#ffd27a";
+  if (g.kind === "heal_boost") return "#b6ff5e";
+  if (g.kind === "docker") return "#f0c36a";
+  if (g.hybrid) return "#ff9ad8";
+  return "#6fe0d2";
+}
+function drawGerms() {
+  if (sim.boot_state === BOOT_BLANK) return;
+  for (const g of sim.germs) {
+    if (!g.alive) continue;
+    const p = worldToScreen(g.pos);
+    if (g.kind === "white" && g.link >= 0) {
+      const t = germById(g.link);
+      if (t && t.alive) {
+        const q = worldToScreen(t.pos);
+        ctx.strokeStyle = "rgba(180,230,255,0.75)";
+        ctx.lineWidth = 1.2;
+        ctx.beginPath(); ctx.moveTo(p.x, p.y); ctx.lineTo(q.x, q.y); ctx.stroke();
+      }
+    }
+    if (g.kind === "stomach_white" && g.link >= 0) {
+      const t = germById(g.link);
+      if (t && t.alive) {
+        const q = worldToScreen(t.pos);
+        ctx.strokeStyle = "rgba(255,220,140,0.8)";
+        ctx.lineWidth = 1.2;
+        ctx.beginPath(); ctx.moveTo(p.x, p.y); ctx.lineTo(q.x, q.y); ctx.stroke();
+      }
+    }
+    if (g.kind === "virus" || g.kind === "clone") {
+      const r = Math.max(5, (g.kind === "virus" ? 11 : 8.5) * ui.zoom);
+      drawVirus(p, r, g.genome, g.phase + sim.time, !!g.friendly);
+      continue;
+    }
+    const r = Math.max(2.2, (g.kind === "white" || g.kind === "stomach_white" ? 5.2 : 3.6) * ui.zoom);
+    ctx.beginPath();
+    ctx.arc(p.x, p.y, r, 0, TAU);
+    ctx.fillStyle = germColor(g);
+    ctx.fill();
+    if (g.kind === "white" || g.kind === "stomach_white") {
+      ctx.strokeStyle = "#7ec8ff"; ctx.lineWidth = 1; ctx.stroke();
+    }
+    if (g.kind === "stomach_cmd" && ui.zoom > ui.fit * 1.4) {
+      ctx.fillStyle = "#102030";
+      ctx.font = "700 8px sans-serif";
+      ctx.textAlign = "center"; ctx.textBaseline = "middle";
+      ctx.fillText(["R", "P", "F"][g.cmd] || "", p.x, p.y + 0.3);
+    }
+  }
+  for (const d of sim.dead_cells) {
+    const p = worldToScreen(d);
+    ctx.strokeStyle = "rgba(160,160,160,0.5)";
+    ctx.beginPath(); ctx.arc(p.x, p.y, 5, 0, TAU); ctx.stroke();
+  }
+}
+
+function drawSoul() {
+  if (sim.boot_state !== BOOT_BLANK) return;
+  const margin = 46;
+  ui.soul.x = ui.w - margin;
+  ui.soul.y = topH() + 58;
+  const sp = ui.dragSoul && ui.soulDragPos ? ui.soulDragPos : ui.soul;
+  ctx.beginPath(); ctx.arc(sp.x, sp.y, 28, 0, TAU); ctx.fillStyle = "rgba(198,158,255,0.22)"; ctx.fill();
+  ctx.beginPath(); ctx.arc(sp.x, sp.y, 20, 0, TAU); ctx.fillStyle = "#b58cff"; ctx.fill();
+  ctx.fillStyle = "#1a1028"; ctx.font = "800 18px sans-serif"; ctx.textAlign = "center"; ctx.textBaseline = "middle";
+  ctx.fillText("T", sp.x, sp.y + 1);
+  ctx.fillStyle = "#d9c4ff"; ctx.font = "700 11px sans-serif";
+  ctx.fillText("T SOUL", sp.x, sp.y + 34);
+  addBtn(sp.x - 28, sp.y - 28, 56, 70, "tsoul");
+}
+
+function drawUI() {
+  ui.buttons = [];
+  ctx.fillStyle = "#0d1426";
+  ctx.fillRect(0, 0, ui.w, topH());
+  ctx.fillStyle = "#f0b35a";
+  ctx.fillRect(0, topH() - 2, ui.w, 2);
+  ctx.textAlign = "left"; ctx.textBaseline = "middle";
+  ctx.fillStyle = "#f0b35a";
+  ctx.font = "800 16px sans-serif";
+  ctx.fillText("HELIX PROJECT", 10, 20);
+  ctx.fillStyle = "rgba(255,255,255,0.5)";
+  ctx.font = "600 11px sans-serif";
+  ctx.fillText("v" + VERSION, 148, 21);
+  btn(ui.w - 86, 6, 76, 28, "pause", "PAUSE", "#23314f", "#fff", 12);
+  helpBtn(ui.w - 98, 20, "pause");
+
+  const y2 = 42;
+  let x = 8;
+  for (let i = 1; i <= 3; i++) {
+    const on = ui.zoomLevel === i && !ui.spy;
+    btn(x, y2, 34, 26, "z" + i, i + "x", on ? "#f0b35a" : "#1d2a45", on ? "#111" : "#fff", 12);
+    x += 38;
+  }
+  helpBtn(x + 8, y2 + 13, "zoom");
+  x += 20;
+  btn(x, y2, 52, 26, "spy", "SPY", ui.spy ? "#4a2a4a" : "#1d2a45", "#fff", 11);
+  x += 56;
+  helpBtn(x + 8, y2 + 13, "spy");
+  x += 20;
+  const bootLbl = ui.bootInstant ? "BOOT: INSTANT" : "BOOT: T SOUL";
+  const bootW = Math.max(92, ui.w - x - 26);
+  btn(x, y2, Math.min(118, bootW), 26, "boot_switch", bootLbl, "#1d2a45", "#bfe3ff", 10);
+  helpBtn(Math.min(ui.w - 12, x + Math.min(118, bootW) + 12), y2 + 13, "boot");
+
+  let status = "";
+  if (sim.boot_state === BOOT_BLANK) status = "Empty outline. Drop T Soul into the Brain.";
+  else if (sim.boot_state === BOOT_STAGED) status = "Booting... " + sim.boot_steps_done + " parts online";
+  else status = "Germs " + aliveCount() + "  |  Walls " + Math.round(integrity() * 100) + "%  |  Brain " + Math.round(sim.brain_corruption) + "%";
+  ctx.fillStyle = "rgba(255,255,255,0.86)";
+  ctx.font = "600 11px sans-serif";
+  ctx.textAlign = "left";
+  ctx.fillText(status, 10, 88, ui.w - 20);
+
+  if (sim.boot_state === BOOT_BLANK) {
+    ctx.fillStyle = "rgba(10,14,26,0.82)";
+    roundRect(16, drawerTop() - 36, ui.w - 32, 24, 6); ctx.fill();
+    ctx.fillStyle = "#d9c4ff";
+    ctx.font = "600 11px sans-serif";
+    ctx.textAlign = "left";
+    ctx.fillText("Blank outline — drag T SOUL into the Brain", 24, drawerTop() - 24, ui.w - 48);
+  }
+
+  if (ui.spy && sim.boot_state !== BOOT_BLANK) {
+    const pr = { x: 8, y: topH() + 8, w: ui.w - 16, h: 92 };
+    roundRect(pr.x, pr.y, pr.w, pr.h, 8);
+    ctx.fillStyle = "rgba(20,10,26,0.86)"; ctx.fill();
+    ctx.strokeStyle = "#e79ad0"; ctx.lineWidth = 1.4; ctx.stroke();
+    ctx.textAlign = "left"; ctx.textBaseline = "alphabetic";
+    ctx.fillStyle = "#f3b8e0"; ctx.font = "700 12px sans-serif";
+    ctx.fillText("STOMACH SPY — Helix command germs", pr.x + 8, pr.y + 16);
+    const tally = {};
+    for (const c of stomachActive()) {
+      if (!tally[c.cmd]) tally[c.cmd] = [0, 0];
+      tally[c.cmd][0]++;
+      if (c.on) tally[c.cmd][1]++;
+    }
+    let line = "";
+    for (const k of Object.keys(tally)) line += k + " " + tally[k][1] + "/" + tally[k][0] + "   ";
+    ctx.fillStyle = "#fff"; ctx.font = "600 10px sans-serif";
+    ctx.fillText(line || "No command germs yet", pr.x + 8, pr.y + 34, pr.w - 16);
+    let last = "Last dispatch: idle";
+    if (sim.stomach_log.length) {
+      const l = sim.stomach_log[sim.stomach_log.length - 1];
+      last = "Last dispatch: " + l.cmd + " (Stomach White Cell #" + l.foreman + ")";
+    }
+    ctx.fillStyle = "#ffe7b0";
+    ctx.fillText(last, pr.x + 8, pr.y + 50, pr.w - 16);
+    ctx.fillStyle = "#fff";
+    ctx.fillText("Repairs " + sim.repairs_done + " | Replacements " + sim.replacements_done + " | Reinforce " + sim.reinforcements + " | Sabotage " + Math.round(sim.stomach_sabotage * 100) + "%", pr.x + 8, pr.y + 66, pr.w - 16);
+    const memN = Object.keys(sim.brain_memory).length;
+    ctx.fillStyle = "rgba(255,255,255,0.75)";
+    ctx.fillText("Brain memory: " + (memN ? memN + " signatures" : "nothing caught yet"), pr.x + 8, pr.y + 82, pr.w - 16);
+  }
+
+  drawDrawer();
+
+  if (sim.takeover && !ui.bannerDismissed) {
+    const br = { x: 16, y: ui.h * 0.34, w: ui.w - 32, h: 168 };
+    roundRect(br.x, br.y, br.w, br.h, 10);
+    ctx.fillStyle = "rgba(38,5,14,0.95)"; ctx.fill();
+    ctx.strokeStyle = "#ff3b6b"; ctx.lineWidth = 2; ctx.stroke();
+    ctx.fillStyle = "#ff6b8f"; ctx.font = "800 22px sans-serif"; ctx.textAlign = "center"; ctx.textBaseline = "middle";
+    ctx.fillText("BRAIN TAKEN OVER", br.x + br.w / 2, br.y + 40);
+    ctx.fillStyle = "#fff"; ctx.font = "600 12px sans-serif";
+    ctx.fillText("Killed " + sim.viruses_killed + "  |  Clones " + sim.clones_spawned + "  |  " + Math.round(sim.takeover_time) + "s", br.x + br.w / 2, br.y + 72);
+    btn(br.x + 16, br.y + 100, br.w / 2 - 24, 44, "reset", "RESET", "#3a1a26", "#fff", 14);
+    btn(br.x + br.w / 2 + 8, br.y + 100, br.w / 2 - 24, 44, "keep", "KEEP PLAYING", "#1d3a2a", "#fff", 13);
+  }
+
+  if (ui.paused) drawPause();
+  if (ui.help) {
+    ctx.fillStyle = "rgba(0,0,0,0.55)"; ctx.fillRect(0, 0, ui.w, ui.h);
+    const hr = { x: 18, y: ui.h * 0.34, w: ui.w - 36, h: 200 };
+    roundRect(hr.x, hr.y, hr.w, hr.h, 10);
+    ctx.fillStyle = "#121c33"; ctx.fill();
+    ctx.strokeStyle = "#ffe7b0"; ctx.stroke();
+    ctx.fillStyle = "#ffe7b0"; ctx.font = "800 16px sans-serif"; ctx.textAlign = "left"; ctx.textBaseline = "alphabetic";
+    ctx.fillText("HELP", hr.x + 14, hr.y + 28);
+    ctx.fillStyle = "#fff"; ctx.font = "500 13px sans-serif";
+    wrapText(ui.help, hr.x + 14, hr.y + 54, hr.w - 28, 18);
+    ctx.fillStyle = "rgba(255,255,255,0.6)"; ctx.font = "500 12px sans-serif";
+    ctx.fillText("Tap anywhere to close", hr.x + 14, hr.y + hr.h - 16);
+    addBtn(0, 0, ui.w, ui.h, "help_close");
+  }
+}
+function wrapText(text, x, y, maxW, lh) {
+  const words = text.split(" ");
+  let line = "";
+  for (const w of words) {
+    const test = line ? line + " " + w : w;
+    if (ctx.measureText(test).width > maxW && line) { ctx.fillText(line, x, y); y += lh; line = w; }
+    else line = test;
+  }
+  if (line) ctx.fillText(line, x, y);
+}
+function petriScreen() {
+  const top = drawerTop();
+  return { x: 12, y: top + 132, w: ui.w - 24, h: Math.max(80, drawerOpenH() - 250) };
+}
+function petriPt(p) {
+  const r = petriScreen();
+  return { x: r.x + p.x / 540 * r.w, y: r.y + p.y / 330 * r.h };
+}
+function drawDrawer() {
+  const top = drawerTop();
+  ctx.fillStyle = "#0f1729";
+  ctx.fillRect(0, top, ui.w, ui.h - top);
+  ctx.fillStyle = "#7fd3ff";
+  ctx.fillRect(0, top, ui.w, 2);
+  ctx.fillStyle = "rgba(255,255,255,0.35)";
+  roundRect(ui.w / 2 - 28, top + 6, 56, 5, 3); ctx.fill();
+  btn(10, top + 16, ui.w - 42, 36, "drawer", ui.drawer > 0.5 ? "PETRI DISH DRAWER   close" : "PETRI DISH DRAWER   slide up", "#17304a", "#bfe9ff", 13);
+  helpBtn(ui.w - 18, top + 34, "drawer");
+  addBtn(0, top, ui.w, 14, "drawer_handle");
+  if (ui.drawer < 0.08) return;
+
+  const tray = { x: 10, y: top + 58, w: ui.w - 20, h: 68 };
+  roundRect(tray.x, tray.y, tray.w, tray.h, 8);
+  ctx.fillStyle = "#16243d"; ctx.fill();
+  ctx.strokeStyle = "#f0b35a"; ctx.lineWidth = 1.4; ctx.stroke();
+  ctx.fillStyle = "#f0b35a"; ctx.font = "600 11px sans-serif"; ctx.textAlign = "left"; ctx.textBaseline = "middle";
+  ctx.fillText("everything for petri is a tool here", tray.x + 8, tray.y + 12);
+  helpBtn(tray.x + tray.w - 14, tray.y + 12, "petri");
+  const cw = (tray.w - 12) / 4;
+  for (let i = 0; i < 8; i++) {
+    const rr = { x: tray.x + 6 + (i % 4) * cw, y: tray.y + 22 + Math.floor(i / 4) * 22, w: cw - 4, h: 20 };
+    const col = COLORS[i];
+    btn(rr.x, rr.y, rr.w, rr.h, "cmd:" + i, i === 7 ? "HEAL/BOOST" : SHORT[i], "#1a2438", col, 10);
+  }
+  const dish = petriScreen();
+  ctx.fillStyle = "#0b1d22";
+  ctx.fillRect(dish.x, dish.y, dish.w, dish.h);
+  ctx.strokeStyle = "#7fd3ff"; ctx.lineWidth = 2; ctx.strokeRect(dish.x, dish.y, dish.w, dish.h);
+  for (const pg of sim.petri_germs) {
+    const p = petriPt(pg.pos);
+    ctx.beginPath();
+    for (let k = 0; k < 7; k++) {
+      const a = TAU * k / 7 + pg.phase;
+      const rad = 8 + (k % 2 === 0 ? 3 : 0);
+      const x = p.x + Math.cos(a) * rad, y = p.y + Math.sin(a) * rad;
+      if (k === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+    }
+    ctx.closePath();
+    ctx.fillStyle = COLORS[pg.cmd]; ctx.fill();
+    ctx.fillStyle = COLORS[pg.cmd]; ctx.font = "700 9px sans-serif"; ctx.textAlign = "center";
+    ctx.fillText(SHORT[pg.cmd], p.x, p.y + 18);
+  }
+  const mv = sim.main_virus;
+  const mp = petriPt(mv.pos);
+  const vr = Math.min(36, dish.h * 0.22);
+  drawVirus(mp, vr, mv.genome, sim.time, false);
+  if (ui.virusDrag && ui.virusDragPos) {
+    drawVirus(ui.virusDragPos, 16, mv.genome, sim.time, false);
+  }
+  const slots = mv.genome.slots;
+  const outfit = mv.genome.spikeOutfit();
+  const labelY = Math.min(dish.y + dish.h - 28, mp.y + vr * 2.3 + 14);
+  ctx.fillStyle = "#ffb3c6"; ctx.font = "700 13px sans-serif"; ctx.textAlign = "center"; ctx.textBaseline = "middle";
+  ctx.fillText("MAIN VIRUS " + slots.length + "/6", dish.x + dish.w / 2, labelY);
+  ctx.fillStyle = "rgba(255,220,230,0.9)"; ctx.font = "600 10px sans-serif";
+  const ol = "OUTFIT: " + outfit.join(", ");
+  wrapCenter(ol, dish.x + dish.w / 2, labelY + 14, dish.w - 12, 12);
+
+  const by = dish.y + dish.h + 6;
+  const gap = 6;
+  const bw = (ui.w - 20 - gap * 3) / 4;
+  btn(10, by, bw, 30, "purge", "PURGE/SPIT", "#3a2a1a", "#ffd9a0", 10);
+  btn(10 + (bw + gap), by, bw, 30, "deploy_target", "TO: " + DEPLOY[ui.deployIdx].toUpperCase(), "#1d2a45", "#fff", 10);
+  btn(10 + (bw + gap) * 2, by, bw, 30, "deploy", "DEPLOY", "#5a1d33", "#ffb3c6", 11);
+  btn(10 + (bw + gap) * 3, by, bw, 30, "heal", "HEAL", "#233a1a", "#d4ff9a", 11);
+
+  const ty = by + 36;
+  if (slots.length) {
+    if (ui.selectedSlot < 0 || ui.selectedSlot >= slots.length) ui.selectedSlot = 0;
+    const s = slots[ui.selectedSlot];
+    btn(10, ty, 28, 28, "slot_prev", "<", "#1d2a45");
+    btn(ui.w - 38, ty, 28, 28, "slot_next", ">", "#1d2a45");
+    btn(42, ty, 28, 28, "tune_down", "-", "#1d2a45");
+    btn(ui.w - 70, ty, 28, 28, "tune_up", "+", "#1d2a45");
+    const inten = s.intensity;
+    const mood = inten < 0.35 ? "Sneaky/Slow" : inten < 0.7 ? "Balanced" : "Aggressive";
+    ctx.fillStyle = COLORS[s.cmd]; ctx.font = "600 11px sans-serif"; ctx.textAlign = "center"; ctx.textBaseline = "middle";
+    ctx.fillText(CMD_NAMES[s.cmd] + " · " + mood + " " + Math.round(inten * 100) + "%", ui.w / 2, ty + 10, ui.w - 150);
+    const bar = { x: 78, y: ty + 18, w: ui.w - 156, h: 6 };
+    ctx.fillStyle = "#22304d"; ctx.fillRect(bar.x, bar.y, bar.w, bar.h);
+    ctx.fillStyle = "#ff8a3d"; ctx.fillRect(bar.x, bar.y, bar.w * inten, bar.h);
+  } else {
+    ctx.fillStyle = "rgba(255,255,255,0.7)"; ctx.font = "600 11px sans-serif"; ctx.textAlign = "center";
+    ctx.fillText("Tap a command germ. The Virus eats it. Tap the Virus to tune.", ui.w / 2, ty + 16, ui.w - 20);
+  }
+}
+function wrapCenter(text, cx, y, maxW, lh) {
+  const words = text.split(" ");
+  let line = "";
+  const lines = [];
+  for (const w of words) {
+    const test = line ? line + " " + w : w;
+    if (ctx.measureText(test).width > maxW && line) { lines.push(line); line = w; }
+    else line = test;
+  }
+  if (line) lines.push(line);
+  lines.slice(0, 2).forEach((ln, i) => ctx.fillText(ln, cx, y + i * lh, maxW));
+}
+function drawPause() {
+  ctx.fillStyle = "rgba(0,0,0,0.7)"; ctx.fillRect(0, 0, ui.w, ui.h);
+  const pr = { x: 28, y: ui.h * 0.22, w: ui.w - 56, h: 340 };
+  roundRect(pr.x, pr.y, pr.w, pr.h, 12);
+  ctx.fillStyle = "#121c33"; ctx.fill();
+  ctx.strokeStyle = "#f0b35a"; ctx.lineWidth = 2; ctx.stroke();
+  ctx.textAlign = "center"; ctx.textBaseline = "middle";
+  if (!ui.settings) {
+    ctx.fillStyle = "#f0b35a"; ctx.font = "800 24px sans-serif";
+    ctx.fillText("PAUSED", pr.x + pr.w / 2, pr.y + 40);
+    btn(pr.x + 28, pr.y + 78, pr.w - 56, 48, "resume", "RESUME", "#1d3a2a", "#fff", 16);
+    btn(pr.x + 28, pr.y + 140, pr.w - 56, 48, "settings", "SETTINGS", "#1d2a45", "#fff", 16);
+    btn(pr.x + 28, pr.y + 202, pr.w - 56, 48, "reset", "RESET TO BLANK OUTLINE", "#3a1a26", "#fff", 13);
+    helpBtn(pr.x + pr.w - 24, pr.y + 24, "godcode");
+  } else {
+    ctx.fillStyle = "#f0b35a"; ctx.font = "800 22px sans-serif";
+    ctx.fillText("SETTINGS", pr.x + pr.w / 2, pr.y + 36);
+    ctx.textAlign = "left"; ctx.fillStyle = "#fff"; ctx.font = "600 13px sans-serif";
+    ctx.fillText("Boot mode", pr.x + 24, pr.y + 74);
+    btn(pr.x + 24, pr.y + 86, pr.w - 48, 40, "boot_switch", ui.bootInstant ? "BOOT: INSTANT" : "BOOT: T SOUL", "#1d2a45", "#bfe3ff", 14);
+    ctx.fillStyle = "#fff"; ctx.font = "600 13px sans-serif"; ctx.textAlign = "left";
+    ctx.fillText("Adaptive Brain memory: " + Object.keys(sim.brain_memory).length + " signatures", pr.x + 24, pr.y + 156);
+    ctx.fillText("Helix strength x" + sim.helix_strength.toFixed(2), pr.x + 24, pr.y + 180);
+    ctx.fillText("God Code integrity " + Math.round(integrity() * 100) + "%", pr.x + 24, pr.y + 204);
+    helpBtn(pr.x + pr.w - 28, pr.y + 156, "brain");
+    btn(pr.x + 28, pr.y + 250, pr.w - 56, 48, "back", "BACK", "#1d2a45", "#fff", 16);
+  }
+}
+
+function action(id, p) {
+  if (id === "help_close") { ui.help = ""; return; }
+  if (id.indexOf("help:") === 0) { ui.help = HELP[id.slice(5)] || "Help"; return; }
+  if (ui.help) { ui.help = ""; return; }
+  if (id === "pause") { ui.paused = true; ui.settings = false; return; }
+  if (id === "resume") { ui.paused = false; ui.settings = false; return; }
+  if (id === "settings") { ui.settings = true; return; }
+  if (id === "back") { ui.settings = false; return; }
+  if (id === "reset") { resetBlank(); ui.paused = false; ui.settings = false; ui.bannerDismissed = false; ui.spy = false; setZoomLevel(1); return; }
+  if (id === "keep") { sim.takeover = false; sim.brain_corruption = 40; ui.bannerDismissed = true; return; }
+  if (id === "z1") { setZoomLevel(1); return; }
+  if (id === "z2") { setZoomLevel(2, { x: 360, y: 520 }); return; }
+  if (id === "z3") { setZoomLevel(3, { x: 360, y: 430 }); return; }
+  if (id === "spy") { if (ui.spy) { setZoomLevel(1); } else spyStomach(); return; }
+  if (id === "boot_switch") {
+    ui.bootInstant = !ui.bootInstant;
+    if (sim.boot_state === BOOT_BLANK && ui.bootInstant) instantBoot();
+    return;
+  }
+  if (id === "drawer" || id === "drawer_handle") { ui.drawerTarget = ui.drawerTarget > 0.5 ? 0 : 1; return; }
+  if (id === "tsoul") { return; }
+  if (id.indexOf("cmd:") === 0) { dropCommandGerm(+id.slice(4)); return; }
+  if (id === "purge") { purgeSpit(); return; }
+  if (id === "deploy_target") { ui.deployIdx = (ui.deployIdx + 1) % DEPLOY.length; return; }
+  if (id === "deploy") { deployVirus(DEPLOY[ui.deployIdx]); return; }
+  if (id === "heal") { deployHeal(); return; }
+  if (id === "slot_prev") { const n = sim.main_virus.genome.slots.length; if (n) ui.selectedSlot = (ui.selectedSlot + n - 1) % n; return; }
+  if (id === "slot_next") { const n = sim.main_virus.genome.slots.length; if (n) ui.selectedSlot = (ui.selectedSlot + 1) % n; return; }
+  if (id === "tune_down" || id === "tune_up") {
+    const slots = sim.main_virus.genome.slots;
+    if (!slots.length) return;
+    const i = clamp(ui.selectedSlot, 0, slots.length - 1);
+    sim.main_virus.genome.setIntensity(i, slots[i].intensity + (id === "tune_up" ? 0.1 : -0.1));
+    return;
+  }
+}
+
+function pointerPos(e) {
+  const r = canvas.getBoundingClientRect();
+  return { x: e.clientX - r.left, y: e.clientY - r.top };
+}
+canvas.addEventListener("pointerdown", (e) => {
+  e.preventDefault();
+  canvas.setPointerCapture(e.pointerId);
+  const p = pointerPos(e);
+  ui.pointers.set(e.pointerId, p);
+  ui.moved = 0;
+  if (ui.pointers.size === 2) {
+    const pts = [...ui.pointers.values()];
+    ui.pinch = { d: dist(pts[0].x, pts[0].y, pts[1].x, pts[1].y), zoom: ui.targetZoom };
+    ui.pan = null;
+    return;
+  }
+  const b = hitButton(p.x, p.y);
+  ui.pressBtn = b ? b.id : null;
+  ui.pressPos = p;
+  if (b && b.id === "tsoul" && sim.boot_state === BOOT_BLANK) { ui.dragSoul = true; ui.soulDragPos = p; return; }
+  if (b && (b.id === "drawer" || b.id === "drawer_handle")) { ui.drawerDrag = true; ui.drawerStart = ui.drawer; ui.drawerY = p.y; return; }
+  if (!b && ui.drawer > 0.5) {
+    const dish = petriScreen();
+    const mp = petriPt(sim.main_virus.pos);
+    if (dist(p.x, p.y, mp.x, mp.y) < 42) { ui.virusDrag = true; ui.virusDragPos = p; ui.virusTap = true; return; }
+    if (p.x >= dish.x && p.x <= dish.x + dish.w && p.y >= dish.y && p.y <= dish.y + dish.h) return;
+  }
+  if (!b && p.y > topH() && p.y < drawerTop()) ui.pan = { x: p.x, y: p.y, camX: ui.camX, camY: ui.camY };
+});
+canvas.addEventListener("pointermove", (e) => {
+  if (!ui.pointers.has(e.pointerId)) return;
+  e.preventDefault();
+  const p = pointerPos(e);
+  const prev = ui.pointers.get(e.pointerId);
+  ui.moved += dist(p.x, p.y, prev.x, prev.y);
+  ui.pointers.set(e.pointerId, p);
+  if (ui.pointers.size === 2 && ui.pinch) {
+    const pts = [...ui.pointers.values()];
+    const d = dist(pts[0].x, pts[0].y, pts[1].x, pts[1].y);
+    ui.targetZoom = clamp(ui.pinch.zoom * (d / Math.max(8, ui.pinch.d)), ui.fit * 0.85, ui.fit * 4.2);
+    ui.zoomLevel = ui.targetZoom < ui.fit * 1.45 ? 1 : ui.targetZoom < ui.fit * 2.5 ? 2 : 3;
+    return;
+  }
+  if (ui.dragSoul) { ui.soulDragPos = p; return; }
+  if (ui.drawerDrag) {
+    const span = drawerClosedH() === drawerOpenH() ? 1 : (drawerOpenH() - drawerClosedH());
+    ui.drawer = clamp(ui.drawerStart + (ui.drawerY - p.y) / span, 0, 1);
+    ui.drawerTarget = ui.drawer;
+    return;
+  }
+  if (ui.virusDrag) { ui.virusDragPos = p; if (ui.moved > 8) ui.virusTap = false; return; }
+  if (ui.pan && !ui.pressBtn) {
+    ui.camX = ui.pan.camX - (p.x - ui.pan.x) / ui.zoom;
+    ui.camY = ui.pan.camY - (p.y - ui.pan.y) / ui.zoom;
+    ui.targetX = ui.camX; ui.targetY = ui.camY;
+  }
+});
+function endPointer(e) {
+  const p = ui.pointers.get(e.pointerId) || pointerPos(e);
+  ui.pointers.delete(e.pointerId);
+  if (ui.pointers.size < 2) ui.pinch = null;
+  if (ui.dragSoul) {
+    const brain = worldToScreen(BRAIN_C);
+    if (dist(p.x, p.y, brain.x, brain.y) < 48 || ui.moved < 8) dropTsoul();
+    ui.dragSoul = false; ui.soulDragPos = null;
+    ui.pressBtn = null;
+    return;
+  }
+  if (ui.drawerDrag) {
+    if (ui.moved < 8) ui.drawerTarget = ui.drawerStart > 0.5 ? 0 : 1;
+    else ui.drawerTarget = ui.drawer > 0.45 ? 1 : 0;
+    ui.drawerDrag = false;
+    ui.pressBtn = null;
+    return;
+  }
+  if (ui.virusDrag) {
+    if (ui.virusTap && ui.moved < 8) {
+      ui.selectedSlot = 0;
+      ui.help = HELP.virus;
+    } else if (p.y < drawerTop() && p.y > topH()) {
+      const w = screenToWorld(p);
+      let region = chamberAt(w.x, w.y) || "col" + nearestCol(w.x);
+      if (region.indexOf("box") === 0) region = "col" + nearestCol(w.x);
+      if (region === "tank") region = "brain";
+      deployVirus(region);
+    }
+    ui.virusDrag = false; ui.virusDragPos = null;
+    ui.pressBtn = null;
+    return;
+  }
+  if (ui.moved < 10) {
+    const b = hitButton(p.x, p.y);
+    if (b) action(b.id, p);
+    else if (ui.help) ui.help = "";
+    else {
+      const now = performance.now();
+      if (ui.lastTap && now - ui.lastTap < 320 && ui.lastTapPos && dist(p.x, p.y, ui.lastTapPos.x, ui.lastTapPos.y) < 28 && p.y > topH() && p.y < drawerTop()) {
+        const focus = screenToWorld(p);
+        const next = ui.zoomLevel >= 3 ? 1 : ui.zoomLevel + 1;
+        setZoomLevel(next, focus);
+        ui.lastTap = 0;
+      } else {
+        ui.lastTap = now; ui.lastTapPos = p;
+      }
+    }
+  }
+  ui.pan = null;
+  ui.pressBtn = null;
+}
+canvas.addEventListener("pointerup", endPointer);
+canvas.addEventListener("pointercancel", endPointer);
+canvas.addEventListener("wheel", (e) => {
+  e.preventDefault();
+  ui.targetZoom = clamp(ui.targetZoom * (e.deltaY < 0 ? 1.08 : 0.92), ui.fit * 0.85, ui.fit * 4.2);
+}, { passive: false });
+document.addEventListener("touchmove", (e) => { e.preventDefault(); }, { passive: false });
+
+function draw() {
+  ctx.setTransform(ui.dpr, 0, 0, ui.dpr, 0, 0);
+  ctx.fillStyle = "#070b14";
+  ctx.fillRect(0, 0, ui.w, ui.h);
+  const live = sim.boot_state !== BOOT_BLANK;
+  ctx.save();
+  ctx.beginPath();
+  ctx.rect(0, topH(), ui.w, Math.max(0, drawerTop() - topH()));
+  ctx.clip();
+  drawInterior(live);
+  drawWalls(live);
+  drawJoints(live);
+  if (live || true) {
+    labelAt({ x: BRAIN_C.x, y: BRAIN_C.y + 4 }, "BRAIN", live ? "#e7d7ff" : "rgba(220,200,255,0.45)");
+    labelAt({ x: 360, y: TANK.y + 16 }, "HEADER TANK", live ? "#d7ecff" : "rgba(200,220,240,0.4)");
+    labelAt({ x: 360, y: STOMACH.y + 18 }, "STOMACH", live ? "#f3b8e0" : "rgba(230,180,210,0.45)");
+  }
+  drawGerms();
+  ctx.restore();
+  drawSoul();
+  drawUI();
+}
+
+let last = performance.now();
+let tickMs = 0;
+function frame(now) {
+  const dt = Math.min(0.05, (now - last) / 1000);
+  last = now;
+  if (!ui.paused) {
+    const t0 = performance.now();
+    tick(dt || 0.016);
+    tickMs = performance.now() - t0;
+  }
+  const k = 1 - Math.pow(0.001, dt || 0.016);
+  ui.camX = lerp(ui.camX, ui.targetX, k);
+  ui.camY = lerp(ui.camY, ui.targetY, k);
+  ui.zoom = lerp(ui.zoom, ui.targetZoom, k);
+  if (!ui.drawerDrag) ui.drawer = lerp(ui.drawer, ui.drawerTarget, k);
+  draw();
+  requestAnimationFrame(frame);
+}
+resize();
+setZoomLevel(1);
+ui.zoom = ui.targetZoom;
+requestAnimationFrame(frame);
+
+function geometryReport() {
+  let arrows = 0, diamonds = 0;
+  for (let c = 0; c < 4; c++) {
+    for (const side of [-1, 1]) {
+      const pts = columnWall(COL_X[c], side);
+      for (let r = 0; r < 2; r++) {
+        const a = pts[1 + r * 3], b = pts[2 + r * 3], d = pts[3 + r * 3];
+        const outward = Math.abs(b.x - COL_X[c]) > Math.abs(a.x - COL_X[c]) + 4;
+        const down = b.y > a.y + 8;
+        const flat = Math.abs(d.y - b.y) < 0.5 && Math.abs(d.x - (COL_X[c] + HALF_W * side)) < 0.5;
+        if (outward && down && flat) arrows++;
+        const symmetric = Math.abs((b.y - a.y) - (/* not used */ 0)) < 0;
+        if (!flat && outward) diamonds++;
+      }
+    }
+  }
+  let detached = 0;
+  for (const w of sim.windows) {
+    let minGap = Infinity;
+    for (const cx of COL_X) {
+      minGap = Math.min(minGap, Math.abs(w.x - (cx + HALF_W)), Math.abs((w.x + w.w) - (cx - HALF_W)));
+    }
+    if (minGap > 4) detached++;
+  }
+  let bridgesOk = 0;
+  for (const br of sim.bridges) {
+    const touchesStrand = COL_X.some(cx => Math.abs(br.strand.x - (cx + HALF_W)) < 0.6 || Math.abs(br.strand.x - (cx - HALF_W)) < 0.6);
+    const touchesSquare = sim.windows.some(w => Math.abs(br.square.x - w.x) < 0.6 || Math.abs(br.square.x - (w.x + w.w)) < 0.6);
+    const jointOn = dist(br.joint.x, br.joint.y, sim.joints[br.jointIndex].pos.x, sim.joints[br.jointIndex].pos.y) < 0.6;
+    if (touchesStrand && touchesSquare && jointOn) bridgesOk++;
+  }
+  const regions = {};
+  for (const s of sim.segs) regions[s.region] = (regions[s.region] || 0) + 1;
+  return {
+    arrows, diamonds, boxes: sim.boxes.length, joints: sim.joints.length, windows: sim.windows.length,
+    detachedSquares: detached, bridges: sim.bridges.length, bridgesOk, passages: sim.passages.length,
+    segments: sim.segs.length, regions,
+    helixWidth: (COL_X[3] + TRI_HALF) - (COL_X[0] - TRI_HALF),
+    worldW: WORLD_W
+  };
+}
+function structureReport() {
+  const kinds = {};
+  for (const g of sim.germs) if (g.alive) kinds[g.kind] = (kinds[g.kind] || 0) + 1;
+  return { boot: sim.boot_state, kinds, germs: aliveCount(), soul: sim.soul_dropped, instant: sim.boot_mode_instant, steps: sim.boot_steps_done, maxPerFrame: sim.boot_max_per_frame };
+}
+function layoutScreen() {
+  const left = worldToScreen({ x: COL_X[0] - TRI_HALF, y: 700 });
+  const right = worldToScreen({ x: COL_X[3] + TRI_HALF, y: 700 });
+  const top = worldToScreen({ x: 360, y: BRAIN_C.y - BRAIN_R - 22 });
+  const bot = worldToScreen({ x: 360, y: STOMACH.y + STOMACH.h });
+  return { left: left.x, right: right.x, width: right.x - left.x, top: top.y, bottom: bot.y, screenW: ui.w, screenH: ui.h, marginL: left.x, marginR: ui.w - right.x, zoom: ui.zoom, fit: ui.fit, level: ui.zoomLevel };
+}
+
+window.HelixProject = {
+  version: VERSION,
+  sim, ui,
+  tick, dropTsoul, instantBoot, resetBlank, deployVirus, deployHeal, dropCommandGerm, purgeSpit,
+  dockAttempt, damageSegment, assimilate, geometryReport, structureReport, layoutScreen, validate,
+  setZoomLevel, spyStomach, aliveCount, integrity, stomachActive,
+  openDrawer() { ui.drawerTarget = 1; ui.drawer = 1; },
+  closeDrawer() { ui.drawerTarget = 0; ui.drawer = 0; },
+  pause() { ui.paused = true; },
+  resume() { ui.paused = false; },
+  action,
+  spawnStress(n) {
+    if (sim.boot_state === BOOT_BLANK) instantBoot();
+    const regions = ["brain", "tank", "stomach", "col0", "col1", "col2", "col3", "box0_0", "box1_1"];
+    for (let i = 0; i < n; i++) {
+      const region = regions[i % regions.length];
+      const kind = i % 11 === 0 ? "white" : "helix_cell";
+      spawn(kind, regionPoint(region), region);
+    }
+  },
+  scroll() { return { x: window.scrollX || 0, y: window.scrollY || 0, doc: document.documentElement.scrollTop || 0 }; },
+  tickMs() { return tickMs; },
+  buttons() { return ui.buttons.map(b => ({ id: b.id, x: b.x, y: b.y, w: b.w, h: b.h })); }
+};
+})();
+</script>
+</body>
+</html>
