@@ -1689,6 +1689,7 @@ const ARENA_CORE = [
       if (o.kind === 'god') { const r = execOrgan(o, 'verifyGodCode', [E.organs[o.target].source, o.sealedHash]); return r; }
       if (o.kind === 'shape' || o.kind === 'slot') {
         const snap = snapshotWorld();
+        if (root.LH2Pipeline && root.LH2Pipeline.ensureBus) root.LH2Pipeline.ensureBus(E.world);
         const r = execOrgan(o, 'step', [E.world, 1 / 60]);
         restoreWorld(snap);
         return r;
@@ -1906,13 +1907,15 @@ const ARENA_CORE = [
     // v2.1.0: every lattice triangle cell + every red 4-arm connector runs its OWN real JS every tick
     for (const id of E.order) {
       const o = E.organs[id];
-      if (o.latticeCell && o.compiled && !(o.extCell && o.mountedName)) {
+      if (o.pipelineOwned) { /* v2.4.0: Rank 2-6 triangles run inside the ordered pipeline pass below */ }
+      else if (o.latticeCell && o.compiled && !(o.extCell && o.mountedName)) {
         const r = execOrgan(o, 'step', [w, dt]);
         if (r.ok && o.status !== 'TAMPERED') { o.status = 'OK'; o.lastError = null; }
       } else if (o.extCell && o.mountedName && o.compiled) {
         const r = execOrgan(o, 'step', [w, dt]);
         if (r.ok && o.status !== 'TAMPERED') { o.status = 'OK'; o.lastError = null; }
-      } else if (o.latConn && !/^CONN-/.test(id) && o.compiled) {
+      } else if (o.pipelineOwned) { /* v2.4.0: Red Connectors run inside the ordered pipeline pass below */ }
+      else if (o.latConn && !/^CONN-/.test(id) && o.compiled) {
         const r = execOrgan(o, 'pipePacket', [{ tick: E.tick, bodies: w.bodies.length, collisions: w.stats.collisions }, { id: o.id, tick: E.tick }]);
         if (r.ok) { if (o.status !== 'TAMPERED') { o.status = 'OK'; o.lastError = null; } o.telemetry = { dropped: r.value == null, out: r.value }; }
         else o.telemetry = { dropped: true };
@@ -1922,6 +1925,7 @@ const ARENA_CORE = [
     for (const s of E.order.map(x => E.organs[x]).filter(o => o.kind === 'slot')) {
       if (s.mountedName && s.compiled) { const r = execOrgan(s, 'step', [w, dt]); if (r.ok && s.status !== 'TAMPERED') { s.status = 'OK'; s.lastError = null; } }
     }
+    if (E.pipelinePass) { try { E.pipelinePass(dt); } catch (e) { log('pipeline pass error: ' + e.message, 'err'); } }
     sanitizeWorld();
     afterTick();
   }
@@ -4976,6 +4980,12 @@ const ARENA_CORE = [
     return '{' + ks.join(', ') + '}';
   }
   function liveData(o) {
+    if (o.pipeRole && window.LH2Pipeline) {
+      const pb = o.pipeBus || {};
+      if (o.kind === 'connector') return o.pipeRole.replace('BUS ', '') + ' • ' + (o.pipeBus ? (pb.severed ? 'SEVERED ✖ transferred=0 (' + pb.why + ')' : 'transferred=' + pb.transferred + ' [' + (pb.keys || []).join('+') + ']') : '—');
+      const t = o.telemetry && typeof o.telemetry === 'object' ? Object.keys(o.telemetry).slice(0, 5).map(k => { const v = o.telemetry[k]; return k + '=' + (typeof v === 'number' ? +v.toFixed(2) : typeof v === 'object' ? (Array.isArray(v) ? '[' + v.length + ']' : '{…}') : String(v)); }).join(', ') : '';
+      return o.pipeRole + ' • R' + o.pipeRank + ' • ' + (pb.ok === false ? 'NOT RUN (' + (pb.why || pb.err || o.status) + ')' : t);
+    }
     if (o.kind === 'linkwc' || o.kind === 'connector') return shortVal(o.telemetry && (o.telemetry.out !== undefined ? o.telemetry.out : o.telemetry));
     if (o.kind === 'watchdog') return o.telemetry ? (o.telemetry.broken ? 'watchdog code broken' : 'alarm=' + o.telemetry.alarm + ' faults=[' + (o.telemetry.faults || []).join(',') + ']') : 'not yet patrolled';
     if (o.kind === 'main') return o.telemetry ? 'routed=' + o.telemetry.routed + ' ' + shortVal(o.telemetry.out) : '—';
@@ -5461,7 +5471,7 @@ const ARENA_CORE = [
     if (nm === 'runBrain') return [{ tick: B.tick, organs: B.order }];
     if (nm === 'decodeStrand') return [E.genome || { genes: {} }, { tick: B.tick }];
     if (nm === 'draw') return [STUB, 100, 100, 21, { sides: 3, spin: 0, fill: '#000', stroke: '#fff', glyph: '#fff' }];
-    if (nm === 'step') return [w, 1 / 60];
+    if (nm === 'step') { if (root.LH2Pipeline && root.LH2Pipeline.ensureBus) root.LH2Pipeline.ensureBus(w); return [w, 1 / 60]; }
     if (nm === 'drawWorld') return [STUB, w];
     if (nm === 'stepPetri') return [P, 1 / 60];
     if (nm === 'digest') return [{ crashes: 0, survival: 1, energyGained: 1, msPerTick: 0.1, ticks: 30 }];
@@ -6262,8 +6272,8 @@ const ARENA_CORE = [
   const M = window.LH2V231 = {};
   const isPhone = () => window.innerWidth <= 860;
 
-  document.querySelector('.brand small').innerHTML = 'v2.3.1<span class="v231-lineage" style="position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap"> · PHASE 2 · v2.0.0 lineage · REAL CODE</span>';
-  document.title = "L'Helix'2 Phase 2 v2.3.1";
+  document.querySelector('.brand small').innerHTML = 'v2.4.0<span class="v231-lineage" style="position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap"> · PHASE 2 · v2.0.0 lineage · REAL CODE</span>';
+  document.title = "L'Helix'2 Phase 2 v2.4.0";
   const brand = document.querySelector('.brand');
   brand.childNodes[0].nodeValue = "L'HELIX'2 ";
 
@@ -6516,6 +6526,878 @@ const ARENA_CORE = [
   if (window.ResizeObserver) new ResizeObserver(syncDockSpace).observe(dock);
   window.addEventListener('resize', syncDockSpace);
 })();
+
+/* ==== v240-pipeline.js ==== */
+
+/* L'Helix'2 v2.4.0 - PASS #1: the existing 36 Triangles (Ranks 1-6) + 25 Red Connectors become ONE real
+ * 6-stage data-flowing engine. Zero new organs. Every Rank 2-6 triangle and every Red Connector runs its own
+ * REAL editable JS through the Circuit-Breaker VM, in execution order Rank 1 -> Rank 6, left -> right across
+ * the Red Connectors, on a shared per-tick bus (world.bus). A corrupted / dead / White-Cell-blocked Red
+ * Connector genuinely severs its channel for that tick. */
+(function (root) {
+  'use strict';
+  const E = root.LH2Engine, VM = root.LH2VM;
+  if (!E) return;
+  const P = root.LH2Pipeline = { version: '2.4.0', lastMs: 0, avgMs: 0, runs: 0 };
+
+  const TRI_ROLES = [
+    ['GRAVITY', 'DRAG & FRICTION', 'TARGET SCANNER', 'WAVE SPAWNER', 'ENERGY REGEN', 'STATE COMMIT'],
+    ['COLLISION', 'KNOCKBACK IMPULSE', 'BROADPHASE HITBOXES', 'HIT STAGGER', 'DAMAGE & ARMOR', 'IMPACT SHOCKWAVES'],
+    ['STEERING', 'EVADE & DODGE', 'SIGHTLINES', 'FLANKING AI', 'COMBO MULTIPLIER', 'AI MEMORY COMMIT'],
+    ['PROJECTILE', 'FIRE RATE & RECOIL', 'BULLET HIT CHECK', 'LEAD-SHOT AIM', 'KILL & PICKUP DROPS', 'PROJECTILE CLEANUP'],
+    ['BOUNDS', 'BOUNCE & RESTITUTION', 'WALL WARNING', 'SAFE-ZONE PULL', 'WAVE & WIN RULES', 'HARD CLAMP'],
+    ['RENDER', 'MOTION TRAILS', 'HIT SPARKS', 'HEALTH BARS & LOCK-ON', 'LIVE HUD PACKET', 'FRAME COMPOSITE']
+  ];
+  const RANK_NAMES = ['', 'RANK 1 PHYSICS CORE', 'RANK 2 FORCES & FEEL', 'RANK 3 SENSORS & HITS', 'RANK 4 AI & TACTICS', 'RANK 5 RULES, DAMAGE & SCORING', 'RANK 6 EFFECTS & STATE COMMIT'];
+  P.TRI_ROLES = TRI_ROLES; P.RANK_NAMES = RANK_NAMES;
+
+  const DRAW_TRI = [
+    'function draw(ctx, x, y, r, state) {',
+    '  ctx.beginPath();',
+    '  ctx.moveTo(x, y - r * 0.95);',
+    '  ctx.lineTo(x - r * 0.92, y + r * 0.72);',
+    '  ctx.lineTo(x + r * 0.92, y + r * 0.72);',
+    '  ctx.closePath();',
+    '  ctx.fillStyle = state.fill; ctx.fill();',
+    '  ctx.lineWidth = 2; ctx.strokeStyle = state.stroke; ctx.stroke();',
+    '}', ''];
+
+  const BODY = {};
+  BODY['M0-T2'] = [
+    'function step(world, dt) {',
+    '  const drag = 0.6;              // velocity lost per second (air / ground friction)',
+    '  const B = world.bodies, k = Math.max(0, 1 - drag * dt);',
+    '  let n = 0, before = 0, after = 0;',
+    '  for (let i = 0; i < B.length; i++) {',
+    '    const b = B[i];',
+    '    if (b.static) continue;',
+    '    before += Math.hypot(b.vx, b.vy);',
+    '    b.vx *= k; b.vy *= k;',
+    '    after += Math.hypot(b.vx, b.vy); n++;',
+    '  }',
+    '  const out = { bodies: n, drag: drag, speedBefore: before, speedAfter: after, removed: before - after };',
+    '  world.bus.r2.dragApplied = out;',
+    '  world.bus.put(0, 2, "drag", out);',
+    '  return out;',
+    '}'];
+  BODY['M1-T2'] = [
+    'function step(world, dt) {',
+    '  const knockback = 140;         // impulse (px/s) pushed apart per touching pair from Rank 1',
+    '  const pairs = world.bus.get(1, 2, "pairs1") || [];   // R1 collision pairs arrive via Red Connector C0-1',
+    '  const B = world.bodies, byId = {};',
+    '  for (let i = 0; i < B.length; i++) byId[B[i].id] = B[i];',
+    '  let impulses = 0;',
+    '  for (let i = 0; i < pairs.length; i++) {',
+    '    const a = byId[pairs[i][0]], b = byId[pairs[i][1]];',
+    '    if (!a || !b) continue;',
+    '    const dx = b.x - a.x, dy = b.y - a.y, d = Math.hypot(dx, dy) || 0.01, nx = dx / d, ny = dy / d;',
+    '    if (!a.static) { a.vx -= nx * knockback * dt * 10; a.vy -= ny * knockback * dt * 10; }',
+    '    if (!b.static) { b.vx += nx * knockback * dt * 10; b.vy += ny * knockback * dt * 10; }',
+    '    impulses++;',
+    '  }',
+    '  const out = { pairsIn: pairs.length, impulses: impulses, knockback: knockback, severed: world.bus.get(1, 2, "pairs1") == null };',
+    '  world.bus.r2.impulses = out;',
+    '  world.bus.put(1, 2, "impulses", out);',
+    '  return out;',
+    '}'];
+  BODY['M2-T2'] = [
+    'function step(world, dt) {',
+    '  const dodgeForce = 260;        // sideways acceleration away from the nearest incoming shot',
+    '  const sight = 150;             // px threat range',
+    '  const B = world.bodies, shots = [];',
+    '  for (let i = 0; i < B.length; i++) if (B[i].kind === "projectile") shots.push(B[i]);',
+    '  const vecs = [];',
+    '  for (let i = 0; i < B.length; i++) {',
+    '    const b = B[i];',
+    '    if (b.static || b.kind === "projectile") continue;',
+    '    let best = null, bd = sight;',
+    '    for (let j = 0; j < shots.length; j++) {',
+    '      const p = shots[j], dx = b.x - p.x, dy = b.y - p.y, d = Math.hypot(dx, dy);',
+    '      const closing = (p.vx * dx + p.vy * dy) > 0;',
+    '      if (d < bd && closing) { bd = d; best = p; }',
+    '    }',
+    '    if (!best) continue;',
+    '    const sp = Math.hypot(best.vx, best.vy) || 1, hx = best.vx / sp, hy = best.vy / sp;',
+    '    let px = -hy, py = hx;',
+    '    if (px * (b.x - best.x) + py * (b.y - best.y) < 0) { px = -px; py = -py; }',
+    '    b.vx += px * dodgeForce * dt; b.vy += py * dodgeForce * dt;',
+    '    if (vecs.length < 24) vecs.push({ id: b.id, dx: px, dy: py, threat: best.id });',
+    '  }',
+    '  world.bus.r2.evadeVecs = vecs;',
+    '  world.bus.put(2, 2, "evade", vecs.length);',
+    '  return { dodging: vecs.length, shots: shots.length };',
+    '}'];
+  BODY['M3-T2'] = [
+    'function step(world, dt) {',
+    '  const recoil = 40;             // kickback (px/s) on the shooter for every new shot',
+    '  const B = world.bodies;',
+    '  if (!world.pipeShots) world.pipeShots = {};',
+    '  const seen = world.pipeShots, now = {};',
+    '  let fresh = 0, live = 0;',
+    '  for (let i = 0; i < B.length; i++) {',
+    '    const p = B[i];',
+    '    if (p.kind !== "projectile") continue;',
+    '    live++; now[p.id] = 1;',
+    '    if (seen[p.id]) continue;',
+    '    fresh++;',
+    '    let sh = null, bd = 1e9;',
+    '    for (let j = 0; j < B.length; j++) { const e = B[j]; if (e.kind !== "emitter") continue; const d = Math.hypot(e.x - p.x, e.y - p.y); if (d < bd) { bd = d; sh = e; } }',
+    '    if (sh) { const sp = Math.hypot(p.vx, p.vy) || 1; sh.vx -= p.vx / sp * recoil; sh.vy -= p.vy / sp * recoil; sh.recoilFlash = 0.15; }',
+    '  }',
+    '  world.pipeShots = now;',
+    '  for (let j = 0; j < B.length; j++) if (B[j].recoilFlash > 0) B[j].recoilFlash -= dt;',
+    '  const ready = [];',
+    '  for (let j = 0; j < B.length; j++) if (B[j].kind === "emitter") ready.push({ id: B[j].id, cooldown: Math.max(0, 0.9 - (world.emitTimer || 0)) });',
+    '  const out = { newShots: fresh, liveShots: live, shooters: ready.length };',
+    '  world.bus.r2.shotsReady = out;',
+    '  world.bus.put(3, 2, "shots", out);',
+    '  return out;',
+    '}'];
+  BODY['M4-T2'] = [
+    'function step(world, dt) {',
+    '  const restitution = 0.92;      // energy kept on wall contact (<1 loses energy)',
+    '  const spinDamp = 0.9;',
+    '  const B = world.bodies, W = world.w, H = world.h;',
+    '  let bounces = 0;',
+    '  for (let i = 0; i < B.length; i++) {',
+    '    const b = B[i];',
+    '    if (b.static) continue;',
+    '    let hit = false;',
+    '    if ((b.x <= b.r + 0.5 && b.vx < 0) || (b.x >= W - b.r - 0.5 && b.vx > 0)) { b.vx *= restitution; hit = true; }',
+    '    if ((b.y <= b.r + 0.5 && b.vy < 0) || (b.y >= H - b.r - 0.5 && b.vy > 0)) { b.vy *= restitution; hit = true; }',
+    '    if (hit) { bounces++; b.spin = (b.spin || 0) * spinDamp + b.vx * 0.001; b.wallFlash = 0.2; }',
+    '    else if (b.wallFlash > 0) b.wallFlash -= dt;',
+    '  }',
+    '  const out = { bounces: bounces, restitution: restitution };',
+    '  world.bus.r2.bounces = out;',
+    '  world.bus.put(4, 2, "bounces", out);',
+    '  return out;',
+    '}'];
+  BODY['M5-T2'] = [
+    'function step(world, dt) {',
+    '  const trailLen = 10;           // stored trail points per body',
+    '  const B = world.bodies;',
+    '  let verts = 0;',
+    '  for (let i = 0; i < B.length; i++) {',
+    '    const b = B[i];',
+    '    if (!b.ptrail) b.ptrail = [];',
+    '    if (b.static) continue;',
+    '    b.ptrail.push(b.x, b.y);',
+    '    while (b.ptrail.length > trailLen * 2) b.ptrail.splice(0, 2);',
+    '    verts += b.ptrail.length / 2;',
+    '  }',
+    '  world.bus.r2.trailVerts = verts;',
+    '  return { trailVerts: verts, trailLen: trailLen };',
+    '}', '',
+    'function drawWorld(c, world) {',
+    '  const B = world.bodies;',
+    '  c.save(); c.globalCompositeOperation = "lighter";',
+    '  for (let i = 0; i < B.length; i++) {',
+    '    const t = B[i].ptrail;',
+    '    if (!t || t.length < 4) continue;',
+    '    c.strokeStyle = B[i].color || "#7df9ff"; c.lineWidth = Math.max(1, B[i].r * 0.45); c.globalAlpha = 0.35;',
+    '    c.beginPath(); c.moveTo(t[0], t[1]);',
+    '    for (let k = 2; k < t.length; k += 2) c.lineTo(t[k], t[k + 1]);',
+    '    c.stroke();',
+    '  }',
+    '  c.restore();',
+    '}'];
+
+  BODY['M0-T3'] = [
+    'function step(world, dt) {',
+    '  const B = world.bodies, scans = [];',
+    '  for (let i = 0; i < B.length; i++) {',
+    '    const b = B[i];',
+    '    if (b.kind === "projectile" || b.static) continue;',
+    '    let best = -1, bd = 1e9;',
+    '    for (let j = 0; j < B.length; j++) {',
+    '      const o = B[j];',
+    '      if (o === b || o.kind === "projectile" || o.static) continue;',
+    '      const d = Math.hypot(o.x - b.x, o.y - b.y);',
+    '      if (d < bd) { bd = d; best = o.id; }',
+    '    }',
+    '    if (best >= 0) scans.push([b.id, best, bd]);',
+    '  }',
+    '  world.bus.r3.scans = scans;',
+    '  world.bus.put(0, 3, "scans", scans);',
+    '  return { scanned: scans.length };',
+    '}'];
+  BODY['M1-T3'] = [
+    'function step(world, dt) {',
+    '  const hitPad = 2;              // extra px on top of both radii',
+    '  const B = world.bodies, cell = 64, grid = {}, pairs = [];',
+    '  const rad = (b) => (typeof b.diameter === "number" && b.diameter > 0) ? Math.max(b.r, Math.min(b.diameter / 2, 60)) : b.r;   // alien shape diameter 0.001-999.999u',
+    '  for (let i = 0; i < B.length; i++) {',
+    '    const b = B[i], key = Math.floor(b.x / cell) + "," + Math.floor(b.y / cell);',
+    '    (grid[key] || (grid[key] = [])).push(i);',
+    '  }',
+    '  for (let i = 0; i < B.length; i++) {',
+    '    const a = B[i], gx = Math.floor(a.x / cell), gy = Math.floor(a.y / cell);',
+    '    for (let ox = -1; ox <= 1; ox++) for (let oy = -1; oy <= 1; oy++) {',
+    '      const lst = grid[(gx + ox) + "," + (gy + oy)]; if (!lst) continue;',
+    '      for (let q = 0; q < lst.length; q++) {',
+    '        const j = lst[q]; if (j <= i) continue;',
+    '        const b = B[j];',
+    '        if (Math.hypot(b.x - a.x, b.y - a.y) < rad(a) + rad(b) + hitPad) pairs.push([a.id, b.id, a.kind === "projectile" || b.kind === "projectile" ? 1 : 0]);',
+    '      }',
+    '    }',
+    '  }',
+    '  world.bus.r3.pairs = pairs;',
+    '  world.bus.put(1, 3, "pairs", pairs);',
+    '  return { candidates: pairs.length, shotPairs: pairs.filter(p => p[2]).length };',
+    '}'];
+  BODY['M2-T3'] = [
+    'function step(world, dt) {',
+    '  const coneDeg = 360;           // sight cone (360 = full circle awareness)',
+    '  const scans = world.bus.get(2, 3, "scans");        // scans arrive from M0-T3 via C0-1R3 -> C1-2R3',
+    '  const sight = [];',
+    '  if (scans) {',
+    '    const B = world.bodies, byId = {};',
+    '    for (let i = 0; i < B.length; i++) byId[B[i].id] = B[i];',
+    '    for (let i = 0; i < scans.length; i++) {',
+    '      const a = byId[scans[i][0]], t = byId[scans[i][1]];',
+    '      if (!a || !t) continue;',
+    '      const ang = Math.atan2(t.y - a.y, t.x - a.x), face = Math.atan2(a.vy, a.vx);',
+    '      let diff = Math.abs(ang - face) % (Math.PI * 2); if (diff > Math.PI) diff = Math.PI * 2 - diff;',
+    '      if (diff <= coneDeg * Math.PI / 360) sight.push([a.id, t.id, ang, scans[i][2]]);',
+    '    }',
+    '  }',
+    '  world.bus.r3.sightlines = sight;',
+    '  world.bus.put(2, 3, "sightlines", sight);',
+    '  if (scans) world.bus.put(2, 3, "scans", scans);',
+    '  const pr = world.bus.get(2, 3, "pairs"); if (pr) world.bus.put(2, 3, "pairs", pr);',
+    '  return { sightlines: sight.length, scansIn: scans ? scans.length : 0, severed: !scans };',
+    '}'];
+  BODY['M3-T3'] = [
+    'function step(world, dt) {',
+    '  const pairs = world.bus.get(3, 3, "pairs");             // from M1-T3 via C1-2R3 -> C2-3R3',
+    '  const sight = world.bus.get(3, 3, "sightlines");        // from M2-T3 via C2-3R3',
+    '  const hits = [];',
+    '  if (pairs && sight) {',
+    '    const B = world.bodies, byId = {};',
+    '    for (let i = 0; i < B.length; i++) byId[B[i].id] = B[i];',
+    '    for (let i = 0; i < pairs.length; i++) {',
+    '      if (!pairs[i][2]) continue;',
+    '      const a = byId[pairs[i][0]], b = byId[pairs[i][1]];',
+    '      if (!a || !b) continue;',
+    '      const p = a.kind === "projectile" ? a : b, t = p === a ? b : a;',
+    '      if (t.kind === "projectile" || t.kind === "emitter") continue;',
+    '      if (Math.hypot(t.x - p.x, t.y - p.y) < t.r + p.r + 2) {',
+    '        hits.push({ shot: p.id, target: t.id, x: p.x, y: p.y, speed: Math.hypot(p.vx, p.vy) });',
+    '        p.spent = true;',
+    '      }',
+    '    }',
+    '  }',
+    '  world.bus.r3.hits = hits;',
+    '  world.pipeHitTotal = (world.pipeHitTotal || 0) + hits.length;',
+    '  world.bus.put(3, 3, "hits", hits);',
+    '  return { hits: hits.length, severed: !pairs || !sight, pairsIn: pairs ? pairs.length : 0, sightIn: sight ? sight.length : 0 };',
+    '}'];
+  BODY['M4-T3'] = [
+    'function step(world, dt) {',
+    '  const margin = 18;             // px from wall that counts as danger',
+    '  const B = world.bodies, alerts = [];',
+    '  for (let i = 0; i < B.length; i++) {',
+    '    const b = B[i];',
+    '    if (b.static || b.kind === "projectile") continue;',
+    '    const dl = b.x - b.r, dr = world.w - b.r - b.x, dtp = b.y - b.r, db = world.h - b.r - b.y;',
+    '    const m = Math.min(dl, dr, dtp, db);',
+    '    if (m < margin) alerts.push([b.id, (dr < dl ? 1 : -1) * (Math.min(dl, dr) < margin ? 1 : 0), (db < dtp ? 1 : -1) * (Math.min(dtp, db) < margin ? 1 : 0), m]);',
+    '  }',
+    '  world.bus.r3.wallAlerts = alerts;',
+    '  world.bus.put(4, 3, "wallAlerts", alerts);',
+    '  const h = world.bus.get(4, 3, "hits"); if (h) world.bus.put(4, 3, "hits", h);',
+    '  return { wallAlerts: alerts.length };',
+    '}'];
+  BODY['M5-T3'] = [
+    'function step(world, dt) {',
+    '  const perHit = 6, sparkLife = 0.45;',
+    '  const hits = world.bus.get(5, 3, "hits");              // hits arrive from M3-T3 via C3-4R3 -> C4-5R3',
+    '  if (!world.sparks) world.sparks = [];',
+    '  const S = world.sparks;',
+    '  let spawned = 0;',
+    '  if (hits) for (let i = 0; i < hits.length; i++) for (let k = 0; k < perHit; k++) {',
+    '    const a = Math.random() * Math.PI * 2, sp = 60 + Math.random() * 160;',
+    '    S.push({ x: hits[i].x, y: hits[i].y, vx: Math.cos(a) * sp, vy: Math.sin(a) * sp, life: sparkLife, max: sparkLife }); spawned++;',
+    '  }',
+    '  for (let i = S.length - 1; i >= 0; i--) { const s = S[i]; s.life -= dt; if (s.life <= 0) { S.splice(i, 1); continue; } s.x += s.vx * dt; s.y += s.vy * dt; s.vx *= 0.94; s.vy *= 0.94; }',
+    '  if (S.length > 400) S.splice(0, S.length - 400);',
+    '  world.bus.r3.sparks = { spawned: spawned, alive: S.length, hitsIn: hits ? hits.length : 0, severed: !hits };',
+    '  return world.bus.r3.sparks;',
+    '}', '',
+    'function drawWorld(c, world) {',
+    '  const S = world.sparks || [];',
+    '  c.save(); c.globalCompositeOperation = "lighter";',
+    '  for (let i = 0; i < S.length; i++) {',
+    '    const s = S[i], a = Math.max(0, s.life / s.max);',
+    '    c.strokeStyle = "rgba(255," + Math.round(180 + 60 * a) + ",80," + a.toFixed(2) + ")"; c.lineWidth = 2;',
+    '    c.beginPath(); c.moveTo(s.x, s.y); c.lineTo(s.x - s.vx * 0.03, s.y - s.vy * 0.03); c.stroke();',
+    '  }',
+    '  c.restore();',
+    '}'];
+
+  BODY['M0-T4'] = [
+    'function step(world, dt) {',
+    '  const minBodies = 24, burst = 2;',
+    '  const alive = world.bodies.filter(b => b.kind !== "projectile" && !b.static).length;',
+    '  const spawns = [];',
+    '  world.pipeWaveTimer = (world.pipeWaveTimer || 0) + dt;',
+    '  if (alive < minBodies && world.pipeWaveTimer > 0.5) {',
+    '    world.pipeWaveTimer = 0;',
+    '    for (let k = 0; k < burst && alive + k < minBodies; k++) { const b = world.spawn("ball", 40 + Math.random() * (world.w - 80), 30, (Math.random() - 0.5) * 60, 0); if (b) spawns.push(b.id); }',
+    '  }',
+    '  world.bus.r4.spawns = spawns;',
+    '  world.bus.put(0, 4, "spawns", spawns.length + 1);',
+    '  return { alive: alive, queued: spawns.length };',
+    '}'];
+  BODY['M1-T4'] = [
+    'function step(world, dt) {',
+    '  const stunTime = 0.35, slow = 0.5;',
+    '  const hits = world.bus.r3.hits || [];                 // Rank 3 hit events flow down the pipeline',
+    '  const B = world.bodies, byId = {};',
+    '  for (let i = 0; i < B.length; i++) byId[B[i].id] = B[i];',
+    '  for (let i = 0; i < hits.length; i++) { const t = byId[hits[i].target]; if (t) t.stagger = stunTime; }',
+    '  let staggered = 0;',
+    '  for (let i = 0; i < B.length; i++) { const b = B[i]; if (b.stagger > 0) { b.stagger -= dt; b.vx *= (1 - (1 - slow) * dt * 6); b.vy *= (1 - (1 - slow) * dt * 6); staggered++; } }',
+    '  world.bus.r4.staggered = staggered;',
+    '  world.bus.put(1, 4, "staggered", staggered + 1);',
+    '  return { staggered: staggered, hitsIn: hits.length };',
+    '}'];
+  BODY['M2-T4'] = [
+    'function step(world, dt) {',
+    '  const flankForce = 90;         // tangential steering around the target',
+    '  const sight = world.bus.r3.sightlines || [];',
+    '  const mem = world.aiMemory || { aggression: 1 };',
+    '  const B = world.bodies, byId = {}, flanks = [];',
+    '  for (let i = 0; i < B.length; i++) byId[B[i].id] = B[i];',
+    '  for (let i = 0; i < sight.length; i++) {',
+    '    const a = byId[sight[i][0]], t = byId[sight[i][1]];',
+    '    if (!a || !t || a.static) continue;',
+    '    const dx = t.x - a.x, dy = t.y - a.y, d = Math.hypot(dx, dy) || 1;',
+    '    const side = (a.id % 2) ? 1 : -1;',
+    '    const fx = -dy / d * side, fy = dx / d * side;',
+    '    a.vx += fx * flankForce * (mem.aggression || 1) * dt; a.vy += fy * flankForce * (mem.aggression || 1) * dt;',
+    '    if (flanks.length < 32) flanks.push({ id: a.id, target: t.id, fx: fx, fy: fy, tx: t.x, ty: t.y, tvx: t.vx, tvy: t.vy, x: a.x, y: a.y });',
+    '  }',
+    '  world.bus.r4.flanks = flanks;',
+    '  world.bus.put(2, 4, "flanks", flanks);',
+    '  return { flanking: flanks.length, aggression: mem.aggression || 1 };',
+    '}'];
+  BODY['M3-T4'] = [
+    'function step(world, dt) {',
+    '  const shotSpeed = 520;',
+    '  const flanks = world.bus.get(3, 4, "flanks");          // flanks arrive from M2-T4 via C2-3R4',
+    '  const aim = [];',
+    '  if (flanks) for (let i = 0; i < flanks.length; i++) {',
+    '    const f = flanks[i];',
+    '    const d = Math.hypot(f.tx - f.x, f.ty - f.y), lead = d / shotSpeed;',
+    '    const px = f.tx + f.tvx * lead, py = f.ty + f.tvy * lead;',
+    '    aim.push({ id: f.id, target: f.target, angle: Math.atan2(py - f.y, px - f.x), px: px, py: py });',
+    '  }',
+    '  world.bus.r4.aimVectors = aim;',
+    '  world.bus.put(3, 4, "aim", aim);',
+    '  return { aimVectors: aim.length, severed: !flanks };',
+    '}'];
+  BODY['M4-T4'] = [
+    'function step(world, dt) {',
+    '  const pull = 220;',
+    '  const alerts = world.bus.r3.wallAlerts || [];',
+    '  const B = world.bodies, byId = {}, vecs = [];',
+    '  for (let i = 0; i < B.length; i++) byId[B[i].id] = B[i];',
+    '  for (let i = 0; i < alerts.length; i++) {',
+    '    const b = byId[alerts[i][0]]; if (!b) continue;',
+    '    const sx = -alerts[i][1], sy = -alerts[i][2];',
+    '    b.vx += sx * pull * dt; b.vy += sy * pull * dt;',
+    '    if (vecs.length < 32) vecs.push({ id: b.id, sx: sx, sy: sy });',
+    '  }',
+    '  world.bus.r4.safeVecs = vecs;',
+    '  const aim = world.bus.get(4, 4, "aim"); if (aim) world.bus.put(4, 4, "aim", aim);',
+    '  return { pulledToSafe: vecs.length };',
+    '}'];
+  BODY['M5-T4'] = [
+    'function step(world, dt) {',
+    '  const aim = world.bus.get(5, 4, "aim") || [];          // aim vectors arrive via C3-4R4 -> C4-5R4',
+    '  let bars = 0;',
+    '  for (let i = 0; i < world.bodies.length; i++) { const b = world.bodies[i]; if (b.kind !== "projectile" && !b.static && typeof b.hp === "number") bars++; }',
+    '  world.hud = world.hud || {};',
+    '  world.hud.barsPending = bars; world.hud.lockOns = aim.length;',
+    '  world.hud.barsDrawn = 0;',
+    '  world.bus.r4.bars = { bars: bars, lockOns: aim.length };',
+    '  return world.bus.r4.bars;',
+    '}', '',
+    'function drawWorld(c, world) {',
+    '  const B = world.bodies;',
+    '  let drawn = 0;',
+    '  for (let i = 0; i < B.length; i++) {',
+    '    const b = B[i];',
+    '    if (b.kind === "projectile" || b.static || typeof b.hp !== "number") continue;',
+    '    const w = Math.max(14, b.r * 2), f = Math.max(0, Math.min(1, b.hp / (b.maxHp || 100)));',
+    '    c.fillStyle = "rgba(0,0,0,.55)"; c.fillRect(b.x - w / 2, b.y - b.r - 8, w, 3.5);',
+    '    c.fillStyle = f > 0.5 ? "#3dff9a" : f > 0.25 ? "#ffd166" : "#ff3b5c"; c.fillRect(b.x - w / 2, b.y - b.r - 8, w * f, 3.5);',
+    '    if (b.stagger > 0) { c.strokeStyle = "#ffe27a"; c.lineWidth = 1.5; c.beginPath(); c.arc(b.x, b.y, b.r + 3, 0, Math.PI * 2); c.stroke(); }',
+    '    drawn++;',
+    '  }',
+    '  const aim = (world.bus && world.bus.get(5, 4, "aim")) || [];',
+    '  c.strokeStyle = "rgba(255,90,120,.75)"; c.lineWidth = 1.2;',
+    '  for (let i = 0; i < Math.min(aim.length, 12); i++) { const a = aim[i]; c.beginPath(); c.arc(a.px, a.py, 6, 0, Math.PI * 2); c.moveTo(a.px - 9, a.py); c.lineTo(a.px + 9, a.py); c.moveTo(a.px, a.py - 9); c.lineTo(a.px, a.py + 9); c.stroke(); }',
+    '  world.hud = world.hud || {}; world.hud.barsDrawn = drawn;',
+    '}'];
+  BODY['M0-T5'] = [
+    'function step(world, dt) {',
+    '  const regen = 6;               // energy per second',
+    '  let total = 0, n = 0;',
+    '  for (let i = 0; i < world.bodies.length; i++) {',
+    '    const b = world.bodies[i];',
+    '    if (b.kind === "projectile") continue;',
+    '    b.energy = Math.min(100, (b.energy == null ? 50 : b.energy) + regen * dt);',
+    '    total += b.energy; n++;',
+    '  }',
+    '  world.bus.r5.energyRegen = { bodies: n, avgEnergy: n ? total / n : 0 };',
+    '  world.bus.put(0, 5, "energy", n ? total / n : 0);',
+    '  return world.bus.r5.energyRegen;',
+    '}'];
+  BODY['M1-T5'] = [
+    'function step(world, dt) {',
+    '  const base = 4;                // base damage per bullet hit',
+    '  const mult = 1;                // damage multiplier (edit me: mult = 5 -> 5x damage)',
+    '  const hits = world.bus.r3.hits || [];',
+    '  const B = world.bodies, byId = {}, events = [];',
+    '  for (let i = 0; i < B.length; i++) byId[B[i].id] = B[i];',
+    '  let total = 0;',
+    '  for (let i = 0; i < hits.length; i++) {',
+    '    const t = byId[hits[i].target]; if (!t) continue;',
+    '    const armor = t.armor || 0;',
+    '    const dmg = base * mult * (1 - armor);',
+    '    t.hp = (t.hp == null ? 100 : t.hp) - dmg;',
+    '    t.hitFlash = 0.15;',
+    '    total += dmg;',
+    '    events.push({ target: t.id, dmg: dmg, hp: t.hp, x: t.x, y: t.y });',
+    '  }',
+    '  world.stats.damageDealt = (world.stats.damageDealt || 0) + total;',
+    '  world.bus.r5.damageEvents = events;',
+    '  world.bus.r5.damageTotal = total;',
+    '  world.bus.put(1, 5, "damage", events);',
+    '  return { hitsIn: hits.length, damage: total, mult: mult };',
+    '}'];
+  BODY['M2-T5'] = [
+    'function step(world, dt) {',
+    '  const decay = 1.6;             // seconds without a hit before combo resets',
+    '  const ev = world.bus.get(2, 5, "damage");              // damage events arrive from M1-T5 via C1-2R5',
+    '  const cb = world.comboState || (world.comboState = { n: 0, t: 0, max: 0 });',
+    '  if (ev && ev.length) { cb.n += ev.length; cb.t = decay; if (cb.n > cb.max) cb.max = cb.n; }',
+    '  else { cb.t -= dt; if (cb.t <= 0) { cb.n = 0; cb.t = 0; } }',
+    '  const combo = 1 + Math.floor(cb.n / 3);',
+    '  world.bus.r5.combo = { streak: cb.n, mult: combo, severed: !ev };',
+    '  world.stats.combo = combo;',
+    '  world.bus.put(2, 5, "combo", world.bus.r5.combo);',
+    '  if (ev) world.bus.put(2, 5, "damage", ev);',
+    '  return world.bus.r5.combo;',
+    '}'];
+  BODY['M3-T5'] = [
+    'function step(world, dt) {',
+    '  const respawnHp = 100;',
+    '  const ev = world.bus.get(3, 5, "damage") || [];',
+    '  const B = world.bodies, byId = {}, kills = [];',
+    '  for (let i = 0; i < B.length; i++) byId[B[i].id] = B[i];',
+    '  if (!world.pickups) world.pickups = [];',
+    '  for (let i = 0; i < ev.length; i++) {',
+    '    const t = byId[ev[i].target];',
+    '    if (t && t.hp <= 0) { kills.push({ id: t.id, x: t.x, y: t.y }); world.pickups.push({ x: t.x, y: t.y, life: 4, value: 10 }); t.hp = respawnHp; t.respawns = (t.respawns || 0) + 1; }',
+    '  }',
+    '  for (let i = 0; i < B.length; i++) { const b = B[i]; if (b.hitFlash > 0) b.hitFlash -= dt; }',
+    '  for (let i = world.pickups.length - 1; i >= 0; i--) { const p = world.pickups[i]; p.life -= dt; if (p.life <= 0) { world.pickups.splice(i, 1); continue; }',
+    '    for (let j = 0; j < B.length; j++) { const b = B[j]; if (b.kind === "projectile" || b.static) continue; if (Math.hypot(b.x - p.x, b.y - p.y) < b.r + 8) { b.energy = Math.min(100, (b.energy || 0) + p.value); world.pickups.splice(i, 1); break; } } }',
+    '  world.stats.kills = (world.stats.kills || 0) + kills.length;',
+    '  world.bus.r5.kills = kills;',
+    '  world.bus.put(3, 5, "kills", kills);',
+    '  return { kills: kills.length, totalKills: world.stats.kills, pickups: world.pickups.length };',
+    '}'];
+  BODY['M4-T5'] = [
+    'function step(world, dt) {',
+    '  const killsPerWave = 8, killScore = 100;',
+    '  const kills = world.bus.get(4, 5, "kills");             // kills arrive from M3-T5 via C3-4R5',
+    '  const combo = (world.bus.get(4, 5, "combo") || world.bus.r5.combo || { mult: 1 }).mult || 1;',
+    '  const st = world.stats;',
+    '  if (st.wave == null) { st.wave = 1; st.score = 0; st.waveKills = 0; }',
+    '  if (kills && kills.length) { st.score += kills.length * killScore * combo; st.waveKills += kills.length; }',
+    '  while (st.waveKills >= killsPerWave) { st.waveKills -= killsPerWave; st.wave++; }',
+    '  const rs = { wave: st.wave, score: st.score, combo: combo, kills: st.kills || 0, killsIn: kills ? kills.length : 0, severed: !kills };',
+    '  world.bus.r5.rulesState = rs;',
+    '  world.bus.put(4, 5, "rules", rs);',
+    '  return rs;',
+    '}'];
+  BODY['M5-T5'] = [
+    'function step(world, dt) {',
+    '  const rs = world.bus.get(5, 5, "rules");               // rules state arrives from M4-T5 via C4-5R5',
+    '  world.hud = world.hud || {};',
+    '  world.hud.packet = rs ? { wave: rs.wave, score: rs.score, combo: rs.combo, kills: rs.kills } : null;',
+    '  world.bus.r5.hudRendered = false;',
+    '  return { hud: world.hud.packet, severed: !rs };',
+    '}', '',
+    'function drawWorld(c, world) {',
+    '  const h = world.hud && world.hud.packet;',
+    '  c.save();',
+    '  c.fillStyle = "rgba(4,10,24,.72)"; c.fillRect(6, 6, 250, 40);',
+    '  c.strokeStyle = h ? "#3dff9a" : "#ff3b5c"; c.lineWidth = 1; c.strokeRect(6, 6, 250, 40);',
+    '  c.font = "bold 13px monospace"; c.textAlign = "left";',
+    '  if (h) {',
+    '    c.fillStyle = "#e2f7ff"; c.fillText("WAVE " + h.wave + "   SCORE " + h.score, 14, 23);',
+    '    c.fillStyle = "#ffd166"; c.fillText("COMBO x" + h.combo + "   KILLS " + h.kills, 14, 39);',
+    '  } else { c.fillStyle = "#ff8fa3"; c.fillText("HUD PACKET SEVERED", 14, 24); c.fillText("(pipeline link broken)", 14, 39); }',
+    '  for (const p of (world.pickups || [])) { c.fillStyle = "rgba(125,249,255,.85)"; c.beginPath(); c.arc(p.x, p.y, 4, 0, Math.PI * 2); c.fill(); }',
+    '  c.restore();',
+    '  world.bus.r5.hudRendered = !!h;',
+    '}'];
+
+  BODY['M0-T6'] = [
+    'function step(world, dt) {',
+    '  const bus = world.bus;',
+    '  let sum = 0;',
+    '  for (let i = 0; i < world.bodies.length; i++) { const b = world.bodies[i]; sum += Math.round(b.x) * 31 + Math.round(b.y) * 17 + Math.round(b.hp || 0); }',
+    '  sum += (bus.r3.hits || []).length * 1009 + ((bus.r5.rulesState && bus.r5.rulesState.score) || 0);',
+    '  const checksum = (sum >>> 0).toString(16).padStart(8, "0");',
+    '  const H = world.pipelineHistory || (world.pipelineHistory = []);',
+    '  H.push({ tick: bus.tick, checksum: checksum, hits: (bus.r3.hits || []).length, score: (bus.r5.rulesState && bus.r5.rulesState.score) || 0 });',
+    '  if (H.length > 120) H.shift();',
+    '  bus.r6.committed = { checksum: checksum, history: H.length };',
+    '  return bus.r6.committed;',
+    '}'];
+  BODY['M1-T6'] = [
+    'function step(world, dt) {',
+    '  const push = 60, maxR = 110;',
+    '  if (!world.shockwaves) world.shockwaves = [];',
+    '  const W = world.shockwaves, dmg = world.bus.r5.damageEvents || [], kills = world.bus.r5.kills || [];',
+    '  for (let i = 0; i < dmg.length; i++) if (dmg[i].dmg >= 3) W.push({ x: dmg[i].x, y: dmg[i].y, r: 4, max: maxR, kill: false });',
+    '  for (let i = 0; i < kills.length; i++) W.push({ x: kills[i].x, y: kills[i].y, r: 6, max: maxR * 1.6, kill: true });',
+    '  for (let i = W.length - 1; i >= 0; i--) {',
+    '    const w = W[i]; w.r += 80 * dt;',
+    '    if (w.r >= w.max) { W.splice(i, 1); continue; }',
+    '    for (let j = 0; j < world.bodies.length; j++) { const b = world.bodies[j]; if (b.static) continue; const dx = b.x - w.x, dy = b.y - w.y, d = Math.hypot(dx, dy); if (d > 0.01 && Math.abs(d - w.r) < 8) { b.vx += dx / d * push * dt * 4; b.vy += dy / d * push * dt * 4; } }',
+    '  }',
+    '  if (W.length > 60) W.splice(0, W.length - 60);',
+    '  world.bus.r6.waves = W.length;',
+    '  return { shockwaves: W.length, fromDamage: dmg.length, fromKills: kills.length };',
+    '}', '',
+    'function drawWorld(c, world) {',
+    '  const W = world.shockwaves || [];',
+    '  c.save();',
+    '  for (let i = 0; i < W.length; i++) { const w = W[i]; c.strokeStyle = w.kill ? "rgba(255,120,80," + (1 - w.r / w.max).toFixed(2) + ")" : "rgba(120,220,255," + (0.8 * (1 - w.r / w.max)).toFixed(2) + ")"; c.lineWidth = w.kill ? 3 : 1.5; c.beginPath(); c.arc(w.x, w.y, w.r, 0, Math.PI * 2); c.stroke(); }',
+    '  c.restore();',
+    '}'];
+  BODY['M2-T6'] = [
+    'function step(world, dt) {',
+    '  const mem = world.aiMemory || (world.aiMemory = { hits: 0, dodges: 0, aggression: 1, window: [] });',
+    '  const hits = (world.bus.r3.hits || []).length, dodges = (world.bus.r2.evadeVecs || []).length;',
+    '  mem.window.push(hits); if (mem.window.length > 60) mem.window.shift();',
+    '  mem.hits += hits; mem.dodges += dodges;',
+    '  const recent = mem.window.reduce((a, b) => a + b, 0);',
+    '  mem.aggression = Math.max(0.5, Math.min(2, 1 + (recent - dodges * 0.2) * 0.05));   // Rank 4 reads this next tick',
+    '  world.bus.r6.memEntries = mem.window.length;',
+    '  return { entries: mem.window.length, aggression: mem.aggression, totalHits: mem.hits };',
+    '}'];
+  BODY['M3-T6'] = [
+    'function step(world, dt) {',
+    '  let cleaned = 0;',
+    '  for (let i = world.bodies.length - 1; i >= 0; i--) {',
+    '    const p = world.bodies[i];',
+    '    if (p.kind !== "projectile") continue;',
+    '    const out = p.x < -20 || p.y < -20 || p.x > world.w + 20 || p.y > world.h + 20;',
+    '    if (p.spent || out) { world.bodies.splice(i, 1); cleaned++; }',
+    '  }',
+    '  world.recycledShots = (world.recycledShots || 0) + cleaned;',
+    '  world.bus.r6.cleaned = cleaned;',
+    '  return { cleaned: cleaned, recycledTotal: world.recycledShots };',
+    '}'];
+  BODY['M4-T6'] = [
+    'function step(world, dt) {',
+    '  let fixed = 0, clamped = 0;',
+    '  for (let i = 0; i < world.bodies.length; i++) {',
+    '    const b = world.bodies[i];',
+    '    if (!Number.isFinite(b.x) || !Number.isFinite(b.y) || !Number.isFinite(b.vx) || !Number.isFinite(b.vy)) { b.x = world.w / 2; b.y = world.h / 2; b.vx = 0; b.vy = 0; fixed++; }',
+    '    if (b.static) continue;',
+    '    const sp = Math.hypot(b.vx, b.vy); if (sp > 1400) { b.vx *= 1400 / sp; b.vy *= 1400 / sp; clamped++; }',
+    '    if (b.x < b.r) { b.x = b.r; clamped++; } if (b.x > world.w - b.r) { b.x = world.w - b.r; clamped++; }',
+    '    if (b.y < b.r) { b.y = b.r; clamped++; } if (b.y > world.h - b.r) { b.y = world.h - b.r; clamped++; }',
+    '    if (typeof b.hp === "number" && !Number.isFinite(b.hp)) b.hp = 100;',
+    '  }',
+    '  world.bus.r6.clamped = { fixed: fixed, clamped: clamped };',
+    '  return world.bus.r6.clamped;',
+    '}'];
+  BODY['M5-T6'] = [
+    'function step(world, dt) {',
+    '  world.bus.r6.frameDone = { tick: world.bus.tick, sparks: (world.sparks || []).length, shockwaves: (world.shockwaves || []).length };',
+    '  return world.bus.r6.frameDone;',
+    '}', '',
+    'function drawWorld(c, world) {',
+    '  const bus = world.bus; if (!bus) return;',
+    '  const flow = [];',
+    '  for (let r = 2; r <= 6; r++) { let n = 0; for (let k = 0; k < 6; k++) if (bus.ran["M" + k + "-T" + r]) n++; flow.push("R" + r + ":" + n + "/6"); }',
+    '  let live = 0, cut = 0;',
+    '  for (const k in bus.links) { if (bus.links[k].severed) cut++; else live++; }',
+    '  c.save();',
+    '  c.fillStyle = "rgba(4,10,24,.72)"; c.fillRect(6, 50, 420, 20);',
+    '  c.font = "11px monospace"; c.textAlign = "left";',
+    '  c.fillStyle = cut ? "#ffc94a" : "#7df9ff";',
+    '  c.fillText("PIPE " + flow.join(" ") + "  LINKS " + live + " ok/" + cut + " cut  HITS " + (world.pipeHitTotal || 0), 12, 64);',
+    '  c.restore();',
+    '}'];
+
+  function triSource(id, c, r) {
+    const role = TRI_ROLES[c][r - 1];
+    return ['// ' + id + ' - ' + role + ' (' + RANK_NAMES[r] + ', Main ' + (c + 1) + '). Real executable pipeline cell.',
+      '// Reads / writes the shared live bus world.bus. Edit the constants below to change the live simulation.', '']
+      .concat(DRAW_TRI).concat(BODY[id]).concat(['']).join('\n');
+  }
+  P.triSource = triSource;
+
+  const CHANNEL = { 1: 'r1.pairs1 (Rank 1 collision pairs)', 2: 'r2 forces (drag / impulses / evade / shots / bounces)', 3: 'r3 sensors (scans / pairs / sightlines / hits)', 4: 'r4 tactics (flanks / aim)', 5: 'r5 rules (damage / combo / kills / rules)' };
+  P.CHANNEL = CHANNEL;
+  function connSource(id, p, k, legacyBody) {
+    const rank = k + 1;
+    const head = ['// ' + id + ': real red 4-arm connector, Main ' + (p + 1) + ' -> Main ' + (p + 2) + ', Rank ' + rank + '.',
+      '// Carries bus channel ' + CHANNEL[rank] + ' from column ' + p + ' to column ' + (p + 1) + '.',
+      '// Return null = packet dropped. If this connector breaks, the channel is never transferred (severed).'];
+    const fn = ['function pipePacket(packet, meta) {', '  if (!packet) return null;'].concat(legacyBody).concat([
+      '  if (meta && meta.bus) {',
+      '    const moved = meta.bus.transfer(' + p + ', ' + (p + 1) + ', ' + rank + ');   // real typed channel transfer',
+      '    out.busChannel = "' + CHANNEL[rank].split(' ')[0] + '";',
+      '    out.transferred = moved;',
+      '  }',
+      '  return out;', '}']);
+    return head.concat(fn).concat(['']).join('\n');
+  }
+  const LEGACY = {
+    'CONN-1': ['  const out = { gravity: packet.gravity, sides: packet.sides, radius: packet.radius, spin: packet.spin };', '  if (typeof out.gravity === "number") out.gravity = Math.max(-3000, Math.min(3000, out.gravity));', '  out.deliveredBy = meta.id;'],
+    'CONN-2': ['  const out = { restitution: packet.restitution, hue: packet.hue, glow: packet.glow };', '  if (typeof out.restitution === "number") out.restitution = Math.max(0, Math.min(1.5, out.restitution));', '  out.deliveredBy = meta.id;']
+  };
+  const COPY = ['  const out = {};', '  for (const key in packet) out[key] = packet[key];', '  out.bridgedBy = meta.id;', '  out.arms = 4;'];
+
+  const TRI = {};
+  function indexTris() { for (const id of E.order) { const o = E.organs[id]; if (o.tri) { const m = /^M(\d)-T(\d)$/.exec(o.tri); if (m) TRI[m[1] + ',' + m[2]] = id; } } }
+  const CONN = E.LAT_CONN_IDS;
+  P.connId = (p, k) => CONN[p][k];
+  P.triId = (c, r) => TRI[c + ',' + r];
+
+  function installOrgan(id, src) {
+    const o = E.organs[id]; if (!o) return;
+    o.source = src; o.lastGoodSource = src; o.v240Source = src;
+    const c = VM.compileBound(src, o.exports);
+    o.compiled = c; o.checksum = VM.fnv1a(src); o.status = c.ok ? 'OK' : 'ERROR'; o.lastError = c.ok ? null : c.error;
+    if (o.godId && E.organs[o.godId]) E.organs[o.godId].sealedHash = VM.fnv1a(src);
+    o.pipelineOwned = true;
+  }
+  function install() {
+    indexTris();
+    for (let c = 0; c < 6; c++) for (let r = 2; r <= 6; r++) {
+      const id = TRI[c + ',' + r]; const o = E.organs[id]; if (!o) continue;
+      installOrgan(id, triSource(id, c, r));
+      o.pipeRole = TRI_ROLES[c][r - 1]; o.pipeRank = r; o.pipeCol = c;
+      o.name = id + ' · ' + o.pipeRole;
+    }
+    for (let c = 0; c < 6; c++) { const o = E.organs[TRI[c + ',1']]; if (o) { o.pipeRole = TRI_ROLES[c][0]; o.pipeRank = 1; o.pipeCol = c; } }
+    for (let p = 0; p < 5; p++) for (let k = 0; k < 5; k++) {
+      const id = CONN[p][k]; const o = E.organs[id]; if (!o) continue;
+      installOrgan(id, connSource(id, p, k, LEGACY[id] || COPY));
+      o.pipeRank = k + 1; o.pipeCol = p; o.pipeRole = 'BUS ' + CHANNEL[k + 1].split(' ')[0];
+    }
+    E.verifyGods();
+    if (root.LH2V230 && root.LH2V230.initDual) { try { root.LH2V230.initDual(); } catch (e) { P.dualErr = String(e); } }
+  }
+  P.install = install;
+
+  function newBus(tick) {
+    const bus = { tick, r1: {}, r2: {}, r3: {}, r4: {}, r5: {}, r6: {}, bag: {}, links: {}, ran: {}, severedLog: [] };
+    for (let r = 1; r <= 5; r++) { bus.bag[r] = [{}, {}, {}, {}, {}, {}]; }
+    bus.put = function (c, r, key, val) { if (r >= 1 && r <= 5) bus.bag[r][c][key] = val; };
+    bus.get = function (c, r, key) { const b = bus.bag[r] && bus.bag[r][c];
+      if (b && b[key] !== undefined) return b[key];
+      if (r > 1 && bus.bag[r - 1]) { const q = bus.bag[r - 1][c]; if (q && q[key] !== undefined) return q[key]; }
+      return undefined; };
+    bus.transfer = function (from, to, r) {
+      const src = bus.bag[r][from], dst = bus.bag[r][to];
+      let n = 0;
+      for (const key in src) { dst[key] = src[key]; n += Array.isArray(src[key]) ? src[key].length : 1; }
+      bus.links['C' + from + '-' + to + 'R' + r] = { transferred: n, keys: Object.keys(src), severed: false };
+      return n;
+    };
+    return bus;
+  }
+  P.newBus = newBus;
+
+  function armBlocked(cid) {
+    for (const id of E.wlIds) {
+      const w = E.organs[id];
+      if (w.armConn !== cid) continue;
+      if (w.status === 'ERROR' || w.status === 'DEAD') return id;
+      if (w.telemetry && w.telemetry.blocked && w.telemetry.broken) return id;
+    }
+    return null;
+  }
+  P.armBlocked = armBlocked;
+
+  function callOrgan(o, name, args) {
+    const r = VM.callFresh(o.compiled, name, args, o.source);
+    o.runs++; o.lastRunMs = r.ms;
+    if (!r.ok) { o.lastError = r.error; o.status = 'ERROR'; if (r.error.name === 'CircuitBreaker') E.stats.cbTrips++; }
+    else if (o.status === 'ERROR') { o.status = 'OK'; o.lastError = null; }
+    return r;
+  }
+  const dead = (o) => !o || !o.compiled || !o.compiled.ok || o.status === 'ERROR' || o.status === 'DEAD';
+
+  function ensureBus(w) { if (!w) return; if (!w.bus || typeof w.bus.get !== 'function') { const b = newBus(E.tick); w.bus = b; rank1Publish(b, w); } }
+  P.ensureBus = ensureBus;
+  function ensureBodies(w) {
+    const B = w.bodies;
+    for (let i = 0; i < B.length; i++) {
+      const b = B[i];
+      if (b.kind === 'projectile') continue;
+      if (typeof b.hp !== 'number') { b.hp = 100; b.maxHp = 100; }
+      if (typeof b.energy !== 'number') b.energy = 50;
+      if (typeof b.armor !== 'number') b.armor = b.kind === 'emitter' ? 0.5 : 0.2;
+    }
+  }
+
+  function runConnector(p, k, bus, w) {
+    const id = CONN[p][k], o = E.organs[id], rank = k + 1;
+    const key = 'C' + p + '-' + (p + 1) + 'R' + rank;
+    if (!o) return;
+    const blockedBy = armBlocked(id);
+    if (dead(o) || blockedBy) {
+      const why = blockedBy ? ('Link White Cell ' + blockedBy + ' blocked') : ('connector ' + (o ? o.status : 'missing'));
+      bus.links[key] = { transferred: 0, severed: true, reason: why };
+      bus.severedLog.push(key);
+      o.pipeBus = { channel: CHANNEL[rank], transferred: 0, severed: true, why };
+      o.telemetry = Object.assign({}, o.telemetry || {}, { busChannel: CHANNEL[rank], transferred: 0, severed: true, why });
+      return;
+    }
+    const input = { tick: E.tick, bodies: w.bodies.length, collisions: w.stats.collisions, gravity: w.params.gravity, restitution: w.params.restitution, sides: E.strandSides || 6, radius: 28, spin: 0, hue: E.strandHue || 200, glow: 0.5 };
+    const meta = { id: o.id, tick: E.tick, bus: bus, world: w, rank: rank };
+    const r = callOrgan(o, 'pipePacket', [input, meta]);
+    let link = bus.links[key];
+    if (!r.ok || r.value == null || !link) {
+      const why = !r.ok ? 'connector threw: ' + (r.error && r.error.text) : 'connector dropped packet / did not transfer';
+      if (link) bus.bag[rank][p + 1] = {};
+      bus.links[key] = { transferred: 0, severed: true, reason: why };
+      bus.severedLog.push(key);
+    }
+    link = bus.links[key];
+    o.pipeBus = { channel: CHANNEL[rank], transferred: link.transferred, severed: !!link.severed, keys: link.keys || [], why: link.reason || null };
+    // CONN-1..6 already ran in the Brain order this tick: keep their real legacy telemetry (dropped / nan / out)
+    const base = /^CONN-/.test(id) ? Object.assign({}, o.telemetry || {}) : { dropped: r.value == null, out: r.value };
+    o.telemetry = Object.assign({}, base, { busChannel: CHANNEL[rank], transferred: link.transferred, severed: !!link.severed, keys: (link.keys || []).join('+') });
+    if (!/^CONN-/.test(id)) o.telemetry.out = { busChannel: CHANNEL[rank], transferred: link.transferred, severed: !!link.severed, keys: (link.keys || []).join('+') };
+  }
+
+  function runTriangle(c, r, bus, w, dt) {
+    const id = TRI[c + ',' + r], o = E.organs[id];
+    if (!o) return;
+    if (dead(o)) { bus.ran[o.tri] = false; o.pipeBus = { role: o.pipeRole, ok: false, why: o.status }; return; }
+    const res = callOrgan(o, 'step', [w, dt]);
+    bus.ran[o.tri] = res.ok;
+    o.pipeBus = { role: o.pipeRole, ok: res.ok, out: res.ok ? res.value : null, err: res.ok ? null : res.error.text };
+    o.telemetry = res.ok && res.value && typeof res.value === 'object' ? res.value : (res.ok ? { value: res.value } : { error: res.error.text });
+  }
+
+  function rank1Publish(bus, w) {
+    const B = w.bodies, pairs = [];
+    for (let i = 0; i < B.length; i++) for (let j = i + 1; j < B.length; j++) {
+      const a = B[i], b = B[j];
+      if (a.kind === 'projectile' || b.kind === 'projectile') continue;
+      if (Math.hypot(b.x - a.x, b.y - a.y) < a.r + b.r + 1.5) pairs.push([a.id, b.id]);
+    }
+    bus.r1.pairs1 = pairs; bus.r1.collisions = w.stats.collisions; bus.r1.bodies = B.length;
+    const colBroken = dead(E.organs['SHAPE-COLLISION']);
+    if (!colBroken) bus.put(0, 1, 'pairs1', pairs);
+    for (let c = 0; c < 6; c++) {
+      const o = E.organs[TRI[c + ',1']];
+      if (o) { bus.ran['M' + c + '-T1'] = !(o.status === 'ERROR' || o.status === 'DEAD'); o.pipeBus = { role: o.pipeRole, ok: bus.ran['M' + c + '-T1'] }; }
+    }
+  }
+
+  E.pipelinePass = function (dt) {
+    const t0 = performance.now();
+    const w = E.world;
+    const bus = newBus(E.tick);
+    w.bus = bus;
+    ensureBodies(w);
+    rank1Publish(bus, w);
+    for (let r = 1; r <= 6; r++) {
+      for (let c = 0; c < 6; c++) {
+        if (r > 1) runTriangle(c, r, bus, w, dt);
+        if (c < 5 && r <= 5) runConnector(c, r - 1, bus, w);
+      }
+    }
+    bus.ms = performance.now() - t0;
+    P.lastMs = bus.ms; P.runs++; P.avgMs += (bus.ms - P.avgMs) / Math.min(P.runs, 120);
+    syncArena(bus, w);
+  };
+
+  function syncArena(bus, w) {
+    const A = root.LH2Arena; if (!A) return;
+    A.bus = bus;
+    const drag = bus.r2.dragApplied;
+    if (drag && A.mode === 'dodge') { const k = Math.max(0, 1 - (drag.drag || 0) * 0.25 / 60); for (const e of A.enemies) { e.vx *= k; e.vy *= k; } }
+    const dO = E.organs['M1-T5'];
+    const dmgMult = dO && dO.pipeBus && dO.pipeBus.out && typeof dO.pipeBus.out.mult === 'number' ? dO.pipeBus.out.mult : 0;
+    A.pipe = { hits: (bus.r3.hits || []).length, hitTotal: w.pipeHitTotal || 0, severed: bus.severedLog.slice(), wave: w.stats.wave || 1, score: w.stats.score || 0, combo: w.stats.combo || 1, kills: w.stats.kills || 0, dmgMult: dmgMult };
+  }
+
+  install();
+  const origReset = E.resetAll;
+  E.resetAll = function () { const r = origReset.apply(this, arguments); install(); return r; };
+
+  const VIS = ['M5-T2', 'M5-T3', 'M5-T4', 'M5-T5', 'M1-T6', 'M5-T6'];
+  function drawPipeline(ctx, w) {
+    for (const id of VIS) {
+      const o = E.organs[id];
+      if (!o || dead(o) || o.compiled.missing.includes('drawWorld')) { if (id === 'M5-T4' && w.hud) w.hud.barsDrawn = 0; continue; }
+      const r = VM.callFresh(o.compiled, 'drawWorld', [ctx, w], o.source);
+      o.drawMs = r.ms;
+      if (!r.ok) { o.status = 'ERROR'; o.lastError = r.error; }
+    }
+  }
+  P.drawPipeline = drawPipeline;
+  function drawArenaPipe(ctx, A, w) {
+    if (A.mode !== 'dodge' || !A.pipe) return;
+    const hb = E.organs['M5-T4'];
+    if (hb && !dead(hb)) {
+      for (const e of A.enemies) {
+        const f = Math.max(0, Math.min(1, (e.hp == null ? 3 : e.hp) / 3));
+        ctx.fillStyle = 'rgba(0,0,0,.55)'; ctx.fillRect(e.x - 14, e.y - e.r - 9, 28, 3.5);
+        ctx.fillStyle = f > 0.5 ? '#3dff9a' : f > 0.25 ? '#ffd166' : '#ff3b5c'; ctx.fillRect(e.x - 14, e.y - e.r - 9, 28 * f, 3.5);
+      }
+    }
+    const p = A.pipe;
+    ctx.fillStyle = 'rgba(4,10,24,.72)'; ctx.fillRect(6, 556, 588, 20);
+    ctx.font = '11px monospace'; ctx.textAlign = 'left';
+    ctx.fillStyle = p.severed.length ? '#ffc94a' : '#7df9ff';
+    ctx.fillText('PIPE -> ARENA  world hits ' + p.hitTotal + '  dmg x' + p.dmgMult + '  wave ' + p.wave + '  score ' + p.score + (p.severed.length ? '  SEVERED ' + p.severed.join(',') : '  links OK'), 12, 570);
+  }
+  function overlayLoop() {
+    try {
+      const w = E.world;
+      const phy = document.querySelector('#phys');
+      if (phy && w.bus && phy.width) {
+        const ctx = phy.getContext('2d');
+        ctx.save(); ctx.setTransform(phy.width / 600, 0, 0, phy.height / 600, 0, 0);
+        drawPipeline(ctx, w);
+        ctx.restore();
+      }
+      const A = root.LH2Arena;
+      const ac = document.querySelector('#worldArena canvas');
+      if (ac && A && w.bus && ac.width && ac.clientWidth) {
+        const ctx = ac.getContext('2d');
+        ctx.save(); ctx.setTransform(ac.width / 600, 0, 0, ac.height / 600, 0, 0);
+        drawArenaPipe(ctx, A, w);
+        ctx.restore();
+      }
+    } catch (e) { P.drawErr = String(e && e.stack || e); }
+    requestAnimationFrame(overlayLoop);
+  }
+  if (typeof document !== 'undefined') requestAnimationFrame(overlayLoop);
+
+  P.describe = function (id) { const o = E.organs[id]; if (!o || !o.pipeRole) return null; return { role: o.pipeRole, rank: o.pipeRank, bus: o.pipeBus || null }; };
+})(typeof window !== 'undefined' ? window : globalThis);
 
 </script>
 </body></html>
