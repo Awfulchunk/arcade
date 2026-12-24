@@ -1667,7 +1667,7 @@ const ARENA_CORE = [
     // successful run updates lastGood only if it executes cleanly
     if (ok) {
       const probe = probeOrgan(o);
-      if (probe.ok) { o.lastGoodSource = o.source; }
+      if (probe.ok && !(o.kind === 'god' && VM.fnv1a(o.source) !== o.selfSeal)) { o.lastGoodSource = o.source; }
       else { ok && (o.status = 'ERROR'); }
     }
     verifyGods();
@@ -2062,7 +2062,7 @@ const ARENA_CORE = [
   let defendCooldown = 0;
   function afterTick() {
     E.stats.frames++;
-    if (E.autoDefend && E.tick % 20 === 0) runWhiteCells();
+    if (E.autoDefend && E.tick % 20 === 0 && !(root.LH2Immune && root.LH2Immune.proving)) E.runWhiteCells();
     verifyGods();
     if (E.phase2Tick) { try { E.phase2Tick(); } catch (e) { log('phase2 tick error: ' + e.message, 'err'); } }
   }
@@ -2083,7 +2083,7 @@ const ARENA_CORE = [
     for (const id in map) {
       const o = E.organs[id];
       o.source = shapeSrc(id + ' [' + p.label + ']', map[id][0], map[id][1]);
-      compileOrgan(o); o.lastGoodSource = o.source; o.status = 'OK'; o.lastError = null;
+      compileOrgan(o); o.lastGoodSource = o.source; o.brainBaseline = o.source; if (o.v250Base != null) o.v250Base = o.source; o.status = 'OK'; o.lastError = null;
       if (o.godId) E.organs[o.godId].sealedHash = VM.fnv1a(o.source);
       o.flash = 1; o.flashColor = 'swap';
     }
@@ -4389,12 +4389,18 @@ const ARENA_CORE = [
   function applyView() {
     const wrap = document.getElementById('latWrap');
     if (!wrap) return;
-    if (viewMode === 'fit') { lat.style.width = '100%'; lat.style.maxWidth = '100%'; }
-    else { lat.style.width = Math.max(wrap.clientWidth, 1180) + 'px'; lat.style.maxWidth = 'none'; }
+    const zoomed = !!(L.zoomLevel && L.zoomLevel > 1);
+    if (viewMode === 'fit' || zoomed) {
+      lat.style.width = '100%'; lat.style.maxWidth = '100%';
+      if (zoomed) { wrap.scrollLeft = 0; wrap.scrollTop = 0; }
+    } else {
+      lat.style.width = Math.max(wrap.clientWidth, 1180) + 'px'; lat.style.maxWidth = 'none';
+    }
     const b = document.getElementById('btnLatView');
     if (b) b.textContent = viewMode === 'fit' ? '⤢ Fit View (tap → Full Scrollable Lattice)' : '🗺 Full Scrollable Lattice (tap → Fit View)';
   }
   L.setLatticeView = (m) => { viewMode = m; applyView(); };
+  L.applyLatticeView = applyView;
 
   let LH23_BAKING = false;
   const LH23 = { cache: null, key: null, hits: null, bakes: 0, lastDrawMs: 0, avgDrawMs: 0, frames: 0, bakeMs: 0 };
@@ -4928,6 +4934,7 @@ const ARENA_CORE = [
     if (focus && E.organs[focus]) L.zoomFocus = focus;
     else if (E.selected && E.organs[E.selected] && L.zoomLevel === 1) L.zoomFocus = E.selected;
     L.zoomLevel = z; godEditDirty = false; godOut.textContent = '';
+    if (L.applyLatticeView) L.applyLatticeView();
     refreshBar();
   }
   L.setZoom = setZoom;
@@ -5010,7 +5017,11 @@ const ARENA_CORE = [
   function drawZoomView(now) {
     ZHIT.length = 0;
     const f = focusOrgan(); const o = E.organs[f];
-    const cssW = lat.clientWidth || LW;
+    if (lat.style.width !== '100%' || lat.style.maxWidth !== '100%') {
+      lat.style.width = '100%'; lat.style.maxWidth = '100%';
+    }
+    const wrap = document.getElementById('latWrap');
+    const cssW = Math.min(lat.clientWidth || LW, (wrap && wrap.clientWidth) || LW);
     D.fitCanvas(lat, cssW, cssW * LH / LW);
     const s = cssW / LW; lc.save(); lc.scale(s, s);
     lc.fillStyle = '#060d1b'; lc.fillRect(0, 0, LW, LH);
@@ -5093,7 +5104,7 @@ const ARENA_CORE = [
     row('LIVE DATA', liveData(o));
     row('FNV-1a', o.checksum + (o.godId ? '  •  God ' + o.godId : ''));
     const st = E.shelixState(f);
-    row('GOD CODE', o.kind === 'god' ? '—' : (o.god ? (o.god.valid ? 'VALID ' + o.god.actual : o.god.reason) : '—') + "  •  S'Helix " + st, st === 'OK' ? '#3dff9a' : st === 'TAMPERED' ? '#ffc94a' : '#ff3b5c');
+    row('GOD CODE', o.kind === 'god' ? '—' : (o.god ? (o.god.valid ? 'VALID ' + o.god.actual : o.god.reason) : '—') + "  •  S'Helix " + st + (o.lastRecovery ? '  •  ' + o.lastRecovery.action + ' (' + o.lastRecovery.proof + ' ' + o.lastRecovery.ticks + 't)' : ''), st === 'OK' ? '#3dff9a' : st === 'TAMPERED' ? '#ffc94a' : '#ff3b5c');
     if (wd) row('WATCHDOG', wd.id + ' → ' + wd.status + (wd.telemetry && !wd.telemetry.broken ? ' • alarm=' + wd.telemetry.alarm : wd.telemetry ? ' • watchdog code broken' : '') + (function () { const IM = window.LH2Immune; const t = E.organs[wd.watchTarget]; const f = IM && t && t.tri && IM.faults[t.tri]; const txt = f ? ' • BEHAVIORAL ALARM: ' + f.faults.join(' | ') : (wd.telemetry && wd.telemetry.behavioral && wd.telemetry.behavioral.length ? ' • BEHAVIORAL: ' + wd.telemetry.behavioral.join(' | ') : ''); return txt.length > 110 ? txt.slice(0, 108) + '…' : txt; })(), (faulted(wd) || (wd.telemetry && wd.telemetry.alarm) || (window.LH2Immune && E.organs[wd.watchTarget] && LH2Immune.faults[E.organs[wd.watchTarget].tri])) ? '#ff8fa3' : '#e2e8f0');
     if (wc) row('WHITE CELL', wc.id + ' on ' + wc.linkDesc + ' → ' + wc.status + (wc.telemetry ? (wc.telemetry.quarantine ? ' • QUARANTINED: packet BLOCKED' : wc.telemetry.blocked ? ' • packet BLOCKED' : ' • packet filtered & passed') : '') + (function () { const IM = window.LH2Immune; if (!IM) return ''; const q = Object.keys(IM.quarantine).filter(k => IM.quarantine[k].by === wc.id || (IM.quarantine[k].wcs || []).includes(wc.id)); const mine = o.tri && Object.keys(IM.quarantine).filter(k => IM.quarantine[k].tri === o.tri); const ks = q.length ? q : (mine || []); return ks.length ? ' • QUARANTINE ' + ks.join(',') : ''; })(), (function () { const IM = window.LH2Immune; return faulted(wc) || (IM && o.tri && Object.values(IM.quarantine).some(q => q.tri === o.tri)); })() ? '#ff8fa3' : '#e2e8f0');
     if (o.lastError && (o.status === 'ERROR' || o.status === 'DEAD')) {
@@ -5148,7 +5159,8 @@ const ARENA_CORE = [
     row('ACTUAL FNV-1a (live source)', actual, g && actual === g.sealedHash ? '#3dff9a' : '#ffc94a');
     row('SEALED HASH', g ? g.sealedHash : '—');
     { const IM = window.LH2Immune; const pf = IM && (IM.proofs[tid] || (t.tri && IM.proofs[t.tri])); const qq = IM && t.tri && Object.keys(IM.quarantine).filter(k => IM.quarantine[k].tri === t.tri);
-      const extra = pf ? (' • PROOF ' + pf.result + ' ' + pf.ticks + ' ticks' + (pf.result === 'PASS' ? ' spd ' + pf.metrics.meanSpeed + ' nan ' + pf.metrics.nan : '')) : (qq && qq.length ? ' • PROOF PENDING (quarantine ' + qq.join(',') + ')' : '');
+      const recTag = t.lastRecovery ? ' • CULL/CLONE' : '';
+      const extra = pf ? (' • PROOF ' + pf.result + ' ' + pf.ticks + 't' + (pf.result === 'PASS' ? (t.lastRecovery ? recTag : ' spd ' + pf.metrics.meanSpeed + ' nan ' + pf.metrics.nan) : '')) : (qq && qq.length ? ' • PROOF PENDING (' + qq.join(',') + ')' : recTag);
       row('GOD VERDICT', (v.valid ? 'VALID' : (v.reason || '—') + (v.fuse ? " · S'Helix fuse" : '')) + extra, pf ? (pf.result === 'PASS' ? '#3dff9a' : '#ff3b5c') : v.valid ? '#3dff9a' : '#ff8fa3'); }
     row('GOD CODE SELF-SEAL', g ? g.selfSeal + (VM.fnv1a(g.source) === g.selfSeal ? '  (intact)' : '  (GOD CODE EDITED → ' + VM.fnv1a(g.source) + ')') : '—', g && VM.fnv1a(g.source) === g.selfSeal ? '#3dff9a' : '#ff8fa3');
     // real god code source listing
@@ -6302,8 +6314,8 @@ const ARENA_CORE = [
   const M = window.LH2V231 = {};
   const isPhone = () => window.innerWidth <= 860;
 
-  document.querySelector('.brand small').innerHTML = 'v2.6.0<span class="v231-lineage" style="position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap"> · PHASE 2 · v2.0.0 lineage · REAL CODE · v2.4.0 · v2.5.0</span>';
-  document.title = "L'Helix'2 Phase 2 v2.6.0";
+  document.querySelector('.brand small').innerHTML = 'v2.6.1<span class="v231-lineage" style="position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap"> · PHASE 2 · v2.0.0 lineage · REAL CODE · v2.4.0 · v2.5.0 · v2.6.0</span>';
+  document.title = "L'Helix'2 Phase 2 v2.6.1";
   const brand = document.querySelector('.brand');
   brand.childNodes[0].nodeValue = "L'HELIX'2 ";
 
@@ -7489,7 +7501,7 @@ const ARENA_CORE = [
       if (o.godId && E.organs[o.godId]) E.organs[o.godId].sealedHash = VM.fnv1a(o.source);
     }
     E.verifyGods();
-    for (const id of E.order) { const o = E.organs[id]; if (o.tri && o.v250Base == null) o.v250Base = o.source; }
+    for (const id of E.order) { const o = E.organs[id]; if (o.brainBaseline == null) o.brainBaseline = o.source; if (o.tri && o.v250Base == null) o.v250Base = o.source; }
   }
 
   // v2.5.0: called by the pipeline right after each triangle / connector runs its real JS, so a NaN that a
@@ -7761,11 +7773,68 @@ const ARENA_CORE = [
   installSources();
   const origReset = E.resetAll;
   E.resetAll = function () { const r = origReset.apply(this, arguments); installSources(); I.faults = {}; I.quarantine = {}; I.proofs = {}; I.frozenRun = 0; return r; };
+  // v2.6.1: find any organ (including WC-LINK-*, WD-*, EXT-*, connectors, triangles, white cells, brain) in S'Helix DEAD / POWER_CUT
+  I.deadOrgans = function () {
+    const out = [];
+    for (const id of E.order) {
+      const o = E.organs[id];
+      if (!o || o.kind === 'god') continue;
+      const g = o.godId ? E.organs[o.godId] : null;
+      const dead = o.status === 'DEAD' || (o.god && o.god.reason === 'POWER_CUT') || (g && (g.fuseCut || g.status === 'DEAD'));
+      if (dead) out.push(id);
+    }
+    return out;
+  };
+
+  // v2.6.1: Cull dead corrupted state -> wipe -> clone clean baseline + God Code from Brain -> re-seal -> 12-tick behavioral proof
+  I.cullAndCloneDead = function (organId, via, skipProof) {
+    const raw = E.organs[organId]; if (!raw) return null;
+    const t = raw.kind === 'god' ? E.organs[raw.target] : raw;
+    if (!t) return null;
+    const g = t.godId ? E.organs[t.godId] : (raw.kind === 'god' ? raw : null);
+    const cleanT = t.v250Base != null ? t.v250Base : (t.brainBaseline != null ? t.brainBaseline : t.lastGoodSource);
+    const cleanG = g ? (g.v250Base != null ? g.v250Base : (g.brainBaseline != null ? g.brainBaseline : g.lastGoodSource)) : null;
+    // 1. Cull & wipe dead/corrupted state
+    const beforeT = t.source, beforeG = g ? g.source : null;
+    t.compiled = null; t.lastError = null; t.telemetry = null;
+    if (g) { g.compiled = null; g.lastError = null; g.fuseCut = false; g.godSelfTamper = false; }
+    // 2. Clone clean organ baseline from Brain archive
+    if (beforeT !== cleanT) E.recordDiff(t.id, beforeT, cleanT, 'Auto-Defend cull/wipe/clone clean baseline from Brain');
+    t.source = cleanT; t.lastGoodSource = cleanT; t.status = 'OK';
+    E.applySource(t.id, cleanT, { silent: true });
+    if (t.status !== 'ERROR') { t.status = 'OK'; t.lastError = null; }
+    // 3. Clone clean God Code verifier from Brain archive & re-seal
+    if (g && cleanG != null) {
+      if (beforeG !== cleanG) E.recordDiff(g.id, beforeG, cleanG, 'Auto-Defend cull/wipe/clone clean God Code from Brain');
+      g.source = cleanG; g.lastGoodSource = cleanG; g.fuseCut = false; g.godSelfTamper = false; g.status = 'OK'; g.lastError = null;
+      g.selfSeal = VM.fnv1a(cleanG);
+      E.applySource(g.id, cleanG, { silent: true });
+      g.fuseCut = false; g.godSelfTamper = false; g.status = 'OK'; g.lastError = null;
+      g.selfSeal = VM.fnv1a(g.source);
+      g.sealedHash = VM.fnv1a(t.source);
+    }
+    if (t.status === 'DEAD') t.status = 'OK';
+    E.verifyGods();
+    if (skipProof) return { organ: t.id, god: g ? g.id : null, status: t.status, shelix: E.shelixState(t.id), proof: null };
+    return I.finishCullProof(t.id, via || 'Auto-Defend cull-wipe-clone');
+  };
+  I.finishCullProof = function (organId, via) {
+    const t = E.organs[organId]; if (!t) return null;
+    const g = t.godId ? E.organs[t.godId] : null;
+    const rec = proof(t.id, via || 'Auto-Defend cull-wipe-clone');
+    t.lastRecovery = { tick: E.tick, action: 'CULL_WIPE_CLONE', proof: rec.result, ticks: rec.ticks, god: g ? g.id : null, via: via || 'Auto-Defend cull-wipe-clone' };
+    E.stats.repairs++;
+    E.repairBeams.push({ from: 'BRAIN-PRIME', to: t.id, t: 0 });
+    I.log.push({ tick: E.tick, event: 'CULL_WIPE_CLONE', organ: t.id, god: g ? g.id : null, via: t.lastRecovery.via, proof: rec.result, ticks: rec.ticks });
+    E.log.unshift({ t: E.time.toFixed(1), msg: '🛡 Auto-Defend CULL → WIPE → CLONE ' + t.id + (g ? ' + ' + g.id : '') + ' from Brain baseline · re-sealed · 12-tick proof ' + rec.result, level: rec.result === 'PASS' ? 'ok' : 'warn' }); if (E.log.length > 140) E.log.pop();
+    return { organ: t.id, god: g ? g.id : null, status: t.status, shelix: E.shelixState(t.id), proof: rec };
+  };
+
   const origPipe = E.pipelinePass;
   E.pipelinePass = function (dt) {
     const r = origPipe.apply(this, arguments);
     runWatchdogs();
-    if (E.autoDefend && !I.proving && E.tick % 20 === 0 && (Object.keys(I.faults).length || Object.keys(I.quarantine).length)) I.autoPass();
+    if (E.autoDefend && !I.proving && E.tick % 20 === 0 && (Object.keys(I.faults).length || Object.keys(I.quarantine).length || I.deadOrgans().length)) I.autoPass();
     return r;
   };
 
@@ -7796,6 +7865,10 @@ const ARENA_CORE = [
   E.resealSHelix = function (id) { const q = I.quarantinedOrgan(id); const r = origReseal.apply(this, arguments); if (q) { restoreBaseline(targetId(id)); proof(targetId(id), "S'Helix re-seal"); } return r; };
   const origWC = E.runWhiteCells;
   E.runWhiteCells = function () {
+    const deadBefore = I.deadOrgans();
+    const deadVia = E.autoDefend ? 'Auto-Defend cull-wipe-clone' : 'White Cell cull-wipe-clone';
+    for (const did of deadBefore) I.cullAndCloneDead(did, deadVia, true);
+    for (const did of deadBefore) I.finishCullProof(did, deadVia);
     const before = Object.keys(I.faults);
     const r = origWC.apply(this, arguments);
     for (const t of before) {
@@ -7819,6 +7892,9 @@ const ARENA_CORE = [
       const o = E.organs[triOfT(t)]; if (!o) continue;
       restoreBaseline(o.id); proof(o.id, 'White Cell Auto-Defend'); done.push(t);
     }
+    const deads = I.deadOrgans().filter(did => !done.includes(did));
+    for (const did of deads) I.cullAndCloneDead(did, 'Auto-Defend cull-wipe-clone', true);
+    for (const did of deads) { I.finishCullProof(did, 'Auto-Defend cull-wipe-clone'); done.push(did); }
     return done;
   };
 })(typeof window !== 'undefined' ? window : globalThis);
@@ -8113,7 +8189,7 @@ const ARENA_CORE = [
     const bite = 'p.eaten++; break; }';
     if (o.source.includes(bite)) o.source = o.source.replace(bite, 'p.eaten++; q.bittenBy = p.id; q.bittenTick = P.tick; break; }');
     o.source = '// v2.6.0: predator bites tag the prey (bittenBy) so a kill can trigger real statement stealing.\n' + o.source;
-    o.lastGoodSource = o.source; o.v260 = true;
+    o.lastGoodSource = o.source; o.brainBaseline = o.source; o.v260 = true;
     o.compiled = VM.compileBound(o.source, o.exports || ['stepPetri']); o.checksum = VM.fnv1a(o.source);
     if (o.godId && E.organs[o.godId]) E.organs[o.godId].sealedHash = VM.fnv1a(o.source);
     E.verifyGods();
