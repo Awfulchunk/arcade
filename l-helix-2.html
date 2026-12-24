@@ -3575,7 +3575,7 @@ const ARENA_CORE = [
     const x = (ev.clientX - rect.left) * s, y = (ev.clientY - rect.top) * s;
     let best = null, bd = 1e9;
     for (const id in NODES) { const n = NODES[id]; const d = Math.hypot(n.x - x, n.y - y); if (d < n.r + 16 && d < bd) { bd = d; best = id; } }
-    if (best) { select(best); if (window.innerWidth <= 860 && window.LH2V230) window.LH2V230.openDrawer('inspector'); }
+    if (best) { select(best); /* v2.3.1: phone taps only SELECT; the sticky Selected strip offers 2× / 3× / Code (no Inspector hijack) */ if (window.LH2V231 && window.LH2V231.onPick) window.LH2V231.onPick(best); }
   });
 
   // physics pointer: tap spawn, drag fling
@@ -6248,6 +6248,273 @@ const ARENA_CORE = [
 
   // physics bodies adopt diameter on spawn
   V.setGlobalShape(null, null);
+})();
+
+/* ==== v231-ui.js ==== */
+/* L'Helix'2 v2.3.1 - sticky mobile-first control dock: compact header + always-visible 1x/2x/3x zoom +
+ * Selected organ quick strip + Tools grid menu on phones. Overlays are position:fixed so the lattice never shifts. */
+(function () {
+  'use strict';
+  const L = window.LH2, V = window.LH2V230; if (!L || !V) return;
+  const E = L.E;
+  const $ = (id) => document.getElementById(id);
+  const preserve = (fn) => window.LH2Scroll ? window.LH2Scroll.preserve(fn) : fn();
+  const M = window.LH2V231 = {};
+  const isPhone = () => window.innerWidth <= 860;
+
+  document.querySelector('.brand small').innerHTML = 'v2.3.1<span class="v231-lineage" style="position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap"> · PHASE 2 · v2.0.0 lineage · REAL CODE</span>';
+  document.title = "L'Helix'2 Phase 2 v2.3.1";
+  const brand = document.querySelector('.brand');
+  brand.childNodes[0].nodeValue = "L'HELIX'2 ";
+
+  // ---------- dock ----------
+  const header = document.querySelector('header.top');
+  const bar = $('v230Bar');
+  const dock = document.createElement('div'); dock.id = 'v231Dock'; dock.dataset.testid = 'v231Dock';
+  header.parentNode.insertBefore(dock, header);
+  dock.appendChild(header);
+  dock.appendChild(bar);
+
+  // Row 1: Tools toggle in the header
+  const toolsBtn = document.createElement('button'); toolsBtn.id = 'btnToolsMenu'; toolsBtn.dataset.testid = 'toolsMenu';
+  toolsBtn.textContent = 'Tools ☰'; toolsBtn.setAttribute('aria-label', 'Tools menu'); toolsBtn.title = 'Open every tool';
+  const def = $('btnDefend');
+  const syncDef = () => { const on = !!E.autoDefend; const t = isPhone() ? (on ? '🛡 ON' : '🛡 OFF') : ('AUTO-DEFEND: ' + (on ? 'ON' : 'OFF')); if (def.textContent !== t) def.textContent = t; def.title = 'AUTO-DEFEND: ' + (on ? 'ON' : 'OFF'); };
+  const pause = $('btnPause'); pause.parentNode.insertBefore(toolsBtn, pause.nextSibling);
+
+  // Row 2: zoom buttons (moved, same elements) + Selected strip
+  const row2 = document.createElement('div'); row2.id = 'v231Row2'; row2.dataset.testid = 'v231Row2';
+  const zb = $('zoomBar');
+  const zbtns = zb.querySelector('.zb-btns');
+  const SHORT = { 1: '1× Macro', 2: '2× Cells', 3: '3× God' };
+  zbtns.querySelectorAll('.zb').forEach(b => {
+    const full = b.textContent;
+    b.title = full; b.setAttribute('aria-label', full);
+    b.dataset.short = SHORT[b.dataset.zoom]; // phone shows short label via CSS ::after; textContent stays the full label
+  });
+  row2.appendChild(zb); // whole #zoomBar (buttons stay inside it for existing selectors)
+  const strip = document.createElement('div'); strip.id = 'v231Sel'; strip.dataset.testid = 'v231Sel';
+  strip.innerHTML = '<span class="sel-lbl">Selected: <b id="v231SelId" data-testid="v231SelId">—</b></span>' +
+    '<button id="v231Fit" data-testid="selFit" title="Fit ↔ Scroll lattice view">Fit/Scroll</button>' +
+    '<button id="v231AB" data-testid="selAB" title="Switch AXON-A / AXON-B">A/B</button>' +
+    '<button id="v231Code" data-testid="selCode" title="Open real code in the Inspector">Code</button>';
+  row2.appendChild(strip);
+  dock.insertBefore(row2, bar);
+
+  // ---------- Tools grid menu (fixed overlay) ----------
+  const menu = document.createElement('div'); menu.id = 'v231Tools'; menu.dataset.testid = 'v231Tools'; menu.hidden = true;
+  menu.innerHTML = '<div class="tm-head"><b>☰ All Tools</b><button id="v231ToolsClose" data-testid="toolsClose">✕ Close</button></div><div class="tm-grid" id="v231ToolsGrid"></div>';
+  document.body.appendChild(menu);
+  const grid = menu.querySelector('#v231ToolsGrid');
+  const dwrBtn = (k) => bar.querySelector('.dwr[data-drawer="' + k + '"]');
+  const TOOLS = [
+    ['💻 Inspector', () => V.openDrawer('inspector')],
+    ['🧫 Petri + 52 Bricks', () => V.openDrawer('petri')],
+    ['🫃 Stomach', () => V.openDrawer('stomach')],
+    ['🎮 Live Arena', () => V.openDrawer('arena')],
+    ['🧠 AXON AI', () => V.openDrawer('axon')],
+    ['🧬 Dual & Birth', () => V.openDrawer('dual')],
+    ['👽 32 Shapes', () => V.openDrawer('shapes')],
+    ['📂 Foreign Code', () => V.openDrawer('foreign')],
+    ['🎯 40 Goals', () => V.openDrawer('goals')],
+    ['⚡ Physics', () => V.openDrawer('phys')],
+    ['📜 Log', () => V.openDrawer('log')],
+    ['⌨️ Command Bar', () => toggleCmd(true)],
+    ['⤢ Fit ↔ Scroll', () => $('btnLatView').click()],
+    ['🧬 AXON-A / B', () => { const k = V.activeHelix === 'A' ? 'B' : 'A'; bar.querySelector('[data-helix="' + k + '"]').click(); }],
+    ['🛡️ Auto-Defend', () => $('btnDefend').click()],
+  ];
+  TOOLS.forEach(([lab, fn], i) => {
+    const b = document.createElement('button'); b.className = 'tm-item'; b.textContent = lab; b.dataset.testid = 'tool-' + i; b.dataset.tool = lab;
+    b.onclick = () => { closeMenu(); preserve(fn); };
+    grid.appendChild(b);
+  });
+  void dwrBtn;
+  function placeOverlays() {
+    const t = Math.max(0, dock.getBoundingClientRect().bottom);
+    menu.style.top = t + 'px';
+    const cp = $('v231Cmd'); if (cp) cp.style.top = t + 'px';
+  }
+  function openMenu() { preserve(() => { menu.hidden = false; toolsBtn.classList.add('on'); placeOverlays(); }); }
+  function closeMenu() { if (menu.hidden) return; preserve(() => { menu.hidden = true; toolsBtn.classList.remove('on'); }); }
+  M.openMenu = openMenu; M.closeMenu = closeMenu; M.menuOpen = () => !menu.hidden;
+  toolsBtn.onclick = () => { if (menu.hidden) openMenu(); else closeMenu(); };
+  menu.querySelector('#v231ToolsClose').onclick = closeMenu;
+
+  // ---------- Command Bar overlay (phone) ----------
+  const cmdPanel = document.createElement('div'); cmdPanel.id = 'v231Cmd'; cmdPanel.dataset.testid = 'v231Cmd'; cmdPanel.hidden = true;
+  cmdPanel.innerHTML = '<div class="tm-head"><b>⌨️ Command Bar</b><button id="v231CmdClose" data-testid="cmdClose">✕ Close</button></div><div class="cm-slot" id="v231CmdSlot"></div>';
+  document.body.appendChild(cmdPanel);
+  const cmdbar = document.querySelector('.cmdbar'), cmdOut = $('cmdOut');
+  const cmdHome = document.createComment('cmdbar-home'); cmdbar.parentNode.insertBefore(cmdHome, cmdbar);
+  function toggleCmd(on) {
+    preserve(() => {
+      if (on) {
+        const slot = $('v231CmdSlot'); slot.appendChild(cmdbar); slot.appendChild(cmdOut);
+        cmdPanel.hidden = false; placeOverlays(); setTimeout(() => $('cmd').focus({ preventScroll: true }), 30);
+      } else {
+        cmdHome.parentNode.insertBefore(cmdbar, cmdHome.nextSibling); cmdbar.parentNode.insertBefore(cmdOut, cmdbar.nextSibling);
+        cmdPanel.hidden = true;
+      }
+    });
+  }
+  M.toggleCmd = toggleCmd;
+  cmdPanel.querySelector('#v231CmdClose').onclick = () => toggleCmd(false);
+  let cmdMoved = false;
+  function syncCmdPlacement() {
+    if (isPhone() && !cmdMoved) { document.body.classList.add('v231-phone'); toggleCmd(false); cmdMoved = true; }
+    if (!isPhone() && cmdMoved) { if (!cmdPanel.hidden) toggleCmd(false); else { cmdHome.parentNode.insertBefore(cmdbar, cmdHome.nextSibling); cmdbar.parentNode.insertBefore(cmdOut, cmdbar.nextSibling); } document.body.classList.remove('v231-phone'); cmdMoved = false; closeMenu(); }
+    if (isPhone()) document.body.classList.add('v231-phone');
+  }
+  syncCmdPlacement();
+  window.addEventListener('resize', () => { syncCmdPlacement(); placeOverlays(); });
+  window.addEventListener('scroll', placeOverlays, { passive: true });
+
+  // ---------- Selected strip ----------
+  function shortId(id) {
+    const o = E.organs[id]; if (!o) return id || '—';
+    if (o.tri) return o.tri;
+    if (id === 'STRAND-C') return 'SB-2';
+    return id;
+  }
+  let lastSel = null;
+  function refreshSel() {
+    const id = (L.zoomLevel > 1 && L.zoomFocus) ? L.zoomFocus : E.selected;
+    const key = id + '|' + L.zoomLevel + '|' + V.activeHelix;
+    if (key === lastSel) return; lastSel = key;
+    $('v231SelId').textContent = shortId(id);
+    $('v231SelId').title = id;
+    $('v231AB').textContent = V.activeHelix === 'B' ? 'B→A' : 'A/B';
+  }
+  M.onPick = () => { lastSel = null; refreshSel(); };
+  setInterval(() => { refreshSel(); syncDef(); }, 150); refreshSel(); syncDef();
+  window.addEventListener('resize', syncDef);
+  $('v231Fit').onclick = () => preserve(() => $('btnLatView').click());
+  $('v231AB').onclick = () => preserve(() => { const k = V.activeHelix === 'A' ? 'B' : 'A'; bar.querySelector('[data-helix="' + k + '"]').click(); lastSel = null; refreshSel(); });
+  $('v231Code').onclick = () => { if (L.zoomFocus && L.zoomLevel > 1) L.select(L.zoomFocus); V.openDrawer('inspector'); };
+
+  // ---------- Inspector drawer header: 2x / 3x jumps ----------
+  const dh = $('v230Drawer').querySelector('.dh');
+  const iz = document.createElement('span'); iz.id = 'v231InspZoom'; iz.dataset.testid = 'inspZoom';
+  iz.innerHTML = '<button data-testid="inspZoom2" title="Zoom 2× Cells & Wall">2× Cells</button><button data-testid="inspZoom3" title="Zoom 3× God Code + S\'Helix">3× God</button>';
+  dh.insertBefore(iz, $('v230Close'));
+  iz.querySelector('[data-testid="inspZoom2"]').onclick = () => { V.closeDrawer(); preserve(() => L.setZoom(2, E.selected)); };
+  iz.querySelector('[data-testid="inspZoom3"]').onclick = () => { V.closeDrawer(); preserve(() => L.setZoom(3, E.selected)); };
+  const syncInspZoom = () => { iz.style.display = V.openDrawerName() === 'inspector' ? '' : 'none'; };
+  new MutationObserver(syncInspZoom).observe($('v230Drawer'), { attributes: true, attributeFilter: ['class'] });
+  new MutationObserver(syncInspZoom).observe($('v230DrawerTitle'), { childList: true });
+  syncInspZoom();
+
+  // ---------- CSS ----------
+  const css = document.createElement('style');
+  css.textContent = [
+    '#v231Dock{position:fixed;left:0;right:0;top:0;z-index:46;background:#070c16;border-bottom:2px solid #2b4a75}',
+    '#v231Dock header.top{position:static;border-bottom:1px solid var(--line)}',
+    '#v231Row2{display:flex;align-items:center;gap:6px;padding:4px 6px;flex-wrap:wrap;background:#08101e}',
+    '#v231Row2 .zb-btns{display:flex;gap:4px;flex-wrap:nowrap}',
+    '#v231Row2 #zoomBar{display:flex;flex-direction:row;align-items:center;gap:6px;flex-wrap:wrap;margin:0}',
+    '.zl-short{display:none}',
+    '#v231Sel{display:flex;align-items:center;gap:4px;flex:1 1 auto;min-width:0;font:12px Consolas,monospace;color:#fde68a}',
+    '#v231Sel .sel-lbl{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0;flex:1 1 auto}',
+    '#v231Sel .sel-lbl b{color:#fff}',
+    '#v231Sel button{padding:4px 7px;font-size:12px;font-weight:700}',
+    '#btnToolsMenu{font-weight:800;border-color:#fbbf24;color:#fde68a}#btnToolsMenu.on{background:#1d4ed8;color:#fff}',
+    '#v231Tools,#v231Cmd{position:fixed;left:0;right:0;z-index:47;background:#0a1222;border-bottom:2px solid #fbbf24;box-shadow:0 10px 30px rgba(0,0,0,.7);padding:6px;max-height:80vh;overflow:auto}',
+    '#v231Tools[hidden],#v231Cmd[hidden]{display:none}',
+    '.tm-head{display:flex;align-items:center;justify-content:space-between;gap:6px;margin-bottom:6px;color:#fde68a}',
+    '.tm-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}',
+    '.tm-item{white-space:normal;min-height:46px;font-size:13px;font-weight:700;padding:6px 4px;text-align:center;line-height:1.2}',
+    '#v231Cmd .cm-slot .cmdbar{display:flex!important;padding:4px 0;border:none;background:transparent}',
+    '#v231Cmd .cm-slot #cmdOut{display:block!important;height:auto;max-height:80px;white-space:pre-wrap}',
+    '#v231InspZoom{display:inline-flex;gap:4px}#v231InspZoom button{font-size:12px;padding:4px 7px;border-color:#38bdf8;font-weight:700}',
+    '@media (max-width:372px){#v231Dock header.top .brand small{font-size:8px}}',
+    '@media (min-width:861px){#v231Dock{position:static}body{padding-top:0!important}html{scroll-padding-top:0!important}#btnToolsMenu{display:none}#v231Tools{display:none!important}}',
+    '@media (max-width:860px){',
+    ' #v231Dock header.top{display:flex;flex-wrap:nowrap;gap:4px;padding:4px 5px;overflow:visible;min-height:0}',
+    ' #v231Dock header.top .brand{font-size:13px;white-space:nowrap}',
+    ' #v231Dock header.top .brand small{font-size:9px;margin-left:2px}',
+    ' #v231Dock header.top{gap:3px;padding:4px 4px}',
+    ' #v231Dock header.top .brand{font-size:12px;letter-spacing:0}',
+    ' #v231Dock header.top button{padding:5px 4px}',
+    ' #v231Dock #tickPill{display:none}',
+    ' #v231Dock #faultPill{white-space:nowrap;flex:0 0 auto;font-size:10px}',
+    ' #v231Dock header.top .pill{font-size:10px;padding:2px 5px;min-width:0}',
+    ' #v231Dock header.top .spacer{flex:1 1 0}',
+    ' #v231Dock header.top button{font-size:10.5px;padding:5px 5px;white-space:nowrap}',
+    ' #v231Dock header.top .help{display:none}',
+    ' #v231Row2{flex-wrap:wrap;gap:4px;padding:3px 5px}',
+     ' #v231Row2 #zoomBar{width:100%;display:block}',
+    ' #v231Row2 #zoomBar .zb-crumb, #v231Row2 #zoomBar .zb-pick{display:none}',
+    ' #v231Row2 .zb-btns{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));width:100%;gap:4px}',
+    ' #v231Row2 .zb{padding:7px 2px;font-size:13px;text-align:center;min-width:0}',
+    ' #v231Row2 .zb{font-size:0!important}#v231Row2 .zb::after{content:attr(data-short);font-size:13px}',
+    ' #v231Sel{width:100%;gap:4px}',
+    ' #v231Sel button{padding:6px 8px;font-size:12px}',
+    ' #v230Bar{display:none!important}',
+    ' body.v231-phone .cmdbar, body.v231-phone > #cmdOut{display:none}',
+    ' #v230Drawer .dh{padding:6px}',
+    ' .tm-grid{grid-template-columns:repeat(2,minmax(0,1fr))}',
+    ' @media (min-width:380px){.tm-grid{grid-template-columns:repeat(3,minmax(0,1fr))}}',
+    '}'
+  ].join('\n');
+  document.head.appendChild(css);
+  // v2.3.1 phone: legacy tools (Petri, Stomach, Arena, Foreign, Goals, Physics, Log) live far BELOW the lattice in page flow,
+  // so tapping them in the Tools menu looked like nothing happened. On phones, show them inside the fixed slide-over drawer
+  // (same as Inspector) and put them back home on close. Page + lattice scroll never move.
+  const LEGACY_EL = { petri: () => $('worldPetri'), arena: () => $('worldArena'), stomach: () => $('stomachPanel'), goals: () => $('profilerPanel'), foreign: () => $('foreignPanel'), phys: () => $('physPanel'), log: () => document.querySelector('.logpanel') };
+  const LTITLE = { petri: '🧫 Real Petri + 52 LEGO Bricks + Drops', stomach: '🫃 Real Stomach & Codebook', arena: '🎮 Live Arena', shapes: '', foreign: '📂 Foreign Code', goals: '📊 Live Profiler & 40-Goal Ledger', phys: '⚡ Live Physics World', log: '📜 Live Event Log' };
+  const homes = new Map();
+  let legacyOpen = null;
+  const dbody = $('v230DrawerBody');
+  function restoreLegacy() {
+    if (!legacyOpen) return;
+    for (const [el, h] of homes) { if (h.next && h.next.parentNode === h.parent) h.parent.insertBefore(el, h.next); else h.parent.appendChild(el); }
+    homes.clear(); legacyOpen = null;
+  }
+  function stash(el) { if (!el || homes.has(el)) return; homes.set(el, { parent: el.parentNode, next: el.nextSibling }); }
+  function showLegacyInDrawer(name) {
+    preserve(() => {
+      restoreLegacy();
+      if (V.openDrawerName()) V.closeDrawer();
+      const el = LEGACY_EL[name](); if (!el) return;
+      if (name === 'stomach' || name === 'goals' || name === 'foreign') { const t = document.querySelector('#labTabs [data-lab="' + (name === 'stomach' ? 'stomachPanel' : name === 'goals' ? 'profilerPanel' : 'foreignPanel') + '"]'); if (t) t.click(); }
+      if (name === 'phys' || name === 'petri' || name === 'arena') { const t = document.querySelector('#worldTabs [data-world="' + name + '"]'); if (t) t.click(); }
+      el.hidden = false;
+      if (name === 'phys') { $('worldPhys').hidden = false; }
+      stash(el); dbody.appendChild(el);
+      if (name === 'phys' || name === 'petri' || name === 'arena') { const wt = $('worldTabs'); if (wt) { stash(wt); dbody.insertBefore(wt, el); } }
+      legacyOpen = name;
+      for (const s of dbody.querySelectorAll('.v23sec')) s.hidden = true;
+      $('v230Drawer').classList.add('open');
+      $('v230DrawerTitle').textContent = LTITLE[name] || name;
+      dbody.scrollTop = 0;
+      placeDr2();
+    });
+  }
+  const baseOpen = V.openDrawer, baseClose = V.closeDrawer;
+  V.openDrawer = function (name) {
+    if (isPhone() && LEGACY_EL[name]) { if (legacyOpen === name) { V.closeDrawer(); return; } showLegacyInDrawer(name); return; }
+    if (legacyOpen) preserve(restoreLegacy);
+    return baseOpen(name);
+  };
+  V.closeDrawer = function () {
+    if (legacyOpen) preserve(() => { restoreLegacy(); $('v230Drawer').classList.remove('open'); });
+    return baseClose();
+  };
+  M.legacyOpen = () => legacyOpen;
+  let placeDr2 = () => {};
+
+  // drawers must start BELOW the fixed dock so their header (Close + 2x/3x jumps) is never covered
+  const dr = $('v230Drawer');
+  const placeDr = () => { const t = Math.max(0, Math.round(dock.getBoundingClientRect().bottom)); if (dr.style.top !== t + 'px') dr.style.top = t + 'px'; };
+  placeDr2 = placeDr;
+  placeDr(); new MutationObserver(placeDr).observe(dr, { attributes: true, attributeFilter: ['class', 'style'] });
+  window.addEventListener('resize', placeDr); if (window.ResizeObserver) new ResizeObserver(placeDr).observe(dock);
+  // fixed dock: reserve its height in normal flow so nothing hides underneath (height only changes on real layout/width changes)
+  const syncDockSpace = () => { const h = Math.ceil(dock.getBoundingClientRect().height); if (document.body.style.paddingTop !== h + 'px') document.body.style.paddingTop = h + 'px'; document.documentElement.style.scrollPaddingTop = h + 'px'; placeOverlays(); };
+  syncDockSpace();
+  if (window.ResizeObserver) new ResizeObserver(syncDockSpace).observe(dock);
+  window.addEventListener('resize', syncDockSpace);
 })();
 
 </script>
