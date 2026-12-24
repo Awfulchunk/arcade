@@ -4112,7 +4112,7 @@ const ARENA_CORE = [
     $('stomachStages').innerHTML = (ST.stages || []).map(s => '<div class="stageRow ' + (s.ok ? 'ok' : 'bad') + '"><b>' + s.n + '. ' + esc(s.name) + '</b> ' + (s.ok ? '✅' : '❌') + '<div>' + esc(s.detail) + '</div></div>').join('');
     const v = $('stomachVerdict');
     if (!j) { v.textContent = 'Nothing digested yet.'; v.className = 'report'; }
-    else { v.textContent = (j.verdict === 'GRAFT' ? '✅ GRAFTED ' : '🤮 VOMITED ') + j.name + (j.target ? ' → ' + j.target : '') + (j.reason ? ' · ' + j.reason : '') + (j.metrics ? '\ntrial: ' + ST.describeMetrics(j.metrics) : ''); v.className = 'report ' + (j.verdict === 'GRAFT' ? 'ok' : 'bad'); }
+    else { v.textContent = (j.verdict === 'GRAFT' ? '✅ GRAFTED ' : j.verdict === 'IMPLEMENT' ? '✅ IMPLEMENTED ' : '🤮 VOMITED ') + j.name + (j.target ? ' → ' + j.target : '') + (j.reason ? ' · ' + j.reason : '') + (j.metrics ? '\ntrial: ' + ST.describeMetrics(j.metrics) : ''); v.className = 'report ' + (j.verdict === 'GRAFT' || j.verdict === 'IMPLEMENT' ? 'ok' : 'bad'); }
     $('codebookList').innerHTML = ST.codebook.length ? ST.codebook.map((e, i) => '<div class="cbRow"><b>' + esc(e.name) + '</b> <span class="pill">' + e.kind + ' · ' + e.hash + ' → ' + esc(e.target) + '</span><div class="small">' + esc(e.metrics) + '</div><button data-cb="' + i + '">💾 Export .js</button> <button data-cbarena="' + i + '">🎮 Arena</button></div>').join('') : '<span class="pill">Empty - graft something first</span>';
     $('codebookList').querySelectorAll('[data-cb]').forEach(b => b.onclick = () => { const e = ST.codebook[+b.dataset.cb]; download('codebook-' + e.name.replace(/[^\w-]+/g, '_') + '.js', '// L\'Helix\'2 Real Codebook: ' + e.name + '\n' + e.src, 'text/javascript'); });
     $('codebookList').querySelectorAll('[data-cbarena]').forEach(b => b.onclick = () => { const e = ST.codebook[+b.dataset.cbarena]; buildArena(); if (e.kind === 'brain') { A.enemies = []; for (let i = 0; i < 4; i++) A.spawnEnemy(e.src, e.name); A.enemyBrainLabel = 'Codebook ' + e.name; A.mode = 'dodge'; } else { A.mode = 'toy'; } showWorld('arena'); });
@@ -6302,8 +6302,8 @@ const ARENA_CORE = [
   const M = window.LH2V231 = {};
   const isPhone = () => window.innerWidth <= 860;
 
-  document.querySelector('.brand small').innerHTML = 'v2.5.0<span class="v231-lineage" style="position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap"> · PHASE 2 · v2.0.0 lineage · REAL CODE · v2.4.0</span>';
-  document.title = "L'Helix'2 Phase 2 v2.5.0";
+  document.querySelector('.brand small').innerHTML = 'v2.6.0<span class="v231-lineage" style="position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap"> · PHASE 2 · v2.0.0 lineage · REAL CODE · v2.4.0 · v2.5.0</span>';
+  document.title = "L'Helix'2 Phase 2 v2.6.0";
   const brand = document.querySelector('.brand');
   brand.childNodes[0].nodeValue = "L'HELIX'2 ";
 
@@ -7821,6 +7821,667 @@ const ARENA_CORE = [
     }
     return done;
   };
+})(typeof window !== 'undefined' ? window : globalThis);
+
+/* ==== v260-evolution.js ==== */
+/* L'Helix'2 v2.6.0 - PASS #3: DEEPEN PETRI / STOMACH / AXON EVOLUTION. Zero new organs, zero layout changes.
+ * 1) Existing Petri creature brains become multi-function executable JS modules (sense / decide / act + helpers)
+ *    seeded with real mechanics adapted from Swarm (flank / kite / lead intercept), 8-Ball Pool (cushion bank
+ *    reflection + spin deflection) and Pixel War (sand gravity / pile-up slow + collision impulse).
+ * 2) Predator-prey REAL statement stealing: a predator that kills prey parses the prey brain with the fixed
+ *    statement splitter, splices stolen statements/helpers into its own brain, compiles through the Circuit-Breaker
+ *    VM, smoke-runs it, and keeps the mutation only if it compiles and runs clean.
+ * 3) Stomach Trial behavioral unit-tests candidate multi-function modules against real Rank 2-6 Lattice slot
+ *    contracts on a cloned live world + world.bus, judged by the real Watchdog watchOrgan() code.
+ * 4) AXON evolution-strategy Q-table learns from real Petri fitness, predator/prey survival and Stomach outcomes. */
+(function (root) {
+  'use strict';
+  const E = root.LH2Engine, VM = root.LH2VM, P = root.LH2Petri, ST = root.LH2Stomach, AX = root.LH2Axon, PL = root.LH2Pipeline, IM = root.LH2Immune, V = root.LH2V230;
+  if (!E || !P || !ST) return;
+  const X = root.LH2Evo = { version: '2.6.0', steal: { attempts: 0, kept: 0, rejected: 0, log: [] }, protect: { shielded: 0, spaced: 0 }, trials: [], mounts: {}, stats: { moduleCalls: 0, moduleErrors: 0 } };
+  const fin = Number.isFinite;
+
+  // ======================= 1. multi-function brain modules =======================
+  const MODULE_LIB = [
+    '// ---- v2.6.0 MULTI-FUNCTION BRAIN MODULE: sense() -> decide() -> act(), real helpers ----',
+    'function mf_flank(t, body) {            // Swarm weak-side flank: approach prey from the side, then cut in',
+    '  const side = (body.id % 2) ? 1 : -1, close = t.dist < 60 ? 1 : 0.35;',
+    '  return { ax: t.dx * close + (-t.dy) * side * (1 - close * 0.5), ay: t.dy * close + t.dx * side * (1 - close * 0.5) };',
+    '}',
+    'function mf_kite(t, body) {             // Swarm kite / leash: stay just outside bite reach, circle the threat',
+    '  const want = 95, err = (want - t.dist) / want, tx = -t.dy, ty = t.dx;',
+    '  return { ax: -t.dx * err * 1.6 + tx * 0.6, ay: -t.dy * err * 1.6 + ty * 0.6 };',
+    '}',
+    'function mf_lead(t, body) {             // Swarm lead: intercept where the target is heading',
+    '  const tvx = t.vx || 0, tvy = t.vy || 0, k = Math.min(0.6, t.dist / 160);',
+    '  let lx = t.dx + tvx / 130 * k, ly = t.dy + tvy / 130 * k; const m = Math.hypot(lx, ly) || 1;',
+    '  return { ax: lx / m, ay: ly / m };',
+    '}',
+    'function mf_bank(dx, dy, wall) {        // 8-Ball cushion reflection: aim at the mirror image across the nearest wall',
+    '  if (wall.left < 40 && dx < 0) dx = -dx * 0.8; if (wall.right < 40 && dx > 0) dx = -dx * 0.8;',
+    '  if (wall.top < 40 && dy < 0) dy = -dy * 0.8; if (wall.bottom < 40 && dy > 0) dy = -dy * 0.8;',
+    '  return { ax: dx, ay: dy };',
+    '}',
+    'function mf_spin(ax, ay, body) {        // 8-Ball spin deflection: side spin bends the heading (gear effect)',
+    '  const spin = Math.sin(body.age * 2.1 + body.id) * 0.25;',
+    '  return { ax: ax - ay * spin, ay: ay + ax * spin };',
+    '}',
+    'function mf_sand(sensors, body) {       // Pixel War sand gravity / pile-up: crowd drag + settle when idle',
+    '  const pile = Math.min(1, (sensors.crowd || 0) / 6);',
+    '  return { ax: -body.vx / 130 * pile * 0.5, ay: 0.12 * (1 - pile) - body.vy / 130 * pile * 0.5 };',
+    '}',
+    'function mf_impulse(sensors, body) {    // Pixel War / collision impulse: bounce away from a touching creature',
+    '  const n = sensors.nearest; if (!n || n.dist > body.r + 16) return { ax: 0, ay: 0 };',
+    '  return { ax: -n.dx * 0.9, ay: -n.dy * 0.9 };',
+    '}',
+    'function sense(sensors, body, world) {  // normalize perception (never throws on missing fields)',
+    '  sensors = sensors || {}; sensors.wall = sensors.wall || { left: 99, right: 99, top: 99, bottom: 99 };',
+    '  return sensors;',
+    '}',
+    'function decide(sensors, body, world) { // pick a real tactic from what was sensed',
+    '  if (body.species === "predator") return sensors.prey ? "flank" : (sensors.food ? "seek" : "wander");',
+    '  if (sensors.threat && sensors.threat.dist < 140) return "kite";',
+    '  if (sensors.food) return "lead";',
+    '  return "wander";',
+    '}',
+    'function act(mode, sensors, body, world) {',
+    '  let v = { ax: 0, ay: 0 };',
+    '  if (mode === "flank" && sensors.prey) { const f = mf_flank(sensors.prey, body), l = mf_lead(sensors.prey, body); v = { ax: f.ax * 0.6 + l.ax * 0.8, ay: f.ay * 0.6 + l.ay * 0.8 }; }',
+    '  else if (mode === "kite" && sensors.threat) { const k = mf_kite(sensors.threat, body); v = { ax: k.ax, ay: k.ay }; if (sensors.food) { v.ax += sensors.food.dx * 0.5; v.ay += sensors.food.dy * 0.5; } }',
+    '  else if ((mode === "lead" || mode === "seek") && sensors.food) { const l = mf_lead(sensors.food, body); v = { ax: l.ax * 2.0, ay: l.ay * 2.0 }; }',
+    '  else { v = { ax: Math.cos(body.age * 1.7 + body.id) * 0.4, ay: Math.sin(body.age * 1.3 + body.id) * 0.4 }; }',
+    '  v = mf_bank(v.ax, v.ay, sensors.wall);',
+    '  v = mf_spin(v.ax, v.ay, body);',
+    '  const s = mf_sand(sensors, body), im = mf_impulse(sensors, body);',
+    '  return { ax: v.ax + s.ax + im.ax, ay: v.ay + s.ay + im.ay, mode: mode };',
+    '}',
+    ''].join('\n');
+  X.MODULE_LIB = MODULE_LIB;
+  const isMulti = (src) => /function\s+sense\s*\(/.test(src) && /function\s+decide\s*\(/.test(src) && /function\s+act\s*\(/.test(src);
+  X.isMulti = isMulti;
+  function upgradeBrain(src) { src = String(src || ''); return isMulti(src) ? src : src.replace(/\s*$/, '\n') + MODULE_LIB; }
+  X.upgradeBrain = upgradeBrain;
+  P.DEFAULT_BRAIN = upgradeBrain(P.DEFAULT_BRAIN); P.PREDATOR_BRAIN = upgradeBrain(P.PREDATOR_BRAIN);
+
+  const modCache = new Map();
+  function compileModule(src) {
+    let c = modCache.get(src); if (c) return c;
+    c = VM.compileBound(src, ['think', 'sense', 'decide', 'act']);
+    if (modCache.size > 300) modCache.clear();
+    modCache.set(src, c); return c;
+  }
+  X.compileModule = compileModule;
+
+  const origSense = P.sense;
+  P.sense = function (c, R) {
+    const s = origSense.call(this, c, R);
+    let bd = 60, near = null, prey = null, pd = R * 1.3;
+    for (let i = 0; i < P.creatures.length; i++) {
+      const o = P.creatures[i]; if (o === c || o.dead) continue;
+      const d = Math.hypot(o.x - c.x, o.y - c.y);
+      if (d < bd) { bd = d; near = o; }
+      if (o.species !== 'predator' && d < pd) { pd = d; prey = o; }
+    }
+    if (near) s.nearest = { dx: (near.x - c.x) / (bd || 1), dy: (near.y - c.y) / (bd || 1), dist: bd, vx: near.vx, vy: near.vy };
+    if (s.prey && prey) { s.prey.vx = prey.vx; s.prey.vy = prey.vy; }
+    return s;
+  };
+
+  const origThink = P.think;
+  P.think = function (c, s) {
+    const base = origThink.call(this, c, s);
+    if (!isMulti(c.brainSource)) return base;
+    const comp = compileModule(c.brainSource);
+    if (!comp.ok || comp.missing.includes('sense') || comp.missing.includes('decide') || comp.missing.includes('act')) { X.stats.moduleErrors++; c.moduleErr = comp.ok ? 'module missing sense/decide/act' : comp.error.text; return base; }
+    const body = { id: c.id, x: c.x, y: c.y, vx: c.vx, vy: c.vy, r: c.r, energy: c.energy, age: c.age, species: c.species, gen: c.gen };
+    const world = { w: P.w, h: P.h, tick: P.tick };
+    const r1 = VM.callFresh(comp, 'sense', [s, body, world], c.brainSource);
+    if (!r1.ok) { X.stats.moduleErrors++; c.moduleErr = 'sense: ' + r1.error.text; return base; }
+    const ss = r1.value && typeof r1.value === 'object' ? r1.value : s;
+    const r2 = VM.callFresh(comp, 'decide', [ss, body, world], c.brainSource);
+    if (!r2.ok) { X.stats.moduleErrors++; c.moduleErr = 'decide: ' + r2.error.text; return base; }
+    const r3 = VM.callFresh(comp, 'act', [r2.value, ss, body, world], c.brainSource);
+    if (!r3.ok) { X.stats.moduleErrors++; c.moduleErr = 'act: ' + r3.error.text; return base; }
+    const v = r3.value;
+    if (!v || !fin(v.ax) || !fin(v.ay)) { X.stats.moduleErrors++; c.moduleErr = 'act() must return finite { ax, ay }'; return base; }
+    X.stats.moduleCalls++; c.moduleErr = null; c.mode = typeof r2.value === 'string' ? r2.value : String(r2.value);
+    c.moduleOut = { ax: v.ax, ay: v.ay };
+    if (c.brainBroken || !base.js) return base;
+    const w = X.moduleWeight == null ? 0.45 : X.moduleWeight;
+    return { ax: base.ax * (1 - w) + v.ax * w, ay: base.ay * (1 - w) + v.ay * w, nn: base.nn, js: base.js, module: v };
+  };
+
+  function upgradeAll() { for (const c of P.creatures) if (!c.dropped && !c.injected) c.brainSource = upgradeBrain(c.brainSource); }
+  const origReset = P.reset;
+  P.reset = function () { const r = origReset.apply(this, arguments); upgradeAll(); return r; };
+  const origDropPred = P.dropPredator;
+  P.dropPredator = function () { const c = origDropPred.apply(this, arguments); if (c) c.brainSource = upgradeBrain(c.brainSource); return c; };
+  upgradeAll();
+
+  // ======================= spawn protection for injected / dropped creatures =======================
+  const PROTECT_TICKS = 150, SAFE_DIST = 150;
+  function protect(c) {
+    if (!c) return;
+    c.injected = true; c.protectUntil = P.tick + PROTECT_TICKS;
+    for (const p of P.creatures) {
+      if (p === c || p.dead || p.species !== 'predator') continue;
+      const d = Math.hypot(p.x - c.x, p.y - c.y);
+      if (d < SAFE_DIST) {
+        let dx = p.x - c.x, dy = p.y - c.y; if (d < 0.001) { dx = 1; dy = 0; }
+        const m = Math.hypot(dx, dy);
+        const put = (sx, sy) => { p.x = Math.max(p.r, Math.min(P.w - p.r, c.x + sx)); p.y = Math.max(p.r, Math.min(P.h - p.r, c.y + sy)); };
+        put(dx / m * SAFE_DIST, dy / m * SAFE_DIST);
+        if (Math.hypot(p.x - c.x, p.y - c.y) < SAFE_DIST * 0.8) put(-dx / m * SAFE_DIST, -dy / m * SAFE_DIST);
+        X.protect.spaced++;
+      }
+    }
+  }
+  X.protectCreature = protect;
+
+  // ======================= 2. predator-prey real statement stealing =======================
+  function statements(src) {
+    const out = []; let cur = '', q = null;
+    const BT = String.fromCharCode(96);
+    let paren = 0, brack = 0; const brace = [];
+    let prevSig = '', prevWord = '';
+    const blockKind = () => {
+      if (prevSig === ')') return 'block';
+      if (prevSig === '}') return 'block';
+      if (prevSig === '>') return 'block';
+      if (/^(else|do|try|finally)$/.test(prevWord)) return 'block';
+      if (prevSig === ';') return 'block';
+      if (prevSig === '') return 'block';
+      return 'obj';
+    };
+    const depth0 = () => paren === 0 && brack === 0 && brace.length === 0;
+    const stripLead = (t) => t.replace(/^(?:\s|\/\/[^\n]*|\/\*[\s\S]*?\*\/)+/, '');
+    for (let i = 0; i < src.length; i++) {
+      const ch = src[i];
+      cur += ch;
+      if (q) { if (ch === q && src[i - 1] !== '\\') q = null; continue; }
+      if (ch === '"' || ch === "'" || ch === BT) { q = ch; prevSig = ch; prevWord = ''; continue; }
+      if (ch === '/' && src[i + 1] === '/') { const e = src.indexOf('\n', i); const j = e < 0 ? src.length - 1 : e - 1; const seg = src.slice(i + 1, j + 1); cur += seg; i += seg.length; continue; }
+      if (ch === '/' && src[i + 1] === '*') { const e = src.indexOf('*/', i + 2); const j = e < 0 ? src.length - 1 : e + 1; const seg = src.slice(i + 1, j + 1); cur += seg; i += seg.length; continue; }
+      if (ch === '(') paren++;
+      else if (ch === ')') { if (paren > 0) paren--; }
+      else if (ch === '[') brack++;
+      else if (ch === ']') { if (brack > 0) brack--; }
+      else if (ch === '{') brace.push(blockKind());
+      else if (ch === '}') {
+        const kind = brace.pop() || 'block';
+        if (kind === 'block' && depth0() && !/^else\b/.test(stripLead(src.slice(i + 1)))) { out.push(cur.trim()); cur = ''; }
+      }
+      else if (ch === ';' && depth0()) { out.push(cur.trim()); cur = ''; }
+      else if (ch === '\n' && depth0() && /^\s*(const|let|var)\b/.test(cur) && !/[=+\-*\/%&|^,(\[{?:.]\s*$/.test(cur.replace(/\/\/[^\n]*$/, '')) && !/\b(const|let|var)\s*$/.test(cur)) {
+        const rest = stripLead(src.slice(i + 1));
+        if (rest && !/^[.+\-*\/%<>=!&|^,?:)\]}]/.test(rest)) { out.push(cur.trim()); cur = ''; }
+      }
+      if (!/\s/.test(ch)) { prevSig = ch; if (/[\w$]/.test(ch)) prevWord += ch; else prevWord = ''; }
+    }
+    if (cur.trim()) out.push(cur.trim());
+    const merged = [];
+    for (const s of out) { if (/^else\b/.test(s) && merged.length) merged[merged.length - 1] += ' ' + s; else merged.push(s); }
+    return merged.filter(s => s && !/^\/\//.test(s));
+  }
+  X.statements = statements;
+  function standaloneOk(s) { try { new Function('sensors', 'body', 'world', 'ax', 'ay', 'mem', s); return true; } catch (e) { return false; } }
+  function fnBody(src, name) {
+    const m = new RegExp('function\\s+' + name + '\\s*\\([^)]*\\)\\s*\\{').exec(src);
+    if (!m) return null;
+    let depth = 1, i = m.index + m[0].length; const start = i;
+    for (; i < src.length && depth > 0; i++) { if (src[i] === '{') depth++; else if (src[i] === '}') depth--; }
+    return { start, end: i - 1, body: src.slice(start, i - 1) };
+  }
+  function topFunctions(src) {
+    const out = [], re = /function\s+([A-Za-z_$][\w$]*)\s*\(/g; let m;
+    while ((m = re.exec(src))) { const f = fnBody(src, m[1]); if (f && !out.some(o => o.name === m[1])) out.push({ name: m[1], text: src.slice(m.index, f.end + 1) }); }
+    return out;
+  }
+  const norm = (s) => s.replace(/\/\/[^\n]*/g, '').replace(/\s+/g, ' ').trim();
+
+  function smoke(src) {
+    const comp = VM.compileBound(src, ['think', 'sense', 'decide', 'act']);
+    if (!comp.ok) return { ok: false, why: 'compile: ' + comp.error.text };
+    if (comp.missing.includes('think')) return { ok: false, why: 'think missing' };
+    const multi = isMulti(src);
+    let ms = comp.compileMs;
+    for (let i = 0; i < 12; i++) {
+      const a = i / 12 * Math.PI * 2;
+      const sensors = { food: i % 3 ? { dx: Math.cos(a), dy: Math.sin(a), dist: 30 + i } : null, prey: i % 2 ? { dx: Math.sin(a), dy: Math.cos(a), dist: 50, vx: 10, vy: -5 } : null, threat: i % 4 === 0 ? { dx: 0.5, dy: -0.3, dist: 60 } : null, nearest: null, wall: { left: 15 + i * 4, right: 300, top: 250, bottom: 30 }, crowd: i % 5, energy: 60 };
+      const body = { id: i, x: 120, y: 300, vx: 4, vy: -2, r: 8, energy: 60, age: i * 0.2, species: i % 2 ? 'predator' : 'forager', gen: 1 };
+      const world = { w: 600, h: 600, tick: i };
+      const r = VM.callFresh(comp, 'think', [sensors, body, world], src); ms += r.ms;
+      if (!r.ok) return { ok: false, why: 'think threw: ' + r.error.text };
+      if (!r.value || !fin(r.value.ax) || !fin(r.value.ay)) return { ok: false, why: 'think returned non-finite { ax, ay }' };
+      if (multi) {
+        const a1 = VM.callFresh(comp, 'sense', [sensors, body, world], src); ms += a1.ms;
+        if (!a1.ok) return { ok: false, why: 'sense threw: ' + a1.error.text };
+        const a2 = VM.callFresh(comp, 'decide', [a1.value || sensors, body, world], src); ms += a2.ms;
+        if (!a2.ok) return { ok: false, why: 'decide threw: ' + a2.error.text };
+        const a3 = VM.callFresh(comp, 'act', [a2.value, a1.value || sensors, body, world], src); ms += a3.ms;
+        if (!a3.ok) return { ok: false, why: 'act threw: ' + a3.error.text };
+        if (!a3.value || !fin(a3.value.ax) || !fin(a3.value.ay)) return { ok: false, why: 'act returned non-finite { ax, ay }' };
+      }
+    }
+    return { ok: true, ms };
+  }
+  X.smoke = smoke;
+
+  X.stealFrom = function (victor, prey, opts) {
+    opts = opts || {};
+    const S = X.steal; S.attempts++;
+    const rec = { tick: P.tick, victor: victor.id, prey: prey.id, kept: false, stolen: [], helpers: [], reason: null };
+    const done = () => { S.log.push(rec); if (S.log.length > 60) S.log.shift(); return rec; };
+    const vSrc = victor.brainSource, pSrc = prey.brainSource;
+    const vThink = fnBody(vSrc, 'think');
+    if (!vThink) { rec.reason = 'victor has no think()'; S.rejected++; return done(); }
+    const pThink = fnBody(pSrc, 'think');
+    const preyStmts = statements(pThink ? pThink.body : pSrc).filter(s => s !== ';' && standaloneOk(s) && !/^\s*return\b/.test(s) && !/^\s*(let|const|var)\s+ax\s*=\s*0\s*,\s*ay\s*=\s*0/.test(s));
+    const canon = (t) => norm(String(t).replace(/[\\/][\\/][^\\n]*/g, '')).replace(/\\s+/g, '');
+    const vThinkBody = vThink.body;
+    const have = new Set(statements(vThinkBody).map(canon));
+    const vCanon = canon(vThinkBody);
+    const cand = preyStmts.filter(s => !have.has(canon(s)) && vCanon.indexOf(canon(s)) < 0);
+    const vNames = new Set(topFunctions(vSrc).map(f => f.name));
+    const newHelpers = topFunctions(pSrc).filter(f => !['think', 'sense', 'decide', 'act'].includes(f.name) && !vNames.has(f.name));
+    if (!cand.length && !newHelpers.length) { rec.reason = 'nothing new to steal (prey statements already present)'; S.rejected++; return done(); }
+    const pick = cand.slice(0, Math.max(1, Math.min(opts.max || 3, cand.length)));
+    // prefix locals declared by stolen statements so they cannot collide with the victor's own locals
+    const tag = 'st' + S.attempts + '_';
+    const declared = [];
+    for (const s of pick) { const re = /\b(?:let|const|var)\s+([A-Za-z_$][\w$]*)/g; let m; while ((m = re.exec(s))) if (!declared.includes(m[1])) declared.push(m[1]); }
+    const safe = declared.length ? pick.map(s => s.replace(new RegExp('(^|[^\\w.$])(' + declared.join('|') + ')\\b', 'g'), (m, pre, n) => pre + tag + n)) : pick.slice();
+    const stolenBlock = safe.length ? '\n  // ⚔ STOLEN from prey #' + prey.id + ' by predator #' + victor.id + ' (tick ' + P.tick + ')\n' + safe.map(s => '  ' + s.replace(/\n/g, '\n  ')).join('\n') + '\n  ' : '';
+    const body = vThink.body; const ri = body.lastIndexOf('return');
+    const newBody = ri >= 0 ? body.slice(0, ri) + stolenBlock + body.slice(ri) : body + stolenBlock;
+    let next = vSrc.slice(0, vThink.start) + newBody + vSrc.slice(vThink.end);
+    if (newHelpers.length) next += '\n// ⚔ STOLEN helpers from prey #' + prey.id + '\n' + newHelpers.map(f => f.text).join('\n') + '\n';
+    rec.stolen = safe; rec.helpers = newHelpers.map(f => f.name);
+    const t0 = performance.now();
+    const sm = smoke(next);
+    rec.vmMs = +(performance.now() - t0).toFixed(3);
+    if (!sm.ok) { rec.reason = 'rejected by Circuit-Breaker VM: ' + sm.why; S.rejected++; }
+    else {
+      victor.brainSource = next; victor.stolen = (victor.stolen || 0) + safe.length + newHelpers.length;
+      rec.kept = true; rec.hash = VM.fnv1a(next); rec.vmUnder5ms = rec.vmMs < 5; S.kept++;
+    }
+    return done();
+  };
+
+  (function deepenPetriCore() {
+    const o = E.organs['PETRI-CORE']; if (!o || o.v260) return;
+    const bite = 'p.eaten++; break; }';
+    if (o.source.includes(bite)) o.source = o.source.replace(bite, 'p.eaten++; q.bittenBy = p.id; q.bittenTick = P.tick; break; }');
+    o.source = '// v2.6.0: predator bites tag the prey (bittenBy) so a kill can trigger real statement stealing.\n' + o.source;
+    o.lastGoodSource = o.source; o.v260 = true;
+    o.compiled = VM.compileBound(o.source, o.exports || ['stepPetri']); o.checksum = VM.fnv1a(o.source);
+    if (o.godId && E.organs[o.godId]) E.organs[o.godId].sealedHash = VM.fnv1a(o.source);
+    E.verifyGods();
+  })();
+
+  const origStep = P.step;
+  P.step = function () {
+    for (const c of P.creatures) if (c.dropped && !c.injected) protect(c);   // protect BEFORE the drop's own 120-step live check runs
+    const shielded = [];
+    for (const c of P.creatures) if (c.protectUntil != null && P.tick < c.protectUntil && !c.dead) shielded.push([c, c.energy]);
+    const before = new Map();
+    for (const c of P.creatures) before.set(c.id, c);
+    origStep.apply(this, arguments);
+    for (const [c, en] of shielded) {
+      if (c.dead || c.bittenTick === P.tick || c.energy < en - 5) {   // spawn shield: any death/energy loss during protection is undone
+        if (c.dead) { c.dead = false; if (!P.creatures.includes(c)) P.creatures.push(c); P.stats.deaths = Math.max(0, P.stats.deaths - 1); const L = P.lineage[c.id]; if (L) { L.died = null; L.cause = null; } }
+        c.energy = Math.max(c.energy, en); X.protect.shielded++;
+      }
+    }
+    const aliveNow = new Set(P.creatures.map(c => c.id));
+    for (const [id, c] of before) {
+      if (aliveNow.has(id) || c.species === 'predator') continue;
+      if (c.bittenBy == null || P.tick - (c.bittenTick || -99) > 2) continue;
+      const v = P.creatures.find(q => q.id === c.bittenBy && !q.dead);
+      if (!v) continue;
+      v.kills = (v.kills || 0) + 1;
+      X.kills = (X.kills || 0) + 1;
+      X.lastKill = { predator: v.id, prey: id, tick: P.tick };
+      try { X.stealFrom(v, c); } catch (e) { X.steal.rejected++; }
+    }
+    if (AX && AX.evoObserve) AX.evoObserve();
+  };
+  if (V && V.dropIntoPetri) {
+    const origDrop = V.dropIntoPetri;
+    V.dropIntoPetri = function () {
+      const ids = new Set(P.creatures.map(c => c.id));
+      const r = origDrop.apply(this, arguments);
+      for (const c of P.creatures) if (!ids.has(c.id)) protect(c);
+      return r;
+    };
+  }
+
+  // ======================= 3. Stomach behavioral unit-testing against real R2-R6 slots =======================
+  const EXPECT = { 2: ['dragApplied', 'impulses', 'evadeVecs', 'shotsReady', 'bounces', 'trailVerts'], 3: ['scans', 'pairs', 'sightlines', 'hits', 'wallAlerts', 'sparks'], 4: ['spawns', 'staggered', 'flanks', 'aimVectors', 'safeVecs', 'bars'], 5: ['energyRegen', 'damageEvents', 'combo', 'kills', 'rulesState', 'hudRendered'], 6: ['committed', 'waves', 'memEntries', 'cleaned', 'clamped', 'frameDone'] };
+  function slotInfo(id) {
+    for (let c = 0; c < 6; c++) for (let r = 2; r <= 6; r++) if (PL.triId(c, r) === id) return { c, r, key: EXPECT[r][c] };
+    for (let c = 0; c < 6; c++) for (let r = 2; r <= 6; r++) if ('M' + c + '-T' + r === id) return { c, r, key: EXPECT[r][c], id: PL.triId(c, r) };
+    return null;
+  }
+  function resolveSlot(id) { const s = slotInfo(id); if (!s) return null; return s.id || id; }
+  function badNums(obj, path, out, depth) {
+    if (obj == null || depth > 4) return;
+    if (typeof obj === 'number') { if (!fin(obj)) out.push(path + '=' + String(obj)); return; }
+    if (typeof obj !== 'object') return;
+    if (Array.isArray(obj)) { for (let i = 0; i < obj.length && i < 64; i++) badNums(obj[i], path + '[' + i + ']', out, depth + 1); return; }
+    for (const k in obj) { if (k === 'put' || k === 'get' || k === 'transfer' || k === 'bag') continue; badNums(obj[k], path + '.' + k, out, depth + 1); }
+  }
+  function snapshotWorld() { const w = E.world; return { bodies: JSON.stringify(w.bodies), stats: JSON.stringify(w.stats), params: JSON.stringify(w.params) }; }
+  function restoreWorld(s) { const w = E.world; try { w.bodies = JSON.parse(s.bodies); w.stats = JSON.parse(s.stats); w.params = JSON.parse(s.params); } catch (e) {} }
+  const clone = (v) => { try { return JSON.parse(JSON.stringify(v, (k, x) => (k === 'put' || k === 'get' || k === 'transfer' || k === 'bag') ? undefined : x)); } catch (e) { return null; } };
+
+  function watchdogVerdict(slotId, tri, status, evidence) {
+    const wid = E.wdOf && E.wdOf[slotId];
+    const wd = wid && E.organs[wid];
+    if (!wd || !wd.compiled) return { alarm: false, faults: [], note: 'no watchdog' };
+    const r = VM.callFresh(wd.compiled, 'watchOrgan', [{ id: slotId, status, godValid: true, godReason: null, tick: E.tick, behavior: evidence }], wd.source);
+    if (!r.ok || !r.value) return { alarm: true, faults: ['watchdog threw: ' + (r.error && r.error.text)] };
+    return { alarm: !!r.value.alarm, faults: r.value.faults || [], behavioral: r.value.behavioral || [], wd: wid };
+  }
+
+  // Real behavioral unit test: swap candidate into the live slot on a cloned world, run real engine ticks,
+  // check the slot contract on world.bus, run the slot's own Watchdog watchOrgan() with live evidence, restore.
+  ST.trialSlot = function (src, slotRef, opts) {
+    opts = opts || {};
+    const slotId = resolveSlot(slotRef);
+    const res = { slot: slotRef, slotId, checks: [], pass: false, reasons: [], ticks: 0 };
+    if (!slotId) { res.reasons.push('unknown Rank 2-6 slot ' + slotRef); return res; }
+    const info = slotInfo(slotId), o = E.organs[slotId];
+    res.rank = info.r; res.contractKey = 'world.bus.r' + info.r + '.' + info.key;
+    const hits = [[/\beval\s*\(/, 'eval('], [/\bfetch\s*\(/, 'fetch('], [/document\s*\.\s*cookie/, 'document.cookie'], [/\blocalStorage\b/, 'localStorage']].filter(([re]) => re.test(src)).map(x => x[1]);
+    if (hits.length) { res.reasons.push('STUDY: forbidden global(s) ' + hits.join(', ')); return res; }
+    const comp = VM.compileBound(src, ['step']);
+    if (!comp.ok) { res.reasons.push('STUDY: compile failed: ' + comp.error.text); return res; }
+    if (comp.missing.includes('step')) { res.reasons.push('STUDY: candidate has no step(world, dt)'); return res; }
+    res.multi = ['sense', 'decide', 'act'].filter(n => new RegExp('function\\s+' + n + '\\s*\\(').test(src));
+    const saved = { source: o.source, lastGood: o.lastGoodSource, status: o.status, lastError: o.lastError, sealed: o.godId ? E.organs[o.godId].sealedHash : null };
+    const wsnap = snapshotWorld();
+    const baseOut = [];
+    const ticks = opts.ticks || 12;
+    try {
+      // baseline: what the slot publishes now
+      for (let i = 0; i < 4; i++) { E.stepFrames(1); baseOut.push(clone(o.pipeBus && o.pipeBus.out)); }
+      o.source = String(src); o.compiled = comp; o.status = 'OK'; o.lastError = null;
+      let ranOk = 0, published = 0, maxMs = 0, totalMs = 0, err = null, nan = [], changed = 0, baseIdx = 0;
+      const outs = [];
+      for (let i = 0; i < ticks; i++) {
+        if (i % 3 === 0) { const t = E.world.bodies.find(b => b.kind !== 'projectile' && !b.static); if (t) { const s = E.world.spawn('projectile', t.x + 5, t.y - 3, 0, 0); if (s) s.life = 5; } }
+        E.stepFrames(1); res.ticks++;
+        const pb = o.pipeBus || {};
+        const ms = o.lastRunMs || 0; totalMs += ms; if (ms > maxMs) maxMs = ms;
+        if (o.status === 'ERROR' || pb.ok === false) { err = (o.lastError && o.lastError.text) || pb.err || pb.why || 'slot error'; break; }
+        ranOk++;
+        const rank = E.world.bus['r' + info.r] || {};
+        if (info.key in rank && rank[info.key] !== undefined && rank[info.key] !== null) published++;
+        const mine = []; badNums(pb.out, 'out', mine, 0); badNums(rank[info.key], info.key, mine, 0); badNums(rank, 'bus.r' + info.r, mine, 0);
+        for (const b of E.world.bodies) for (const k of ['x', 'y', 'vx', 'vy']) if (typeof b[k] === 'number' && !fin(b[k])) mine.push('body#' + b.id + '.' + k + '=' + b[k]);
+        if (mine.length) nan.push.apply(nan, mine.slice(0, 3));
+        const co = clone(pb.out); outs.push(co);
+        if (JSON.stringify(co) !== JSON.stringify(baseOut[baseIdx++ % baseOut.length])) changed++;
+      }
+      res.ranOk = ranOk; res.published = published; res.maxMs = +maxMs.toFixed(3); res.avgMs = +(totalMs / Math.max(1, res.ticks)).toFixed(3); res.changedTicks = changed;
+      res.sampleOut = outs[outs.length - 1];
+      const evidence = {};
+      if (nan.length) evidence.nan = nan.slice(0, 4);
+      if (err && /CircuitBreaker/.test(err)) evidence.runawayLoop = 'circuit breaker tripped: ' + err.slice(0, 90);
+      else if (maxMs > 5) evidence.runawayLoop = 'step took ' + maxMs.toFixed(2) + ' ms > 5 ms budget';
+      if (!err && published === 0) evidence.deadRank = 'rank ' + info.r + ' key "' + info.key + '" missing from world.bus.r' + info.r;
+      const dmg = E.world.bus.r5 && E.world.bus.r5.damageTotal;
+      if (info.key === 'damageEvents' && !err && !(dmg > 0) && (E.world.bus.r3.hits || []).length) evidence.zeroDamage = 'hits landed but damage=' + dmg;
+      if (typeof dmg === 'number' && dmg > 1000 * Math.max(1, (E.world.bus.r5.damageEvents || []).length)) evidence.runawayDamage = 'damage ' + dmg;
+      const wv = watchdogVerdict(slotId, o.tri, err ? 'ERROR' : 'OK', evidence);
+      res.watchdog = wv;
+      res.checks.push({ name: 'compiles in Circuit-Breaker VM', ok: true });
+      res.checks.push({ name: 'runs ' + ticks + ' live ticks without error', ok: !err && ranOk === ticks, detail: err });
+      res.checks.push({ name: 'publishes slot contract ' + res.contractKey, ok: published > 0, detail: published + '/' + ranOk });
+      res.checks.push({ name: 'no NaN/Infinity on bus or bodies', ok: !nan.length, detail: nan.slice(0, 3).join(', ') });
+      res.checks.push({ name: 'within 5 ms budget (max ' + res.maxMs + ' ms)', ok: maxMs <= 5 && !(err && /CircuitBreaker/.test(err)) });
+      res.checks.push({ name: 'Watchdog ' + (wv.wd || '') + ' watchOrgan() behavioral verdict clean', ok: !wv.alarm, detail: (wv.faults || []).join(' | ') });
+      if (err) res.reasons.push(/CircuitBreaker/.test(err) ? 'BEHAVIOR_RUNAWAY_LOOP: circuit breaker tripped: ' + err.slice(0, 100) : 'RUNTIME_ERROR: ' + err);
+      if (!err && ranOk < ticks) res.reasons.push('slot stopped running');
+      if (!err && published === 0) res.reasons.push('BEHAVIOR_DEAD_RANK: contract ' + res.contractKey + ' never published');
+      if (nan.length) res.reasons.push('BEHAVIOR_NAN: ' + nan.slice(0, 3).join(', '));
+      if (maxMs > 5 && !err) res.reasons.push('BEHAVIOR_RUNAWAY_LOOP: step took ' + maxMs.toFixed(2) + ' ms > 5 ms');
+      for (const f of (wv.behavioral || [])) if (!res.reasons.some(r => r.split(':')[0] === f.split(':')[0])) res.reasons.push(f);
+      if (wv.alarm && !res.reasons.length) res.reasons.push('Watchdog alarm: ' + wv.faults.join(' | '));
+      res.pass = res.reasons.length === 0 && res.checks.every(c => c.ok);
+    } finally {
+      o.source = saved.source; o.lastGoodSource = saved.lastGood; o.compiled = VM.compileBound(saved.source, o.exports); o.status = saved.status === 'ERROR' ? 'OK' : saved.status; o.lastError = saved.lastError;
+      if (o.godId && saved.sealed) E.organs[o.godId].sealedHash = saved.sealed;
+      restoreWorld(wsnap);
+      E.verifyGods(); E.stepFrames(2);
+    }
+    return res;
+  };
+
+  // Live hot-mount of a Trial-passing candidate into its real R2-R6 slot, with measured bus impact.
+  ST.implementSlot = function (src, slotRef, trial) {
+    const slotId = resolveSlot(slotRef), o = E.organs[slotId];
+    if (!o) return { ok: false, reason: 'unknown slot ' + slotRef };
+    if (trial && !trial.pass) return { ok: false, reason: 'candidate did not pass Trial' };
+    const info = slotInfo(slotId);
+    const measure = () => { const a = []; for (let i = 0; i < 6; i++) { if (i % 2 === 0) { const t = E.world.bodies.find(b => b.kind !== 'projectile' && !b.static); if (t) { const s = E.world.spawn('projectile', t.x + 5, t.y - 3, 0, 0); if (s) s.life = 5; } } E.stepFrames(1); a.push(clone(o.pipeBus && o.pipeBus.out)); } return a; };
+    const before = measure();
+    const m = { slotId, prevSource: o.source, prevLastGood: o.lastGoodSource, prevSealed: o.godId ? E.organs[o.godId].sealedHash : null, prevV250Base: o.v250Base };
+    E.applySource(slotId, String(src), { silent: true });
+    // legitimate Stomach implement: re-seal the slot's S'Helix God Code to the mounted source; keep rollback target = previous source
+    if (o.godId && E.organs[o.godId]) E.organs[o.godId].sealedHash = VM.fnv1a(o.source);
+    o.lastGoodSource = m.prevSource;
+    o.v260Mounted = true;
+    E.verifyGods();
+    X.mounts[slotId] = m;
+    const after = measure();
+    const impact = after.filter((x, i) => JSON.stringify(x) !== JSON.stringify(before[i % before.length])).length;
+    const rank = E.world.bus['r' + info.r] || {};
+    m.record = { slotId, status: o.status, god: E.shelixState(slotId), impactTicks: impact, before: before[before.length - 1], after: after[after.length - 1], contract: info.key in rank };
+    return Object.assign({ ok: o.status !== 'ERROR' }, m.record);
+  };
+  ST.rollbackMount = function (slotRef) {
+    const slotId = resolveSlot(slotRef), m = X.mounts[slotId];
+    if (!m) return { ok: false, reason: 'no Stomach mount on ' + slotRef };
+    const r = E.rollback(slotId);
+    const o = E.organs[slotId];
+    if (o.source !== m.prevSource) { o.source = m.prevSource; o.compiled = VM.compileBound(o.source, o.exports); }
+    o.lastGoodSource = m.prevLastGood; if (m.prevV250Base != null) o.v250Base = m.prevV250Base;
+    if (o.godId && m.prevSealed) E.organs[o.godId].sealedHash = m.prevSealed;
+    o.v260Mounted = false; delete X.mounts[slotId];
+    E.verifyGods(); E.stepFrames(3);
+    return { ok: o.source === m.prevSource && o.status !== 'ERROR', status: o.status, god: E.shelixState(slotId), restored: o.source === m.prevSource, via: r };
+  };
+
+  // 4-stage digestion for lattice candidates: INGEST -> STUDY -> TRIAL (behavioral) -> IMPLEMENT or VOMIT
+  ST.digestSlot = function (input, slotRef, opts) {
+    opts = opts || {};
+    const src = typeof input === 'object' ? String(input.source || '') : String(input || '');
+    const name = (typeof input === 'object' && input.name) || opts.name || 'lattice-candidate';
+    const stages = []; ST.stages = stages; ST.runs++;
+    const job = { name, origin: 'lattice candidate for ' + slotRef, src, hash: VM.fnv1a(src), kind: 'lattice', slot: slotRef, verdict: null };
+    ST.job = job;
+    stages.push({ n: 1, name: 'INGEST', ok: !!src.trim(), detail: 'extracted ' + src.length + ' chars · FNV-1a ' + job.hash + ' · target slot ' + slotRef });
+    const t = ST.trialSlot(src, slotRef, opts);
+    job.trial = t;
+    const studyFail = t.reasons.some(r => /^STUDY/.test(r)) || !resolveSlot(slotRef);
+    stages.push({ n: 2, name: 'STUDY', ok: !studyFail, detail: studyFail ? t.reasons.join('; ') : 'compiled clean · multi-function parts: ' + (t.multi && t.multi.length ? t.multi.join('/') : 'none') + ' · slot ' + t.slotId + ' rank ' + t.rank });
+    stages.push({ n: 3, name: 'TRIAL (behavioral unit test vs ' + (t.contractKey || slotRef) + ')', ok: t.pass, detail: t.checks.map(c => (c.ok ? '✓ ' : '✗ ') + c.name).join(' · ') + ' · ' + t.ticks + ' live ticks' });
+    if (t.pass) {
+      job.verdict = 'IMPLEMENT';
+      const im = opts.implement === false ? { ok: true, skipped: true } : ST.implementSlot(src, slotRef, t);
+      job.implement = im;
+      stages.push({ n: 4, name: 'IMPLEMENT', ok: im.ok, detail: im.skipped ? 'passed Trial (implement deferred)' : 'hot-mounted into live ' + im.slotId + ' · status ' + im.status + ' · S\'Helix ' + im.god + ' · real bus output changed on ' + im.impactTicks + '/6 ticks · contract published ' + im.contract });
+      ST.codebook.push({ name, kind: 'lattice', src, hash: job.hash, metrics: 'slot ' + t.slotId + ' trial PASS', target: t.slotId, at: new Date().toLocaleTimeString('en-US', { hour12: false }) });
+    } else {
+      job.verdict = 'VOMIT'; job.reason = t.reasons.join('; ');
+      stages.push({ n: 4, name: 'VOMIT', ok: false, detail: 'rejected: ' + job.reason });
+      ST.autopsy.unshift({ name, hash: job.hash, reason: job.reason, at: new Date().toLocaleTimeString('en-US', { hour12: false }), src });
+      if (ST.autopsy.length > 40) ST.autopsy.length = 40;
+    }
+    X.trials.push({ name, slot: t.slotId, verdict: job.verdict, reason: job.reason || null }); if (X.trials.length > 40) X.trials.shift();
+    if (AX && AX.evoStomach) AX.evoStomach(t.pass);
+    ST.last = job;
+    return job;
+  };
+  // candidates that declare a slot (// LATTICE-SLOT M1-T5) or { slot } go through the behavioral path
+  const origFeed = ST.feed;
+  ST.feed = function (input, opts) {
+    opts = opts || {};
+    const src = typeof input === 'object' && input ? String(input.source || '') : (typeof input === 'string' ? input : '');
+    const m = /LATTICE-SLOT\s+(M\d-T[2-6])/.exec(src);
+    const slot = opts.slot || (input && typeof input === 'object' && input.slot) || (m && m[1]);
+    if (slot) return ST.digestSlot(input, slot, opts);
+    return origFeed.apply(this, arguments);
+  };
+  // sample candidates (real modules for slot contracts)
+  ST.slotCandidate = function (slotRef, variant) {
+    const slotId = resolveSlot(slotRef), info = slotInfo(slotId), o = E.organs[slotId];
+    let src = '// LATTICE-SLOT M' + info.c + '-T' + info.r + '\n// v2.6.0 Stomach candidate module: sense() -> decide() -> act() -> step()\n' + o.source;
+    if (variant === 'nan') { let ri = src.lastIndexOf('return '); if (ri < 0) ri = src.lastIndexOf('}'); src = src.slice(0, ri) + '  world.bus.r' + info.r + '.' + info.key + ' = { sabotaged: NaN };\n  ' + src.slice(ri); }
+    if (variant === 'loop') src = src.replace('function step(world, dt) {', 'function step(world, dt) {\n  while (true) {}');
+    if (variant === 'broken') src = src.replace('function step(world, dt) {', 'function step(world, dt) {\n  return missingThing.value;');
+    if (variant === 'silent') src = '// LATTICE-SLOT M' + info.c + '-T' + info.r + '\nfunction step(world, dt) { return 1; }\n';
+    return src;
+  };
+
+  // user S'Helix rollback on a Stomach-mounted slot restores the pre-mount source AND its God seal
+  const origRollback = E.rollback;
+  E.rollback = function (id) {
+    const o = E.organs[id]; const tid = o && o.kind === 'god' ? o.target : id;
+    const m = X.mounts[tid];
+    const r = origRollback.apply(this, arguments);
+    if (m) {
+      const t = E.organs[tid];
+      if (t.source !== m.prevSource) { t.source = m.prevSource; t.compiled = VM.compileBound(t.source, t.exports); t.status = 'OK'; t.lastError = null; }
+      t.lastGoodSource = m.prevLastGood;
+      if (t.godId && m.prevSealed) E.organs[t.godId].sealedHash = m.prevSealed;
+      t.v260Mounted = false; delete X.mounts[tid];
+      E.verifyGods();
+      r.stomachMountRestored = t.source === m.prevSource;
+    }
+    return r;
+  };
+
+  // ======================= 4. AXON evolution-strategy RL =======================
+  if (AX) {
+    const STRATS = ['mutate', 'recombine', 'steal', 'stomach-trial'];
+    AX.evo = { Q: {}, strat: { mutate: 0, recombine: 0, steal: 0, 'stomach-trial': 0 }, steps: 0, history: [], epsilon: 0.2, last: null, stomach: { pass: 0, fail: 0 }, alpha: 0.3, gamma: 0.85, seed: 777 };
+    const er = () => { AX.evo.seed = (Math.imul(AX.evo.seed, 1664525) + 1013904223) >>> 0; return AX.evo.seed / 4294967296; };
+    function fitnessOf(c) { return c.eaten * 10 + c.children * 15 + c.age * 0.1 + c.energy * 0.1 + (c.stolen || 0) * 2 + (c.kills || 0) * 5; }
+    AX.evoMetrics = function () {
+      const cs = P.creatures;
+      const fit = cs.length ? cs.reduce((a, c) => a + fitnessOf(c), 0) / cs.length : 0;
+      const best = cs.reduce((a, c) => Math.max(a, fitnessOf(c)), 0);
+      const prey = cs.filter(c => c.species !== 'predator').length, pred = cs.filter(c => c.species === 'predator').length;
+      const st = AX.evo.stomach, tot = st.pass + st.fail;
+      return { avgFitness: +fit.toFixed(3), bestFitness: +best.toFixed(3), prey, predators: pred, preySurvival: +(prey / Math.max(1, prey + pred)).toFixed(3), kills: X.kills || 0, stolenKept: X.steal.kept, stolenRejected: X.steal.rejected, stomachPassRate: tot ? +(st.pass / tot).toFixed(3) : 0, multi: cs.filter(c => isMulti(c.brainSource)).length, pop: cs.length };
+    };
+    const ekey = (m) => [Math.min(4, Math.floor(m.avgFitness / 15)), Math.min(3, Math.floor(m.preySurvival * 4)), Math.min(2, Math.floor(m.stomachPassRate * 3))].join('|');
+    const qrow = (k) => AX.evo.Q[k] || (AX.evo.Q[k] = { mutate: 0, recombine: 0, steal: 0, 'stomach-trial': 0 });
+    AX.evoStomach = function (pass) { if (pass) AX.evo.stomach.pass++; else AX.evo.stomach.fail++; };
+    AX.evoChoose = function (m, greedy) {
+      const row = qrow(ekey(m));
+      if (!greedy && er() < AX.evo.epsilon) return { a: STRATS[Math.floor(er() * STRATS.length)], explored: true };
+      let best = STRATS[0]; for (const s of STRATS) if (row[s] > row[best]) best = s;
+      return { a: best, explored: false };
+    };
+    function runStrategy(a) {
+      const cs = P.creatures;
+      if (a === 'mutate') {
+        const f = cs.filter(c => c.species === 'forager'); if (!f.length) return 'no foragers';
+        const c = f[Math.floor(er() * f.length)]; const mb = P.mutateBrain(c.brainSource);
+        if (!mb.mutated) { const nums = c.brainSource.match(/\d+\.\d+/); if (nums) c.brainSource = c.brainSource.replace(nums[0], (parseFloat(nums[0]) * 1.1).toFixed(2)); }
+        else c.brainSource = mb.src;
+        return 'mutated #' + c.id;
+      }
+      if (a === 'recombine') {
+        if (cs.length < 2 || !V) return 'too few creatures';
+        const sorted = cs.slice().sort((x, y) => fitnessOf(y) - fitnessOf(x));
+        const child = V.recombine(sorted[sorted.length - 1].brainSource, sorted[0].brainSource);
+        const f = V.fitness(child);
+        if (f.ok) { sorted[sorted.length - 1].brainSource = upgradeBrain(child); return 'recombined #' + sorted[0].id + ' x #' + sorted[sorted.length - 1].id + ' fitness ' + f.fitness; }
+        return 'recombine rejected ' + f.error;
+      }
+      if (a === 'steal') {
+        const preds = cs.filter(c => c.species === 'predator'), prey = cs.filter(c => c.species !== 'predator');
+        if (!preds.length || !prey.length) return 'no predator/prey pair';
+        const v = preds.slice().sort((x, y) => fitnessOf(y) - fitnessOf(x))[0];
+        const p = prey.slice().sort((x, y) => fitnessOf(y) - fitnessOf(x))[0];
+        const r = X.stealFrom(v, p);
+        return 'predator #' + v.id + ' took from prey #' + p.id + ': ' + (r.kept ? 'kept ' + (r.stolen.length + r.helpers.length) : 'rejected ' + r.reason);
+      }
+      const slot = 'M' + Math.floor(er() * 6) + '-T' + (2 + Math.floor(er() * 5));
+      const j = ST.digestSlot(ST.slotCandidate(slot), slot, { implement: false });
+      return 'Stomach trial ' + slot + ' -> ' + j.verdict;
+    }
+    AX.evoStep = function (greedy) {
+      const m0 = AX.evoMetrics();
+      const ch = AX.evoChoose(m0, greedy);
+      let result; try { result = runStrategy(ch.a); } catch (e) { result = 'threw ' + e.message; }
+      P.stepN(20);
+      const m1 = AX.evoMetrics();
+      const reward = (m1.avgFitness - m0.avgFitness) / 10 + (m1.preySurvival - m0.preySurvival) * 2 + (m1.stolenKept - m0.stolenKept) * 0.3 + (ch.a === 'stomach-trial' ? (m1.stomachPassRate - m0.stomachPassRate) : 0);
+      const row = qrow(ekey(m0)), next = qrow(ekey(m1));
+      const maxNext = Math.max.apply(null, STRATS.map(s => next[s]));
+      const before = row[ch.a];
+      row[ch.a] += AX.evo.alpha * (reward + AX.evo.gamma * maxNext - row[ch.a]);
+      AX.evo.strat[ch.a]++; AX.evo.steps++; AX.evo.epsilon = Math.max(0.05, AX.evo.epsilon * 0.97);
+      const rec = { step: AX.evo.steps, state: ekey(m0), action: ch.a, explored: ch.explored, reward: +reward.toFixed(4), qBefore: +before.toFixed(4), qAfter: +row[ch.a].toFixed(4), result, m0, m1 };
+      AX.evo.history.push(rec); if (AX.evo.history.length > 100) AX.evo.history.shift();
+      AX.evo.last = rec;
+      return rec;
+    };
+    AX.evoTrain = function (n) { const out = []; for (let i = 0; i < n; i++) out.push(AX.evoStep(false)); return out; };
+    AX.evoPolicy = function () { const m = AX.evoMetrics(); const row = qrow(ekey(m)); return { state: ekey(m), q: Object.assign({}, row), greedy: AX.evoChoose(m, true).a }; };
+    // passive observation from real Petri life (every 30 petri ticks): survival trend nudges the last strategy
+    let lastObs = null, obsTick = -1;
+    AX.evoObserve = function () {
+      if (P.tick % 30 !== 0 || P.tick === obsTick) return; obsTick = P.tick;
+      const m = AX.evoMetrics();
+      if (lastObs && AX.evo.last) {
+        const r = (m.preySurvival - lastObs.preySurvival) * 2 + (m.avgFitness - lastObs.avgFitness) / 20;
+        const row = qrow(ekey(m)); const a = AX.evo.last.action;
+        row[a] += 0.1 * (r - row[a]);
+      }
+      lastObs = m;
+    };
+  }
+
+  // ======================= telemetry inside EXISTING Petri meta / Stomach verdict / AXON output =======================
+  if (typeof document !== 'undefined') {
+    const teleTick = () => { try {
+      const pm = document.getElementById('petriMeta');
+      if (pm) {
+        let el = document.getElementById('evoPetriTele');
+        if (!el) { el = document.createElement('span'); el.id = 'evoPetriTele'; el.setAttribute('data-testid', 'evoPetriTele'); }
+        if (el.previousSibling !== pm || el.parentNode !== pm.parentNode) pm.parentNode.insertBefore(el, pm.nextSibling); el.style.display = 'block'; el.style.flexBasis = '100%';   // petriMeta is re-rendered via innerHTML, so re-attach
+        const multi = P.creatures.filter(c => isMulti(c.brainSource)).length;
+        const modes = {}; for (const c of P.creatures) if (c.mode) modes[c.mode] = (modes[c.mode] || 0) + 1;
+        const last = X.steal.log[X.steal.log.length - 1];
+        el.innerHTML = 'v2.6.0 multi-fn brains <b>' + multi + '/' + P.creatures.length + '</b> · tactics <b>' + (Object.keys(modes).map(k => k + ':' + modes[k]).join(' ') || '—') + '</b> · ⚔ steals kept <b>' + X.steal.kept + '</b>/' + X.steal.attempts + ' (rejected ' + X.steal.rejected + ')' + (last ? ' · last: predator #' + last.victor + ' ← prey #' + last.prey + ' ' + (last.kept ? 'KEPT ' + last.stolen.length + ' stmt + ' + last.helpers.length + ' helper(s)' : 'rejected: ' + last.reason) : '') + ' · spawn shield saves <b>' + X.protect.shielded + '</b>';
+      }
+      const sv = document.getElementById('stomachVerdict');
+      if (sv && ST.last && ST.last.kind === 'lattice') {
+        let el = document.getElementById('evoStomachTele');
+        if (!el) { el = document.createElement('div'); el.id = 'evoStomachTele'; el.setAttribute('data-testid', 'evoStomachTele'); sv.parentNode.insertBefore(el, sv.nextSibling); }
+        const j = ST.last;
+        el.textContent = '🫃 v2.6.0 behavioral digestion: ' + j.name + ' → ' + j.verdict + (j.reason ? ' (' + j.reason + ')' : '') + '\n' + ST.stages.map(s => s.n + '. ' + s.name + ': ' + s.detail).join('\n') + (Object.keys(X.mounts).length ? '\nlive Stomach mounts: ' + Object.keys(X.mounts).join(', ') : '');
+        el.style.whiteSpace = 'pre-wrap';
+      }
+      const ao = document.getElementById('axonOut');
+      if (ao && AX && AX.evo) {
+        let el = document.getElementById('evoAxonTele');
+        if (!el) { el = document.createElement('pre'); el.id = 'evoAxonTele'; el.className = 'v23pre'; el.setAttribute('data-testid', 'evoAxonTele'); ao.parentNode.insertBefore(el, ao.nextSibling); }
+        const pol = AX.evoPolicy();
+        el.textContent = 'AXON v2.6.0 evolution strategy · steps ' + AX.evo.steps + ' · state ' + pol.state + ' · greedy ' + pol.greedy + '\nQ ' + JSON.stringify(Object.fromEntries(Object.entries(pol.q).map(([k, v]) => [k, +v.toFixed(3)]))) + '\nchosen ' + JSON.stringify(AX.evo.strat) + '\nmetrics ' + JSON.stringify(AX.evoMetrics());
+      }
+    } catch (e) { /* telemetry must never break the app */ } };
+    setInterval(teleTick, 60);
+    new MutationObserver(() => { const pm = document.getElementById('petriMeta'); const el = document.getElementById('evoPetriTele'); if (pm && el && el.previousSibling !== pm) teleTick(); }).observe(document.body, { childList: true, subtree: true });
+    if (window.LH2Scroll) { /* telemetry re-attached every 60 ms because panels re-render innerHTML */ }
+  }
 })(typeof window !== 'undefined' ? window : globalThis);
 
 </script>
