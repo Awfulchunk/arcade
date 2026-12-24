@@ -15,6 +15,7 @@ button.warn{background:#4a1422;border-color:#a8324c}
 button.good{background:#0f3d2a;border-color:#2aa86a}
 button.on{background:#0f3d2a;border-color:var(--green);color:#b9ffd9}
 button.off{background:#2a1a22;border-color:#6b3a48}
+.qmark{width:24px;height:24px;padding:0;border-radius:50%;font-weight:700;color:var(--gold);border-color:#6b5a25;background:#1d1a10;font-size:13px;flex:0 0 auto}
 .help{width:24px;height:24px;padding:0;border-radius:50%;font-weight:700;color:var(--gold);border-color:#6b5a25;background:#1d1a10;font-size:13px;flex:0 0 auto}
 header.top{display:flex;align-items:center;gap:8px;padding:8px 10px;border-bottom:1px solid var(--line);background:rgba(7,12,22,.92);position:sticky;top:0;z-index:20;flex-wrap:wrap}
 .brand{font-weight:800;letter-spacing:1px;font-size:18px;color:#eaf6ff;text-shadow:0 0 10px rgba(63,216,255,.6)}
@@ -107,10 +108,81 @@ pre.diff .add{color:#8dffbf}pre.diff .del{color:#ff8ea1}pre.diff .ctx{color:#7f9
 #stomachPanel,#profilerPanel{grid-column:1/-1}
 @media (max-width:860px){.p2grid{grid-template-columns:minmax(0,1fr)}.tab{font-size:12px;padding:6px}}
 
+/* ===== v2.3.0 scroll stability + hidden drawers ===== */
+html{overflow-y:scroll;scrollbar-gutter:stable}
+#latWrap{overflow:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;touch-action:pan-x pan-y;max-width:100%}
+#lattice{touch-action:pan-x pan-y}
+#cmdOut{height:26px;min-height:26px;max-height:26px;overflow:auto;white-space:nowrap}
+header.top{min-height:46px}
+#tickPill{min-width:74px;display:inline-block;text-align:center}
+#faultPill{min-width:70px;display:inline-block;text-align:center}
+.zb-crumb{min-height:26px}
+#v230Bar{display:flex;flex-wrap:wrap;gap:5px;align-items:center;padding:6px 8px;border-bottom:1px solid var(--line);background:#08101e}
+#v230Bar button{font-size:12px;padding:5px 8px}
+#v230Bar .dwr.on{background:#1d4ed8;border-color:#3fd8ff;color:#fff}
+#v230Drawer{position:fixed;top:0;right:0;bottom:0;width:min(560px,100vw);z-index:45;background:#0a1222;border-left:2px solid #2b4a75;box-shadow:-10px 0 30px rgba(0,0,0,.6);display:none;flex-direction:column;overflow:hidden}
+#v230Drawer.open{display:flex}
+#v230Drawer .dh{display:flex;gap:6px;align-items:center;padding:8px;border-bottom:1px solid var(--line);flex-wrap:wrap}
+#v230Drawer .dh h2{margin:0;font-size:14px;color:#bfe9ff;flex:1}
+#v230Drawer .db{overflow:auto;padding:8px;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;flex:1}
+#v230Drawer .db > *{max-width:100%}
+#v230Drawer textarea{min-height:110px}
+.v23pre{background:#04080f;border:1px solid #2b4a75;border-radius:8px;padding:6px;font:12px Consolas,Menlo,monospace;white-space:pre-wrap;word-break:break-word;max-height:260px;overflow:auto;margin-top:6px}
+.v23pre.bad{border-color:var(--red);color:#ff9daf}.v23pre.ok{border-color:#2aa86a;color:#9dffc8}
+#brickGrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:4px;margin-top:6px}
+#brickGrid button{font-size:11px;padding:4px 6px;text-align:left;white-space:normal}
+#shapeGrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(96px,1fr));gap:5px;margin-top:6px}
+#shapeGrid button{padding:3px;font-size:10.5px;display:flex;flex-direction:column;align-items:center;white-space:normal}
+#shapeGrid button.sel{border-color:var(--gold)}
+#shapeGrid canvas{width:72px;height:72px;touch-action:manipulation}
+.v23row{display:flex;gap:6px;flex-wrap:wrap;align-items:center;margin-top:6px}
+.v23row input[type=number],.v23row input[type=text]{background:#060b14;border:1px solid #2b4a75;border-radius:7px;padding:6px;min-width:0;flex:1}
+#dropZone{border:2px dashed #3fd8ff;border-radius:10px;padding:10px;text-align:center;margin-top:6px;color:#bfe9ff}
+#dropZone.over{background:#0f3a52}
+#latticePanel.lh23-fill{min-height:calc(100vh - 150px)}
+@media (max-width:860px){#v230Drawer{top:auto;left:0;width:100vw;height:78vh;border-left:none;border-top:2px solid #2b4a75}}
+.stage{grid-template-columns:minmax(0,1fr)}
+#latticePanel{width:100%}
+#v230Bar .zb{font-size:12px}
+#v230Bar #zoomBar{flex-direction:row;flex-wrap:wrap;align-items:center;margin:0;gap:5px}
+#v230Bar .zb-crumb{min-height:0;padding:3px 6px}
+#v230Bar .zb-pick{font-size:11px}
+#v230Bar #btnLatView{order:0}
+#latWrap{max-height:82vh}
+/* v2.3.0 mobile compaction: keep the 6-Main Lattice dominant on phones */
+@media (max-width:860px){
+ header.top{display:flex;flex-wrap:wrap;align-items:center;gap:4px;padding:4px 6px}
+ header.top .brand{font-size:14px;width:100%}
+ .cmdbar{padding:3px 6px}
+ #v230Bar{gap:3px;padding:3px 5px}
+ #v230Bar button{font-size:11px;padding:3px 6px}
+ #v230Bar #zoomBar{gap:3px}
+ #v230Bar .zb-pick{display:flex;flex-wrap:wrap;align-items:center;gap:3px}
+ #v230Bar .zb-pick label{width:auto;flex:1 1 55%}
+ #v230Bar .zb-pick select{max-width:100%}
+ #v230Bar #btnLatView{width:auto}
+}
+@media (max-width:860px){
+ header.top{flex-wrap:nowrap;overflow-x:auto}
+ header.top .brand{width:auto;white-space:nowrap;font-size:13px}
+ header.top .brand small{font-size:10px}
+ header.top .pill{white-space:nowrap}
+ header.top button{white-space:nowrap;padding:4px 6px;font-size:11px}
+ #v230Bar{flex-wrap:nowrap;overflow-x:auto;overflow-y:hidden;-webkit-overflow-scrolling:touch;scrollbar-width:thin}
+ #v230Bar>*{flex:0 0 auto}
+ #v230Bar #zoomBar{display:flex;flex-wrap:nowrap;align-items:center;white-space:nowrap}
+ #v230Bar .zb-btns{display:flex;flex-wrap:nowrap}
+ #v230Bar .zb-btns button{white-space:nowrap}
+ #v230Bar .zb-pick{flex-wrap:nowrap;white-space:nowrap}
+ #v230Bar .zb-pick label{flex:0 0 auto;width:auto}
+ #v230Bar button{white-space:nowrap}
+ #cmdOut{overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+}
+
 </style></head><body>
 
 <header class="top">
-  <div class="brand">L'HELIX'2 <small>PHASE 2 · v2.0.0 · REAL CODE</small></div>
+  <div class="brand">L'HELIX'2 <small>PHASE 2 · v2.2.0 · v2.0.0 lineage · REAL CODE</small></div>
   <span class="pill" id="tickPill">tick <b>0</b></span>
   <span class="pill" id="faultPill">faults <b>0</b></span>
   <div class="spacer"></div>
@@ -128,7 +200,7 @@ pre.diff .add{color:#8dffbf}pre.diff .del{color:#ff8ea1}pre.diff .ctx{color:#7f9
 <main>
   <div class="stage">
     <section class="panel" id="latticePanel">
-      <div class="ph"><h2>Unified Live Lattice</h2><button class="help" data-help="ONE unified Lattice. Every node is real editable JS. Tap any organ to open its real code. Extension slots EXT-1..3 are attached at the bottom with real connector lines, ready for dropped foreign functions. Red halo + ⚠ + error pill = real fault. Green beam = White Cell repair. Cyan/gold flash = hot-swap.">?</button>
+      <div class="ph"><h2>6-Main Helix Lattice</h2><button class="help" data-help="ONE unified Lattice. Every node is real editable JS. Tap any organ to open its real code. Extension slots EXT-1..3 are attached at the bottom with real connector lines, ready for dropped foreign functions. Red halo + ⚠ + error pill = real fault. Green beam = White Cell repair. Cyan/gold flash = hot-swap.">?</button>
         <span class="pill" id="selPill">selected <b>SHAPE-COLLISION</b></span></div>
       <canvas id="lattice" width="720" height="1000" data-testid="lattice"></canvas>
       <div class="legend"><span><i style="background:#3fd8ff"></i>packet pulse</span><span><i style="background:#ff3b5c"></i>fault</span><span><i style="background:#ffc94a"></i>tampered / swap</span><span><i style="background:#3dff9a"></i>white-cell repair</span><span><i style="background:#000;border:1px solid #fff"></i>DEAD (S'Helix)</span></div>
@@ -928,6 +1000,63 @@ pre.diff .add{color:#8dffbf}pre.diff .del{color:#ff8ea1}pre.diff .ctx{color:#7f9
       '  return { mounted: packet.mounted | 0, deliveredBy: meta.id };']),
   };
 
+
+  // v2.2.0: REAL executable organs for every previously drawn-only node on Jay's 6-Main Helix Lattice.
+  const STRAND_C = [
+    '// STRAND-C (SB-2): real DNA decoder that drives Mains 5-6 (SHAPE-BOUNDS & SHAPE-RENDER).',
+    'function decodeStrand(genome) {',
+    '  const genes = genome.genes;',
+    '  return {',
+    '    wallBounce: 0.55 * genes.bounceGene,  // fed to Main 5 -> SHAPE-BOUNDS',
+    '    renderHue: (190 + genes.hueGene * 40) % 360, // fed to Main 6 -> SHAPE-RENDER',
+    '    glow: 0.4 + genes.glowGene * 0.5,',
+    '    route: ["MAIN-4", "MAIN-5"]',
+    '  };',
+    '}',
+    ''].join('\n');
+  const MAIN_NAMES = ['SOURCE CODE', 'TOKENS (LEXER)', 'AST (SYNTAX)', 'CONTROL FLOW', 'BYTECODE / IR', 'CPU EXECUTION'];
+  function mainHeaderSource(c) {
+    return [
+      '// MAIN-' + c + ' (' + (c + 1) + '. ' + MAIN_NAMES[c] + '): real Code-Pipeline Main header.',
+      '// routeMain() routes the live packet coming down from its Sub-Brain into column ' + (c + 1) + '.',
+      '// return null / routed:false = packets into this column are DROPPED.',
+      'function routeMain(pkt) {',
+      '  if (!pkt) return null;',
+      '  return { main: "MAIN-' + c + '", col: ' + c + ', routed: true, tick: pkt.tick, bodies: pkt.bodies, from: pkt.from };',
+      '}',
+      ''].join('\n');
+  }
+  function watchdogSource(id, target) {
+    return [
+      '// ' + id + ': real Watchdog clamped on ' + target + '. Runs a live integrity check every patrol pass.',
+      'function watchOrgan(s) {',
+      '  const faults = [];',
+      '  if (s.status === "ERROR") faults.push("RUNTIME_ERROR");',
+      '  if (s.status === "DEAD") faults.push("POWER_CUT");',
+      '  if (s.godValid === false) faults.push("GOD_" + (s.godReason || "INVALID"));',
+      '  return { target: s.id, alarm: faults.length > 0, faults: faults, checkedAt: s.tick };',
+      '}',
+      ''].join('\n');
+  }
+  function linkWhiteCellSource(id, linkDesc) {
+    return [
+      '// ' + id + ': real Link White Cell (W) clamped on ' + linkDesc + '.',
+      '// filterLink() inspects every packet crossing this link; return null = packet blocked.',
+      'function filterLink(packet, meta) {',
+      '  if (packet == null) return null;            // nothing arrived -> nothing forwarded',
+      '  if (typeof packet !== "object") return { value: packet, filteredBy: meta.id };',
+      '  const out = {};',
+      '  for (const key in packet) {',
+      '    const v = packet[key];',
+      '    if (typeof v === "number" && !isFinite(v)) continue;  // scrub NaN / Infinity',
+      '    out[key] = v;',
+      '  }',
+      '  out.filteredBy = meta.id;',
+      '  return out;',
+      '}',
+      ''].join('\n');
+  }
+
   function godSource(expected) {
     return [
       '// GOD CODE: real FNV-1a hash + verifier over the target organ\'s ACTUAL source string.',
@@ -1061,12 +1190,48 @@ pre.diff .add{color:#8dffbf}pre.diff .del{color:#ff8ea1}pre.diff .ctx{color:#7f9
     '}',
     ''].join('\n');
 
+  function latticeTriangleSource(id, c, r) {
+    return [
+      '// ' + id + ': real Lattice triangle cell (Main ' + (c + 1) + ', Rank ' + r + '). Draws its own green triangle',
+      '// and relays the live packet from the triangle above it down its Main column.',
+      'function draw(ctx, x, y, r, state) {',
+      '  ctx.beginPath();',
+      '  ctx.moveTo(x, y - r * 0.95);',
+      '  ctx.lineTo(x - r * 0.92, y + r * 0.72);',
+      '  ctx.lineTo(x + r * 0.92, y + r * 0.72);',
+      '  ctx.closePath();',
+      '  ctx.fillStyle = state.fill; ctx.fill();',
+      '  ctx.lineWidth = 2; ctx.strokeStyle = state.stroke; ctx.stroke();',
+      '}',
+      '',
+      'function step(world, dt) {',
+      '  // real relay: reads live world telemetry, passes it down the column',
+      '  const bodies = world.bodies.length;',
+      '  return { cell: "' + id + '", bodies: bodies, t: world.time };',
+      '}',
+      ''].join('\n');
+  }
+  function latticeConnectorSource(id, p, k) {
+    return [
+      '// ' + id + ': real red 4-arm connector between Main ' + (p + 1) + ' and Main ' + (p + 2) + ' (bridge row ' + (k + 1) + ').',
+      '// pipePacket carries live packets across the 4 diagonal arms; return null = packet dropped.',
+      'function pipePacket(packet, meta) {',
+      '  if (!packet) return null;',
+      '  const out = {};',
+      '  for (const key in packet) out[key] = packet[key];',
+      '  out.bridgedBy = meta.id;',
+      '  out.arms = 4;',
+      '  return out;',
+      '}',
+      ''].join('\n');
+  }
+
   root.LH2SRC = {
     BRAIN, STRAND_A, STRAND_B, SHAPE_GRAVITY,
     COLLIDE_PIXELWAR, COLLIDE_8BALL, COLLIDE_SWARM, COLLIDE_ZEROG,
     shapeDrawHeader, GLYPH_COLLISION, GLYPH_STEER, GLYPH_PROJ, GLYPH_BOUNDS, GLYPH_RENDER,
     STEER_DEFAULT, STEER_SWARM, PROJ_DEFAULT, PROJ_SWARM, BOUNDS_DEFAULT, BOUNDS_WRAP, RENDER_DEFAULT,
-    CONNS, godSource, WC_SCANNER, WC_REPAIR, WC_ADAPTER, AC_BITFLIP, AC_LOOPBOMB, AC_TYPEBREAK, SLOT
+    CONNS, latticeTriangleSource, latticeConnectorSource, godSource, STRAND_C, mainHeaderSource, watchdogSource, linkWhiteCellSource, WC_SCANNER, WC_REPAIR, WC_ADAPTER, AC_BITFLIP, AC_LOOPBOMB, AC_TYPEBREAK, SLOT
   };
 })(typeof window !== 'undefined' ? window : globalThis);
 
@@ -1224,7 +1389,7 @@ const ARENA_CORE = [
 
   const EXPORTS = {
     brain: ['runBrain'], strand: ['decodeStrand'], shape: ['draw', 'step', 'drawWorld'], slot: ['draw', 'step', 'drawWorld'], petri: ['stepPetri'], stomach: ['digest'], arena: ['stepArena'],
-    connector: ['pipePacket'], god: ['verifyGodCode'], white: ['patrol', 'repair', 'buildAdapter'], attack: ['attack']
+    connector: ['pipePacket'], main: ['routeMain'], watchdog: ['watchOrgan'], linkwc: ['filterLink'], god: ['verifyGodCode'], white: ['patrol', 'repair', 'buildAdapter'], attack: ['attack']
   };
 
   const E = {
@@ -1261,6 +1426,10 @@ const ARENA_CORE = [
     return o;
   }
 
+  const SIX_SHAPES = ['SHAPE-GRAVITY', 'SHAPE-COLLISION', 'SHAPE-STEERING', 'SHAPE-PROJECTILE', 'SHAPE-BOUNDS', 'SHAPE-RENDER'];
+  const LAT_CONN_IDS = [0, 1, 2, 3, 4].map(p => [0, 1, 2, 3, 4].map(k => (p === 0 && k === 0) ? 'CONN-1' : (p === 1 && k === 0) ? 'CONN-2' : (p === 2 && k === 0) ? 'CONN-3' : (p === 3 && k === 0) ? 'CONN-4' : (p === 4 && k === 0) ? 'CONN-5' : (p === 0 && k === 1) ? 'CONN-6' : 'C' + p + '-' + (p + 1) + (k === 0 && p > 1 ? 'R1' : 'R' + (k + 1))));
+  E.LAT_CONN_IDS = LAT_CONN_IDS; E.SIX_SHAPES = SIX_SHAPES;
+
   function buildOrgans() {
     E.organs = {}; E.order = [];
     mk('BRAIN-PRIME', 'brain', 'BRAIN', S.BRAIN);
@@ -1292,6 +1461,55 @@ const ARENA_CORE = [
     mk('AC-LOOPBOMB', 'attack', 'LOOPBOMB', S.AC_LOOPBOMB, { exportName: 'attack' });
     mk('AC-TYPEBREAK', 'attack', 'TYPEBREAK', S.AC_TYPEBREAK, { exportName: 'attack' });
     for (let i = 1; i <= 3; i++) mk('EXT-' + i, 'slot', 'EXT-' + i, S.SLOT, { mountedName: null, hook: 'slot' });
+    // v2.1.0: Jay's 6-Main Helix Lattice - every one of the 36 grid triangles, every red 4-arm connector and
+    // every Rank 7-8 extension slot is a REAL compiled JS organ with its own God Code.
+    for (let c = 0; c < 6; c++) for (let r = 1; r <= 6; r++) {
+      const tid = 'M' + c + '-T' + r;
+      if (r === 1) { E.organs[SIX_SHAPES[c]].tri = tid; continue; }
+      mk(tid, 'shape', tid, S.latticeTriangleSource(tid, c, r), { hook: 'lattice', tri: tid, latticeCell: true });
+    }
+    for (let p = 0; p < 5; p++) for (let k = 0; k < 5; k++) {
+      const cid = LAT_CONN_IDS[p][k];
+      if (E.organs[cid]) { E.organs[cid].latConn = true; continue; }
+      mk(cid, 'connector', cid, S.latticeConnectorSource(cid, p, k), { latConn: true });
+    }
+    for (let c = 0; c < 6; c++) {
+      const t7 = 'M' + c + '-T7';
+      if (c < 3) E.organs['EXT-' + (c + 1)].tri = t7;
+      else mk('EXT-' + (c + 1), 'shape', 'EXT-' + (c + 1), S.SLOT, { mountedName: null, hook: 'slot', tri: t7, extCell: true, latticeCell: true });
+    }
+    for (let c = 0; c < 6; c++) {
+      const t8 = 'M' + c + '-T8';
+      if (c >= 3) mk('EXT-' + (c + 4), 'shape', 'EXT-' + (c + 4), S.SLOT, { mountedName: null, hook: 'slot', tri: t8, extCell: true, latticeCell: true });
+    }
+    for (let p = 0; p < 5; p++) for (let k = 5; k < 7; k++) {
+      const cid = 'FC' + p + '-' + (p + 1) + 'R' + (k + 1);
+      mk(cid, 'connector', cid, S.latticeConnectorSource(cid, p, k), { latConn: true, frontier: true });
+    }
+    // v2.2.0: SB-2 (STRAND-C), the 6 Code-Pipeline Main headers, every Watchdog and every Link White Cell
+    // are now REAL compiled JS organs with their own real God Codes (zero drawn-only props).
+    mk('STRAND-C', 'strand', 'SB-2 · STRAND-C', S.STRAND_C, { subBrain: 2 });
+    for (let c = 0; c < 6; c++) mk('MAIN-' + c, 'main', (c + 1) + '. ' + ['SOURCE CODE', 'TOKENS (LEXER)', 'AST (SYNTAX)', 'CONTROL FLOW', 'BYTECODE / IR', 'CPU EXECUTION'][c], S.mainHeaderSource(c), { mainCol: c });
+    E.wdIds = []; E.wlIds = [];
+    // Link White Cells: tree links (Brain->SB, SB->Main headers, header->rank 1, rank->rank down each column)
+    let wlN = 0;
+    const addWL = (a, b, desc, col, conn) => { const id = 'WC-LINK-' + String(++wlN).padStart(3, '0'); mk(id, 'linkwc', id, S.linkWhiteCellSource(id, desc), { linkA: a, linkB: b, linkCol: col, linkConn: conn || null, exportName: 'filterLink' }); E.wlIds.push(id); E.organs[id].linkDesc = desc; };
+    ['SB-0 STRAND-A', 'SB-1 STRAND-B', 'SB-2 STRAND-C'].forEach((sb, i) => addWL('BRAIN-PRIME', ['STRAND-A', 'STRAND-B', 'STRAND-C'][i], 'Brain -> ' + sb, null, ['CONN-3', 'CONN-4', 'CONN-3'][i]));
+    for (let c = 0; c < 6; c++) addWL(['STRAND-A', 'STRAND-A', 'STRAND-B', 'STRAND-B', 'STRAND-C', 'STRAND-C'][c], 'MAIN-' + c, 'Sub-Brain -> Main ' + (c + 1) + ' header', c, 'CONN-5');
+    for (let c = 0; c < 6; c++) addWL('MAIN-' + c, E.order.find(i => E.organs[i].tri === 'M' + c + '-T1'), 'Main ' + (c + 1) + ' header -> rank 1', c, 'CONN-6');
+    for (let c = 0; c < 6; c++) for (let r = 1; r < 8; r++) addWL(E.order.find(i => E.organs[i].tri === 'M' + c + '-T' + r), E.order.find(i => E.organs[i].tri === 'M' + c + '-T' + (r + 1)), 'column ' + (c + 1) + ' rank ' + r + ' -> rank ' + (r + 1), c, 'CONN-6');
+    // 4 arms of every red 4-arm connector (25 core + 10 frontier)
+    for (let p = 0; p < 5; p++) for (let k = 0; k < 7; k++) {
+      const cid = k < 5 ? LAT_CONN_IDS[p][k] : 'FC' + p + '-' + (p + 1) + 'R' + (k + 1);
+      for (let a = 0; a < 4; a++) {
+        const tri = (a < 2 ? 'M' + (a === 0 ? p : p + 1) + '-T' + (k + 1) : 'M' + (a === 2 ? p : p + 1) + '-T' + (k + 2));
+        const tid = E.order.find(i => E.organs[i].tri === tri);
+        const id = 'WC-LINK-' + String(++wlN).padStart(3, '0');
+        mk(id, 'linkwc', id, S.linkWhiteCellSource(id, cid + ' arm ' + (a + 1) + ' <-> ' + tri), { linkA: cid, linkB: tid, armConn: cid, armIdx: a, linkCol: null, exportName: 'filterLink' });
+        E.wlIds.push(id); E.organs[id].linkDesc = cid + ' arm ' + (a + 1) + ' <-> ' + tri;
+      }
+    }
+
     // Phase 2 real organs (attached on the same unified Lattice)
     const P2 = root.LH2P2SRC;
     if (P2) {
@@ -1299,6 +1517,11 @@ const ARENA_CORE = [
       mk('STOMACH-CORE', 'stomach', 'STOMACH', P2.STOMACH_CORE, { exportName: 'digest' });
       mk('ARENA-CORE', 'arena', 'ARENA', P2.ARENA_CORE, { exportName: 'stepArena' });
     }
+    ['PETRI-CORE', 'STOMACH-CORE', 'ARENA-CORE'].forEach((id, c) => { if (E.organs[id]) E.organs[id].tri = 'M' + c + '-T8'; });
+    { const triIds = [];
+      for (let c = 0; c < 6; c++) for (let r = 1; r <= 8; r++) { const id = E.order.find(i => E.organs[i].tri === 'M' + c + '-T' + r); if (id) triIds.push(id); }
+      for (const t of triIds) { const id = 'WD-' + t; mk(id, 'watchdog', id, S.watchdogSource(id, t), { watchTarget: t, exportName: 'watchOrgan' }); E.wdIds.push(id); } }
+    E.wdOf = {}; for (const id of E.wdIds) E.wdOf[E.organs[id].watchTarget] = id;
     // Phase 2: UNIVERSAL real God Codes - every non-god organ gets its own executable God Code verifier
     for (const id of E.order.slice()) {
       const t = E.organs[id];
@@ -1459,6 +1682,9 @@ const ARENA_CORE = [
     try {
       if (o.kind === 'brain') return execOrgan(o, 'runBrain', [{ tick: E.tick, organs: E.order }]);
       if (o.kind === 'strand') return execOrgan(o, 'decodeStrand', [E.genome]);
+      if (o.kind === 'main') return execOrgan(o, 'routeMain', [{ tick: E.tick, col: o.mainCol, bodies: 1, from: 'probe' }]);
+      if (o.kind === 'watchdog') return execOrgan(o, 'watchOrgan', [{ id: o.watchTarget, status: 'OK', godValid: true, tick: E.tick }]);
+      if (o.kind === 'linkwc') return execOrgan(o, 'filterLink', [{ tick: E.tick, bodies: 1 }, { id: o.id }]);
       if (o.kind === 'connector') return execOrgan(o, 'pipePacket', [{ gravity: 900, sides: 6, radius: 28, spin: 0, restitution: 0.5, hue: 200, glow: 0.5, bodies: 1, collisions: 0, tick: 1, faults: 0, energy: 0.5, mounted: 0 }, { id: o.id }]);
       if (o.kind === 'god') { const r = execOrgan(o, 'verifyGodCode', [E.organs[o.target].source, o.sealedHash]); return r; }
       if (o.kind === 'shape' || o.kind === 'slot') {
@@ -1675,14 +1901,145 @@ const ARENA_CORE = [
       }
     }
     if (pendingIntegrate) integrate(dt, null);
+    runRoutingOrgans(order);
+    runGuardPass();
+    // v2.1.0: every lattice triangle cell + every red 4-arm connector runs its OWN real JS every tick
+    for (const id of E.order) {
+      const o = E.organs[id];
+      if (o.latticeCell && o.compiled && !(o.extCell && o.mountedName)) {
+        const r = execOrgan(o, 'step', [w, dt]);
+        if (r.ok && o.status !== 'TAMPERED') { o.status = 'OK'; o.lastError = null; }
+      } else if (o.extCell && o.mountedName && o.compiled) {
+        const r = execOrgan(o, 'step', [w, dt]);
+        if (r.ok && o.status !== 'TAMPERED') { o.status = 'OK'; o.lastError = null; }
+      } else if (o.latConn && !/^CONN-/.test(id) && o.compiled) {
+        const r = execOrgan(o, 'pipePacket', [{ tick: E.tick, bodies: w.bodies.length, collisions: w.stats.collisions }, { id: o.id, tick: E.tick }]);
+        if (r.ok) { if (o.status !== 'TAMPERED') { o.status = 'OK'; o.lastError = null; } o.telemetry = { dropped: r.value == null, out: r.value }; }
+        else o.telemetry = { dropped: true };
+      }
+    }
     // extension slots run their own mounted real code every frame
-    for (let i = 1; i <= 3; i++) {
-      const s = E.organs['EXT-' + i];
+    for (const s of E.order.map(x => E.organs[x]).filter(o => o.kind === 'slot')) {
       if (s.mountedName && s.compiled) { const r = execOrgan(s, 'step', [w, dt]); if (r.ok && s.status !== 'TAMPERED') { s.status = 'OK'; s.lastError = null; } }
     }
     sanitizeWorld();
     afterTick();
   }
+  // ---------- v2.2.0: SB-2 + Main headers + Watchdogs + Link White Cells (all real JS) ----------
+  E.columnFlow = [true, true, true, true, true, true];
+  E.columnPackets = [null, null, null, null, null, null];
+  E.strandCOut = null;
+  const colOfOrgan = (o) => { if (!o) return null; if (o.tri) return +/^M(\d)/.exec(o.tri)[1]; if (typeof o.mainCol === 'number') return o.mainCol; return null; };
+  E.colOfOrgan = colOfOrgan;
+  function linkColumn(o) {
+    if (typeof o.linkCol === 'number') return o.linkCol;
+    if (o.linkCol === null && !o.armConn) return null;
+    if (o.armConn) { const m = /^C(\d)-|^FC(\d)-/.exec(o.armConn); const p = m ? +(m[1] != null ? m[1] : m[2]) : 0; return o.armIdx % 2 === 0 ? p : p + 1; }
+    return null;
+  }
+  function runRoutingOrgans(order) {
+    const w = E.world;
+    const brainOK = !E.brainHalted;
+    // SB-0 / SB-1 outputs come from the brain order pass; SB-2 runs its own real decoder here
+    const sc = E.organs['STRAND-C'];
+    let cOut = null, cOK = false;
+    if (order.indexOf('STRAND-C') < 0 && brainOK) { /* brain may omit it; SB-2 still decodes from the Brain feed */ }
+    if (sc.compiled && sc.status !== 'DEAD' && brainOK) {
+      const r = execOrgan(sc, 'decodeStrand', [E.genome]);
+      if (r.ok && r.value && typeof r.value === 'object') { cOut = r.value; cOK = true; if (sc.status !== 'TAMPERED') { sc.status = 'OK'; sc.lastError = null; } }
+      else if (r.ok) { sc.status = 'ERROR'; sc.lastError = { name: 'TypeError', text: 'TypeError: STRAND-C decodeStrand did not return a packet object', message: 'decodeStrand did not return a packet object' }; }
+    }
+    sc.telemetry = cOut;
+    E.strandCOut = cOut;
+    E.strandCOk = cOK;
+    for (let c = 0; c < 6; c++) {
+      const m = E.organs['MAIN-' + c];
+      const fromSB = c < 2 ? 'STRAND-A' : c < 4 ? 'STRAND-B' : 'STRAND-C';
+      const sb = E.organs[fromSB];
+      const sbOK = brainOK && sb.compiled && sb.status !== 'ERROR' && sb.status !== 'DEAD' && (c < 4 ? true : cOK);
+      let ok = false, out = null;
+      if (!m.compiled || m.status === 'DEAD') { ok = false; }
+      else if (!sbOK) {
+        ok = false;
+        m.runs++;
+        if (m.status !== 'TAMPERED') { m.status = 'ERROR'; m.lastError = { name: 'UpstreamError', text: 'UpstreamError: no packet from ' + fromSB + (brainOK ? '' : ' (BRAIN halted)') + ' -> MAIN-' + c + ' cannot route into column ' + (c + 1), message: 'no packet from ' + fromSB }; }
+      } else {
+        const r = execOrgan(m, 'routeMain', [{ tick: E.tick, col: c, bodies: w.bodies.length, from: fromSB, strand: c >= 4 ? cOut : null }]);
+        if (r.ok && r.value && typeof r.value === 'object' && r.value.routed) { ok = true; out = r.value; if (m.status !== 'TAMPERED') { m.status = 'OK'; m.lastError = null; } }
+        else if (r.ok) { m.status = 'ERROR'; m.lastError = { name: 'TypeError', text: 'TypeError: routeMain did not return { routed: true } -> packets into column ' + (c + 1) + ' dropped', message: 'routeMain bad verdict' }; }
+      }
+      m.telemetry = { routed: ok, out, from: fromSB };
+      E.columnFlow[c] = ok; E.columnPackets[c] = ok ? out : null;
+    }
+    // SB-2 genuinely drives Mains 5-6 physics: its decoded wall bounce feeds SHAPE-BOUNDS when healthy
+    if (cOK && E.columnFlow[4] && typeof cOut.wallBounce === 'number' && Number.isFinite(cOut.wallBounce)) E.strandCBounce = cOut.wallBounce;
+  }
+  let guardCursor = 0;
+  function runGuardPass() {
+    // lightweight rotating pass: a slice of Watchdogs + Link White Cells run their real JS each tick
+    const all = E.wdIds.concat(E.wlIds);
+    const slice = Math.max(12, Math.ceil(all.length / 8));
+    for (let n = 0; n < slice; n++) {
+      const id = all[guardCursor % all.length]; guardCursor++;
+      runGuard(id);
+    }
+  }
+  function runGuard(id) {
+    const o = E.organs[id]; if (!o) return;
+    if (o.kind === 'watchdog') {
+      const t = E.organs[o.watchTarget];
+      if (!o.compiled || o.status === 'DEAD') { o.telemetry = { broken: true }; return; }
+      const r = execOrgan(o, 'watchOrgan', [{ id: t.id, status: t.status, godValid: t.god ? t.god.valid : true, godReason: t.god ? t.god.reason : null, tick: E.tick }]);
+      if (r.ok && r.value && typeof r.value === 'object') { o.telemetry = r.value; if (o.status !== 'TAMPERED') { o.status = 'OK'; o.lastError = null; } }
+      else if (r.ok) { o.status = 'ERROR'; o.lastError = { name: 'TypeError', text: 'TypeError: watchOrgan did not return a verdict object', message: 'bad verdict' }; o.telemetry = { broken: true }; }
+      else o.telemetry = { broken: true };
+    } else if (o.kind === 'linkwc') {
+      const col = linkColumn(o);
+      let packet = { tick: E.tick, bodies: E.world.bodies.length, collisions: E.world.stats.collisions };
+      let upstreamDropped = false;
+      if (o.linkA === 'BRAIN-PRIME') upstreamDropped = E.brainHalted;
+      else if (col != null && /^MAIN-/.test(o.linkA) === false && o.linkA.indexOf('STRAND') === 0) { const sb = E.organs[o.linkA]; upstreamDropped = E.brainHalted || sb.status === 'ERROR' || sb.status === 'DEAD'; }
+      if (col != null && /^MAIN-/.test(o.linkA)) { upstreamDropped = !E.columnFlow[col]; packet = E.columnPackets[col]; }
+      if (col != null && o.linkA !== 'BRAIN-PRIME' && o.linkA.indexOf('STRAND') !== 0 && !/^MAIN-/.test(o.linkA)) { upstreamDropped = upstreamDropped || !E.columnFlow[col]; }
+      if (!o.compiled || o.status === 'DEAD') { o.telemetry = { passed: false, blocked: true }; return; }
+      const r = execOrgan(o, 'filterLink', [upstreamDropped ? null : packet, { id: o.id, tick: E.tick }]);
+      if (!r.ok) { o.telemetry = { passed: false, blocked: true, broken: true }; return; }
+      if (o.status !== 'TAMPERED') { o.status = 'OK'; o.lastError = null; }
+      const passed = !upstreamDropped && r.value != null;
+      o.telemetry = { passed, blocked: !passed, upstreamDropped, out: r.value };
+    }
+  }
+  E.runGuard = runGuard;
+  E.runAllGuards = function () { for (const id of E.wdIds.concat(E.wlIds)) runGuard(id); };
+  E.linkColumn = linkColumn;
+
+  // Re-Seal S'Helix: restores a corrupted God Code to its last good source, re-powers the fuse and re-seals the target hash.
+  E.resealSHelix = function (id) {
+    let o = E.organs[id]; if (!o) return { ok: false };
+    const g = o.kind === 'god' ? o : E.organs[o.godId];
+    if (!g) return { ok: false };
+    const t = E.organs[g.target];
+    if (g.fuseCut || g.status === 'DEAD' || VM.fnv1a(g.source) !== g.selfSeal || !g.compiled) {
+      if (g.source !== g.lastGoodSource) E.recordDiff(g.id, g.source, g.lastGoodSource, "Re-Seal S'Helix (God Code restored)");
+      g.source = g.lastGoodSource; g.fuseCut = false; g.godSelfTamper = false;
+      compileOrgan(g); g.selfSeal = VM.fnv1a(g.source); g.status = 'OK'; g.lastError = null;
+      if (t.status === 'DEAD') t.status = 'OK';
+    }
+    g.sealedHash = VM.fnv1a(t.source);
+    verifyGods();
+    log("Re-Sealed S'Helix on " + t.id + ' -> ' + E.shelixState(t.id), 'ok');
+    return { ok: true, state: E.shelixState(t.id) };
+  };
+  E.shelixState = function (id) {
+    let o = E.organs[id]; if (!o) return 'OK';
+    if (o.kind === 'god') o = E.organs[o.target];
+    const g = o.godId ? E.organs[o.godId] : null;
+    if (!g) return 'OK';
+    if (g.fuseCut || g.status === 'DEAD' || o.status === 'DEAD') return 'DEAD';
+    if (o.god && o.god.valid === false) return 'TAMPERED';
+    return 'OK';
+  };
+
   function integrate(dt) {
     const w = E.world;
     for (const b of w.bodies) { if (b.static) continue; b.x += b.vx * dt; b.y += b.vy * dt; }
@@ -2936,6 +3293,7 @@ const ARENA_CORE = [
   function edgePoints(a, b) { return [NODES[a], NODES[b]]; }
 
   function drawLattice(now) {
+    if (window.LH2Draw6) return window.LH2Draw6(now);
     const cssW = lat.clientWidth || LW;
     fitCanvas(lat, cssW, cssW * LH / LW);
     const s = cssW / LW;
@@ -3211,12 +3569,13 @@ const ARENA_CORE = [
 
   // lattice click
   lat.addEventListener('pointerdown', (ev) => {
+    if (ev.pointerType === 'touch' && !ev.__lh23tap) return; // v2.3.0 touch tap gating
     const rect = lat.getBoundingClientRect();
     const s = LW / rect.width;
     const x = (ev.clientX - rect.left) * s, y = (ev.clientY - rect.top) * s;
     let best = null, bd = 1e9;
     for (const id in NODES) { const n = NODES[id]; const d = Math.hypot(n.x - x, n.y - y); if (d < n.r + 16 && d < bd) { bd = d; best = id; } }
-    if (best) { select(best); if (window.innerWidth <= 860) $('inspector').scrollIntoView({ behavior: 'smooth', block: 'start' }); }
+    if (best) { select(best); if (window.innerWidth <= 860 && window.LH2V230) window.LH2V230.openDrawer('inspector'); }
   });
 
   // physics pointer: tap spawn, drag fling
@@ -3259,7 +3618,7 @@ const ARENA_CORE = [
   // help popups
   const hp = $('helpPop');
   document.addEventListener('click', (ev) => {
-    const b = ev.target.closest('.help');
+    const b = ev.target.closest('.help, .qmark');
     if (b) {
       hp.textContent = b.dataset.help; hp.style.display = 'block';
       const r = b.getBoundingClientRect();
@@ -3393,6 +3752,7 @@ const ARENA_CORE = [
   requestAnimationFrame(loop);
 
   // test/debug API
+  window.LH2DrawCtx = { lc, lat, fitCanvas };
   window.LH2 = {
     E, F, VM, NODES, select, runCommand, doMount, loadSample,
     state: () => E.order.map(id => ({ id, kind: E.organs[id].kind, status: E.organs[id].status, error: E.organs[id].lastError ? E.organs[id].lastError.text : null, god: E.organs[id].god || null, ms: E.organs[id].lastRunMs })),
@@ -3904,6 +4264,1990 @@ const ARENA_CORE = [
 
   window.LH2P2 = { command, showWorld, showLab, download, exportGenome, exportOrgan, saveSnapshot, restoreSnapshot, diffLines, built, exportsLog, TEL, GOALS, renderStomach };
   window.LH2.P2 = window.LH2P2;
+})();
+
+/* ==== lattice-6main.js ==== */
+
+/* L'Helix'2 v2.1.0 - Jay's EXACT 6-Main 2D Immune Helix Lattice renderer.
+ * Brain (PRIME) -> Sub-Brains SB-0/SB-1/SB-2 -> 6 Code-Pipeline Mains -> 36 green triangles + 25 red 4-arm
+ * connectors + White Cells on every link + Watchdogs, with Rank 7-8 extension ranks attached straight onto
+ * the bottom of the SAME 6 columns at the SAME scale. Every drawn node is a real executable organ. */
+(function () {
+  'use strict';
+  const L = window.LH2, D = window.LH2DrawCtx;
+  if (!L || !D) return;
+  const E = L.E, NODES = L.NODES, lat = D.lat, VM = L.VM;
+  let lc = D.lc; // v2.3.0: swapped to the offscreen backdrop context while baking the static lattice
+  const LW = 720;
+  const COL = [64, 182, 300, 418, 536, 654];
+  const ROW = [0, 1, 2, 3, 4, 5, 6, 7].map(i => 232 + i * 76); // ranks 1..8, identical pitch (76)
+  const PITCH = 76;
+  const CY = k => (ROW[k] + ROW[k + 1]) / 2; // connector row k (0..6) between rank k and k+1
+  const LH = 866;
+  const MAINS = [['1', 'SOURCE CODE'], ['2', 'TOKENS (LEXER)'], ['3', 'AST (SYNTAX)'], ['4', 'CONTROL FLOW'], ['5', 'BYTECODE / IR'], ['6', 'CPU EXECUTION']];
+  const SHAPE_TAG = ['GRAV', 'COLL', 'STEER', 'PROJ', 'BND', 'REND'];
+  const SIX = E.SIX_SHAPES || ['SHAPE-GRAVITY', 'SHAPE-COLLISION', 'SHAPE-STEERING', 'SHAPE-PROJECTILE', 'SHAPE-BOUNDS', 'SHAPE-RENDER'];
+  const CIDS = E.LAT_CONN_IDS;
+  const TW = 21, TH_TOP = 19, TH_BOT = 15; // triangle geometry (same for every rank)
+
+  // ---------- map every organ onto the lattice ----------
+  const TRI = {}; // organ id -> {c, r}
+  const triOrgan = {}; // 'c,r' -> organ id
+  for (const id of E.order) { const o = E.organs[id]; if (o.tri) { const m = /^M(\d)-T(\d)$/.exec(o.tri); triOrgan[m[1] + ',' + (m[2] - 1)] = id; } }
+  const connOrgan = {}; // 'p,k' -> organ id
+  for (let p = 0; p < 5; p++) for (let k = 0; k < 5; k++) connOrgan[p + ',' + k] = CIDS[p][k];
+  for (let p = 0; p < 5; p++) for (let k = 5; k < 7; k++) connOrgan[p + ',' + k] = 'FC' + p + '-' + (p + 1) + 'R' + (k + 1);
+  const connLabel = (p, k) => { const id = connOrgan[p + ',' + k]; if (id === 'CONN-1') return 'C0-1'; return ({ 'CONN-1': 'C0-1', 'CONN-2': 'C1-2', 'CONN-3': 'C2-3R1', 'CONN-4': 'C3-4R1', 'CONN-5': 'C4-5R1', 'CONN-6': 'C0-1R2' })[id] || id; };
+
+  for (const k in NODES) delete NODES[k];
+  function put(id, x, y, r, extra) { NODES[id] = Object.assign({ x, y, r }, extra || {}); }
+  put('BRAIN-PRIME', 360, 40, 30);
+  const SB = [{ id: 'STRAND-A', x: 150, label: 'SB-0', sub: 'STRAND-A' }, { id: 'STRAND-B', x: 360, label: 'SB-1', sub: 'STRAND-B' }];
+  put('STRAND-A', 150, 104, 19); put('STRAND-B', 360, 104, 19);
+  if (E.organs['STRAND-C']) put('STRAND-C', 570, 104, 19);
+  // SB-2 is drawn as the 3rd Sub-Brain exactly like Jay's reference; v2.2.0: it is the REAL STRAND-C organ
+  for (let c = 0; c < 6; c++) for (let r = 0; r < 8; r++) { const id = triOrgan[c + ',' + r]; if (id) put(id, COL[c], ROW[r], (id.endsWith('CORE') ? 30 : 22), { tri: true }); }
+  for (let p = 0; p < 5; p++) for (let k = 0; k < 7; k++) { const id = connOrgan[p + ',' + k]; if (E.organs[id]) put(id, (COL[p] + COL[p + 1]) / 2, CY(k), 16, { conn: true }); }
+  // White Cell organs clamped on real links
+  put('WC-SCANNER', 255, 75, 9, { wc: true });
+  put('WC-REPAIR', 465, 75, 9, { wc: true });
+  put('WC-ADAPTER', 64, 180, 9, { wc: true });
+  // Attack cells on the perimeter raid rail (left / right margins)
+  put('AC-BITFLIP', 22, ROW[1], 13, { ac: true });
+  put('AC-LOOPBOMB', 22, ROW[3], 13, { ac: true });
+  put('AC-TYPEBREAK', 20, ROW[5], 11, { ac: true });
+  // God Code seals: small hex badges
+  const godAnchor = {};
+  function sealAt(gid, x, y) { if (E.organs[gid]) { put(gid, x, y, 5.5, { god: true }); godAnchor[gid] = E.organs[gid].target; } }
+  for (const id of E.order) {
+    const o = E.organs[id]; if (o.kind === 'god') continue;
+    const gid = o.godId; if (!gid) continue;
+    const n = NODES[id];
+    if (n && n.tri) sealAt(gid, n.x - TW - 6, n.y + TH_BOT - 1);
+    else if (n && n.conn) sealAt(gid, n.x + 27, n.y - 12);
+    else if (id === 'BRAIN-PRIME') sealAt(gid, n.x + 44, n.y - 18);
+    else if (n && id !== 'STRAND-C') sealAt(gid, n.x + n.r + 8, n.y - n.r + 2);
+  }
+  L.LAYOUT6 = { COL, ROW, LW, LH, triOrgan, connOrgan, subBrains: 3 };
+
+  // ---------- links (for pulses) ----------
+  const LINKS = []; // {a:[x,y], b:[x,y], conn, wc}
+  function link(a, b, conn, wc) { LINKS.push({ a, b, conn: conn || null, wc: wc || null }); }
+  let wlSeq = 0; const nextWL = () => 'WC-LINK-' + String(++wlSeq).padStart(3, '0');
+  const armWL = {};
+  link([360, 70], [150, 85], 'CONN-3', 'WC-SCANNER');
+  link([360, 70], [360, 85], 'CONN-4', null);
+  link([360, 70], [570, 85], 'CONN-3', 'WC-REPAIR');
+  for (let c = 0; c < 6; c++) {
+    const sbx = c < 2 ? 150 : c < 4 ? 360 : 570;
+    link([sbx, 123], [COL[c], 150], 'CONN-5', null);
+    link([COL[c], 178], [COL[c], ROW[0] - TH_TOP], 'CONN-6', c === 0 ? 'WC-ADAPTER' : null);
+    for (let r = 1; r < 8; r++) link([COL[c], ROW[r - 1] + TH_BOT], [COL[c], ROW[r] - TH_TOP], 'CONN-6', null);
+  }
+  // WL ids follow engine creation order: 3 brain->SB, then per column SB->Main, then per column Main->rank1, then per column rank->rank
+  for (let i = 0; i < 3; i++) LINKS[i].wl = nextWL();
+  for (let c = 0; c < 6; c++) LINKS[3 + c * 9].wl = nextWL();
+  for (let c = 0; c < 6; c++) LINKS[4 + c * 9].wl = nextWL();
+  for (let c = 0; c < 6; c++) for (let j = 0; j < 7; j++) LINKS[5 + c * 9 + j].wl = nextWL();
+  for (let p = 0; p < 5; p++) for (let k = 0; k < 7; k++) for (let a2 = 0; a2 < 4; a2++) armWL[p + ',' + k + ',' + a2] = nextWL();
+
+  const faulted = (o) => o && (o.status === 'ERROR' || o.status === 'DEAD' || o.status === 'TAMPERED');
+  function triPath(x, y, s) {
+    s = s || 1;
+    lc.beginPath(); lc.moveTo(x, y - TH_TOP * s); lc.lineTo(x - TW * s, y + TH_BOT * s); lc.lineTo(x + TW * s, y + TH_BOT * s); lc.closePath();
+  }
+  const HITS = []; // v2.2.0 clickable real Watchdogs / Link White Cells / Main headers
+  L.LATTICE_HITS = HITS;
+  function wcBadge(x, y, organId, repairGlow, linkId) {
+    if (linkId && E.organs[linkId]) { organId = linkId; HITS.push({ id: linkId, x, y, r: 7, kind: 'linkwc' }); }
+    const o = organId ? E.organs[organId] : null;
+    if (o && o.telemetry && o.telemetry.blocked && o.kind === 'linkwc') repairGlow = false;
+    const bad = faulted(o);
+    lc.save();
+    if (repairGlow) { lc.shadowColor = '#3dff9a'; lc.shadowBlur = 14; }
+    lc.beginPath(); lc.arc(x, y, 6.2, 0, Math.PI * 2);
+    lc.fillStyle = bad ? '#4a0a18' : '#f8fafc'; lc.fill();
+    lc.lineWidth = 1.6; lc.strokeStyle = bad ? '#ff3b5c' : repairGlow ? '#3dff9a' : '#38bdf8'; lc.stroke();
+    lc.beginPath(); lc.arc(x, y, 3.4, 0, Math.PI * 2); lc.fillStyle = '#0c1a33'; lc.fill();
+    lc.fillStyle = '#e0f2fe'; lc.font = 'bold 5px monospace'; lc.textAlign = 'center'; lc.fillText('W', x, y + 1.8);
+    lc.restore();
+  }
+  function watchdog(x, y, bad, wdId) {
+    if (wdId) HITS.push({ id: wdId, x, y, r: 6, kind: 'watchdog' });
+    const wo = wdId ? E.organs[wdId] : null;
+    if (wo && faulted(wo)) bad = true;
+    if (wo && wo.telemetry && wo.telemetry.alarm) bad = true;
+    lc.save(); lc.beginPath(); lc.moveTo(x, y - 4.5); lc.lineTo(x + 4.5, y); lc.lineTo(x, y + 4.5); lc.lineTo(x - 4.5, y); lc.closePath();
+    lc.fillStyle = bad ? '#ff3b5c' : '#0f3d2a'; lc.fill(); lc.lineWidth = 1.3; lc.strokeStyle = bad ? '#fecaca' : '#34d399'; lc.stroke(); lc.restore();
+  }
+
+  let viewMode = 'fit';
+  function applyView() {
+    const wrap = document.getElementById('latWrap');
+    if (!wrap) return;
+    if (viewMode === 'fit') { lat.style.width = '100%'; lat.style.maxWidth = '100%'; }
+    else { lat.style.width = Math.max(wrap.clientWidth, 1180) + 'px'; lat.style.maxWidth = 'none'; }
+    const b = document.getElementById('btnLatView');
+    if (b) b.textContent = viewMode === 'fit' ? '⤢ Fit View (tap → Full Scrollable Lattice)' : '🗺 Full Scrollable Lattice (tap → Fit View)';
+  }
+  L.setLatticeView = (m) => { viewMode = m; applyView(); };
+
+  let LH23_BAKING = false;
+  const LH23 = { cache: null, key: null, hits: null, bakes: 0, lastDrawMs: 0, avgDrawMs: 0, frames: 0, bakeMs: 0 };
+  L.latticePerf = LH23;
+  function lh23Key(cssW) {
+    let k = cssW + '|' + (window.devicePixelRatio || 1) + '|' + (E.autoDefend ? 1 : 0) + '|' + (E.brainHalted ? 1 : 0) + '|' + (E.repairBeams.length > 0 ? 1 : 0) + '|' + E.order.length + '|' + (E.strandSides || '') + '|' + (E.showLabels === false ? 0 : 1);
+    for (const id of E.order) {
+      const o = E.organs[id];
+      k += '|' + o.status + o.checksum + (o.mountedName || '') + (o.telemetry ? (o.telemetry.blocked ? 'b' : '') + (o.telemetry.alarm ? 'a' : '') + (o.telemetry.routed === false ? 'd' : '') : '') + (o.god && o.god.valid === false ? 'g' : '');
+    }
+    if (E.columnFlow) k += '|' + E.columnFlow.join(',');
+    return k;
+  }
+  function draw6(now) {
+    const t0 = performance.now();
+    draw6Live(now);
+    const ms = performance.now() - t0;
+    LH23.lastDrawMs = ms; LH23.frames++; LH23.avgDrawMs += (ms - LH23.avgDrawMs) / Math.min(LH23.frames, 120);
+  }
+  function lh23Blit() {
+    // copy the baked backdrop 1:1 in device pixels (identity transform), then restore the live transform
+    lc.save(); lc.setTransform(1, 0, 0, 1, 0, 0); lc.drawImage(LH23.cache, 0, 0); lc.restore();
+    HITS.length = 0; for (const h of LH23.hits) HITS.push(h);
+  }
+  function draw6Live(now) {
+    HITS.length = 0;
+    if (L.zoomLevel && L.zoomLevel > 1 && L.drawZoomView) return L.drawZoomView(now);
+    const cssW = lat.clientWidth || LW;
+    D.fitCanvas(lat, cssW, cssW * LH / LW);
+    const s = cssW / LW;
+    const key = lh23Key(cssW);
+    const live = D.lc;
+    if (LH23.cache && LH23.key === key && LH23.cache.width === lat.width && LH23.cache.height === lat.height && !L.noLatticeCache) {
+      lh23Blit();
+    } else {
+      const tb = performance.now();
+      if (!LH23.cache) LH23.cache = document.createElement('canvas');
+      if (LH23.cache.width !== lat.width) LH23.cache.width = lat.width;
+      if (LH23.cache.height !== lat.height) LH23.cache.height = lat.height;
+      const bc = LH23.cache.getContext('2d');
+      const dpr = Math.min(2, window.devicePixelRatio || 1);
+      bc.setTransform(1, 0, 0, 1, 0, 0); bc.clearRect(0, 0, LH23.cache.width, LH23.cache.height); bc.setTransform(dpr, 0, 0, dpr, 0, 0);
+      lc = bc; LH23_BAKING = true;
+      try { draw6Static(now); } finally { LH23_BAKING = false; lc = live; }
+      LH23.key = key; LH23.hits = HITS.slice(); LH23.bakes++; LH23.bakeMs = performance.now() - tb;
+      lh23Blit();
+    }
+    lc.save(); lc.scale(s, s);
+    lh23Dynamic(now);
+    lc.restore();
+  }
+  function draw6Static(now) {
+    const cssW = lat.clientWidth || LW;
+    const s = cssW / LW;
+    lc.save(); lc.scale(s, s);
+    lc.fillStyle = '#060d1b'; lc.fillRect(0, 0, LW, LH);
+    lc.strokeStyle = 'rgba(56,120,200,.10)'; lc.lineWidth = 1;
+    for (let x = 0; x <= LW; x += 30) { lc.beginPath(); lc.moveTo(x, 0); lc.lineTo(x, LH); lc.stroke(); }
+    for (let y = 0; y <= LH; y += 30) { lc.beginPath(); lc.moveTo(0, y); lc.lineTo(LW, y); lc.stroke(); }
+    lc.fillStyle = '#38bdf8'; lc.font = 'bold 11px monospace'; lc.textAlign = 'left';
+    lc.fillText("L'HELIX'2 • GIANT 6-MAIN 2D IMMUNE LATTICE — ALL 6 MAINS POPULATED", 12, 16);
+    lc.fillStyle = '#fbbf24'; lc.textAlign = 'right'; lc.font = 'bold 9px monospace';
+    const faults = E.order.filter(id => faulted(E.organs[id])).length;
+    lc.fillText('REAL JS ORGANS: ' + E.order.length + ' • FAULTS: ' + faults + ' • DEFEND: ' + (E.autoDefend ? 'ON' : 'OFF'), LW - 12, 16);
+
+    const repairing = E.repairBeams.length > 0;
+    // ----- top tree links -----
+    lc.lineWidth = 2;
+    for (const Lk of LINKS) {
+      lc.strokeStyle = '#4b6486'; lc.lineWidth = 2.2;
+      lc.beginPath(); lc.moveTo(Lk.a[0], Lk.a[1]); lc.lineTo(Lk.b[0], Lk.b[1]); lc.stroke();
+    }
+    for (const Lk of LINKS) {
+      const mx = (Lk.a[0] + Lk.b[0]) / 2, my = (Lk.a[1] + Lk.b[1]) / 2;
+      wcBadge(mx, my, Lk.wc, repairing && Lk.wc, Lk.wl);
+    }
+
+    // ----- vertical connector-to-connector slots (+) -----
+    for (let p = 0; p < 5; p++) for (let k = 0; k < 6; k++) {
+      const x = (COL[p] + COL[p + 1]) / 2, y1 = CY(k) + 11, y2 = CY(k + 1) - 11, ym = ROW[k + 1];
+      lc.setLineDash([3, 4]); lc.strokeStyle = k >= 5 ? '#2f4668' : '#3b5278'; lc.lineWidth = 1.6;
+      lc.beginPath(); lc.moveTo(x, y1); lc.lineTo(x, y2); lc.stroke(); lc.setLineDash([]);
+      lc.beginPath(); lc.arc(x, ym, 5.5, 0, Math.PI * 2); lc.fillStyle = '#0a1528'; lc.fill(); lc.strokeStyle = '#475f86'; lc.lineWidth = 1.2; lc.stroke();
+      lc.fillStyle = '#7c93b8'; lc.font = 'bold 8px monospace'; lc.textAlign = 'center'; lc.fillText('+', x, ym + 2.8);
+    }
+
+    // ----- 4-arm connectors (25 core + 10 frontier on ranks 7-8) -----
+    for (let p = 0; p < 5; p++) for (let k = 0; k < 7; k++) {
+      const id = connOrgan[p + ',' + k], o = E.organs[id]; if (!o) continue;
+      const cx = (COL[p] + COL[p + 1]) / 2, cy = CY(k);
+      const arms = [
+        [[cx - 17, cy - 8], [COL[p] + 12, ROW[k] + 2]],
+        [[cx + 17, cy - 8], [COL[p + 1] - 12, ROW[k] + 2]],
+        [[cx - 17, cy + 8], [COL[p] + 12, ROW[k + 1] - 2]],
+        [[cx + 17, cy + 8], [COL[p + 1] - 12, ROW[k + 1] - 2]]
+      ];
+      const bad = faulted(o);
+      arms.forEach((ar, i) => {
+        lc.strokeStyle = bad ? '#ff3b5c' : (k >= 5 ? 'rgba(248,113,113,.55)' : '#f87171'); lc.lineWidth = 1.8;
+        if (k >= 5 && !o.mountedName) lc.setLineDash([4, 3]);
+        lc.beginPath(); lc.moveTo(ar[0][0], ar[0][1]); lc.lineTo(ar[1][0], ar[1][1]); lc.stroke(); lc.setLineDash([]);
+        wcBadge((ar[0][0] + ar[1][0]) / 2, (ar[0][1] + ar[1][1]) / 2, null, false, armWL[p + ',' + k + ',' + i]);
+      });
+    }
+
+    if (!LH23_BAKING) {
+    // ----- packet pulses along links + arms -----
+    const newest = {};
+    for (let i = E.pulses.length - 1; i >= 0; i--) {
+      const pu = E.pulses[i]; pu.t += 0.035;
+      if (pu.t >= 1) { E.pulses.splice(i, 1); continue; }
+      if (newest[pu.conn]) continue; newest[pu.conn] = true; // one crisp pulse per connector, never a solid tube
+      const co = E.organs[pu.conn];
+      if (!co || co.status === 'ERROR' || (co.telemetry && co.telemetry.dropped)) continue;
+      const dot = (x, y) => { const g = lc.createRadialGradient(x, y, 0, x, y, 6); g.addColorStop(0, 'rgba(225,252,255,1)'); g.addColorStop(0.4, 'rgba(63,216,255,.9)'); g.addColorStop(1, 'rgba(63,216,255,0)'); lc.fillStyle = g; lc.beginPath(); lc.arc(x, y, 6, 0, Math.PI * 2); lc.fill(); lc.fillStyle = '#ffffff'; lc.beginPath(); lc.arc(x, y, 1.6, 0, Math.PI * 2); lc.fill(); };
+      for (const Lk of LINKS) if (Lk.conn === pu.conn) dot(Lk.a[0] + (Lk.b[0] - Lk.a[0]) * pu.t, Lk.a[1] + (Lk.b[1] - Lk.a[1]) * pu.t);
+      // connector arms pulse for every 4-arm connector, driven by live connector ticks
+      for (let p = 0; p < 5; p++) for (let k = 0; k < 7; k++) {
+        const id = connOrgan[p + ',' + k];
+        if (!(pu.conn === 'CONN-3' || pu.conn === 'CONN-4' || id === pu.conn)) continue;
+        const o = E.organs[id]; if (faulted(o)) continue;
+        const cx = (COL[p] + COL[p + 1]) / 2, cy = CY(k);
+        const arms = [[[cx - 17, cy - 8], [COL[p] + 12, ROW[k] + 2]], [[cx + 17, cy + 8], [COL[p + 1] - 12, ROW[k + 1] - 2]]];
+        for (const ar of arms) dot(ar[0][0] + (ar[1][0] - ar[0][0]) * pu.t, ar[0][1] + (ar[1][1] - ar[0][1]) * pu.t);
+      }
+    }
+
+    // ----- repair beams + attack beams -----
+    for (let i = E.repairBeams.length - 1; i >= 0; i--) {
+      const rb = E.repairBeams[i]; rb.t += 0.02;
+      if (rb.t >= 1) { E.repairBeams.splice(i, 1); continue; }
+      const A = NODES[rb.from] || NODES['WC-REPAIR'], B = NODES[rb.to]; if (!A || !B) continue;
+      lc.save(); lc.globalAlpha = 1 - rb.t * 0.6; lc.strokeStyle = '#3dff9a'; lc.lineWidth = 4; lc.shadowColor = '#3dff9a'; lc.shadowBlur = 16;
+      lc.beginPath(); lc.moveTo(A.x, A.y); lc.lineTo(B.x, B.y); lc.stroke();
+      const t = Math.min(1, rb.t * 1.6); lc.fillStyle = '#d9ffe9'; lc.beginPath(); lc.arc(A.x + (B.x - A.x) * t, A.y + (B.y - A.y) * t, 7, 0, Math.PI * 2); lc.fill(); lc.restore();
+    }
+    for (let i = E.fx.length - 1; i >= 0; i--) {
+      const f = E.fx[i]; f.t += 0.025;
+      if (f.t >= 1) { E.fx.splice(i, 1); continue; }
+      const A = NODES[f.from], B = NODES[f.to]; if (!A || !B) continue;
+      lc.save(); lc.globalAlpha = 1 - f.t; lc.strokeStyle = '#ff6b9d'; lc.lineWidth = 3; lc.setLineDash([7, 5]);
+      lc.beginPath(); lc.moveTo(A.x, A.y); lc.lineTo(B.x, B.y); lc.stroke(); lc.restore();
+    }
+
+    }
+
+    // ----- Brain + Sub-Brains + headers -----
+    const brain = E.organs['BRAIN-PRIME'];
+    lc.save(); lc.shadowColor = faulted(brain) ? '#ff3b5c' : '#fbbf24'; lc.shadowBlur = 18;
+    lc.beginPath(); lc.arc(360, 40, 29, 0, Math.PI * 2); lc.fillStyle = brain.status === 'DEAD' ? '#000' : '#132544'; lc.fill();
+    lc.lineWidth = 3; lc.strokeStyle = faulted(brain) ? '#ff3b5c' : '#fbbf24'; lc.stroke(); lc.restore();
+    lc.beginPath(); lc.arc(360, 40, 23, 0, Math.PI * 2); lc.setLineDash([4, 3]); lc.strokeStyle = '#38bdf8'; lc.lineWidth = 1.2; lc.stroke(); lc.setLineDash([]);
+    lc.fillStyle = '#fef08a'; lc.font = 'bold 11px monospace'; lc.textAlign = 'center'; lc.fillText('BRAIN', 360, 38);
+    lc.fillStyle = '#7dd3fc'; lc.font = 'bold 7.5px monospace'; lc.fillText('PRIME • 1×', 360, 49);
+    [[150, 'SB-0', 'STRAND-A'], [360, 'SB-1', 'STRAND-B'], [570, 'SB-2', E.organs['STRAND-C'] ? 'STRAND-C' : null]].forEach(([x, lab, oid]) => {
+      const o = oid ? E.organs[oid] : brain;
+      lc.beginPath(); lc.arc(x, 104, 18, 0, Math.PI * 2); lc.fillStyle = o && o.status === 'DEAD' ? '#000' : '#10253f'; lc.fill();
+      lc.lineWidth = 2.2; lc.strokeStyle = faulted(o) ? '#ff3b5c' : '#38bdf8'; lc.stroke();
+      lc.fillStyle = '#e0f2fe'; lc.font = 'bold 9px monospace'; lc.fillText(lab, x, 102);
+      lc.fillStyle = '#fde047'; lc.font = 'bold 6.5px monospace'; lc.fillText(oid ? oid : 'BRAIN ROUTE', x, 111);
+    });
+    MAINS.forEach((m, c) => {
+      const x = COL[c];
+      lc.beginPath(); lc.roundRect ? lc.roundRect(x - 54, 150, 108, 28, 6) : lc.rect(x - 54, 150, 108, 28);
+      const mo = E.organs['MAIN-' + c];
+      const mbad = faulted(mo);
+      HITS.push({ id: mo ? 'MAIN-' + c : SIX[c], x, y: 164, r: 0, rect: [x - 54, 150, 108, 28], kind: 'main' });
+      lc.fillStyle = mbad ? (mo.status === 'TAMPERED' ? '#3a2c08' : '#3a0a16') : '#0f213d'; lc.fill(); lc.lineWidth = 1.8; lc.strokeStyle = mbad ? '#ff3b5c' : E.selected === 'MAIN-' + c ? '#ffffff' : '#38bdf8'; lc.stroke();
+      lc.fillStyle = '#f8fafc'; lc.font = 'bold 9px monospace'; lc.fillText(m[0] + '. ' + m[1], x, 163);
+      const routed = !mo || (mo.telemetry && mo.telemetry.routed);
+      lc.fillStyle = mbad ? '#ffc2cd' : routed ? '#34d399' : '#ff9f43'; lc.font = 'bold 7px monospace';
+      lc.fillText(mo ? (mbad ? '✖ ' + mo.status + ' · MAIN-' + c : routed ? '● REAL JS · MAIN-' + c + ' ROUTING' : '◌ PACKET DROPPED') : '● REAL JS FLOW', x, 173);
+    });
+
+    // ----- nodes -----
+    const pills = [];
+    const drawStatusRing = (o, n, rad) => {
+      if (LH23_BAKING) return; // v2.3.0: live pulses / selection highlights are drawn on top of the cached backdrop
+      if (faulted(o)) {
+        const pulse = 0.5 + 0.5 * Math.sin(now / 160);
+        const col = o.status === 'TAMPERED' ? '255,201,74' : o.status === 'DEAD' ? '255,255,255' : '255,59,92';
+        lc.save(); lc.strokeStyle = 'rgba(' + col + ',' + (0.55 + 0.45 * pulse) + ')'; lc.lineWidth = 3 + 2 * pulse; lc.shadowColor = 'rgba(' + col + ',.9)'; lc.shadowBlur = 14;
+        lc.beginPath(); lc.arc(n.x, n.y, rad + 6 + 2 * pulse, 0, Math.PI * 2); lc.stroke(); lc.restore();
+      }
+      if (o.flash > 0) {
+        lc.save(); lc.strokeStyle = 'rgba(63,216,255,' + o.flash + ')'; lc.lineWidth = 4; lc.shadowColor = '#ffc94a'; lc.shadowBlur = 18;
+        lc.beginPath(); lc.arc(n.x, n.y, rad + 8 + (1 - o.flash) * 12, 0, Math.PI * 2); lc.stroke(); lc.restore();
+        o.flash -= 0.015;
+      }
+      if (E.selected === o.id) { lc.save(); lc.strokeStyle = '#fff'; lc.lineWidth = 1.6; lc.setLineDash([3, 3]); lc.beginPath(); lc.arc(n.x, n.y, rad + 5, 0, Math.PI * 2); lc.stroke(); lc.restore(); }
+    };
+    for (const id of E.order) {
+      const o = E.organs[id], n = NODES[id]; if (!n) continue;
+      const bad = faulted(o);
+      if (n.tri) {
+        drawStatusRing(o, n, 22);
+        const empty = (o.kind === 'slot' || o.extCell) && !o.mountedName;
+        const st = {
+          sides: 3, spin: 0,
+          fill: o.status === 'ERROR' ? 'rgba(90,10,25,.9)' : o.status === 'DEAD' ? 'rgba(0,0,0,.95)' : o.status === 'TAMPERED' ? 'rgba(70,52,8,.9)' : empty ? 'rgba(10,22,40,.6)' : 'rgba(22,56,77,.95)',
+          stroke: bad ? (o.status === 'TAMPERED' ? '#ffc94a' : '#ff3b5c') : empty ? '#5eead4' : '#34d399',
+          glyph: '#dff6ff'
+        };
+        // The triangle is drawn by the organ's OWN real draw() code (through the Circuit-Breaker VM).
+        let drew = false;
+        if ((o.kind === 'shape' || o.kind === 'slot') && o.compiled && !o.compiled.missing.includes('draw')) {
+          const r = VM.callFresh(o.compiled, 'draw', [lc, n.x, n.y, 21, st], o.source);
+          o.drawMs = r.ms;
+          drew = r.ok;
+          if (!r.ok) { o.lastError = r.error; o.status = 'ERROR'; }
+        }
+        if (!drew || o.kind === 'petri' || o.kind === 'stomach' || o.kind === 'arena') {
+          // cores have no draw(); their lattice triangle is drawn by the renderer's triangle pass in the core's live color
+          if (o.kind === 'petri' || o.kind === 'stomach' || o.kind === 'arena') {
+            triPath(n.x, n.y); lc.fillStyle = st.fill; lc.fill(); lc.lineWidth = 2.2; lc.strokeStyle = bad ? st.stroke : ({ petri: '#5dffb0', stomach: '#ffb347', arena: '#ff7ad9' })[o.kind]; lc.stroke();
+          } else if (!drew) {
+            lc.strokeStyle = '#ff3b5c'; lc.lineWidth = 3; lc.beginPath(); lc.moveTo(n.x - 16, n.y - 14); lc.lineTo(n.x + 16, n.y + 12); lc.moveTo(n.x + 16, n.y - 14); lc.lineTo(n.x - 16, n.y + 12); lc.stroke();
+          }
+        }
+        if (empty) { triPath(n.x, n.y); lc.setLineDash([4, 3]); lc.lineWidth = 1.8; lc.strokeStyle = '#5eead4'; lc.stroke(); lc.setLineDash([]); }
+        // label inside triangle
+        const m = /^M(\d)-T(\d)$/.exec(o.tri);
+        let lab = 'M' + m[1] + '·' + m[2];
+        if (o.tri === 'M' + m[1] + '-T1') lab = 'M' + m[1] + '·1 ' + SHAPE_TAG[+m[1]];
+        if (o.kind === 'slot' || o.extCell) lab = o.mountedName ? id + '◆' : id;
+        if (o.kind === 'petri') lab = 'PETRI';
+        if (o.kind === 'stomach') lab = 'STOMACH';
+        if (o.kind === 'arena') lab = 'ARENA';
+        lc.font = 'bold ' + (lab.length > 6 ? 6.2 : 7.5) + 'px monospace'; lc.textAlign = 'center';
+        lc.fillStyle = bad ? '#fde68a' : empty ? '#99f6e4' : '#e2e8f0';
+        lc.lineWidth = 2.5; lc.strokeStyle = 'rgba(6,13,27,.95)'; lc.strokeText(lab, n.x, n.y + TH_BOT + 8); lc.fillText(lab, n.x, n.y + TH_BOT + 8);
+        watchdog(n.x + TW - 2, n.y - TH_TOP + 4, bad, E.wdOf && E.wdOf[id]);
+        const col = +/^M(\d)/.exec(o.tri)[1];
+        if (E.columnFlow && E.columnFlow[col] === false) { lc.save(); lc.setLineDash([3, 2]); lc.strokeStyle = '#ff9f43'; lc.lineWidth = 1.6; lc.beginPath(); lc.arc(n.x, n.y, 27, 0, Math.PI * 2); lc.stroke(); lc.restore(); }
+      } else if (n.conn) {
+        drawStatusRing(o, n, 18);
+        lc.beginPath(); lc.roundRect ? lc.roundRect(n.x - 25, n.y - 10, 50, 20, 5) : lc.rect(n.x - 25, n.y - 10, 50, 20);
+        lc.fillStyle = bad ? (o.status === 'TAMPERED' ? '#78350f' : '#4a0a18') : o.frontier ? '#4a1414' : '#7f1d1d'; lc.fill();
+        lc.lineWidth = 1.6; lc.strokeStyle = bad ? '#ff3b5c' : o.frontier ? '#fca5a5' : '#fca5a5';
+        if (o.frontier) lc.setLineDash([4, 3]);
+        lc.stroke(); lc.setLineDash([]);
+        const mm = /^M?/.exec(id);
+        let lab = ({ 'CONN-1': 'C0-1', 'CONN-2': 'C1-2', 'CONN-3': 'C2-3R1', 'CONN-4': 'C3-4R1', 'CONN-5': 'C4-5R1', 'CONN-6': 'C0-1R2' })[id] || id;
+        lc.fillStyle = '#fef2f2'; lc.font = 'bold ' + (lab.length > 6 ? 7 : 8.5) + 'px monospace'; lc.textAlign = 'center'; lc.fillText(lab, n.x, n.y + 3);
+      } else if (n.god) {
+        const t = E.organs[o.target];
+        const invalid = t && t.god && !t.god.valid;
+        lc.beginPath(); for (let i = 0; i < 6; i++) { const a = Math.PI / 6 + i * Math.PI / 3; const x = n.x + Math.cos(a) * 5.5, y = n.y + Math.sin(a) * 5.5; if (i === 0) lc.moveTo(x, y); else lc.lineTo(x, y); } lc.closePath();
+        lc.fillStyle = '#1a1608'; lc.fill(); lc.lineWidth = 1.2; lc.strokeStyle = bad || invalid ? '#ff3b5c' : '#ffe9a8'; lc.stroke();
+        lc.fillStyle = bad || invalid ? '#ff3b5c' : '#3dff9a'; lc.beginPath(); lc.arc(n.x, n.y, 1.8, 0, Math.PI * 2); lc.fill();
+        if (bad || invalid) drawStatusRing(o, n, 6);
+      } else if (n.wc) {
+        drawStatusRing(o, n, 9);
+        lc.beginPath(); lc.arc(n.x, n.y, 8, 0, Math.PI * 2); lc.fillStyle = bad ? '#4a0a18' : '#f8fafc'; lc.fill(); lc.lineWidth = 2; lc.strokeStyle = bad ? '#ff3b5c' : repairing ? '#3dff9a' : '#38bdf8'; lc.stroke();
+        lc.fillStyle = '#0c1a33'; lc.beginPath(); lc.arc(n.x, n.y, 5, 0, Math.PI * 2); lc.fill();
+        lc.fillStyle = '#e0f2fe'; lc.font = 'bold 6.5px monospace'; lc.textAlign = 'center'; lc.fillText('W', n.x, n.y + 2.3);
+        lc.fillStyle = '#bfe9ff'; lc.font = 'bold 6.5px monospace'; lc.fillText(id.replace('WC-', ''), n.x, n.y - 11);
+      } else if (n.ac) {
+        drawStatusRing(o, n, 13);
+        lc.beginPath(); for (let i = 0; i < 12; i++) { const a = i * Math.PI / 6; const rr = i % 2 ? 8 : 13; const x = n.x + Math.cos(a) * rr, y = n.y + Math.sin(a) * rr; if (i === 0) lc.moveTo(x, y); else lc.lineTo(x, y); } lc.closePath();
+        lc.fillStyle = '#3a0a1e'; lc.fill(); lc.lineWidth = 1.8; lc.strokeStyle = bad ? '#ff3b5c' : '#ff6b9d'; lc.stroke();
+        lc.save(); lc.translate(n.x, n.y); lc.rotate(-Math.PI / 2); lc.fillStyle = '#ffd1e3'; lc.font = 'bold 6.5px monospace'; lc.textAlign = 'center'; lc.fillText(id.replace('AC-', ''), 0, 2); lc.restore();
+      }
+      if (id === 'BRAIN-PRIME' || id === 'STRAND-A' || id === 'STRAND-B' || id === 'STRAND-C') { drawStatusRing(o, n, n.r); }
+      if (bad || (o.kind !== 'god' && o.god && !o.god.valid && o.status !== 'OK')) {
+        let txt = o.status; if (o.lastError) txt = o.lastError.name; else if (o.god && !o.god.valid) txt = o.god.reason;
+        if (o.status === 'DEAD') txt = "DEAD · S'Helix";
+        if (bad && NODES[id]) pills.push({ id, n, txt, status: o.status });
+      }
+    }
+    for (let c = 0; c < 6; c++) { const mo = E.organs['MAIN-' + c]; if (faulted(mo)) pills.push({ id: mo.id, n: { x: COL[c], y: 164 }, txt: mo.lastError ? mo.lastError.name : mo.status, status: mo.status }); }
+    // rank labels
+    lc.textAlign = 'left'; lc.font = 'bold 8px monospace';
+    for (let r = 0; r < 8; r++) { lc.fillStyle = r >= 6 ? '#c4b5fd' : 'rgba(150,190,230,.6)'; lc.fillText('R' + (r + 1), 8, ROW[r] + (r >= 6 ? -14 : 3)); }
+    lc.fillStyle = '#c4b5fd'; lc.font = 'bold 10px monospace'; lc.textAlign = 'center';
+    lc.fillText('▼ EXTENDED / EMPTY RANKS 7–8 • ATTACHED TO THE SAME 6 COLUMNS • SAME SCALE • READY FOR STOMACH / FOREIGN JS GRAFTS ▼', LW / 2, ROW[7] + 48);
+    lc.fillStyle = '#94a3b8'; lc.font = '8.5px monospace';
+    lc.fillText('WHITE CELLS CLAMPED ON EVERY CONNECTION • 36 TRIANGLES • 25 RED 4-ARM CONNECTORS • WATCHDOGS ◆ • GOD CODE SEALS ⬡', LW / 2, ROW[7] + 66);
+    lc.fillText('TAP ANY TRIANGLE / CONNECTOR / CELL → ITS REAL LIVE JAVASCRIPT', LW / 2, ROW[7] + 80);
+
+    // ----- error pills, collision checked -----
+    const placed = [], obstacles = [];
+    for (const id in NODES) { const n = NODES[id]; const hw = Math.max(n.r, n.tri ? TW : n.conn ? 26 : n.r), hh = Math.max(n.r, n.tri ? TH_TOP : n.conn ? 11 : n.r);
+      obstacles.push({ x: n.x - hw - 2, y: n.y - hh - 2, w: hw * 2 + 4, h: hh + Math.max(n.r, n.tri ? TH_BOT : n.conn ? 11 : n.r) + 4 });
+      if (n.tri) obstacles.push({ x: n.x - 24, y: n.y + TH_BOT, w: 48, h: 10 }); }
+    const hits = (r, q) => r.x < q.x + q.w && r.x + r.w > q.x && r.y < q.y + q.h && r.y + r.h > q.y;
+    E.lastPills = [];
+    for (const p of pills) {
+      lc.font = 'bold 9px Consolas, monospace';
+      const w = lc.measureText(p.txt).width + 8, h = 14, n = p.n;
+      const cands = [];
+      for (let k = 0; k < 8; k++) { const dy = 22 + k * 15; cands.push([n.x - w / 2, n.y - dy - h]); cands.push([n.x - w / 2, n.y + dy]); cands.push([n.x + 28 + k * 8, n.y - h / 2]); cands.push([n.x - 28 - w - k * 8, n.y - h / 2]); }
+      let best = null;
+      for (const [cx0, cy0] of cands) { const x = Math.max(3, Math.min(LW - w - 3, cx0)), y = Math.max(20, Math.min(LH - h - 3, cy0)); const rr = { x, y, w, h }; if (obstacles.some(q => hits(rr, q)) || placed.some(q => hits(rr, q))) continue; best = rr; break; }
+      if (!best) best = { x: Math.max(3, Math.min(LW - w - 3, n.x - w / 2)), y: Math.min(LH - h - 3, n.y + 24), w, h };
+      placed.push(best);
+      E.lastPills.push({ x: best.x, y: best.y, w, h, txt: p.txt });
+      lc.save(); lc.strokeStyle = p.status === 'TAMPERED' ? 'rgba(255,201,74,.8)' : 'rgba(255,59,92,.8)'; lc.lineWidth = 1;
+      lc.beginPath(); lc.moveTo(n.x, n.y); lc.lineTo(best.x + w / 2, best.y + h / 2); lc.stroke(); lc.restore();
+      lc.fillStyle = p.status === 'TAMPERED' ? '#3a2c08' : '#3a0a16'; lc.strokeStyle = p.status === 'TAMPERED' ? '#ffc94a' : '#ff3b5c'; lc.lineWidth = 1.2;
+      lc.beginPath(); lc.rect(best.x, best.y, w, h); lc.fill(); lc.stroke();
+      lc.fillStyle = p.status === 'TAMPERED' ? '#ffe2a0' : '#ffc2cd'; lc.textAlign = 'center'; lc.fillText(p.txt, best.x + w / 2, best.y + 10);
+    }
+    if (E.brainHalted) { lc.fillStyle = 'rgba(255,59,92,.9)'; lc.font = 'bold 14px sans-serif'; lc.textAlign = 'center'; lc.fillText('BRAIN HALTED — routing broken, physics ticks stopped', LW / 2, 26); }
+    lc.restore();
+  }
+  function lh23Dynamic(now) {
+    // v2.3.0 lightweight live layer: packet dots, repair/attack beams, fault pulses, flashes, selection ring.
+    const newest = {};
+    for (let i = E.pulses.length - 1; i >= 0; i--) {
+      const pu = E.pulses[i]; pu.t += 0.035;
+      if (pu.t >= 1) { E.pulses.splice(i, 1); continue; }
+      if (newest[pu.conn]) continue; newest[pu.conn] = true;
+      const co = E.organs[pu.conn];
+      if (!co || co.status === 'ERROR' || (co.telemetry && co.telemetry.dropped)) continue;
+      const dot = (x, y) => { lc.fillStyle = 'rgba(63,216,255,.55)'; lc.beginPath(); lc.arc(x, y, 5, 0, Math.PI * 2); lc.fill(); lc.fillStyle = '#e1fcff'; lc.beginPath(); lc.arc(x, y, 2.2, 0, Math.PI * 2); lc.fill(); };
+      for (const Lk of LINKS) if (Lk.conn === pu.conn) dot(Lk.a[0] + (Lk.b[0] - Lk.a[0]) * pu.t, Lk.a[1] + (Lk.b[1] - Lk.a[1]) * pu.t);
+      for (let p = 0; p < 5; p++) for (let k = 0; k < 7; k++) {
+        const id = connOrgan[p + ',' + k];
+        if (!(pu.conn === 'CONN-3' || pu.conn === 'CONN-4' || id === pu.conn)) continue;
+        const o = E.organs[id]; if (faulted(o)) continue;
+        const cx = (COL[p] + COL[p + 1]) / 2, cy = CY(k);
+        const arms = [[[cx - 17, cy - 8], [COL[p] + 12, ROW[k] + 2]], [[cx + 17, cy + 8], [COL[p + 1] - 12, ROW[k + 1] - 2]]];
+        for (const ar of arms) dot(ar[0][0] + (ar[1][0] - ar[0][0]) * pu.t, ar[0][1] + (ar[1][1] - ar[0][1]) * pu.t);
+      }
+    }
+    for (let i = E.repairBeams.length - 1; i >= 0; i--) {
+      const rb = E.repairBeams[i]; rb.t += 0.02;
+      if (rb.t >= 1) { E.repairBeams.splice(i, 1); continue; }
+      const A = NODES[rb.from] || NODES['WC-REPAIR'], B = NODES[rb.to]; if (!A || !B) continue;
+      lc.save(); lc.globalAlpha = 1 - rb.t * 0.6; lc.strokeStyle = '#3dff9a'; lc.lineWidth = 4;
+      lc.beginPath(); lc.moveTo(A.x, A.y); lc.lineTo(B.x, B.y); lc.stroke();
+      const t = Math.min(1, rb.t * 1.6); lc.fillStyle = '#d9ffe9'; lc.beginPath(); lc.arc(A.x + (B.x - A.x) * t, A.y + (B.y - A.y) * t, 7, 0, Math.PI * 2); lc.fill(); lc.restore();
+    }
+    for (let i = E.fx.length - 1; i >= 0; i--) {
+      const f = E.fx[i]; f.t += 0.025;
+      if (f.t >= 1) { E.fx.splice(i, 1); continue; }
+      const A = NODES[f.from], B = NODES[f.to]; if (!A || !B) continue;
+      lc.save(); lc.globalAlpha = 1 - f.t; lc.strokeStyle = '#ff6b9d'; lc.lineWidth = 3; lc.setLineDash([7, 5]);
+      lc.beginPath(); lc.moveTo(A.x, A.y); lc.lineTo(B.x, B.y); lc.stroke(); lc.restore();
+    }
+    const pulse = 0.5 + 0.5 * Math.sin(now / 160);
+    for (const id of E.order) {
+      const o = E.organs[id], n = NODES[id]; if (!n) continue;
+      const rad = n.tri ? 22 : n.conn ? 18 : n.god ? 6 : n.wc ? 9 : n.ac ? 13 : n.r;
+      if (faulted(o)) {
+        const col = o.status === 'TAMPERED' ? '255,201,74' : o.status === 'DEAD' ? '255,255,255' : '255,59,92';
+        lc.strokeStyle = 'rgba(' + col + ',' + (0.55 + 0.45 * pulse) + ')'; lc.lineWidth = 3 + 2 * pulse;
+        lc.beginPath(); lc.arc(n.x, n.y, rad + 6 + 2 * pulse, 0, Math.PI * 2); lc.stroke();
+      } else if (n.god) {
+        const t = E.organs[o.target];
+        if (t && t.god && !t.god.valid) { lc.strokeStyle = 'rgba(255,59,92,' + (0.55 + 0.45 * pulse) + ')'; lc.lineWidth = 3; lc.beginPath(); lc.arc(n.x, n.y, 12 + 2 * pulse, 0, Math.PI * 2); lc.stroke(); }
+      }
+      if (o.flash > 0) {
+        lc.strokeStyle = 'rgba(63,216,255,' + o.flash + ')'; lc.lineWidth = 4;
+        lc.beginPath(); lc.arc(n.x, n.y, rad + 8 + (1 - o.flash) * 12, 0, Math.PI * 2); lc.stroke();
+        o.flash -= 0.015;
+      }
+      if (E.selected === o.id) { lc.save(); lc.strokeStyle = '#fff'; lc.lineWidth = 1.6; lc.setLineDash([3, 3]); lc.beginPath(); lc.arc(n.x, n.y, rad + 5, 0, Math.PI * 2); lc.stroke(); lc.restore(); }
+    }
+    for (let c = 0; c < 6; c++) { const mo = E.organs['MAIN-' + c]; if (faulted(mo)) { lc.strokeStyle = 'rgba(255,59,92,' + (0.55 + 0.45 * pulse) + ')'; lc.lineWidth = 3; lc.strokeRect(COL[c] - 57, 147, 114, 34); } }
+  }
+  window.LH2Draw6 = draw6;
+
+  // click routing: SB-2 hub selects BRAIN-PRIME; header click selects that Main's rank-1 triangle
+  lat.addEventListener('pointerdown', (ev) => {
+    if (ev.pointerType === 'touch' && !ev.__lh23tap) return; // v2.3.0: touch selects only on a confirmed tap (pointerup <10px) so scroll drags never select
+    const rect = lat.getBoundingClientRect();
+    const k = LW / rect.width;
+    const x = (ev.clientX - rect.left) * k, y = (ev.clientY - rect.top) * k;
+    if (L.zoomLevel && L.zoomLevel > 1) { if (L.zoomPointer) L.zoomPointer(x, y); ev.stopImmediatePropagation(); return; }
+    // small clamps first: Watchdog diamonds + Link White Cell (W) circles + Main headers select their REAL organs
+    let bh = null, bd = 1e9;
+    for (const h of HITS) {
+      if (h.rect) { if (x >= h.rect[0] && x <= h.rect[0] + h.rect[2] && y >= h.rect[1] && y <= h.rect[1] + h.rect[3]) { bh = h; bd = 0; } continue; }
+      const d = Math.hypot(h.x - x, h.y - y); if (d <= h.r && d < bd) { bd = d; bh = h; }
+    }
+    if (bh && !bh.rect) { let nd = 1e9; for (const id in NODES) { const n = NODES[id]; nd = Math.min(nd, Math.hypot(n.x - x, n.y - y)); } if (nd < bd) bh = null; }
+    if (bh && E.organs[bh.id]) { L.select(bh.id); ev.stopImmediatePropagation(); if (L.onLatticePick) L.onLatticePick(bh.id); return; }
+    if (L.onLatticePick) setTimeout(() => L.onLatticePick(E.selected), 0);
+  }, true);
+
+  // view toggle + scroll wrapper
+  const panel = document.getElementById('latticePanel');
+  const wrap = document.createElement('div'); wrap.id = 'latWrap';
+  lat.parentNode.insertBefore(wrap, lat); wrap.appendChild(lat);
+  const btn = document.createElement('button'); btn.id = 'btnLatView'; btn.className = 'chip'; btn.dataset.testid = 'latView';
+  wrap.parentNode.insertBefore(btn, wrap);
+  btn.onclick = () => { viewMode = viewMode === 'fit' ? 'full' : 'fit'; applyView(); };
+  wrap.style.overflow = 'auto'; wrap.style.maxWidth = '100%'; wrap.style.webkitOverflowScrolling = 'touch';
+  wrap.style.overscrollBehavior = 'contain'; wrap.style.touchAction = 'pan-x pan-y';
+  lat.style.maxWidth = '100%';
+  applyView();
+  window.addEventListener('resize', applyView);
+})();
+
+/* ==== zoom-real.js ==== */
+
+/* L'Helix'2 v2.2.0 - REAL universal 1x / 2x / 3x zoom for EVERY organ on Jay's 6-Main Helix Lattice.
+ * 2x and 3x are rendered on the SAME single lattice canvas (no extra canvas, no detached box). */
+(function () {
+  'use strict';
+  const L = window.LH2, D = window.LH2DrawCtx;
+  if (!L || !D) return;
+  const E = L.E, lc = D.lc, lat = D.lat, VM = L.VM;
+  const LW = 720, LH = 866;
+  L.zoomLevel = 1; L.zoomFocus = E.selected;
+  const faulted = (o) => o && (o.status === 'ERROR' || o.status === 'DEAD' || o.status === 'TAMPERED');
+  const esc = (s) => String(s == null ? '' : s).replace(/&/g, '&amp;').replace(/</g, '&lt;');
+  const panel = document.getElementById('latticePanel');
+  const wrap = document.getElementById('latWrap');
+
+  // ---------- zoom bar ----------
+  const bar = document.createElement('div'); bar.id = 'zoomBar'; bar.dataset.testid = 'zoomBar';
+  bar.innerHTML = '<div class="zb-btns">' +
+    '<button class="chip zb" data-zoom="1" data-testid="zoom1">ZOOM 1× MACRO</button>' +
+    '<button class="chip zb" data-zoom="2" data-testid="zoom2">ZOOM 2× CELLS &amp; WALL</button>' +
+    '<button class="chip zb" data-zoom="3" data-testid="zoom3">ZOOM 3× GOD CODE + S\'HELIX</button></div>' +
+    '<div class="zb-crumb" id="zoomCrumb" data-testid="zoomCrumb"></div>' +
+    '<div class="zb-pick"><label>Focus organ <select id="zoomPick" data-testid="zoomPick"></select></label><span id="zoomOrganCount" class="pill" data-testid="zoomOrganCount"></span></div>';
+  panel.insertBefore(bar, wrap.previousSibling && wrap.previousSibling.id === 'btnLatView' ? wrap.previousSibling : wrap);
+  const acts = document.createElement('div'); acts.id = 'zoomActs'; acts.dataset.testid = 'zoomActs';
+  wrap.parentNode.insertBefore(acts, wrap.nextSibling);
+  const css = document.createElement('style');
+  css.textContent = '#zoomBar{display:flex;flex-direction:column;gap:6px;margin:4px 0 8px;max-width:100%}' +
+    '.zb-btns{display:flex;flex-wrap:wrap;gap:6px}.zb{border:1px solid #38bdf8;background:#0b1a30;color:#cfe9ff;font-weight:700;cursor:pointer}' +
+    '.zb.on{background:#1d4ed8;color:#fff;box-shadow:0 0 10px rgba(56,189,248,.7)}' +
+    '.zb-crumb{font:bold 12px Consolas,monospace;color:#fde68a;background:#081325;border:1px solid #1e3a5f;border-radius:6px;padding:5px 8px;word-break:break-word}' +
+    '.zb-pick{display:flex;flex-wrap:wrap;gap:8px;align-items:center;font:12px Consolas,monospace;color:#9fd3ff}.zb-pick label{max-width:100%;min-width:0}.zb-pick select{max-width:100%;min-width:0;width:min(100%,320px);background:#081325;color:#e0f2fe;border:1px solid #1e3a5f;border-radius:5px;padding:3px}' +
+    '#zoomActs{display:none;flex-wrap:wrap;gap:6px;margin:8px 0}#zoomActs.show{display:flex}#zoomActs button{cursor:pointer}' +
+    '#zoomGodEdit{display:none;width:100%;box-sizing:border-box;min-height:150px;background:#050b17;color:#d1fae5;font:12px Consolas,monospace;border:1px solid #fbbf24;border-radius:6px;margin-top:6px}' +
+    '#zoomGodEdit.show{display:block}#zoomGodOut{display:none;font:12px Consolas,monospace;white-space:pre-wrap;margin-top:6px;padding:6px;border-radius:6px;background:#081325;color:#e0f2fe;word-break:break-word}#zoomGodOut.show{display:block}';
+  document.head.appendChild(css);
+  const godEdit = document.createElement('textarea'); godEdit.id = 'zoomGodEdit'; godEdit.dataset.testid = 'zoomGodEdit'; godEdit.spellcheck = false;
+  acts.parentNode.insertBefore(godEdit, acts.nextSibling);
+  const godOut = document.createElement('div'); godOut.id = 'zoomGodOut'; godOut.dataset.testid = 'zoomGodOut';
+  godEdit.parentNode.insertBefore(godOut, godEdit.nextSibling);
+  let godEditDirty = false;
+  godEdit.addEventListener('input', () => { godEditDirty = true; });
+
+  const pick = document.getElementById('zoomPick');
+  function fillPick() {
+    const ids = E.order.filter(id => E.organs[id].kind !== 'god');
+    pick.innerHTML = ids.map(id => '<option value="' + id + '">' + esc(labelOf(id)) + '</option>').join('');
+  }
+  function labelOf(id) {
+    const o = E.organs[id]; if (!o) return id;
+    if (id === 'STRAND-C') return 'SB-2 (STRAND-C)';
+    if (o.kind === 'main') return 'MAIN HEADER ' + id + ' · ' + o.name;
+    if (o.kind === 'watchdog') return id + ' (Watchdog ◆ on ' + o.watchTarget + ')';
+    if (o.kind === 'linkwc') return id + ' (W on ' + o.linkDesc + ')';
+    if (o.tri) return o.tri + ' (' + id + ')';
+    return id;
+  }
+  fillPick();
+  pick.onchange = () => { L.select(pick.value); L.zoomFocus = pick.value; refreshBar(); };
+
+  function focusOrgan() {
+    let id = L.zoomFocus;
+    if (!E.organs[id]) id = E.selected;
+    return E.organs[id] ? id : 'SHAPE-COLLISION';
+  }
+  function godOf(id) { const o = E.organs[id]; if (!o) return null; return o.kind === 'god' ? o : (o.godId ? E.organs[o.godId] : null); }
+  function targetOf(id) { const o = E.organs[id]; return o && o.kind === 'god' ? o.target : id; }
+
+  function refreshBar() {
+    const f = focusOrgan();
+    bar.querySelectorAll('.zb').forEach(b => b.classList.toggle('on', +b.dataset.zoom === L.zoomLevel));
+    const parts = ['1× 6-Main Lattice', labelOf(f)];
+    if (L.zoomLevel >= 2) parts.push('2× Close-Up');
+    if (L.zoomLevel >= 3) parts.push('3× God Code');
+    document.getElementById('zoomCrumb').textContent = parts.join(' › ');
+    if (pick.value !== f && [...pick.options].some(o => o.value === f)) pick.value = f;
+    const real = E.order.filter(id => E.organs[id].compiled && E.organs[id].compiled.ok).length;
+    document.getElementById('zoomOrganCount').innerHTML = 'real compiled JS organs <b>' + real + '</b> / ' + E.order.length + ' · drawn-only props <b>' + (E.order.length - real) + '</b>';
+    renderActs();
+  }
+  function btn(label, fn, tid, cls) { const b = document.createElement('button'); b.className = 'chip ' + (cls || ''); b.textContent = label; if (tid) b.dataset.testid = tid; b.onclick = fn; acts.appendChild(b); return b; }
+  function neighbours(id) {
+    const o = E.organs[id];
+    let wd = E.wdOf && E.wdOf[id];
+    if (!wd && o.kind === 'watchdog') wd = id;
+    let wc = null;
+    if (o.kind === 'linkwc') wc = id;
+    else wc = E.wlIds.find(w => E.organs[w].linkA === id || E.organs[w].linkB === id) || null;
+    if (!wd && o.kind === 'linkwc') { const t = [o.linkA, o.linkB].find(x => E.wdOf && E.wdOf[x]); wd = t ? E.wdOf[t] : null; }
+    return { wd, wc };
+  }
+  function renderActs() {
+    acts.innerHTML = '';
+    const f = focusOrgan();
+    godEdit.classList.toggle('show', L.zoomLevel === 3);
+    godOut.classList.toggle('show', L.zoomLevel === 3 && !!godOut.textContent);
+    acts.classList.toggle('show', L.zoomLevel > 1);
+    const bv = document.getElementById('btnLatView'); if (bv) bv.style.display = L.zoomLevel === 1 ? '' : 'none';
+    if (L.zoomLevel === 1) return;
+    if (L.zoomLevel === 2) {
+      btn('📝 Open Code', () => { L.select(f); if (window.LH2V230) window.LH2V230.openDrawer('inspector'); }, 'z2Open');
+      btn('💥 Corrupt', () => { E.corruptOrgan(f); }, 'z2Corrupt');
+      btn('◆ Inspect Watchdog', () => { const n = neighbours(f); if (n.wd) { L.zoomFocus = n.wd; L.select(n.wd); refreshBar(); } else flashOut('No Watchdog clamped directly on ' + f); }, 'z2WD');
+      btn('⚪ Inspect White Cell', () => { const n = neighbours(f); if (n.wc) { L.zoomFocus = n.wc; L.select(n.wc); refreshBar(); } }, 'z2WC');
+      btn('🔬 Zoom 3× God Code', () => setZoom(3), 'z2To3');
+      btn('↩ Back to 1×', () => setZoom(1), 'z2Back1');
+    } else {
+      btn('▶ Run Real God Code Check', () => runGodCheck(f), 'z3Run');
+      btn('⚡ Corrupt Target (Trip Hash)', () => { const t = targetOf(f); E.applySource(t, E.organs[t].source + '\n// tampered @' + Date.now(), { silent: true }); runGodCheck(f, 'Target ' + t + ' edited'); }, 'z3CorruptTarget');
+      btn("💣 Corrupt God Code (Trip S'Helix DEAD)", () => { const g = godOf(f); if (g) E.applySource(g.id, g.source.replace('const expected = expectedHash;', 'const expected = expectedHash; undefined.godBoom();'), { silent: true }); runGodCheck(f, 'God Code ' + (g && g.id) + ' corrupted'); }, 'z3CorruptGod');
+      btn("🔐 Re-Seal S'Helix", () => { E.resealSHelix(targetOf(f)); godEditDirty = false; runGodCheck(f, "Re-Seal S'Helix"); }, 'z3Reseal');
+      btn('💾 Apply God Code Edit', () => { const g = godOf(f); if (g) E.applySource(g.id, godEdit.value); godEditDirty = false; runGodCheck(f, 'God Code edit applied'); }, 'z3Apply');
+      btn('↩ Back to 2×', () => setZoom(2), 'z3Back2');
+      btn('↩ Back to 1×', () => setZoom(1), 'z3Back1');
+      const g = godOf(f);
+      if (g && !godEditDirty && document.activeElement !== godEdit) godEdit.value = g.source;
+    }
+  }
+  function flashOut(t) { godOut.textContent = t; }
+  function runGodCheck(f, note) {
+    E.verifyGods();
+    const t = E.organs[targetOf(f)], g = godOf(f);
+    const st = E.shelixState(t.id);
+    const v = t.god || {};
+    godOut.textContent = (note ? note + '\n' : '') + 'Real God Code check ' + (g ? g.id : '—') + ' → target ' + t.id + ': ' + (v.valid ? 'VALID' : (v.reason || '—')) +
+      ' | actual FNV-1a ' + (v.actual || VM.fnv1a(t.source)) + ' | sealedHash ' + (g ? g.sealedHash : '—') + " | S'Helix fuse: " + st;
+    godOut.style.borderLeft = '4px solid ' + (st === 'OK' ? '#3dff9a' : st === 'TAMPERED' ? '#ffc94a' : '#ff3b5c');
+    L.lastGodCheck = { target: t.id, god: g && g.id, valid: !!v.valid, reason: v.reason, state: st };
+  }
+  L.runGodCheck = runGodCheck;
+
+  function setZoom(z, focus) {
+    z = Math.max(1, Math.min(3, z | 0));
+    if (focus && E.organs[focus]) L.zoomFocus = focus;
+    else if (E.selected && E.organs[E.selected] && L.zoomLevel === 1) L.zoomFocus = E.selected;
+    L.zoomLevel = z; godEditDirty = false; godOut.textContent = '';
+    refreshBar();
+  }
+  L.setZoom = setZoom;
+  bar.querySelectorAll('.zb').forEach(b => b.onclick = () => setZoom(+b.dataset.zoom));
+  L.onLatticePick = (id) => { if (id && E.organs[id] && L.zoomLevel === 1) { L.zoomFocus = id; refreshBar(); } };
+
+  // ---------- helpers for drawing ----------
+  function drawOrganGeometry(o, x, y, r) {
+    const bad = faulted(o);
+    const st = { sides: o.kind === 'shape' ? (E.strandSides || 6) : 6, spin: 0,
+      fill: o.status === 'ERROR' ? 'rgba(90,10,25,.9)' : o.status === 'DEAD' ? 'rgba(0,0,0,.95)' : o.status === 'TAMPERED' ? 'rgba(70,52,8,.9)' : 'rgba(22,56,77,.95)',
+      stroke: bad ? (o.status === 'TAMPERED' ? '#ffc94a' : '#ff3b5c') : '#34d399', glyph: '#dff6ff' };
+    lc.save();
+    if ((o.kind === 'shape' || o.kind === 'slot') && o.compiled && !o.compiled.missing.includes('draw')) {
+      const res = VM.callFresh(o.compiled, 'draw', [lc, x, y, r, st], o.source);
+      lc.restore();
+      if (!res.ok) { lc.strokeStyle = '#ff3b5c'; lc.lineWidth = 4; lc.beginPath(); lc.moveTo(x - r, y - r); lc.lineTo(x + r, y + r); lc.moveTo(x + r, y - r); lc.lineTo(x - r, y + r); lc.stroke(); }
+      return res.ok ? 'drawn by its own real draw()' : 'draw() crashed: ' + res.error.name;
+    }
+    lc.lineWidth = 3; lc.strokeStyle = bad ? '#ff3b5c' : '#38bdf8'; lc.fillStyle = st.fill;
+    lc.beginPath();
+    if (o.kind === 'brain') { lc.arc(x, y, r, 0, Math.PI * 2); }
+    else if (o.kind === 'strand') { lc.ellipse(x, y, r * 0.8, r * 1.05, 0, 0, Math.PI * 2); }
+    else if (o.kind === 'main') { lc.rect(x - r * 1.5, y - r * 0.55, r * 3, r * 1.1); }
+    else if (o.kind === 'connector') { lc.rect(x - r * 1.3, y - r * 0.55, r * 2.6, r * 1.1); }
+    else if (o.kind === 'watchdog') { lc.moveTo(x, y - r); lc.lineTo(x + r, y); lc.lineTo(x, y + r); lc.lineTo(x - r, y); lc.closePath(); }
+    else if (o.kind === 'white' || o.kind === 'linkwc') { lc.arc(x, y, r * 0.8, 0, Math.PI * 2); }
+    else if (o.kind === 'attack') { for (let i = 0; i < 12; i++) { const a = i * Math.PI / 6; const rr = i % 2 ? r * 0.55 : r; if (i === 0) lc.moveTo(x + Math.cos(a) * rr, y + Math.sin(a) * rr); else lc.lineTo(x + Math.cos(a) * rr, y + Math.sin(a) * rr); } lc.closePath(); }
+    else if (o.kind === 'god') { for (let i = 0; i < 6; i++) { const a = Math.PI / 6 + i * Math.PI / 3; if (i === 0) lc.moveTo(x + Math.cos(a) * r, y + Math.sin(a) * r); else lc.lineTo(x + Math.cos(a) * r, y + Math.sin(a) * r); } lc.closePath(); }
+    else { lc.moveTo(x, y - r); lc.lineTo(x - r, y + r * 0.8); lc.lineTo(x + r, y + r * 0.8); lc.closePath(); }
+    lc.fill(); lc.stroke();
+    lc.fillStyle = '#e0f2fe'; lc.font = 'bold 12px monospace'; lc.textAlign = 'center';
+    lc.fillText(o.kind === 'watchdog' ? 'WD' : (o.kind === 'white' || o.kind === 'linkwc') ? 'W' : o.kind === 'main' ? o.id : o.id.length > 12 ? o.kind.toUpperCase() : o.id, x, y + 4);
+    lc.restore();
+    return 'live geometry of real ' + o.kind + ' organ';
+  }
+  function wires(id) {
+    const o = E.organs[id]; const inc = [], out = [];
+    for (const w of E.wlIds || []) { const l = E.organs[w]; if (l.linkB === id) inc.push(w); if (l.linkA === id) out.push(w); }
+    if (o.kind === 'linkwc') { inc.push(o.linkA); out.push(o.linkB); }
+    if (o.kind === 'watchdog') { inc.push(o.watchTarget); }
+    if (o.kind === 'god') { out.push(o.target); }
+    if (!inc.length && o.godId && o.kind !== 'god') { /* none */ }
+    return { inc, out };
+  }
+  function shortVal(v) {
+    if (v == null) return 'null (dropped)';
+    if (typeof v !== 'object') return String(v);
+    const ks = Object.keys(v).slice(0, 4).map(k => k + '=' + (typeof v[k] === 'number' ? +v[k].toFixed(3) : typeof v[k] === 'object' ? '{…}' : String(v[k]).slice(0, 14)));
+    return '{' + ks.join(', ') + '}';
+  }
+  function liveData(o) {
+    if (o.kind === 'linkwc' || o.kind === 'connector') return shortVal(o.telemetry && (o.telemetry.out !== undefined ? o.telemetry.out : o.telemetry));
+    if (o.kind === 'watchdog') return o.telemetry ? (o.telemetry.broken ? 'watchdog code broken' : 'alarm=' + o.telemetry.alarm + ' faults=[' + (o.telemetry.faults || []).join(',') + ']') : 'not yet patrolled';
+    if (o.kind === 'main') return o.telemetry ? 'routed=' + o.telemetry.routed + ' ' + shortVal(o.telemetry.out) : '—';
+    if (o.telemetry && Object.keys(o.telemetry).length) return shortVal(o.telemetry);
+    return 'world bodies=' + E.world.bodies.length + ' collisions=' + E.world.stats.collisions;
+  }
+  function box(x, y, w, h, stroke) { lc.fillStyle = 'rgba(8,19,37,.92)'; lc.strokeStyle = stroke || '#1e3a5f'; lc.lineWidth = 1.4; lc.beginPath(); lc.rect(x, y, w, h); lc.fill(); lc.stroke(); }
+  function wrapText(text, x, y, maxW, lh, maxLines) {
+    const words = String(text).split(' '); let line = '', n = 0;
+    for (const wd of words) { const t = line ? line + ' ' + wd : wd; if (lc.measureText(t).width > maxW && line) { lc.fillText(line, x, y); y += lh; line = wd; if (++n >= maxLines - 1) break; } else line = t; }
+    lc.fillText(line, x, y); return y + lh;
+  }
+
+  const ZHIT = [];
+  function chip(id, x, y, label, color) {
+    lc.font = 'bold 12px monospace'; const w = Math.max(70, lc.measureText(label).width + 16);
+    lc.fillStyle = '#0b1a30'; lc.strokeStyle = color; lc.lineWidth = 2; lc.beginPath(); lc.rect(x - w / 2, y - 14, w, 28); lc.fill(); lc.stroke();
+    lc.fillStyle = color; lc.textAlign = 'center'; lc.fillText(label, x, y + 4);
+    ZHIT.push({ id, x, y, w, h: 28 });
+  }
+
+  function drawZoomView(now) {
+    ZHIT.length = 0;
+    const f = focusOrgan(); const o = E.organs[f];
+    const cssW = lat.clientWidth || LW;
+    D.fitCanvas(lat, cssW, cssW * LH / LW);
+    const s = cssW / LW; lc.save(); lc.scale(s, s);
+    lc.fillStyle = '#060d1b'; lc.fillRect(0, 0, LW, LH);
+    lc.strokeStyle = 'rgba(56,120,200,.08)'; lc.lineWidth = 1;
+    for (let x = 0; x <= LW; x += 30) { lc.beginPath(); lc.moveTo(x, 0); lc.lineTo(x, LH); lc.stroke(); }
+    for (let y = 0; y <= LH; y += 30) { lc.beginPath(); lc.moveTo(0, y); lc.lineTo(LW, y); lc.stroke(); }
+    if (L.zoomLevel === 2) draw2x(o, f, now); else draw3x(o, f, now);
+    lc.restore();
+    refreshBarLive();
+  }
+  L.drawZoomView = drawZoomView;
+  let lastLive = 0;
+  function refreshBarLive() { const t = performance.now(); if (t - lastLive > 400) { lastLive = t; const c = document.getElementById('zoomCrumb'); if (c && L.zoomLevel > 1 && !c.textContent.includes(labelOf(focusOrgan()))) refreshBar(); } }
+
+  function draw2x(o, f, now) {
+    const bad = faulted(o);
+    lc.fillStyle = '#38bdf8'; lc.font = 'bold 18px monospace'; lc.textAlign = 'left';
+    lc.fillText('ZOOM 2× • CELLS & WALL • ' + labelOf(f), 18, 30);
+    lc.fillStyle = bad ? '#ff8fa3' : '#3dff9a'; lc.font = 'bold 13px monospace'; lc.textAlign = 'right';
+    lc.fillText('STATUS ' + o.status + ' • kind ' + o.kind, LW - 18, 52);
+    // wires in (left) and out (right)
+    const W = wires(f);
+    const cx = 360, cy = 300;
+    lc.font = 'bold 12px monospace'; lc.textAlign = 'center';
+    lc.fillStyle = '#7dd3fc'; lc.fillText('◀ INCOMING WIRES (' + W.inc.length + ')', 120, 70);
+    lc.fillText('OUTGOING WIRES (' + W.out.length + ') ▶', 600, 70);
+    const drawWire = (wid, x, y, incoming) => {
+      const wo = E.organs[wid];
+      const col = wo && wo.kind === 'linkwc' ? wo : null;
+      const blocked = col ? (col.telemetry && col.telemetry.blocked) : (wo && faulted(wo));
+      lc.strokeStyle = blocked || faulted(wo) ? '#ff3b5c' : '#f87171'; lc.lineWidth = 3;
+      lc.beginPath(); lc.moveTo(x, y); lc.lineTo(incoming ? cx - 120 : cx + 120, cy); lc.stroke();
+      const t = ((now / 1200) % 1); const px = x + ((incoming ? cx - 120 : cx + 120) - x) * (incoming ? t : t), py = y + (cy - y) * t;
+      if (!blocked) { lc.fillStyle = '#7df9ff'; lc.beginPath(); lc.arc(px, py, 4, 0, Math.PI * 2); lc.fill(); }
+      chip(wid, x, y, (wo ? wo.id : wid).slice(0, 18), faulted(wo) ? '#ff8fa3' : '#cfe9ff');
+      if (col) { lc.fillStyle = blocked ? '#ff8fa3' : '#3dff9a'; lc.font = '10px monospace'; lc.fillText(blocked ? 'W BLOCKED' : 'W filtering', x, y + 26); }
+    };
+    W.inc.slice(0, 6).forEach((w, i) => drawWire(w, 120, 100 + i * 70, true));
+    W.out.slice(0, 6).forEach((w, i) => drawWire(w, 600, 100 + i * 70, false));
+    if (!W.inc.length) { lc.fillStyle = '#64748b'; lc.fillText('(top of chain)', 120, 110); }
+    // wall integrity ring
+    const col = +(/^M(\d)/.exec(o.tri || '') || [])[1];
+    const colDrop = Number.isFinite(col) && E.columnFlow && E.columnFlow[col] === false;
+    const wallBad = bad || colDrop || (o.kind === 'linkwc' && o.telemetry && o.telemetry.blocked);
+    const pulse = 0.5 + 0.5 * Math.sin(now / 180);
+    lc.save(); lc.lineWidth = 8; lc.strokeStyle = wallBad ? 'rgba(255,59,92,' + (0.55 + 0.45 * pulse) + ')' : 'rgba(61,255,154,.8)';
+    lc.shadowColor = wallBad ? '#ff3b5c' : '#3dff9a'; lc.shadowBlur = 18;
+    lc.beginPath(); lc.arc(cx, cy, 118, 0, Math.PI * 2); lc.stroke(); lc.restore();
+    lc.setLineDash([6, 5]); lc.strokeStyle = '#38bdf8'; lc.lineWidth = 1.5; lc.beginPath(); lc.arc(cx, cy, 132, 0, Math.PI * 2); lc.stroke(); lc.setLineDash([]);
+    const geoNote = drawOrganGeometry(o, cx, cy, 62);
+    lc.fillStyle = wallBad ? '#ff8fa3' : '#3dff9a'; lc.font = 'bold 12px monospace'; lc.textAlign = 'center';
+    lc.fillText('WALL INTEGRITY: ' + (wallBad ? (colDrop ? 'BREACHED (column packet dropped)' : 'BREACHED') : 'INTACT'), cx, cy + 156);
+    lc.fillStyle = '#94a3b8'; lc.font = '11px monospace'; lc.fillText(geoNote, cx, cy + 172);
+    // clamps
+    const nb = neighbours(f);
+    const wd = nb.wd ? E.organs[nb.wd] : null, wc = nb.wc ? E.organs[nb.wc] : null;
+    if (wd) {
+      const wb = faulted(wd) || (wd.telemetry && wd.telemetry.alarm);
+      lc.save(); lc.translate(cx + 100, cy - 100); lc.beginPath(); lc.moveTo(0, -20); lc.lineTo(20, 0); lc.lineTo(0, 20); lc.lineTo(-20, 0); lc.closePath();
+      lc.fillStyle = wb ? '#7f1d1d' : '#0f3d2a'; lc.fill(); lc.lineWidth = 3; lc.strokeStyle = wb ? '#ff3b5c' : '#34d399'; lc.stroke();
+      lc.fillStyle = '#fff'; lc.font = 'bold 10px monospace'; lc.fillText('WD', 0, 4); lc.restore();
+      ZHIT.push({ id: wd.id, x: cx + 100, y: cy - 100, w: 44, h: 44 });
+      lc.fillStyle = '#a7f3d0'; lc.font = 'bold 11px monospace'; lc.fillText(wd.id + ' · ' + wd.status, cx + 100, cy - 132);
+    }
+    if (wc) {
+      const cb = faulted(wc) || (wc.telemetry && wc.telemetry.blocked);
+      lc.beginPath(); lc.arc(cx - 100, cy + 100, 20, 0, Math.PI * 2); lc.fillStyle = cb ? '#4a0a18' : '#f8fafc'; lc.fill(); lc.lineWidth = 3; lc.strokeStyle = cb ? '#ff3b5c' : '#38bdf8'; lc.stroke();
+      lc.fillStyle = cb ? '#fff' : '#0c1a33'; lc.font = 'bold 14px monospace'; lc.fillText('W', cx - 100, cy + 105);
+      ZHIT.push({ id: wc.id, x: cx - 100, y: cy + 100, w: 44, h: 44 });
+      lc.fillStyle = '#bfe9ff'; lc.font = 'bold 11px monospace'; lc.fillText(wc.id + ' · ' + wc.status, cx - 100, cy + 138);
+    }
+    // data panel
+    box(18, 500, LW - 36, 348, bad ? '#ff3b5c' : '#1e3a5f');
+    lc.textAlign = 'left'; lc.font = 'bold 13px monospace';
+    let y = 524;
+    const row = (k, v, color) => { lc.fillStyle = '#7dd3fc'; lc.fillText(k, 32, y); lc.fillStyle = color || '#e2e8f0'; wrapText(v, 190, y, LW - 220, 16, 3); y += 24; };
+    row('ORGAN', f + '  (' + o.name + ')');
+    row('REAL JS', (o.compiled && o.compiled.ok ? 'compiled ✔ ' : 'COMPILE FAILED ✖ ') + o.source.split('\n').filter(l => /function\s+\w+/.test(l)).map(l => (/function\s+(\w+)/.exec(l) || [])[1] + '()').join(' '));
+    row('RUNTIME', (o.lastRunMs || 0).toFixed(3) + ' ms step' + (o.drawMs != null ? '  •  ' + o.drawMs.toFixed(3) + ' ms draw()' : '') + '  •  runs ' + o.runs + '  •  tick ' + E.tick);
+    row('LIVE DATA', liveData(o));
+    row('FNV-1a', o.checksum + (o.godId ? '  •  God ' + o.godId : ''));
+    const st = E.shelixState(f);
+    row('GOD CODE', o.kind === 'god' ? '—' : (o.god ? (o.god.valid ? 'VALID ' + o.god.actual : o.god.reason) : '—') + "  •  S'Helix " + st, st === 'OK' ? '#3dff9a' : st === 'TAMPERED' ? '#ffc94a' : '#ff3b5c');
+    if (wd) row('WATCHDOG', wd.id + ' → ' + wd.status + (wd.telemetry && !wd.telemetry.broken ? ' • alarm=' + wd.telemetry.alarm : wd.telemetry ? ' • watchdog code broken' : ''), faulted(wd) ? '#ff8fa3' : '#e2e8f0');
+    if (wc) row('WHITE CELL', wc.id + ' on ' + wc.linkDesc + ' → ' + wc.status + (wc.telemetry ? (wc.telemetry.blocked ? ' • packet BLOCKED' : ' • packet filtered & passed') : ''), faulted(wc) ? '#ff8fa3' : '#e2e8f0');
+    if (o.lastError && (o.status === 'ERROR' || o.status === 'DEAD')) {
+      lc.fillStyle = '#ffc2cd'; lc.font = 'bold 12px monospace';
+      y = wrapText('❌ ' + o.lastError.text, 32, y + 4, LW - 64, 16, 3);
+      if (o.lastError.stack) { lc.font = '11px monospace'; String(o.lastError.stack).split('\n').slice(0, 4).forEach(l => { lc.fillText(l.slice(0, 100), 32, y); y += 14; }); }
+    }
+    lc.fillStyle = '#94a3b8'; lc.font = '11px monospace'; lc.fillText('Tap any wire / WD ◆ / W clamp to jump focus • buttons below the canvas act on this real organ', 32, 836);
+  }
+
+  function draw3x(o, f, now) {
+    const tid = targetOf(f); const t = E.organs[tid]; const g = godOf(f);
+    const st = E.shelixState(tid);
+    lc.fillStyle = '#fbbf24'; lc.font = 'bold 18px monospace'; lc.textAlign = 'left';
+    lc.fillText("ZOOM 3× • GOD CODE + S'HELIX • " + labelOf(tid), 18, 32);
+    // lock ring / helix strand seal
+    const cx = 360, cy = 190;
+    const colr = st === 'OK' ? '#3dff9a' : st === 'TAMPERED' ? '#ffc94a' : '#ff3b5c';
+    lc.save(); lc.strokeStyle = colr; lc.lineWidth = 6; lc.shadowColor = colr; lc.shadowBlur = 20;
+    lc.beginPath(); lc.arc(cx, cy, 120, 0, Math.PI * 2); lc.stroke();
+    lc.lineWidth = 2; lc.setLineDash(st === 'DEAD' ? [10, 8] : []); lc.beginPath(); lc.arc(cx, cy, 104, 0, Math.PI * 2); lc.stroke(); lc.setLineDash([]);
+    const ph = now / 700;
+    for (let strand = 0; strand < 2; strand++) {
+      lc.beginPath(); lc.strokeStyle = strand ? '#38bdf8' : colr; lc.lineWidth = 3;
+      for (let i = 0; i <= 60; i++) { const a = i / 60 * Math.PI * 2; const rr = 86 + Math.sin(a * 6 + ph + strand * Math.PI) * 12; const x = cx + Math.cos(a) * rr, y = cy + Math.sin(a) * rr; if (i === 0) lc.moveTo(x, y); else lc.lineTo(x, y); }
+      lc.stroke();
+    }
+    for (let i = 0; i < 12; i++) { const a = i / 12 * Math.PI * 2 + ph; lc.strokeStyle = 'rgba(255,255,255,.35)'; lc.beginPath(); lc.moveTo(cx + Math.cos(a) * 76, cy + Math.sin(a) * 76); lc.lineTo(cx + Math.cos(a) * 98, cy + Math.sin(a) * 98); lc.stroke(); }
+    lc.restore();
+    drawOrganGeometry(t, cx, cy, 40);
+    // padlock
+    lc.save(); lc.translate(cx, cy + 70); lc.fillStyle = colr; lc.fillRect(-14, -4, 28, 22); lc.strokeStyle = colr; lc.lineWidth = 4; lc.beginPath();
+    if (st === 'OK') lc.arc(0, -4, 9, Math.PI, 0); else lc.arc(7, -6, 9, Math.PI * 1.1, Math.PI * 1.95);
+    lc.stroke(); lc.restore();
+    lc.fillStyle = colr; lc.font = 'bold 20px monospace'; lc.textAlign = 'center';
+    lc.fillText("S'HELIX FUSE: " + st, cx, 350);
+    // three-state indicator (never 0)
+    ['OK', 'TAMPERED', 'DEAD'].forEach((sname, i) => {
+      const x = 200 + i * 160; const on = sname === st;
+      lc.beginPath(); lc.arc(x, 380, 11, 0, Math.PI * 2); lc.fillStyle = on ? ({ OK: '#3dff9a', TAMPERED: '#ffc94a', DEAD: '#ff3b5c' })[sname] : '#14243d'; lc.fill(); lc.strokeStyle = '#64748b'; lc.lineWidth = 1.5; lc.stroke();
+      lc.fillStyle = on ? '#fff' : '#94a3b8'; lc.font = 'bold 12px monospace'; lc.fillText(sname, x, 408);
+    });
+    // checksum panel
+    box(18, 426, LW - 36, 150, colr);
+    lc.textAlign = 'left'; lc.font = 'bold 13px monospace';
+    const v = t.god || {};
+    const actual = VM.fnv1a(t.source);
+    let y = 450;
+    const row = (k, val, c) => { lc.fillStyle = '#7dd3fc'; lc.fillText(k, 32, y); lc.fillStyle = c || '#e2e8f0'; lc.fillText(String(val), 250, y); y += 24; };
+    row('GOD CODE ORGAN', g ? g.id + '  (' + g.status + ')' : '—');
+    row('TARGET ORGAN', tid + '  status ' + t.status);
+    row('ACTUAL FNV-1a (live source)', actual, g && actual === g.sealedHash ? '#3dff9a' : '#ffc94a');
+    row('SEALED HASH', g ? g.sealedHash : '—');
+    row('GOD VERDICT', v.valid ? 'VALID' : (v.reason || '—') + (v.fuse ? " · S'Helix fuse" : ''), v.valid ? '#3dff9a' : '#ff8fa3');
+    row('GOD CODE SELF-SEAL', g ? g.selfSeal + (VM.fnv1a(g.source) === g.selfSeal ? '  (intact)' : '  (GOD CODE EDITED → ' + VM.fnv1a(g.source) + ')') : '—', g && VM.fnv1a(g.source) === g.selfSeal ? '#3dff9a' : '#ff8fa3');
+    // real god code source listing
+    box(18, 590, LW - 36, 258, '#fbbf24');
+    lc.fillStyle = '#fde68a'; lc.font = 'bold 13px monospace'; lc.fillText('REAL EXECUTABLE GOD CODE JS (' + (g ? g.id : '—') + ') — editable in the box below the canvas', 32, 612);
+    lc.font = '12px Consolas, monospace'; lc.fillStyle = '#d1fae5';
+    { let yy = 634; for (const l of (g ? g.source : '').split('\n').slice(0, 14)) { let rest = l; do { let cut = rest.length; while (cut > 10 && lc.measureText(rest.slice(0, cut)).width > LW - 70) cut--; lc.fillText(rest.slice(0, cut), rest === l ? 32 : 48, yy); rest = rest.slice(cut); yy += 15; } while (rest.length && yy < 840); if (yy > 840) break; } }
+  }
+
+  L.zoomPointer = (x, y) => {
+    for (const h of ZHIT) if (Math.abs(x - h.x) <= h.w / 2 && Math.abs(y - h.y) <= h.h / 2) { if (E.organs[h.id]) { L.zoomFocus = h.id; L.select(h.id); godEditDirty = false; refreshBar(); } return; }
+  };
+  L.zoomHits = ZHIT;
+  // keep 1x canvas fitted: reset inline width when leaving full view handled by lattice module
+  setZoom(1);
+  setInterval(() => { if (L.zoomLevel === 1) refreshBar(); }, 1000);
+})();
+
+/* ==== scroll-fix.js ==== */
+/* L'Helix'2 v2.3.0 - scroll stability guard.
+ * - touch taps on the lattice select only when the finger moved < 10px (drag = native scroll, never a selection)
+ * - while the user scrolls (scroll / touchmove, debounced 160ms) non-essential DOM writes are held back
+ * - scrollLeft/scrollTop of the lattice wrapper + page are preserved across UI refreshes
+ * - never resets canvas size except on real size change (fitCanvas already checks), never auto-recenters */
+(function () {
+  'use strict';
+  const L = window.LH2; if (!L) return;
+  const lat = document.getElementById('lattice');
+  const wrap = document.getElementById('latWrap');
+  const S = window.LH2Scroll = { active: false, deferred: 0, flushed: 0, events: 0, tapSelects: 0, dragIgnored: 0, lastScrollAt: 0 };
+  let timer = 0;
+  function mark() {
+    S.active = true; S.events++; S.lastScrollAt = performance.now();
+    document.body.classList.add('lh23-scrolling');
+    clearTimeout(timer);
+    timer = setTimeout(() => { S.active = false; document.body.classList.remove('lh23-scrolling'); flush(); }, 160);
+  }
+  const pending = new Map();
+  function flush() { for (const [el, html] of pending) { if (el.innerHTML !== html) el.innerHTML = html; S.flushed++; } pending.clear(); }
+  S.flush = flush;
+  // wrap innerHTML writes of HUD elements so they wait until scrolling stops
+  const ids = ['tickPill', 'faultPill', 'physPill', 'physMeta', 'log', 'selPill', 'petriPill', 'petriMeta', 'zoomOrganCount', 'arenaMeta', 'cmdOut'];
+  for (const id of ids) {
+    const el = document.getElementById(id); if (!el) continue;
+    const d = Object.getOwnPropertyDescriptor(Element.prototype, 'innerHTML');
+    Object.defineProperty(el, 'innerHTML', {
+      configurable: true,
+      get() { return pending.has(el) ? pending.get(el) : d.get.call(el); },
+      set(v) { if (S.active) { pending.set(el, String(v)); S.deferred++; } else d.set.call(el, v); }
+    });
+  }
+  window.addEventListener('scroll', mark, { passive: true, capture: true });
+  if (wrap) { wrap.addEventListener('scroll', mark, { passive: true }); wrap.addEventListener('touchmove', mark, { passive: true }); }
+  lat.addEventListener('touchmove', mark, { passive: true });
+
+  // touch tap gating
+  let start = null;
+  lat.addEventListener('pointerdown', (ev) => {
+    if (ev.pointerType !== 'touch') return;
+    start = { x: ev.clientX, y: ev.clientY, id: ev.pointerId, t: performance.now(), moved: false };
+  }, true);
+  lat.addEventListener('pointermove', (ev) => {
+    if (start && ev.pointerId === start.id && Math.hypot(ev.clientX - start.x, ev.clientY - start.y) >= 10) start.moved = true;
+  }, true);
+  lat.addEventListener('pointercancel', () => { if (start) { S.dragIgnored++; start = null; } }, true);
+  lat.addEventListener('pointerup', (ev) => {
+    if (ev.pointerType !== 'touch' || !start) return;
+    const st = start; start = null;
+    if (st.moved || Math.hypot(ev.clientX - st.x, ev.clientY - st.y) >= 10) { S.dragIgnored++; return; }
+    const tap = new PointerEvent('pointerdown', { clientX: ev.clientX, clientY: ev.clientY, bubbles: true, pointerType: 'touch', pointerId: ev.pointerId });
+    tap.__lh23tap = true;
+    S.tapSelects++;
+    lat.dispatchEvent(tap);
+  }, true);
+
+  // preserve scroll positions around explicit refreshes
+  S.preserve = function (fn) {
+    const wx = wrap ? wrap.scrollLeft : 0, wy = wrap ? wrap.scrollTop : 0, px = window.scrollX, py = window.scrollY;
+    try { return fn(); } finally {
+      if (wrap) { if (wrap.scrollLeft !== wx) wrap.scrollLeft = wx; if (wrap.scrollTop !== wy) wrap.scrollTop = wy; }
+      if (window.scrollX !== px || window.scrollY !== py) window.scrollTo(px, py);
+    }
+  };
+  // resize: only re-apply view when the width really changed
+  let lastW = window.innerWidth;
+  window.addEventListener('resize', () => { if (window.innerWidth === lastW) return; lastW = window.innerWidth; });
+})();
+
+/* ==== shapes-bricks.js ==== */
+/* L'Helix'2 v2.3.0 - 32 alien parametric shapes + real 0.001..999.999u Empty Diameter physics,
+ * and 52 composable JS LEGO bricks that compile into real Petri creature brains (Circuit-Breaker VM). */
+(function (root) {
+  'use strict';
+  const VM = root.LH2VM;
+  const TAU = Math.PI * 2;
+  // each shape: fn(t) -> [x, y] roughly within radius 1 (normalised afterwards), closed flag
+  const SHAPES = [
+    ['Trefoil Knot', t => { const a = TAU * t; const r = Math.sin(3 * a) + 2; return [r * Math.cos(2 * a), r * Math.sin(2 * a)]; }],
+    ['Superformula Star', t => { const a = TAU * t; const m = 7, n1 = 0.3, n2 = 0.3, n3 = 0.3; const r = Math.pow(Math.pow(Math.abs(Math.cos(m * a / 4)), n2) + Math.pow(Math.abs(Math.sin(m * a / 4)), n3), -1 / n1); return [r * Math.cos(a), r * Math.sin(a)]; }],
+    ['Hypotrochoid Spire', t => { const a = TAU * t * 5; const R = 5, r = 3, d = 5; return [(R - r) * Math.cos(a) + d * Math.cos((R - r) / r * a), (R - r) * Math.sin(a) - d * Math.sin((R - r) / r * a)]; }],
+    ['Lissajous Torus', t => { const a = TAU * t; return [Math.sin(3 * a + Math.PI / 2), Math.sin(4 * a)]; }],
+    ['Mobius Loop', t => { const a = TAU * t; const w = 0.35 * Math.cos(a / 2); return [(1 + w) * Math.cos(a) + 0.2 * Math.sin(a / 2), (1 + w) * Math.sin(a)]; }],
+    ['Quasicrystal Shard', t => { const a = TAU * t; const r = 0.7 + 0.3 * Math.sign(Math.cos(5 * a)) * Math.pow(Math.abs(Math.cos(5 * a)), 0.25) + 0.08 * Math.cos(10 * a); return [r * Math.cos(a), r * Math.sin(a)]; }],
+    ['Bioluminescent Jelly', t => { const a = TAU * t; const r = a < Math.PI ? 1 : 0.75 + 0.18 * Math.abs(Math.sin(6 * a)); return [r * Math.cos(a) * 1.1, r * Math.sin(a) * (a < Math.PI ? 0.8 : 1.1)]; }],
+    ['Epitrochoid Crown', t => { const a = TAU * t * 3; const R = 3, r = 1, d = 0.6; return [(R + r) * Math.cos(a) - d * Math.cos((R + r) / r * a), (R + r) * Math.sin(a) - d * Math.sin((R + r) / r * a)]; }],
+    ['Rose Petals', t => { const a = TAU * t; const r = Math.cos(5 * a); return [r * Math.cos(a), r * Math.sin(a)]; }],
+    ['Klein Pinch', t => { const a = TAU * t; return [Math.sin(a) * (1 + 0.6 * Math.cos(a)) * (0.6 + 0.4 * Math.cos(2 * a)), Math.cos(a) * (0.9 + 0.3 * Math.sin(3 * a))]; }],
+    ['Spiral Nautilus', t => { const a = TAU * 3 * t; const r = 0.08 * Math.exp(0.17 * a); return [r * Math.cos(a), r * Math.sin(a)]; }, false],
+    ['Hex-Fractal Core', t => { const a = TAU * t; const k = Math.abs(((a * 6 / TAU) % 1) - 0.5) * 2; const r = 0.62 + 0.25 * k + 0.08 * Math.abs(((a * 36 / TAU) % 1) - 0.5); return [r * Math.cos(a), r * Math.sin(a)]; }],
+    ['Alien Eye', t => { const a = TAU * t; return [Math.cos(a), 0.45 * Math.sin(a) * (1 + 0.2 * Math.cos(2 * a))]; }],
+    ['Plasma Amoeba', t => { const a = TAU * t; const r = 0.75 + 0.12 * Math.sin(3 * a) + 0.08 * Math.cos(7 * a) + 0.05 * Math.sin(11 * a); return [r * Math.cos(a), r * Math.sin(a)]; }],
+    ['Starfish Prime', t => { const a = TAU * t; const r = 0.6 + 0.4 * Math.pow(Math.abs(Math.cos(2.5 * a)), 3); return [r * Math.cos(a), r * Math.sin(a)]; }],
+    ['Gear Maw', t => { const a = TAU * t; const r = 0.8 + 0.18 * Math.tanh(4 * Math.sin(12 * a)); return [r * Math.cos(a), r * Math.sin(a)]; }],
+    ['Cardioid Heart', t => { const a = TAU * t; const r = 1 - Math.sin(a); return [r * Math.cos(a), -r * Math.sin(a)]; }],
+    ['Lemniscate Wing', t => { const a = TAU * t; const d = 1 + Math.sin(a) * Math.sin(a); return [Math.cos(a) / d, Math.sin(a) * Math.cos(a) / d]; }],
+    ['Astroid Shard', t => { const a = TAU * t; return [Math.pow(Math.cos(a), 3), Math.pow(Math.sin(a), 3)]; }],
+    ['Butterfly Curve', t => { const a = TAU * 6 * t; const r = Math.exp(Math.sin(a)) - 2 * Math.cos(4 * a) + Math.pow(Math.sin((2 * a - Math.PI) / 24), 5); return [r * Math.sin(a) * 0.25, -r * Math.cos(a) * 0.25]; }, false],
+    ['Nephroid Twin', t => { const a = TAU * t; return [3 * Math.cos(a) - Math.cos(3 * a), 3 * Math.sin(a) - Math.sin(3 * a)]; }],
+    ['Deltoid Fang', t => { const a = TAU * t; return [2 * Math.cos(a) + Math.cos(2 * a), 2 * Math.sin(a) - Math.sin(2 * a)]; }],
+    ['Cinquefoil Orbit', t => { const a = TAU * t * 2; const R = 5, r = 2; return [(R - r) * Math.cos(a) + r * Math.cos((R - r) / r * a) * 0.9, (R - r) * Math.sin(a) - r * Math.sin((R - r) / r * a) * 0.9]; }],
+    ['Talbot Caustic', t => { const a = TAU * t; return [(1.4) * Math.sin(a) * (0.5 + Math.cos(a) * Math.cos(a)) / 1.2, Math.cos(a) * (1.4 * Math.cos(a) * Math.cos(a) - 0.4)]; }],
+    ['Log-Spiral Arms', t => { const a = TAU * 2 * t; const r = Math.exp(0.12 * a) / Math.exp(0.12 * TAU * 2); return [r * Math.cos(a) + 0.15 * Math.sin(9 * a) * r, r * Math.sin(a)]; }, false],
+    ['Superellipse Pod', t => { const a = TAU * t; const n = 4; const c = Math.cos(a), s = Math.sin(a); return [Math.sign(c) * Math.pow(Math.abs(c), 2 / n), Math.sign(s) * Math.pow(Math.abs(s), 2 / n)]; }],
+    ['Squircle Spore', t => { const a = TAU * t; const r = 0.8 + 0.2 * Math.cos(4 * a) * Math.cos(4 * a); return [r * Math.cos(a), r * Math.sin(a)]; }],
+    ['Harmonograph Drift', t => { const a = TAU * 4 * t; return [Math.sin(2.01 * a) * Math.exp(-0.05 * a) + 0.3 * Math.sin(3 * a), Math.sin(3.0 * a) * Math.exp(-0.04 * a)]; }, false],
+    ['Void Urchin', t => { const a = TAU * t; const r = 0.55 + 0.45 * Math.pow(Math.abs(Math.sin(8 * a)), 0.3); return [r * Math.cos(a), r * Math.sin(a)]; }],
+    ['Crystalline Hex', t => { const a = TAU * t; const seg = Math.PI / 3; const aa = ((a % seg) + seg) % seg - seg / 2; const r = Math.cos(seg / 2) / Math.cos(aa) * (0.85 + 0.15 * Math.cos(6 * a)); return [r * Math.cos(a), r * Math.sin(a)]; }],
+    ['Twin Comet', t => { const a = TAU * t; const r = 0.6 + 0.4 * Math.cos(2 * a); return [r * Math.cos(a), 0.8 * r * Math.sin(a) + 0.2 * Math.sin(4 * a)]; }],
+    ['Quantum Braid', t => { const a = TAU * t; return [Math.sin(2 * a) * 0.9, Math.sin(3 * a + 0.6) * Math.cos(a) ]; }]
+  ];
+  const N = 240;
+  function rawPoints(i) {
+    const sh = SHAPES[i]; const pts = [];
+    for (let k = 0; k <= N; k++) { const p = sh[1](k / N); pts.push([Number.isFinite(p[0]) ? p[0] : 0, Number.isFinite(p[1]) ? p[1] : 0]); }
+    return pts;
+  }
+  const cache = {};
+  function unitPoints(i) {
+    if (cache[i]) return cache[i];
+    const pts = rawPoints(i);
+    let mx = 0, my = 0; for (const p of pts) { mx += p[0]; my += p[1]; } mx /= pts.length; my /= pts.length;
+    let mr = 0; for (const p of pts) mr = Math.max(mr, Math.hypot(p[0] - mx, p[1] - my));
+    const out = pts.map(p => [(p[0] - mx) / (mr || 1), (p[1] - my) / (mr || 1)]);
+    cache[i] = out; return out;
+  }
+  // enclosed area of the outline (works for self-intersecting curves too): rasterise the closed outline on a grid and count interior cells
+  function polygonArea(pts) {
+    const G = 96, inside = new Uint8Array(G * G);
+    const px = pts.map(p => (p[0] + 1.05) / 2.1 * G), py = pts.map(p => (p[1] + 1.05) / 2.1 * G);
+    for (let y = 0; y < G; y++) {
+      const yc = y + 0.5, xs = [];
+      for (let i = 0; i < pts.length - 1; i++) { const y1 = py[i], y2 = py[i + 1]; if ((y1 <= yc && y2 > yc) || (y2 <= yc && y1 > yc)) xs.push(px[i] + (yc - y1) / (y2 - y1) * (px[i + 1] - px[i])); }
+      xs.sort((a, b) => a - b);
+      for (let k = 0; k + 1 < xs.length; k += 2) for (let x = Math.max(0, Math.ceil(xs[k] - 0.5)); x < Math.min(G, xs[k + 1]); x++) inside[y * G + x] = 1;
+    }
+    for (let i = 0; i < pts.length; i++) { const x = Math.floor(px[i]), y = Math.floor(py[i]); if (x >= 0 && y >= 0 && x < G && y < G) inside[y * G + x] = 1; }
+    let n = 0; for (let i = 0; i < inside.length; i++) n += inside[i];
+    return n * (2.1 / G) * (2.1 / G);
+  }
+  function perimeter(pts) { let p = 0; for (let i = 0; i < pts.length - 1; i++) p += Math.hypot(pts[i + 1][0] - pts[i][0], pts[i + 1][1] - pts[i][1]); return p; }
+  const clampD = (d) => { d = Number(d); if (!Number.isFinite(d)) d = 1; d = Math.min(999.999, Math.max(0.001, d)); return Math.round(d * 1000) / 1000; };
+  // real geometry for a shape at a diameter: bounding radius = diameter/2, area, perimeter, volume (sphere-equivalent)
+  function geometry(i, d) {
+    i = ((i % SHAPES.length) + SHAPES.length) % SHAPES.length; d = clampD(d);
+    const u = unitPoints(i); const R = d / 2;
+    const ua = polygonArea(u), up = perimeter(u);
+    return { index: i, name: SHAPES[i][0], diameter: d, boundingRadius: R, area: ua * R * R, perimeter: up * R, volume: 4 / 3 * Math.PI * R * R * R * ua / Math.PI, unitArea: ua, points: u.length, closed: SHAPES[i][2] !== false, hash: VM.fnv1a(u.map(p => p[0].toFixed(5) + ',' + p[1].toFixed(5)).join(';')) };
+  }
+  function drawShape(ctx, i, cx, cy, pxRadius, color, fill) {
+    const u = unitPoints(((i % SHAPES.length) + SHAPES.length) % SHAPES.length);
+    ctx.beginPath();
+    u.forEach((p, k) => { const x = cx + p[0] * pxRadius, y = cy + p[1] * pxRadius; if (k === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y); });
+    if (SHAPES[((i % SHAPES.length) + SHAPES.length) % SHAPES.length][2] !== false) ctx.closePath();
+    if (fill) { ctx.fillStyle = fill; ctx.fill(); }
+    ctx.strokeStyle = color || '#7df9ff'; ctx.lineWidth = 1.6; ctx.stroke();
+  }
+
+  // ---------------- 52 LEGO bricks ----------------
+  // Each brick is a real JS statement block operating on (ax, ay, sensors, body, world, mem).
+  const B = [];
+  const brick = (cat, name, help, code) => B.push({ id: 'BRK-' + String(B.length + 1).padStart(2, '0'), cat, name, help, code });
+  // Sensors (10)
+  brick('Sensors', 'Seek Food', 'Adds steering toward the nearest visible food.', 'if (sensors.food) { ax += sensors.food.dx * 2.2; ay += sensors.food.dy * 2.2; }');
+  brick('Sensors', 'Flee Threat', 'Steers away from the nearest predator.', 'if (sensors.threat) { ax -= sensors.threat.dx * 2.6; ay -= sensors.threat.dy * 2.6; }');
+  brick('Sensors', 'Hunt Prey', 'Predator: steer toward the nearest prey.', 'if (sensors.prey) { ax += sensors.prey.dx * 2.4; ay += sensors.prey.dy * 2.4; }');
+  brick('Sensors', 'Avoid Walls', 'Push away from dish walls closer than 30 units.', 'if (sensors.wall.left < 30) ax += 1.2; if (sensors.wall.right < 30) ax -= 1.2; if (sensors.wall.top < 30) ay += 1.2; if (sensors.wall.bottom < 30) ay -= 1.2;');
+  brick('Sensors', 'Food Distance Gain', 'Seek food harder when it is close.', 'if (sensors.food) { var g = 1 + 40 / (sensors.food.dist + 10); ax += sensors.food.dx * g; ay += sensors.food.dy * g; }');
+  brick('Sensors', 'Threat Panic', 'Flee harder when the predator is very close.', 'if (sensors.threat && sensors.threat.dist < 60) { ax -= sensors.threat.dx * 3; ay -= sensors.threat.dy * 3; }');
+  brick('Sensors', 'Crowd Spread', 'Spread out when more than 3 neighbours are within 40 units.', 'if (sensors.crowd > 3 && sensors.nearest) { ax -= sensors.nearest.dx * 0.8; ay -= sensors.nearest.dy * 0.8; }');
+  brick('Sensors', 'Energy Saver', 'When energy is low, slow down unless food is visible.', 'if (body.energy < 30 && !sensors.food) { ax *= 0.5; ay *= 0.5; }');
+  brick('Sensors', 'Corner Escape', 'Escape dish corners diagonally.', 'if (sensors.wall.left < 25 && sensors.wall.top < 25) { ax += 1; ay += 1; } if (sensors.wall.right < 25 && sensors.wall.bottom < 25) { ax -= 1; ay -= 1; }');
+  brick('Sensors', 'Center Pull', 'Gentle pull toward the dish center when idle.', 'if (!sensors.food) { ax += (world.w / 2 - body.x) * 0.002; ay += (world.h / 2 - body.y) * 0.002; }');
+  // Math / Trig (8)
+  brick('Math/Trig', 'Sine Wander', 'Smooth sine/cosine wander.', 'ax += Math.cos(body.age * 1.7 + body.id) * 0.4; ay += Math.sin(body.age * 1.3 + body.id) * 0.4;');
+  brick('Math/Trig', 'Orbit Spin', 'Adds a perpendicular (orbiting) component.', 'var ox = ax; ax += -ay * 0.25; ay += ox * 0.25;');
+  brick('Math/Trig', 'Normalize', 'Normalizes the steering vector to length 1.5.', 'var m = Math.hypot(ax, ay); if (m > 0.0001) { ax = ax / m * 1.5; ay = ay / m * 1.5; }');
+  brick('Math/Trig', 'Clamp Force', 'Clamps steering magnitude to 3.', 'var m2 = Math.hypot(ax, ay); if (m2 > 3) { ax *= 3 / m2; ay *= 3 / m2; }');
+  brick('Math/Trig', 'Zigzag', 'Alternating zigzag using sign of sine.', 'ax += Math.sign(Math.sin(body.age * 4 + body.id)) * 0.3;');
+  brick('Math/Trig', 'Spiral Out', 'Rotating outward spiral.', 'var sa = body.age * 2 + body.id; ax += Math.cos(sa) * 0.5; ay += Math.sin(sa) * 0.5;');
+  brick('Math/Trig', 'Atan Heading', 'Align steering with current velocity heading.', 'var hd = Math.atan2(body.vy, body.vx); ax += Math.cos(hd) * 0.3; ay += Math.sin(hd) * 0.3;');
+  brick('Math/Trig', 'Abs Boost', 'Boost using absolute velocity.', 'ax += Math.abs(body.vx) * 0.002 * Math.sign(ax || 1); ay += Math.abs(body.vy) * 0.002 * Math.sign(ay || 1);');
+  // Physics / Steering (8)
+  brick('Physics', 'Damp Velocity', 'Brake by steering against velocity.', 'ax -= body.vx * 0.01; ay -= body.vy * 0.01;');
+  brick('Physics', 'Momentum Keep', 'Keep moving in the current direction.', 'ax += body.vx * 0.015; ay += body.vy * 0.015;');
+  brick('Physics', 'Arrive Slow', 'Slow down near food (arrive).', 'if (sensors.food && sensors.food.dist < 20) { ax -= body.vx * 0.03; ay -= body.vy * 0.03; }');
+  brick('Physics', 'Pursue Predict', 'Lead the prey using its direction.', 'if (sensors.prey) { ax += sensors.prey.dx * 0.8 + body.vx * 0.005; ay += sensors.prey.dy * 0.8 + body.vy * 0.005; }');
+  brick('Physics', 'Evade Juke', 'Side-step perpendicular to a threat.', 'if (sensors.threat) { ax += -sensors.threat.dy * 1.5; ay += sensors.threat.dx * 1.5; }');
+  brick('Physics', 'Wall Slide', 'Slide along nearby walls.', 'if (sensors.wall.left < 20 || sensors.wall.right < 20) ay += 0.6; if (sensors.wall.top < 20 || sensors.wall.bottom < 20) ax += 0.6;');
+  brick('Physics', 'Shape Radius Sense', 'Uses this creature\'s real shape bounding radius (Empty Diameter) to start avoiding walls earlier.', 'var rr = (body.shapeRadius || body.r || 7) ; if (sensors.wall.left < 30 + rr) ax += rr * 0.05; if (sensors.wall.right < 30 + rr) ax -= rr * 0.05;');
+  brick('Physics', 'Burst Speed', 'Short bursts when food is far.', 'if (sensors.food && sensors.food.dist > 80) { ax *= 1.3; ay *= 1.3; }');
+  // Immune / Hash (6)
+  brick('Immune/Hash', 'FNV Parity Wander', 'Deterministic wander from an FNV-1a style hash of id + tick.', 'var h = 2166136261; var s = String(body.id) + ":" + Math.floor(body.age * 2); for (var i = 0; i < s.length; i++) { h ^= s.charCodeAt(i); h = Math.imul(h, 16777619); } var ha = ((h >>> 0) % 6283) / 1000; if (!sensors.food) { ax += Math.cos(ha) * 0.5; ay += Math.sin(ha) * 0.5; }');
+  brick('Immune/Hash', 'Tick Checksum Flip', 'Flips vertical bias on odd checksum ticks.', 'if (((world.tick * 2654435761) >>> 0) % 2) ay += 0.15; else ay -= 0.15;');
+  brick('Immune/Hash', 'Quarantine Still', 'Hold still briefly when energy critically low (repair mode).', 'if (body.energy < 12) { ax = -body.vx * 0.05; ay = -body.vy * 0.05; }');
+  brick('Immune/Hash', 'Threat Signature', 'React only to threats closer than 90 (signature match).', 'if (sensors.threat && sensors.threat.dist < 90) { ax -= sensors.threat.dx * 1.2; ay -= sensors.threat.dy * 1.2; }');
+  brick('Immune/Hash', 'Patrol Loop', 'Patrol a rectangle around the center.', 'var q = Math.floor(body.age / 3) % 4; ax += [1, 0, -1, 0][q] * 0.6; ay += [0, 1, 0, -1][q] * 0.6;');
+  brick('Immune/Hash', 'Safe Zone', 'Prefer the middle band of the dish.', 'if (body.x < world.w * 0.15 || body.x > world.w * 0.85) ax += (world.w / 2 - body.x) * 0.004;');
+  // Memory / State (7)
+  brick('Memory', 'Remember Heading', 'Stores last heading in mem and smooths toward it.', 'mem.hx = (mem.hx || 0) * 0.8 + ax * 0.2; mem.hy = (mem.hy || 0) * 0.8 + ay * 0.2; ax = mem.hx; ay = mem.hy;');
+  brick('Memory', 'Stuck Detector', 'If barely moved since last call, kick sideways.', 'var moved = Math.hypot(body.x - (mem.lx == null ? body.x : mem.lx), body.y - (mem.ly == null ? body.y : mem.ly)); mem.lx = body.x; mem.ly = body.y; if (moved < 0.3) { mem.k = (mem.k || 0) + 1; ax += Math.cos(mem.k) * 1.2; ay += Math.sin(mem.k * 1.3) * 1.2; }');
+  brick('Memory', 'Food Memory', 'Remember last seen food direction.', 'if (sensors.food) { mem.fx = sensors.food.dx; mem.fy = sensors.food.dy; mem.ft = 30; } else if (mem.ft > 0) { mem.ft--; ax += (mem.fx || 0) * 1.2; ay += (mem.fy || 0) * 1.2; }');
+  brick('Memory', 'Call Counter', 'Counts think() calls in mem.', 'mem.calls = (mem.calls || 0) + 1;');
+  brick('Memory', 'Energy Trend', 'Detect energy loss and search harder.', 'if (mem.le != null && body.energy < mem.le - 0.01 && !sensors.food) { ax += Math.cos(body.age * 3) * 0.6; ay += Math.sin(body.age * 2.2) * 0.6; } mem.le = body.energy;');
+  brick('Memory', 'Mode Switch', 'Switch between hunt and wander modes.', 'mem.mode = sensors.food ? "hunt" : "wander"; if (mem.mode === "wander") { ax *= 0.8; ay *= 0.8; }');
+  brick('Memory', 'Age Gate', 'Young creatures wander more.', 'if (body.age < 5) { ax += Math.sin(body.age * 5) * 0.5; }');
+  // Mutation / Logic (7)
+  brick('Logic', 'Invert X', 'Flip horizontal steering.', 'ax = -ax;');
+  brick('Logic', 'Swap Axes', 'Swap ax and ay.', 'var t = ax; ax = ay; ay = t;');
+  brick('Logic', 'If Hungry Else Calm', 'Branch on energy.', 'if (body.energy < 40) { ax *= 1.4; ay *= 1.4; } else { ax *= 0.9; ay *= 0.9; }');
+  brick('Logic', 'Predator Bold', 'Predators push harder.', 'if (body.species === "predator") { ax *= 1.25; ay *= 1.25; }');
+  brick('Logic', 'Forager Careful', 'Foragers reduce speed near crowds.', 'if (body.species !== "predator" && sensors.crowd > 2) { ax *= 0.85; ay *= 0.85; }');
+  brick('Logic', 'Threshold Snap', 'Snap small steering to zero.', 'if (Math.abs(ax) < 0.05) ax = 0; if (Math.abs(ay) < 0.05) ay = 0;');
+  brick('Logic', 'Generation Drift', 'Older generations drift slightly.', 'ax += (body.gen % 3 - 1) * 0.1;');
+  // Actuators (6)
+  brick('Actuators', 'Boost 1.5x', 'Multiply steering by 1.5.', 'ax *= 1.5; ay *= 1.5;');
+  brick('Actuators', 'Gentle 0.6x', 'Multiply steering by 0.6.', 'ax *= 0.6; ay *= 0.6;');
+  brick('Actuators', 'Turn Left 30°', 'Rotate steering vector by -30 degrees.', 'var c1 = Math.cos(-0.5236), s1 = Math.sin(-0.5236); var x1 = ax * c1 - ay * s1; ay = ax * s1 + ay * c1; ax = x1;');
+  brick('Actuators', 'Turn Right 30°', 'Rotate steering vector by +30 degrees.', 'var c2 = Math.cos(0.5236), s2 = Math.sin(0.5236); var x2 = ax * c2 - ay * s2; ay = ax * s2 + ay * c2; ax = x2;');
+  brick('Actuators', 'Max Speed Push', 'Push toward max steering of 4.', 'var m3 = Math.hypot(ax, ay); if (m3 > 0.001 && m3 < 4) { ax *= 4 / m3 * 0.8; ay *= 4 / m3 * 0.8; }');
+  brick('Actuators', 'Idle Drift Motor', 'Always-on tiny motor so the creature never freezes.', 'ax += 0.05; ay -= 0.03;');
+
+  function compose(ids) {
+    const lines = ['// Composed from ' + ids.length + ' real LEGO brick(s): ' + ids.join(', '),
+      'function think(sensors, body, world) {', '  let ax = 0, ay = 0;', '  const mem = body.mem || (body.mem = {});', '  sensors = sensors || {}; sensors.wall = sensors.wall || { left: 99, right: 99, top: 99, bottom: 99 };'];
+    for (const id of ids) { const b = B.find(x => x.id === id); if (!b) continue; lines.push('  // [' + b.id + ' ' + b.name + ']'); lines.push('  ' + b.code); }
+    lines.push('  if (!Number.isFinite(ax)) ax = 0; if (!Number.isFinite(ay)) ay = 0;', '  return { ax: ax, ay: ay };', '}', '');
+    return lines.join('\n');
+  }
+  root.LH2Shapes = { count: SHAPES.length, names: SHAPES.map(s => s[0]), geometry, drawShape, unitPoints, clampD };
+  root.LH2Bricks = { list: B, count: B.length, compose };
+})(typeof window !== 'undefined' ? window : globalThis);
+
+/* ==== v230-core.js ==== */
+/* L'Helix'2 v2.3.0 - Dual Live Helix AXON-A <-> AXON-B + Bridge, Empty Birth, alien shape / diameter binding,
+ * Petri Drop File / Drop Command / Drop Cell, LEGO brick injection. All real JS through the Circuit-Breaker VM. */
+(function (root) {
+  'use strict';
+  const E = root.LH2Engine, VM = root.LH2VM, P = root.LH2Petri, ST = root.LH2Stomach, SH = root.LH2Shapes, BR = root.LH2Bricks;
+  const V = root.LH2V230 = { version: '2.3.0', births: [], drops: [], log: [] };
+  const errText = (e) => e ? (e.text || (e.name + ': ' + e.message)) : null;
+
+  // ---------------- Dual Helix ----------------
+  function makeHelix(name) {
+    return { name, organs: {}, order: [], tick: 0, pulses: [], autoDefend: false, births: [] };
+  }
+  const HX = { A: makeHelix('AXON-A'), B: makeHelix('AXON-B') };
+  V.HX = HX; V.activeHelix = 'A';
+  function godSkeleton(target, sealed) {
+    return "// God Code seal for " + target + " (S'Helix)\nconst expectedHash = '" + sealed + "';\nfunction verifyGodCode(src, sealed) {\n  let h = 0x811c9dc5;\n  for (let i = 0; i < src.length; i++) { h ^= src.charCodeAt(i); h = Math.imul(h, 0x01000193); }\n  const actual = (h >>> 0).toString(16).padStart(8, '0');\n  return { valid: actual === sealed, actual: actual, expected: sealed };\n}\n";
+  }
+  function compileInto(hx, id) {
+    const o = hx.organs[id];
+    const c = VM.compileBound(o.source, o.exports || []);
+    o.hash = VM.fnv1a(o.source);
+    if (!c.ok) { o.compiled = null; o.status = 'ERROR'; o.error = errText(c.error); o.stack = c.error.stack; return false; }
+    const eo = E.organs[id];
+    const needed = eo && (eo.kind === 'white' || eo.kind === 'attack') && eo.exportName ? [eo.exportName] : (o.exports || []).filter(n => n !== 'drawWorld');
+    const miss = needed.filter(n => c.missing.includes(n));
+    o.compiled = c;
+    if (miss.length) { o.status = 'ERROR'; o.error = 'TypeError: ' + miss.join(', ') + ' is not a function (missing or renamed in the organ source)'; return false; }
+    o.status = 'OK'; o.error = null; return true;
+  }
+  function verifyHelixGods(hx) {
+    for (const id of hx.order) {
+      const g = hx.organs[id]; if (g.kind !== 'god') continue;
+      const t = hx.organs[g.target]; if (!t) continue;
+      if (g.status === 'ERROR' || VM.fnv1a(g.source) !== g.selfSeal) { g.status = 'DEAD'; t.status = t.status === 'ERROR' ? 'ERROR' : 'DEAD'; t.god = { valid: false, reason: 'GOD_CODE_BROKEN/TAMPERED' }; continue; }
+      const r = VM.callFresh(g.compiled, 'verifyGodCode', [t.source, g.sealedHash], g.source);
+      if (!r.ok) { g.status = 'DEAD'; t.god = { valid: false, reason: 'GOD_CODE_THREW', error: errText(r.error) }; continue; }
+      t.god = r.value;
+      if (!r.value.valid) { if (t.status === 'OK') t.status = 'TAMPERED'; } else if (t.status === 'TAMPERED') t.status = 'OK';
+    }
+  }
+  V.syncAFromEngine = function () {
+    const A = HX.A; A.order = E.order.slice();
+    for (const id of E.order) {
+      const o = E.organs[id];
+      A.organs[id] = { id, kind: o.kind, source: o.source, exports: (o.exports || []).slice(), status: o.status, godId: o.godId || null, target: o.target || null, sealedHash: o.sealedHash, selfSeal: o.selfSeal, lastGood: o.lastGoodSource };
+    }
+    A.autoDefend = E.autoDefend; A.tick = E.tick; A.pulses = E.pulses.map(p => ({ conn: p.conn, t: p.t }));
+  };
+  V.initDual = function () {
+    V.syncAFromEngine();
+    const A = HX.A, B = HX.B; B.order = []; B.organs = {};
+    for (const id of A.order) { B.organs[id] = Object.assign({}, A.organs[id], { exports: A.organs[id].exports.slice() }); B.order.push(id); compileInto(B, id); }
+    B.pulses = A.pulses.slice();
+    verifyHelixGods(B);
+  };
+  function helixOf(k) { return k === 'B' ? HX.B : HX.A; }
+  V.helixSource = function (k, id) { if (k === 'A') V.syncAFromEngine(); const o = helixOf(k).organs[id]; return o ? o.source : null; };
+  V.editHelix = function (k, id, src) {
+    if (k === 'A') { const r = E.applySource(id, src); V.syncAFromEngine(); return { ok: r.ok, status: E.organs[id].status, error: E.organs[id].lastError ? errText(E.organs[id].lastError) : null }; }
+    const B = HX.B, o = B.organs[id]; if (!o) return { ok: false, error: 'no organ ' + id + ' in AXON-B' };
+    o.source = String(src); compileInto(B, id); verifyHelixGods(B);
+    return { ok: o.status === 'OK', status: o.status, error: o.error };
+  };
+  // Real call arguments for AXON-B organs, mirroring what the live engine passes (stub canvas records draw calls).
+  const stubCtx = () => { const c = { calls: 0 }; const noop = () => { c.calls++; }; for (const m of ['save', 'restore', 'beginPath', 'closePath', 'moveTo', 'lineTo', 'arc', 'arcTo', 'rect', 'roundRect', 'fill', 'stroke', 'fillRect', 'strokeRect', 'clearRect', 'fillText', 'strokeText', 'translate', 'rotate', 'scale', 'setLineDash', 'clip', 'quadraticCurveTo', 'bezierCurveTo', 'ellipse', 'drawImage', 'setTransform']) c[m] = noop; c.measureText = () => ({ width: 10 }); c.createRadialGradient = c.createLinearGradient = () => ({ addColorStop: noop }); return c; };
+  const STUB = stubCtx();
+  function helixArgs(B, o, nm) {
+    const w = E.world;
+    if (nm === 'runBrain') return [{ tick: B.tick, organs: B.order }];
+    if (nm === 'decodeStrand') return [E.genome || { genes: {} }, { tick: B.tick }];
+    if (nm === 'draw') return [STUB, 100, 100, 21, { sides: 3, spin: 0, fill: '#000', stroke: '#fff', glyph: '#fff' }];
+    if (nm === 'step') return [w, 1 / 60];
+    if (nm === 'drawWorld') return [STUB, w];
+    if (nm === 'stepPetri') return [P, 1 / 60];
+    if (nm === 'digest') return [{ crashes: 0, survival: 1, energyGained: 1, msPerTick: 0.1, ticks: 30 }];
+    if (nm === 'stepArena') return [root.LH2Arena, 1 / 60];
+    if (nm === 'pipePacket') return [{ conn: o.id, t: 0, payload: B.tick, seq: B.tick }, { tick: B.tick }];
+    if (nm === 'routeMain') return [{ tick: B.tick, packets: [] }, { tick: B.tick }];
+    if (nm === 'watchOrgan') return [B.organs[o.watchTarget] ? { id: o.watchTarget, status: B.organs[o.watchTarget].status, source: B.organs[o.watchTarget].source } : { id: o.id, status: 'OK', source: '' }, { tick: B.tick }];
+    if (nm === 'filterLink') return [{ conn: o.id, t: 0, payload: B.tick }, { tick: B.tick }];
+    if (nm === 'buildAdapter') return ['function foo(world, dt) { return 1; }', 'foo', [], ['world', 'dt']];
+    if (nm === 'patrol' || nm === 'repair') return [{ organs: B.order, tick: B.tick }, { tick: B.tick }];
+    if (nm === 'attack') return [{ id: 'SHAPE-COLLISION', source: B.organs['SHAPE-COLLISION'] ? B.organs['SHAPE-COLLISION'].source : '' }, { tick: B.tick }];
+    if (nm === 'verifyGodCode') return [B.organs[o.target] ? B.organs[o.target].source : '', o.sealedHash];
+    return [];
+  }
+  V.dual = V.dual || {};
+  V.runHelix = function (k, n) {
+    n = n || 1;
+    if (k === 'A') { E.stepFrames(n); V.syncAFromEngine(); return { tick: E.tick }; }
+    const B = HX.B;
+    for (let s = 0; s < n; s++) {
+      B.tick++;
+      for (const id of B.order) {
+        const o = B.organs[id]; if (!o.compiled || o.status === 'DEAD') continue;
+        const names = (o.exports || []).filter(x => !o.compiled.missing.includes(x)); if (!names.length) continue;
+        for (const nm of names) {
+          const args = helixArgs(B, o, nm);
+          const r = VM.callFresh(o.compiled, nm, args, o.source);
+          o.runs = (o.runs || 0) + 1; o.ms = r.ms;
+          if (!r.ok && nm !== 'verifyGodCode') { o.status = 'ERROR'; o.error = errText(r.error); o.stack = r.error.stack; }
+        }
+      }
+      verifyHelixGods(B);
+    }
+    return { tick: B.tick };
+  };
+  V.dual = {
+    syncRatio() {
+      const A = HX.A, B = HX.B; if (!B.order.length) return 1;
+      V.syncAFromEngine();
+      let same = 0, tot = 0;
+      for (const id of A.order) { tot++; if (B.organs[id] && B.organs[id].source === A.organs[id].source) same++; }
+      return tot ? same / tot : 1;
+    },
+    summary(k) {
+      if (k === 'A') V.syncAFromEngine();
+      const h = helixOf(k);
+      const st = {}; for (const id of h.order) { const s = h.organs[id].status; st[s] = (st[s] || 0) + 1; }
+      const faults = h.order.filter(id => ['ERROR', 'DEAD', 'TAMPERED'].includes(h.organs[id].status));
+      return { name: h.name, organs: h.order.length, tick: k === 'A' ? E.tick : h.tick, statuses: st, faults: faults.map(id => id + ':' + h.organs[id].status + (h.organs[id].error ? ' ' + h.organs[id].error : '')), births: h.births.length };
+    }
+  };
+  V.bridge = function (dir) {
+    dir = dir || 'A2B';
+    V.syncAFromEngine();
+    const src = dir === 'B2A' ? HX.B : HX.A, dst = dir === 'B2A' ? HX.A : HX.B;
+    const res = { dir, copied: 0, compiled: 0, errors: [], sealed: 0, packets: 0, defend: dst === HX.A ? E.autoDefend : dst.autoDefend };
+    for (const id of src.order) {
+      const s = src.organs[id];
+      let d = dst.organs[id];
+      if (!d) { d = dst.organs[id] = { id, kind: s.kind, exports: (s.exports || []).slice(), godId: s.godId, target: s.target }; dst.order.push(id); }
+      d.sealedHash = s.sealedHash; d.selfSeal = s.selfSeal;
+      if (d.source === s.source && d.compiled) continue;
+      res.copied++;
+      if (dst === HX.A) E.applySource(id, s.source, { silent: true });
+      else d.source = s.source;
+      d.lastGood = s.lastGood;
+    }
+    dst.pulses = src.pulses.map(p => ({ conn: p.conn, t: p.t })); res.packets = dst.pulses.length;
+    if (dst === HX.B) { for (const id of dst.order) { compileInto(dst, id); } verifyHelixGods(dst); V.runHelix('B', 1); }
+    else { E.verifyGods(); V.syncAFromEngine(); }
+    for (const id of dst.order) {
+      const d = dst === HX.A ? E.organs[id] : dst.organs[id];
+      if (d.compiled && d.status !== 'ERROR') res.compiled++;
+      if (['ERROR', 'DEAD', 'TAMPERED'].includes(d.status)) res.errors.push({ id, status: d.status, error: dst === HX.A ? (d.lastError ? errText(d.lastError) : (d.god && !d.god.valid ? d.god.reason : d.status)) : (d.error || (d.god && !d.god.valid ? d.god.reason : d.status)), stack: dst === HX.A ? (d.lastError && d.lastError.stack) : d.stack });
+      if (d.kind !== 'god' && d.god && d.god.valid) res.sealed++;
+    }
+    if (res.errors.length && res.defend) {
+      for (const e of res.errors) {
+        if (dst === HX.A) { E.rollback(e.id); E.resealSHelix(e.id); }
+        else { const d = dst.organs[e.id]; if (d.kind === 'god') { if (d.lastGood) d.source = d.lastGood; d.selfSeal = VM.fnv1a(d.source); } else if (d.lastGood) d.source = d.lastGood; compileInto(dst, d.id); }
+      }
+      if (dst === HX.B) verifyHelixGods(dst); else { E.verifyGods(); V.syncAFromEngine(); }
+      res.defended = true;
+    }
+    res.sync = V.dual.syncRatio();
+    if (E.logMsg) E.logMsg('Bridge ' + dir + ': copied ' + res.copied + ', errors ' + res.errors.length + (res.defended ? ' (auto-defended)' : ''), res.errors.length ? 'warn' : 'ok');
+    return res;
+  };
+
+  // ---------------- Shapes / diameter binding ----------------
+  V.organShape = {};
+  V.globalDiameter = 15; V.globalShape = 0;
+  V.applyDiameterPhysics = function () {
+    const g = SH.geometry(V.globalShape, V.globalDiameter);
+    V.physicsRadius = g.boundingRadius;
+    for (const c of P.creatures) { const os = c.birthShape != null ? SH.geometry(c.birthShape, c.birthDiameter) : g; c.shapeRadius = os.boundingRadius; c.r = (c.species === 'predator' ? 9 : 6) + Math.min(40, os.boundingRadius * 0.12); c.mass = Math.max(0.05, os.volume / 1000 + 0.5); }
+    const w = E.world; if (w && w.bodies) for (const b of w.bodies) { if (b._r0 == null) b._r0 = b.r; b.r = b._r0 + Math.min(60, g.boundingRadius * 0.1); }
+    return g;
+  };
+  V.setOrganShape = function (id, shape, diameter) {
+    const cur = V.organShape[id] || { shape: V.globalShape, diameter: V.globalDiameter };
+    if (shape != null) cur.shape = ((+shape % SH.count) + SH.count) % SH.count;
+    if (diameter != null) cur.diameter = SH.clampD(diameter);
+    V.organShape[id] = cur;
+    return Object.assign({ id }, cur, { geometry: SH.geometry(cur.shape, cur.diameter) });
+  };
+  V.setGlobalShape = function (shape, diameter) {
+    if (shape != null) V.globalShape = ((+shape % SH.count) + SH.count) % SH.count;
+    if (diameter != null) V.globalDiameter = SH.clampD(diameter);
+    return V.applyDiameterPhysics();
+  };
+  V.collisionProbe = function (diameter, shape) {
+    const g = SH.geometry(shape == null ? V.globalShape : shape, diameter);
+    const o = E.organs['SHAPE-COLLISION'];
+    const r = (g.boundingRadius) * 0.1 + 5;
+    const world = { w: 600, h: 600, bodies: [
+      { x: 300 - r * 0.9, y: 300, vx: 40, vy: 0, r, mass: 1, static: false },
+      { x: 300 + r * 0.9, y: 300, vx: -40, vy: 0, r, mass: 1, static: false }], stats: { collisions: 0 }, params: Object.assign({}, E.world.params) };
+    const before = world.bodies.map(b => ({ x: b.x, vx: b.vx }));
+    let err = null;
+    if (o.compiled && o.status !== 'DEAD') { const rr = VM.callFresh(o.compiled, 'step', [world, 1 / 60], o.source); if (!rr.ok) err = errText(rr.error); } else err = 'SHAPE-COLLISION unavailable (' + o.status + ')';
+    const after = world.bodies.map(b => ({ x: b.x, vx: b.vx }));
+    return { diameter: g.diameter, shape: g.name, boundingRadius: g.boundingRadius, area: g.area, volume: g.volume, bodyR: r, before, after, sep: Math.abs(after[1].x - after[0].x), collisions: world.stats.collisions, error: err, source: 'SHAPE-COLLISION real compiled JS' };
+  };
+
+  // ---------------- Empty Birth ----------------
+  const BIRTH_SKELETON = (id, shapeName, d) => [
+    '// 🥚 EMPTY BIRTH ' + id + ' — blank editable skeleton (shape: ' + shapeName + ', empty diameter ' + d.toFixed(3) + 'u).',
+    '// Write or evolve real JS here. step() runs in the live world; think() lets it live as a Petri creature brain.',
+    'function draw(ctx, x, y, r, st) {',
+    '  ctx.beginPath(); ctx.arc(x, y, r, 0, Math.PI * 2);',
+    '  ctx.fillStyle = st && st.fill || "rgba(10,22,40,.6)"; ctx.fill();',
+    '  ctx.strokeStyle = st && st.stroke || "#5eead4"; ctx.lineWidth = 2; ctx.stroke();',
+    '}',
+    'function step(world, dt) {',
+    '  // empty: no behaviour yet',
+    '}',
+    'function think(sensors, body, world) {',
+    '  return { ax: 0, ay: 0 };',
+    '}',
+    ''].join('\n');
+  const SLOT_SRC = () => E.organs['EXT-1'] && E.organs['EXT-1'].slotSrc || (window.LH2SRC && window.LH2SRC.SLOT ? window.LH2SRC.SLOT.join('\n') : null) || EMPTY_SLOT_FALLBACK;
+  let EMPTY_SLOT_FALLBACK = null;
+  V.emptyBirth = function (opts) {
+    opts = opts || {};
+    const helix = opts.helix || V.activeHelix;
+    const shape = opts.shape == null ? V.globalShape : +opts.shape;
+    const d = SH.clampD(opts.diameter == null ? V.globalDiameter : opts.diameter);
+    const g = SH.geometry(shape, d);
+    V.birthSeq = (V.birthSeq || 0) + 1;
+    const id = 'BIRTH-' + String(V.birthSeq).padStart(3, '0');
+    const src = opts.source != null ? String(opts.source) : BIRTH_SKELETON(id, g.name, d);
+    const rec = { id, helix, shape: g.index, shapeName: g.name, diameter: d, geometry: { boundingRadius: g.boundingRadius, area: g.area, volume: g.volume }, source: src, slot: null };
+    if (helix === 'A' && opts.target !== 'petri') {
+      const slot = E.order.find(x => /^EXT-/.test(x) && !E.organs[x].birthId && /EMPTY EXTENSION SLOT/.test(E.organs[x].source) && E.organs[x].status !== 'ERROR');
+      if (slot) {
+        E.applySource(slot, src, { silent: true });
+        const o = E.organs[slot]; o.mountedName = id; o.birthId = id;
+        if (o.status === 'OK') { E.resealGod(slot); E.verifyGods(); }
+        if (o.status === 'TAMPERED' && o.god && o.god.valid === false && VM.fnv1a(o.source) === VM.fnv1a(src)) { E.resealGod(slot); E.verifyGods(); }
+        rec.slot = slot; rec.ok = o.status === 'OK'; rec.status = o.status; rec.error = o.lastError ? errText(o.lastError) : null; rec.stack = o.lastError && o.lastError.stack;
+        rec.hash = VM.fnv1a(o.source); rec.seal = E.shelixState(slot); rec.god = o.god ? (o.god.valid ? 'VALID ' + o.god.actual : o.god.reason) : 'n/a';
+        V.setOrganShape(slot, g.index, d);
+      }
+    } else if (helix === 'B') {
+      const B = HX.B;
+      B.organs[id] = { id, kind: 'slot', source: src, exports: ['draw', 'step', 'think'], lastGood: src, birth: true };
+      B.order.push(id); B.births.push(id);
+      compileInto(B, id);
+      const gh = VM.fnv1a(src); const gid = 'GOD-' + id;
+      const gs = godSkeleton(id, gh);
+      B.organs[gid] = { id: gid, kind: 'god', target: id, source: gs, exports: ['verifyGodCode'], sealedHash: gh, selfSeal: VM.fnv1a(gs) };
+      B.order.push(gid); compileInto(B, gid); B.organs[id].godId = gid;
+      verifyHelixGods(B);
+      rec.ok = B.organs[id].status === 'OK'; rec.status = B.organs[id].status; rec.error = B.organs[id].error; rec.hash = B.organs[id].hash;
+      rec.seal = B.organs[id].god && B.organs[id].god.valid ? 'OK' : 'TAMPERED'; rec.god = rec.seal === 'OK' ? 'VALID ' + gh : 'HASH_MISMATCH';
+    }
+    if ((helix === 'A' && !rec.slot) || opts.target === 'petri') {
+      const comp = VM.compileBound(src, ['think']);
+      const c = { id: P.seq++, species: 'forager', x: 80 + Math.random() * 440, y: 80 + Math.random() * 440, vx: 0, vy: 0, r: 6 + Math.min(40, g.boundingRadius * 0.12), mass: 1, energy: 70, age: 0, gen: 0, W1: new Array(60).fill(0).map(() => Math.random() * 2 - 1), W2: new Array(12).fill(0).map(() => Math.random() * 2 - 1), brainSource: src, lineage: P.lineageSeq++, parent: null, dead: false, eaten: 0, burned: 0, biteCd: 0, brainErr: null, out: null, children: 0, kind: 'ball', static: false, birthId: id, birthShape: g.index, birthDiameter: d };
+      P.creatures.push(c);
+      rec.creature = c.id; rec.ok = comp.ok && !comp.missing.includes('think'); rec.status = rec.ok ? 'OK' : 'ERROR'; rec.error = comp.ok ? (rec.ok ? null : 'TypeError: think is not a function') : errText(comp.error); rec.stack = comp.ok ? null : comp.error.stack;
+      rec.hash = VM.fnv1a(src); rec.seal = rec.ok ? 'OK' : 'ERROR'; rec.god = 'birth seal ' + rec.hash;
+    }
+    V.births.push(rec);
+    if (E.logMsg) E.logMsg('🥚 Empty Birth ' + id + ' on ' + (rec.slot || (rec.creature != null ? 'Petri creature #' + rec.creature : 'AXON-' + helix)) + ' → ' + rec.status + ' hash ' + rec.hash, rec.ok ? 'ok' : 'err');
+    return rec;
+  };
+  V.writeBirth = function (id, src) {
+    const rec = V.births.find(b => b.id === id); if (!rec) return { ok: false, error: 'no birth ' + id };
+    rec.source = String(src);
+    if (rec.slot) { E.applySource(rec.slot, rec.source); const o = E.organs[rec.slot]; if (o.status === 'OK' || (o.status === 'TAMPERED' && !o.lastError && VM.fnv1a(o.source) === VM.fnv1a(rec.source))) { E.resealGod(rec.slot); E.verifyGods(); } rec.status = o.status; rec.ok = o.status === 'OK'; rec.error = o.lastError ? errText(o.lastError) : null; rec.stack = o.lastError && o.lastError.stack; rec.hash = VM.fnv1a(o.source); rec.seal = E.shelixState(rec.slot); }
+    else if (rec.creature != null) { const r = P.setBrain(rec.creature, rec.source); rec.ok = r.ok; rec.status = r.ok ? 'OK' : 'ERROR'; rec.error = r.error; rec.hash = VM.fnv1a(rec.source); }
+    else { const B = HX.B; B.organs[id].source = rec.source; compileInto(B, id); const g = B.organs['GOD-' + id]; if (g) { g.sealedHash = VM.fnv1a(rec.source); } verifyHelixGods(B); rec.status = B.organs[id].status; rec.ok = rec.status === 'OK'; rec.error = B.organs[id].error; rec.hash = B.organs[id].hash; }
+    return rec;
+  };
+
+  // ---------------- Petri drops ----------------
+  function statements(src) {
+    const out = []; let depth = 0, cur = '', q = null;
+    const BT = String.fromCharCode(96);
+    for (let i = 0; i < src.length; i++) {
+      const ch = src[i];
+      cur += ch;
+      if (q) { if (ch === q && src[i - 1] !== '\\') q = null; continue; }
+      if (ch === '"' || ch === "'" || ch === BT) { q = ch; continue; }
+      if (ch === '/' && src[i + 1] === '/') { const e = src.indexOf('\n', i); const seg = e < 0 ? src.slice(i + 1) : src.slice(i + 1, e); cur += seg; i += seg.length; continue; }
+      if (ch === '{') depth++;
+      else if (ch === '}') { depth--; if (depth <= 0) { depth = 0; out.push(cur.trim()); cur = ''; } }
+      else if (ch === ';' && depth === 0) { out.push(cur.trim()); cur = ''; }
+      else if (ch === '\n' && depth === 0 && /^\s*(const|let|var)\b/.test(cur) && !/=\s*$/.test(cur)) { out.push(cur.trim()); cur = ''; }
+    }
+    if (cur.trim()) out.push(cur.trim());
+    const merged = [];
+    for (const s of out) { if (/^else\b/.test(s) && merged.length) merged[merged.length - 1] += ' ' + s; else merged.push(s); }
+    return merged.filter(s => s && !/^\/\//.test(s));
+  }
+  function extractThinkBody(src) {
+    const m = /function\s+think\s*\([^)]*\)\s*\{/.exec(src);
+    if (!m) return null;
+    let depth = 1, i = m.index + m[0].length; const start = i;
+    for (; i < src.length && depth > 0; i++) { if (src[i] === '{') depth++; else if (src[i] === '}') depth--; }
+    return src.slice(start, i - 1);
+  }
+  V.recombine = function (dropped, base) {
+    const dThink = extractThinkBody(dropped);
+    let dParts;
+    if (dThink != null) dParts = statements(dThink).filter(s => s !== ';');
+    else {
+      // dropped plain code (not a think brain): turn simple expressions/statements into real steering contributions where possible
+      dParts = statements(dropped).filter(s => !/^function\s+\w+/.test(s));
+    }
+    const bBody = extractThinkBody(base) || '';
+    const bParts = statements(bBody).filter(s => s !== ';');
+    const h = parseInt(VM.fnv1a(dropped + '|' + base).slice(0, 6), 16);
+    const out = [];
+    const n = Math.max(dParts.length, bParts.length);
+    for (let i = 0; i < n; i++) {
+      const flip = ((h >>> (i % 24)) & 1) === 1;
+      const a = bParts[i], b = dParts[i];
+      if (flip) { if (b != null) out.push(b); if (a != null) out.push(a); } else { if (a != null) out.push(a); if (b != null) out.push(b); }
+    }
+    let helpers = '';
+    if (dThink == null) helpers = statements(dropped).filter(s => /^function\s+\w+/.test(s)).join('\n');
+    let rseq = 0;
+    const body = out.filter(s => s.trim() !== ';').map(s => s.replace(/^return\b\s*([^;]*);?\s*$/, (m, ex) => '{ const rv' + (++rseq) + ' = (' + ex + '); if (rv' + rseq + ' && Number.isFinite(rv' + rseq + '.ax)) { ax += rv' + rseq + '.ax; ay += rv' + rseq + '.ay; } }')).map((s, si) => [s, si]).map(([s, si]) => s.replace(/^\s*(let|const|var)\s+([^;\n]*)/g, (m, kw, rest) => kw + ' ' + rest.replace(/(^|,\s*)(ax|ay|mem)\b/g, '$1dropped_$2')).replace(/(^|[^\w.$])(ax|ay|mem)\b/g, (m, pre, v) => /\b(let|const|var)\s+$/.test(pre) ? m : pre + v)).map((s, si) => s.replace(/dropped_/g, 'd' + si + '_'));
+    return [helpers, '// 💧 Drop-recombined brain: ' + dParts.length + ' dropped statement(s) scrambled with ' + bParts.length + ' host statement(s), FNV seed ' + VM.fnv1a(dropped + '|' + base),
+      'function think(sensors, body, world) {', '  let ax = 0, ay = 0;', '  const mem = body.mem || (body.mem = {});', '  sensors = sensors || {}; sensors.wall = sensors.wall || { left: 99, right: 99, top: 99, bottom: 99 };',
+      body.map(s => '  ' + s.replace(/\n/g, '\n  ')).join('\n'), '  if (!Number.isFinite(ax)) ax = 0; if (!Number.isFinite(ay)) ay = 0;', '  return { ax: ax, ay: ay };', '}', ''].join('\n');
+  };
+  V.fitness = function (src) {
+    const comp = VM.compileBound(src, ['think']);
+    if (!comp.ok) return { ok: false, fitness: 0, errors: 40, error: errText(comp.error), stack: comp.error.stack };
+    if (comp.missing.includes('think')) return { ok: false, fitness: 0, errors: 40, error: 'TypeError: think is not a function' };
+    let fit = 0, calls = 0, errs = 0, lastErr = null, ms = 0;
+    for (let i = 0; i < 40; i++) {
+      const a = i / 40 * Math.PI * 2;
+      const food = i % 3 === 0 ? null : { dx: Math.cos(a), dy: Math.sin(a), dist: 20 + i };
+      const threat = i % 4 === 0 ? { dx: Math.cos(a + 1), dy: Math.sin(a + 1), dist: 30 } : null;
+      const sensors = { food, threat, prey: null, nearest: null, wall: { left: 10 + i * 5, right: 300, top: 200, bottom: 40 }, crowd: i % 5, energy: 50 };
+      const body = { id: i, x: 100 + i * 5, y: 300 - i * 3, vx: 5, vy: -3, r: 7, energy: 50, age: i * 0.3, species: 'forager', gen: 1, mem: {} };
+      const r = VM.callFresh(comp, 'think', [sensors, body, { w: 600, h: 600, tick: i, food: 10, pop: 20 }], src);
+      calls++; ms += r.ms;
+      if (!r.ok) { errs++; lastErr = r.error; continue; }
+      const v = r.value;
+      if (!v || !Number.isFinite(v.ax) || !Number.isFinite(v.ay)) { errs++; lastErr = { text: 'TypeError: think() must return { ax, ay } numbers' }; continue; }
+      const m = Math.hypot(v.ax, v.ay) || 1;
+      if (food) fit += (v.ax * food.dx + v.ay * food.dy) / m;
+      if (threat) fit -= (v.ax * threat.dx + v.ay * threat.dy) / m * 0.7;
+      if (m > 0.01) fit += 0.1;
+    }
+    return { ok: errs === 0, fitness: +fit.toFixed(3), calls, errors: errs, error: lastErr ? errText(lastErr) : null, stack: lastErr && lastErr.stack, avgMs: ms / calls, compileMs: comp.compileMs };
+  };
+  V.dropIntoPetri = function (kind, text, name) {
+    text = String(text == null ? '' : text);
+    if (/<script[\s>]/i.test(text)) { const m = /<script[^>]*>([\s\S]*?)<\/script>/i.exec(text); if (m) text = m[1]; }
+    const host = P.champion() || P.creatures[0];
+    const base = host ? host.brainSource : 'function think(sensors, body, world) { return { ax: 0, ay: 0 }; }';
+    const rec = { kind, name: name || kind, inputHash: VM.fnv1a(text), inputChars: text.length, host: host ? host.id : null };
+    const parse = VM.compileBound(text, []);
+    const syntaxBad = !parse.ok && parse.error && parse.error.name === 'SyntaxError';
+    rec.inputParses = !syntaxBad; if (syntaxBad) { rec.inputError = errText(parse.error); rec.inputStack = parse.error.stack; }
+    parse.ok = !syntaxBad;
+    let child;
+    if (kind === 'bricks') child = text; else child = V.recombine(text, base);
+    rec.source = child; rec.hash = VM.fnv1a(child);
+    const f = V.fitness(child);
+    rec.fitness = f.fitness; rec.ok = f.ok && parse.ok; rec.error = !parse.ok ? 'Dropped code has a real syntax error: ' + rec.inputError : f.error; rec.stack = !parse.ok ? rec.inputStack : f.stack;
+    if (rec.ok) {
+      const nc = { id: P.seq++, species: 'forager', x: 300, y: 300, vx: 10, vy: 0, r: 7.5, mass: 1, energy: 90, age: 0, gen: host ? host.gen + 1 : 1, W1: host ? host.W1.slice() : new Array(60).fill(0.1), W2: host ? host.W2.slice() : new Array(12).fill(0.1), brainSource: child, lineage: P.lineageSeq++, parent: host ? host.id : null, dead: false, eaten: 0, burned: 0, biteCd: 0, brainErr: null, out: null, children: 0, kind: 'ball', static: false, dropped: kind };
+      P.creatures.push(nc); rec.creature = nc.id;
+      const e0 = nc.eaten, a0 = nc.age;
+      P.stepN(120);
+      const alive = P.creatures.find(q => q.id === nc.id);
+      rec.live = { survived: !!alive, eaten: alive ? alive.eaten - e0 : 'died', age: alive ? +(alive.age - a0).toFixed(2) : null, energy: alive ? +alive.energy.toFixed(1) : 0, brainErr: alive ? alive.brainErr : null };
+      P.selected = nc.id;
+    }
+    V.drops.push(rec);
+    if (E.logMsg) E.logMsg('💧 Drop ' + kind + ' → ' + (rec.ok ? 'new creature #' + rec.creature + ' fitness ' + rec.fitness : 'ERROR ' + rec.error), rec.ok ? 'ok' : 'err');
+    return rec;
+  };
+  V.dropCell = function (organId, helix) {
+    const src = helix === 'B' ? (HX.B.organs[organId] && HX.B.organs[organId].source) : (E.organs[organId] && E.organs[organId].source);
+    if (src == null) return { kind: 'cell', ok: false, error: 'no organ ' + organId };
+    const r = V.dropIntoPetri('cell', src, organId);
+    r.cell = organId; return r;
+  };
+  const petriAvg = () => P.creatures.length ? P.creatures.reduce((s, c) => s + c.energy, 0) / P.creatures.length : 0;
+  V.petriMutate = function () {
+    const cs = P.creatures.filter(c => c.species === 'forager');
+    if (cs.length < 1) return 'Petri empty';
+    const score = c => c.eaten * 10 + c.children * 15 + c.energy;
+    cs.sort((a, b) => score(b) - score(a));
+    const a = cs[0], b = cs[Math.min(1, cs.length - 1)];
+    const child = V.recombine(b.brainSource, a.brainSource).replace(/(\d+\.\d+)/g, (m) => { const v = parseFloat(m); return (v + (Math.random() - 0.5) * 0.3).toFixed(2); });
+    const f = V.fitness(child);
+    if (f.ok) { cs[cs.length - 1].brainSource = child; }
+    const before = petriAvg();
+    P.stepN(30);
+    return 'recombined #' + a.id + ' × #' + b.id + ' → ' + (f.ok ? 'fitness ' + f.fitness : 'ERROR ' + f.error) + ' · avg energy ' + before.toFixed(1) + '→' + petriAvg().toFixed(1);
+  };
+
+  // ---------------- LEGO bricks ----------------
+  V.blueprint = ['BRK-01', 'BRK-02', 'BRK-04', 'BRK-11'];
+  V.composeBlueprint = function () { return BR.compose(V.blueprint); };
+  V.injectBlueprint = function () {
+    const src = V.composeBlueprint();
+    const r = V.dropIntoPetri('bricks', src, V.blueprint.length + ' bricks');
+    r.blueprint = V.blueprint.slice();
+    return r;
+  };
+  V.testBrick = function (id) { const src = BR.compose([id]); const comp = VM.compileBound(src, ['think']); const f = V.fitness(src); return { id, compiled: comp.ok, compileMs: comp.compileMs, fitness: f.fitness, ok: comp.ok && f.errors === 0, error: comp.ok ? f.error : errText(comp.error), source: src }; };
+  V.testAllBricks = function () { return BR.list.map(b => V.testBrick(b.id)); };
+  V.testAllShapes = function () {
+    const out = [];
+    for (let i = 0; i < SH.count; i++) for (const d of [0.001, 1, 50, 999.999]) {
+      const g = SH.geometry(i, d);
+      const u = SH.unitPoints(i);
+      const finite = u.every(p => Number.isFinite(p[0]) && Number.isFinite(p[1]));
+      const maxR = Math.max(...u.map(p => Math.hypot(p[0], p[1])));
+      out.push({ i, name: g.name, d, ok: finite && Math.abs(maxR - 1) < 1e-6 && Math.abs(g.boundingRadius - d / 2) < 1e-9 && g.area > 0 && g.perimeter > 0, area: g.area, hash: g.hash });
+    }
+    return out;
+  };
+
+  V.initDual();
+})(typeof window !== 'undefined' ? window : globalThis);
+
+/* ==== axon-rl.js ==== */
+/* L'Helix'2 v2.3.0 - AXON autonomous offline Neural RL brain.
+ * Real 2-layer MLP (Float32Array weights) over a discretised real state vector + tabular Q backup.
+ * Actions execute REAL L'Helix'2 tools; reward = real measured delta of live engine metrics. */
+(function (root) {
+  'use strict';
+  const E = root.LH2Engine, VM = root.LH2VM, P = root.LH2Petri, ST = root.LH2Stomach, A = root.LH2Arena;
+  const NIN = 6, NH = 12;
+  const AX = root.LH2Axon = { auto: false, episodes: 0, cumReward: 0, history: [], lastState: null, lastAction: null, lastReward: null, lr: 0.05, gamma: 0.9, epsilon: 0.25, toolCalls: {}, seed: 12345 };
+
+  // deterministic PRNG so training is reproducible but driven by real weights
+  function rnd() { AX.seed = (Math.imul(AX.seed, 1664525) + 1013904223) >>> 0; return AX.seed / 4294967296; }
+  function gauss() { return (rnd() + rnd() + rnd() - 1.5) * 1.2; }
+  AX.W1 = new Float32Array(NIN * NH); AX.b1 = new Float32Array(NH);
+  AX.resetWeights = function () {
+    const n = actions().length;
+    AX.W2 = new Float32Array(NH * n); AX.b2 = new Float32Array(n);
+    for (let i = 0; i < AX.W1.length; i++) AX.W1[i] = gauss() * 0.5;
+    for (let i = 0; i < NH; i++) AX.b1[i] = 0;
+    for (let i = 0; i < AX.W2.length; i++) AX.W2[i] = gauss() * 0.5;
+    for (let i = 0; i < n; i++) AX.b2[i] = 0;
+    AX.Q = {}; AX.episodes = 0; AX.cumReward = 0; AX.history = []; AX.lastReward = null; AX.lastAction = null;
+    AX.initWeights = snapshot();
+    return { norm: AX.weightNorm() };
+  };
+  function snapshot() { return [AX.W1.slice(), AX.b1.slice(), AX.W2.slice(), AX.b2.slice()]; }
+  AX.weightNorm = function () { let s = 0; for (const arr of [AX.W1, AX.b1, AX.W2, AX.b2]) for (let i = 0; i < arr.length; i++) s += arr[i] * arr[i]; return Math.sqrt(s); };
+  AX.weightDelta = function () { if (!AX.initWeights) return 0; let s = 0; [AX.W1, AX.b1, AX.W2, AX.b2].forEach((arr, k) => { for (let i = 0; i < arr.length; i++) { const d = arr[i] - AX.initWeights[k][i]; s += d * d; } }); return Math.sqrt(s); };
+  AX.weightsAreFloat32 = function () { return [AX.W1, AX.b1, AX.W2, AX.b2].every(a => a instanceof Float32Array); };
+
+  const faulted = (o) => o && (o.status === 'ERROR' || o.status === 'DEAD' || o.status === 'TAMPERED');
+  function petriBest() { let best = 0; for (const c of P.creatures) { const s = c.eaten * 10 + c.children * 15 + c.age * 0.1 + c.energy * 0.1; if (s > best) best = s; } return best; }
+  AX.metrics = function () {
+    const total = E.order.length;
+    const faults = E.order.filter(id => faulted(E.organs[id])).length;
+    const health = (total - faults) / total;
+    const stPass = AX.stomachTrials ? AX.stomachPass / AX.stomachTrials : 0;
+    const arenaSurv = A.player ? Math.max(0, A.player.hp) / 100 : 0;
+    const V = root.LH2V230;
+    const sync = V && V.dual ? V.dual.syncRatio() : 1;
+    return { health, faults, petriBest: petriBest(), stomachPass: stPass, arenaSurvival: arenaSurv, arenaScore: A.score || 0, sync, tick: E.tick };
+  };
+  AX.state = function () {
+    const m = AX.metrics();
+    return [m.health, Math.min(1, m.faults / 10), Math.min(1, m.petriBest / 200), m.stomachPass, m.arenaSurvival, m.sync];
+  };
+  function value(m) { return m.health * 10 - m.faults * 1.0 + Math.min(5, m.petriBest / 40) + m.stomachPass * 2 + m.arenaSurvival * 1.5 + m.sync * 1.0 + Math.min(2, m.arenaScore / 50); }
+  function key(s) { return s.map(x => Math.round(x * 4)).join(','); }
+
+  function actions() {
+    const V = root.LH2V230;
+    return [
+      { id: 'stomach-trial', name: '🫃 Run Stomach 30-tick trial', run() { const j = ST.feed('champion'); AX.stomachTrials = (AX.stomachTrials || 0) + 1; if (j && j.verdict === 'GRAFT') AX.stomachPass = (AX.stomachPass || 0) + 1; return 'Stomach verdict ' + (j && j.verdict) + ' for ' + (j && j.name); } },
+      { id: 'graft-passing', name: '🧬 Graft passing organ', run() { const before = ST.codebook.length; const j = ST.feed('champion'); AX.stomachTrials = (AX.stomachTrials || 0) + 1; if (j && j.verdict === 'GRAFT') { AX.stomachPass = (AX.stomachPass || 0) + 1; if (ST.applyGrafts) ST.applyGrafts(); } return 'graft ' + (j && j.verdict) + ' · codebook ' + before + '→' + ST.codebook.length; } },
+      { id: 'petri-mutate', name: '🧫 Mutate / recombine Petri creatures', run() { return V.petriMutate(); } },
+      { id: 'empty-birth', name: '🥚 Trigger Empty Birth', run() { const r = V.emptyBirth({}); return 'Empty Birth ' + r.id + ' ' + (r.ok ? 'compiled+sealed ' + r.hash : 'ERROR ' + r.error); } },
+      { id: 'bridge', name: '⚡ Fire Bridge A↔B sync', run() { const r = V.bridge('A2B'); return 'Bridge ' + r.dir + ' copied ' + r.copied + ' organs, errors ' + r.errors.length; } },
+      { id: 'reseal', name: "🔐 Re-seal tampered S'Helix", run() { let n = 0; for (const id of E.order) { const o = E.organs[id]; if (o.kind === 'god') continue; const st = E.shelixState(id); if (st !== 'OK' || faulted(o)) { if (o.status === 'ERROR' || o.status === 'DEAD') E.rollback(id); if (st === 'DEAD') E.resealSHelix(id); E.resealGod(id); n++; } } E.verifyGods(); return 're-sealed ' + n + ' organ(s)'; } },
+      { id: 'toggle-defend', name: '🛡️ Toggle Auto-Defend', run() { E.setAutoDefend(!E.autoDefend); if (E.autoDefend && E.runWhiteCells) E.runWhiteCells(); return 'Auto-Defend ' + (E.autoDefend ? 'ON' : 'OFF'); } },
+      { id: 'arena-step', name: '🎮 Run Arena 60 frames', run() { for (let i = 0; i < 60; i++) A.step(); return 'Arena frames ' + A.frames + ' hp ' + (A.player && A.player.hp) + ' score ' + A.score; } }
+    ];
+  }
+  AX.actions = actions;
+
+  AX.forward = function (s) {
+    const h = new Float32Array(NH);
+    for (let j = 0; j < NH; j++) { let z = AX.b1[j]; for (let i = 0; i < NIN; i++) z += AX.W1[i * NH + j] * s[i]; h[j] = Math.tanh(z); }
+    const n = AX.b2.length, q = new Float32Array(n);
+    for (let k = 0; k < n; k++) { let z = AX.b2[k]; for (let j = 0; j < NH; j++) z += AX.W2[j * n + k] * h[j]; q[k] = z; }
+    return { h, q };
+  };
+  AX.choose = function (s, greedy) {
+    const f = AX.forward(s);
+    const n = f.q.length;
+    const qtab = AX.Q[key(s)];
+    const score = [];
+    for (let k = 0; k < n; k++) score.push(f.q[k] + (qtab ? 0.5 * qtab[k] : 0));
+    let a = 0; for (let k = 1; k < n; k++) if (score[k] > score[a]) a = k;
+    let explored = false;
+    if (!greedy && rnd() < AX.epsilon) { a = Math.floor(rnd() * n); explored = true; }
+    return { a, q: Array.from(f.q), h: f.h, explored };
+  };
+  function learn(s, a, r, s2, h) {
+    const n = AX.b2.length;
+    const f2 = AX.forward(s2);
+    let max2 = -Infinity; for (let k = 0; k < n; k++) if (f2.q[k] > max2) max2 = f2.q[k];
+    const cur = AX.forward(s);
+    const target = r + AX.gamma * max2;
+    const td = target - cur.q[a];
+    // backprop TD error into output unit a and hidden layer (real gradient step)
+    const lr = AX.lr;
+    const dh = new Float32Array(NH);
+    for (let j = 0; j < NH; j++) { dh[j] = td * AX.W2[j * n + a] * (1 - h[j] * h[j]); AX.W2[j * n + a] += lr * td * h[j]; }
+    AX.b2[a] += lr * td;
+    for (let j = 0; j < NH; j++) { for (let i = 0; i < NIN; i++) AX.W1[i * NH + j] += lr * 0.5 * dh[j] * s[i]; AX.b1[j] += lr * 0.5 * dh[j]; }
+    // tabular Q backup
+    const ks = key(s); if (!AX.Q[ks]) AX.Q[ks] = new Float32Array(n);
+    const k2 = key(s2); const q2 = AX.Q[k2]; let m2 = 0; if (q2) { m2 = -Infinity; for (let k = 0; k < n; k++) if (q2[k] > m2) m2 = q2[k]; }
+    AX.Q[ks][a] += 0.2 * (r + AX.gamma * m2 - AX.Q[ks][a]);
+    return td;
+  }
+  AX.episode = function (greedy) {
+    const acts = actions();
+    const s = AX.state(), m0 = AX.metrics();
+    const ch = AX.choose(s, greedy);
+    const act = acts[ch.a];
+    let result, err = null;
+    try { result = act.run(); } catch (e) { err = (e && e.stack) || String(e); result = 'tool threw: ' + (e && e.message); }
+    AX.toolCalls[act.id] = (AX.toolCalls[act.id] || 0) + 1;
+    E.stepFrames(2);
+    const s2 = AX.state(), m1 = AX.metrics();
+    const reward = value(m1) - value(m0) - (err ? 1 : 0);
+    const td = learn(s, ch.a, reward, s2, ch.h);
+    AX.episodes++; AX.cumReward += reward;
+    AX.epsilon = Math.max(0.05, AX.epsilon * 0.98);
+    const rec = { ep: AX.episodes, state: s.map(x => +x.toFixed(3)), action: act.id, actionName: act.name, explored: ch.explored, result, error: err, reward: +reward.toFixed(4), td: +td.toFixed(4), cum: +AX.cumReward.toFixed(4), norm: +AX.weightNorm().toFixed(4), delta: +AX.weightDelta().toFixed(5), m0, m1 };
+    AX.history.push(rec); if (AX.history.length > 200) AX.history.shift();
+    AX.lastState = rec.state; AX.lastAction = act.id; AX.lastReward = rec.reward;
+    if (E.logMsg) E.logMsg('AXON ep ' + rec.ep + ': ' + act.id + ' → reward ' + rec.reward + ' (' + result + ')', reward < 0 ? 'warn' : 'ok');
+    return rec;
+  };
+  AX.train = function (n) { const out = []; for (let i = 0; i < n; i++) out.push(AX.episode(false)); return out; };
+  AX.resetWeights();
+})(typeof window !== 'undefined' ? window : globalThis);
+
+/* ==== v230-ui.js ==== */
+/* L'Helix'2 v2.3.0 - compact top bar + hidden tool drawers; lattice dominates the screen. */
+(function () {
+  'use strict';
+  const L = window.LH2, V = window.LH2V230; if (!L || !V) return;
+  const E = L.E, P = window.LH2Petri, SH = window.LH2Shapes, BR = window.LH2Bricks, AX = window.LH2Axon, VM = L.VM;
+  const $ = (id) => document.getElementById(id);
+  const esc = (s) => String(s == null ? '' : s).replace(/&/g, '&amp;').replace(/</g, '&lt;');
+  const preserve = (fn) => window.LH2Scroll ? window.LH2Scroll.preserve(fn) : fn();
+
+  document.querySelector('.brand small').textContent = "PHASE 2 · v2.3.0 · v2.0.0 lineage · REAL CODE";
+  document.title = "L'Helix'2 Phase 2 v2.3.0";
+
+  // ---------- drawers: NEW v2.3.0 tools + Petri/Arena live inside slide-over drawers; legacy panels stay in page flow BELOW the lattice
+  // (legacy hard-test suites click them directly). The lattice panel is tall enough that the first screen is all Lattice. ----------
+  const bar = document.createElement('div'); bar.id = 'v230Bar'; bar.dataset.testid = 'v230Bar';
+  const cmdOut = $('cmdOut'); cmdOut.parentNode.insertBefore(bar, cmdOut.nextSibling);
+  const drawer = document.createElement('aside'); drawer.id = 'v230Drawer'; drawer.dataset.testid = 'v230Drawer';
+  drawer.innerHTML = '<div class="dh"><h2 id="v230DrawerTitle">Tools</h2><button class="qmark" data-help="Tool drawers slide over the Lattice without moving it or your scroll spot. Close with ✕. The 6-Main Helix Lattice stays exactly where it is.">?</button><button id="v230Close" data-testid="drawerClose">✕ Close</button></div><div class="db" id="v230DrawerBody"></div>';
+  document.body.appendChild(drawer);
+  const body = $('v230DrawerBody');
+  const sections = {};
+  function section(name) { const s = document.createElement('div'); s.className = 'v23sec'; s.dataset.sec = name; s.hidden = true; body.appendChild(s); sections[name] = s; return s; }
+  const worldPetri = $('worldPetri'), worldArena = $('worldArena'), worldPhys = $('worldPhys');
+  const secPetri = section('petri');
+  const secArena = section('arena');
+  const secInsp = section('inspector');
+  const secDual = section('dual'), secAxon = section('axon'), secShapes = section('shapes');
+  $('latticePanel').classList.add('lh23-fill');
+
+  let openName = null;
+  function showWorldSafe(w) {
+    worldPhys.hidden = w !== 'phys'; worldPetri.hidden = w !== 'petri'; worldArena.hidden = w !== 'arena';
+    // keep engine tab state consistent by clicking the real tab (hidden but functional)
+    const t = worldTabs && worldTabs.querySelector('[data-world="' + w + '"]'); if (t) t.click();
+    worldPhys.hidden = false; worldPetri.hidden = false; worldArena.hidden = false;
+    if (w !== 'phys') worldPhys.hidden = true;
+    if (w !== 'petri') worldPetri.hidden = true;
+    if (w !== 'arena') worldArena.hidden = true;
+  }
+  const TITLES = { inspector: '💻 Code Inspector', petri: '🧫 Real Petri + 52 LEGO Bricks + Drops', stomach: '🫃 Real Stomach & Codebook', arena: '🎮 Live Arena', axon: '🧠 AXON Neural RL Brain', dual: '🧬 Dual Helix A↔B & 🥚 Empty Birth', shapes: '👽 32 Alien Shapes + Empty Diameter', foreign: '📂 Foreign Code', goals: '📊 Live Profiler & 40-Goal Ledger', phys: '⚡ Live Physics World', log: '📜 Live Event Log' };
+  const LEGACY = { stomach: 'stomachPanel', foreign: 'foreignPanel', goals: 'profilerPanel', phys: 'physPanel', log: null, petri: 'worldPetri', arena: 'worldArena' };
+  V.openDrawer = function (name) {
+    preserve(() => {
+      if (name in LEGACY) {
+        // legacy panels live below the lattice; open them in place without moving the lattice scroll spot
+        if (name === 'stomach' || name === 'goals') { const t = labTabsQ(name === 'stomach' ? 'stomachPanel' : 'profilerPanel'); if (t) t.click(); }
+        if (name === 'foreign') { const t = labTabsQ('foreignPanel'); if (t) t.click(); }
+        if (name === 'phys' || name === 'petri' || name === 'arena') { const t = document.querySelector('#worldTabs [data-world="' + name + '"]'); if (t) t.click(); }
+        if (name === 'petri') { worldPetri.hidden = false; renderPetriTools(); }
+        if (name === 'arena') worldArena.hidden = false;
+        const el = name === 'log' ? document.querySelector('.logpanel') : $(LEGACY[name]);
+        showLegacyFlash(el);
+        return;
+      }
+      if (openName === name) { V.closeDrawer(); return; }
+      openName = name;
+      for (const k in sections) sections[k].hidden = k !== name;
+      if (name === 'inspector') {
+        const d = $('diffPanel'); secInsp.appendChild(d); secInsp.appendChild($('inspector')); $('inspector').hidden = false;
+      }
+      if (name === 'petri') { const t = document.querySelector('#worldTabs [data-world="petri"]'); if (t) t.click(); worldPetri.hidden = false; }
+      if (name === 'arena') { const t = document.querySelector('#worldTabs [data-world="arena"]'); if (t) t.click(); worldArena.hidden = false; }
+      drawer.classList.add('open');
+      $('v230DrawerTitle').textContent = TITLES[name] || name;
+      bar.querySelectorAll('.dwr').forEach(b => b.classList.toggle('on', b.dataset.drawer === name));
+      body.scrollTop = 0;
+      if (name === 'petri') renderPetriTools();
+      if (name === 'axon') renderAxon();
+      if (name === 'dual') renderDual();
+      if (name === 'shapes') renderShapes();
+    });
+  };
+  const labTabsQ = (id) => document.querySelector('#labTabs [data-lab="' + id + '"]');
+  function showLegacyFlash(el) { if (!el) return; el.classList.add('lh23-flash'); setTimeout(() => el.classList.remove('lh23-flash'), 900);  }
+  V.closeDrawer = function () { preserve(() => { openName = null; drawer.classList.remove('open'); bar.querySelectorAll('.dwr').forEach(b => b.classList.remove('on')); }); };
+  V.openDrawerName = () => openName;
+  function placeDrawer() { const t = $('v230Bar').getBoundingClientRect().bottom; drawer.style.top = Math.max(0, t) + 'px'; }
+  window.addEventListener('scroll', placeDrawer, { passive: true }); window.addEventListener('resize', placeDrawer); placeDrawer();
+  $('v230Close').onclick = () => V.closeDrawer();
+
+  // engine commands (open petri / open arena) flip the hidden flag -> mirror that into the drawer
+  let syncing = false;
+  new MutationObserver(() => {
+    if (syncing) return;
+    syncing = true;
+    try {
+      const ao = ['foreignPanel', 'stomachPanel', 'profilerPanel'].some(id => !$(id).hidden);
+      if (ao && (openName === 'petri' || openName === 'arena')) V.closeDrawer();
+    } finally { syncing = false; }
+  }).observe(worldPetri, { attributes: true, attributeFilter: ['hidden'] });
+  new MutationObserver(() => {
+    if (syncing) return;
+    syncing = true;
+    try {  } finally { syncing = false; }
+  }).observe(worldArena, { attributes: true, attributeFilter: ['hidden'] });
+  // legacy lab panels live below the lattice on the right side; an open slide-over drawer would cover them, so opening a lab closes the drawer
+  const insp = $('inspector');
+  const labObs = new MutationObserver(() => {
+    const anyOpen = ['foreignPanel', 'stomachPanel', 'profilerPanel'].some(id => !$(id).hidden);
+    if (anyOpen && openName && openName !== 'inspector') V.closeDrawer();
+    setTimeout(() => { const ao = ['foreignPanel', 'stomachPanel', 'profilerPanel'].some(id => !$(id).hidden); if (ao && openName && openName !== 'inspector') V.closeDrawer(); }, 0);
+    if (openName === 'inspector' && insp.parentNode !== secInsp) V.closeDrawer();
+  });
+  for (const id of ['foreignPanel', 'stomachPanel', 'profilerPanel', 'inspector']) labObs.observe($(id), { attributes: true, attributeFilter: ['hidden'] });
+  const baseClose = V.closeDrawer;
+  V.closeDrawer = function () {
+    const was = openName;
+    baseClose();
+    if (was === 'petri' || was === 'arena') { syncing = true; const t = document.querySelector('#worldTabs [data-world="phys"]'); if (t) t.click(); syncing = false; }
+    if (was === 'inspector') { const m = document.querySelector('main'); }
+  };
+
+  // ---------- top bar ----------
+  const mk = (label, attrs, cls) => { const b = document.createElement('button'); b.textContent = label; b.className = cls || ''; for (const k in attrs) b.dataset[k] = attrs[k]; bar.appendChild(b); return b; };
+  const help = (txt) => { const b = document.createElement('button'); b.className = 'qmark'; b.dataset.help = txt; b.textContent = '?'; bar.appendChild(b); return b; };
+  const zb = $('zoomBar');
+  const zbtns = zb ? zb.querySelector('.zb-btns') : null;
+  if (zb) bar.appendChild(zb); // keep #zoomBar intact (buttons stay inside it)
+  const lv = $('btnLatView'); if (lv) bar.appendChild(lv);
+  const hA = mk('AXON-A', { helix: 'A', testid: 'helixA' }, 'hx on'), hB = mk('AXON-B', { helix: 'B', testid: 'helixB' }, 'hx');
+  const setHelix = (k) => { V.activeHelix = k; hA.classList.toggle('on', k === 'A'); hB.classList.toggle('on', k === 'B'); if (openName === 'dual') renderDual(); L.helixView = k; };
+  hA.onclick = () => setHelix('A'); hB.onclick = () => setHelix('B');
+  help('AXON-A is the primary live Helix (the Lattice you see). AXON-B is a second real live Helix with its own compiled organs, God Code seals and Empty Births. Use ⚡ Bridge in the Dual & Birth drawer to sync real code between them.');
+  const drawers = [['inspector', '💻 Inspector'], ['petri', '🧫 Petri + 52 Bricks'], ['stomach', '🫃 Stomach'], ['arena', '🎮 Live Arena'], ['axon', '🧠 AXON AI'], ['dual', '🧬 Dual & Birth'], ['shapes', '👽 32 Shapes'], ['foreign', '📂 Foreign Code'], ['goals', '🎯 40 Goals'], ['phys', '⚡ Physics'], ['log', '📜 Log']];
+  for (const [k, lab] of drawers) { const b = mk(lab, { drawer: k, testid: 'drawer-' + k }, 'dwr'); b.onclick = () => V.openDrawer(k); }
+  help('Each button opens a hidden tool drawer over the Lattice. On load every drawer is tucked away so the 6-Main Helix Lattice fills the screen. Tap a Lattice node to open its real code in the Inspector drawer.');
+
+  // ---------- Petri tools: drops + bricks ----------
+  const pt = document.createElement('div'); pt.id = 'v230PetriTools';
+  pt.innerHTML = '<div class="ph" style="margin-top:8px"><h2>💧 Live Drops into Petri</h2><button class="qmark" data-help="Drop File (pick or drag a .js/.txt/.html file), Drop Command (type/paste JS) or Drop Cell (pick a live Lattice organ). The dropped code is scrambled & recombined with the current champion brain into a NEW real creature brain, compiled in the Circuit-Breaker VM, fitness-tested on 40 real sensor states, then spawned and lived for 120 Petri ticks. Broken code shows its real JS error.">?</button></div>' +
+    '<div id="dropZone" data-testid="dropZone">📂 Drop File here (drag & drop) or <label class="chip" for="dropFileInput">pick a file</label><input type="file" id="dropFileInput" accept=".js,.txt,.html,.htm,text/*"></div>' +
+    '<div class="v23row"><input type="text" id="dropCmd" data-testid="dropCmd" placeholder="Drop Command: e.g. if (sensors.food) { ax += sensors.food.dx * 3; ay += sensors.food.dy * 3; }"><button id="btnDropCmd" class="pri" data-testid="dropCmdBtn">💧 Drop Command</button></div>' +
+    '<div class="v23row"><select id="dropCellSel" data-testid="dropCellSel"></select><button id="btnDropCell" class="pri" data-testid="dropCellBtn">💧 Drop Cell</button></div>' +
+    '<pre class="v23pre" id="dropOut" data-testid="dropOut">No drops yet.</pre>' +
+    '<div class="ph" style="margin-top:10px"><h2>🧱 52 JS LEGO Bricks</h2><button class="qmark" data-help="Tap bricks to snap them into the Creature Blueprint (tap again to remove). The preview is the REAL composed JS think() function. Compile & Inject creates a live Petri creature running it; Send to Stomach runs the real 30-tick Stomach trial; Send to Arena makes Arena enemies run it.">?</button><span class="pill" id="brickCount"></span></div>' +
+    '<div id="brickGrid" data-testid="brickGrid"></div>' +
+    '<div class="v23row"><button id="btnBrickClear">✖ Clear Blueprint</button><button id="btnBrickDefault">↺ Starter Blueprint</button><button id="btnBrickInject" class="good" data-testid="brickInject">⚙ Compile &amp; Inject into Petri</button><button id="btnBrickStomach" data-testid="brickStomach">🫃 Send to Stomach</button><button id="btnBrickArena" data-testid="brickArena">🎮 Send to Arena</button></div>' +
+    '<pre class="v23pre" id="brickSrc" data-testid="brickSrc"></pre><pre class="v23pre" id="brickOut" data-testid="brickOut">Blueprint not injected yet.</pre>';
+  const placePetriTools = () => { const wp = document.getElementById('worldPetri'); if (wp && wp.children.length && pt.parentElement !== wp) { wp.appendChild(pt); renderPetriTools(); } else if (!(wp && wp.children.length) && !pt.parentElement) secPetri.appendChild(pt); };
+  placePetriTools();
+  if (document.getElementById('worldPetri')) new MutationObserver(placePetriTools).observe(document.getElementById('worldPetri'), { childList: true, attributes: true, attributeFilter: ['hidden'] });
+  function showDrop(r) {
+    const el = $('dropOut');
+    el.className = 'v23pre ' + (r.ok ? 'ok' : 'bad');
+    el.textContent = (r.ok ? '✅ ' : '❌ ') + 'Drop ' + r.kind + (r.name ? ' (' + r.name + ')' : '') + ' · input FNV-1a ' + r.inputHash + ' · ' + r.inputChars + ' chars\n' +
+      (r.ok ? 'New creature #' + r.creature + ' · brain FNV-1a ' + r.hash + ' · fitness ' + r.fitness + '\nLive 120 ticks: ' + JSON.stringify(r.live) + '\n\n--- real compiled brain source ---\n' + r.source
+        : 'REAL ERROR: ' + r.error + (r.stack ? '\n' + r.stack : '') + '\n\n--- recombined source ---\n' + (r.source || ''));
+  }
+  V.showDrop = showDrop;
+  $('btnDropCmd').onclick = () => showDrop(V.dropIntoPetri('command', $('dropCmd').value, 'typed command'));
+  $('btnDropCell').onclick = () => showDrop(V.dropCell($('dropCellSel').value, V.activeHelix));
+  const dz = $('dropZone');
+  dz.addEventListener('dragover', (e) => { e.preventDefault(); dz.classList.add('over'); });
+  dz.addEventListener('dragleave', () => dz.classList.remove('over'));
+  dz.addEventListener('drop', (e) => { e.preventDefault(); dz.classList.remove('over'); const f = e.dataTransfer && e.dataTransfer.files[0]; if (f) readDropFile(f); else { const t = e.dataTransfer && e.dataTransfer.getData('text'); if (t) showDrop(V.dropIntoPetri('file', t, 'dropped text')); } });
+  function readDropFile(f) { const rd = new FileReader(); rd.onload = () => showDrop(V.dropIntoPetri('file', String(rd.result), f.name)); rd.onerror = () => { $('dropOut').textContent = 'File read error'; }; rd.readAsText(f); }
+  V.readDropFile = readDropFile;
+  $('dropFileInput').addEventListener('change', (e) => { const f = e.target.files[0]; if (f) readDropFile(f); });
+  function renderBricks() {
+    const g = $('brickGrid');
+    if (!g.childElementCount) {
+      for (const b of BR.list) {
+        const btn = document.createElement('button'); btn.dataset.brick = b.id; btn.dataset.help = b.help; btn.className = 'help-brick';
+        btn.title = b.help;
+        btn.textContent = b.id + ' ' + b.name;
+        btn.onclick = () => { const i = V.blueprint.indexOf(b.id); if (i >= 0) V.blueprint.splice(i, 1); else V.blueprint.push(b.id); renderBricks(); };
+        const q = document.createElement('button'); q.className = 'qmark'; q.dataset.help = b.cat + ': ' + b.help; q.textContent = '?'; q.style.marginLeft = '2px';
+        const cell = document.createElement('div'); cell.style.display = 'flex'; cell.style.gap = '2px'; cell.appendChild(btn); btn.style.flex = '1'; cell.appendChild(q);
+        g.appendChild(cell);
+      }
+    }
+    g.querySelectorAll('[data-brick]').forEach(b => b.classList.toggle('on', V.blueprint.includes(b.dataset.brick)));
+    $('brickCount').textContent = V.blueprint.length + ' / ' + BR.count + ' snapped';
+    $('brickSrc').textContent = V.composeBlueprint();
+  }
+  function renderPetriTools() {
+    const sel = $('dropCellSel');
+    const ids = V.activeHelix === 'B' ? V.HX.B.order : E.order;
+    sel.innerHTML = ids.map(id => '<option value="' + id + '">' + esc(id) + '</option>').join('');
+    renderBricks();
+  }
+  $('btnBrickClear').onclick = () => { V.blueprint = []; renderBricks(); };
+  $('btnBrickDefault').onclick = () => { V.blueprint = ['BRK-01', 'BRK-02', 'BRK-04', 'BRK-11']; renderBricks(); };
+  function brickOut(t, ok) { const el = $('brickOut'); el.className = 'v23pre ' + (ok ? 'ok' : 'bad'); el.textContent = t; }
+  $('btnBrickInject').onclick = () => { const r = V.injectBlueprint(); showDrop(r); brickOut((r.ok ? '✅ Injected blueprint [' + r.blueprint.join(', ') + '] → creature #' + r.creature + ' · fitness ' + r.fitness + ' · live ' + JSON.stringify(r.live) : '❌ ' + r.error + (r.stack ? '\n' + r.stack : '')), r.ok); };
+  $('btnBrickStomach').onclick = () => { const ST = window.LH2Stomach; const j = ST.feed({ source: V.composeBlueprint(), name: 'lego-blueprint-' + V.blueprint.length, origin: '52 LEGO bricks' }); brickOut('Stomach verdict ' + j.verdict + (j.reason ? ': ' + j.reason : '') + '\n' + (ST.stages || []).map(s => s.n + '. ' + s.name + ' ' + (s.ok ? '✅' : '❌') + ' ' + s.detail).join('\n'), j.verdict === 'GRAFT'); };
+  $('btnBrickArena').onclick = () => { const A = window.LH2Arena; const src = V.composeBlueprint(); const f = V.fitness(src); if (!f.ok) { brickOut('❌ Blueprint broken: ' + f.error, false); return; } A.enemies = []; for (let i = 0; i < 4; i++) A.spawnEnemy(src, 'LEGO blueprint'); A.enemyBrainLabel = 'LEGO blueprint (' + V.blueprint.length + ' bricks)'; brickOut('✅ Arena enemies now run the real composed blueprint · fitness ' + f.fitness, true); };
+
+  // ---------- AXON drawer ----------
+  secAxon.innerHTML = '<div class="ph"><h2>🧠 AXON Offline Neural RL</h2><button class="qmark" data-help="Real 2-layer MLP (Float32Array weights) + tabular Q backup. It reads a real state vector from the live engine, picks a real tool, runs it, and gets a reward from the REAL measured change. Training updates the weights by TD error backprop.">?</button></div>' +
+    '<div class="v23row"><button id="btnAxonAuto" data-testid="axonAuto">AUTO: OFF</button><button id="btnAxonStep" class="pri" data-testid="axonStep">▶ Step 1 Episode</button><button id="btnAxonTrain" class="pri" data-testid="axonTrain">⏩ Train 10 Episodes</button><button id="btnAxonReset" class="warn" data-testid="axonReset">⟲ Reset Weights</button></div>' +
+    '<pre class="v23pre" id="axonOut" data-testid="axonOut"></pre><pre class="v23pre" id="axonHist" data-testid="axonHist"></pre>';
+  function renderAxon() {
+    $('btnAxonAuto').textContent = 'AUTO: ' + (AX.auto ? 'ON' : 'OFF'); $('btnAxonAuto').className = AX.auto ? 'on' : 'off';
+    const s = AX.state();
+    const names = ['organ health', 'error load', 'petri best', 'stomach pass', 'arena survival', 'dual sync'];
+    $('axonOut').textContent = 'state vector [' + names.map((n, i) => n + '=' + s[i].toFixed(3)).join(', ') + ']\n' +
+      'last action: ' + (AX.lastAction || '—') + '\nlast reward Δ: ' + (AX.lastReward == null ? '—' : AX.lastReward) + '\ncumulative reward: ' + AX.cumReward.toFixed(4) +
+      '\nepisodes: ' + AX.episodes + ' · ε=' + AX.epsilon.toFixed(3) + '\nweight norm: ' + AX.weightNorm().toFixed(5) + ' · weight Δ since reset: ' + AX.weightDelta().toFixed(5) + ' · Float32Array: ' + AX.weightsAreFloat32() +
+      '\ntool calls: ' + JSON.stringify(AX.toolCalls) + (AX.history.length ? '\nlast result: ' + AX.history[AX.history.length - 1].result : '');
+    $('axonHist').textContent = AX.history.slice(-15).map(h => '#' + h.ep + ' ' + h.action + (h.explored ? ' (explore)' : '') + ' r=' + h.reward + ' cum=' + h.cum + ' |w|=' + h.norm).join('\n') || 'No episodes yet.';
+  }
+  V.renderAxon = renderAxon;
+  $('btnAxonAuto').onclick = () => { AX.auto = !AX.auto; renderAxon(); };
+  $('btnAxonStep').onclick = () => { AX.episode(false); renderAxon(); };
+  $('btnAxonTrain').onclick = () => { AX.train(10); renderAxon(); };
+  $('btnAxonReset').onclick = () => { AX.resetWeights(); renderAxon(); };
+  setInterval(() => { if (AX.auto && !(window.LH2Scroll && window.LH2Scroll.active) && !E.paused) { AX.episode(false); if (openName === 'axon') renderAxon(); } }, 1500);
+
+  // ---------- Dual drawer ----------
+  secDual.innerHTML = '<div class="ph"><h2>🧬 Dual Live Helix</h2><button class="qmark" data-help="AXON-A is the primary Helix, AXON-B a second real live Helix. Edit either one\'s real organ source, compile & run it in that Helix\'s VM, then use ⚡ Bridge to copy live compiled code, packets and God Code seals across. Broken code shows its real error unless Auto-Defend is ON.">?</button><span class="pill" id="dualPill"></span></div>' +
+    '<div class="v23row"><button id="btnBridgeAB" class="pri" data-testid="bridgeAB">⚡ Bridge A → B</button><button id="btnBridgeBA" class="pri" data-testid="bridgeBA">⚡ Bridge B → A</button><button id="btnRunB" data-testid="runB">▶ Run AXON-B 10 ticks</button><label>Defend B <button id="btnDefendB" data-testid="defendB">OFF</button></label></div>' +
+    '<div class="v23row"><label>Helix <select id="dualHelix" data-testid="dualHelix"><option>A</option><option>B</option></select></label><label>Organ <select id="dualOrgan" data-testid="dualOrgan"></select></label><button id="btnDualLoad">📄 Load Source</button><button id="btnDualApply" class="pri" data-testid="dualApply">▶ Compile &amp; Run in Helix</button></div>' +
+    '<textarea id="dualEditor" data-testid="dualEditor" spellcheck="false"></textarea><pre class="v23pre" id="dualOut" data-testid="dualOut"></pre>' +
+    '<div class="ph" style="margin-top:10px"><h2>🥚 Empty Birth</h2><button class="qmark" data-help="Spawns a brand-new real organ from an empty alien shape + blank editable skeleton, compiles it in the real VM, assigns a real FNV-1a hash and S\'Helix seal. In AXON-A it fills an empty EXT slot on ranks 7-8 (layout unchanged) or becomes a Petri creature when slots are full.">?</button></div>' +
+    '<div class="v23row"><label>Target <select id="birthTarget" data-testid="birthTarget"><option value="slot">Empty slot / helix</option><option value="petri">Petri creature</option></select></label><button id="btnBirth" class="good" data-testid="emptyBirth">🥚 Empty Birth</button></div>' +
+    '<div class="v23row"><select id="birthSel" data-testid="birthSel"></select><button id="btnBirthWrite" class="pri" data-testid="birthWrite">✍ Write JS into Birth</button></div>' +
+    '<textarea id="birthEditor" data-testid="birthEditor" spellcheck="false"></textarea><pre class="v23pre" id="birthOut" data-testid="birthOut">No births yet.</pre>';
+  function renderDual() {
+    const a = V.dual.summary('A'), b = V.dual.summary('B');
+    $('dualPill').textContent = 'sync ' + (V.dual.syncRatio() * 100).toFixed(1) + '%';
+    const k = $('dualHelix').value || 'A';
+    const ids = V.HX[k].order;
+    const sel = $('dualOrgan'); const prev = sel.value;
+    sel.innerHTML = ids.map(id => '<option>' + esc(id) + '</option>').join('');
+    if (ids.includes(prev)) sel.value = prev;
+    $('dualOut').dataset.sum = JSON.stringify({ a, b });
+    if (!$('dualOut').textContent) $('dualOut').textContent = 'A: ' + JSON.stringify(a) + '\nB: ' + JSON.stringify(b);
+    const bs = $('birthSel'); const pb = bs.value;
+    bs.innerHTML = V.births.map(r => '<option>' + r.id + '</option>').join('');
+    if (V.births.some(r => r.id === pb)) bs.value = pb;
+  }
+  function dualOut(t, ok) { const el = $('dualOut'); el.className = 'v23pre ' + (ok === false ? 'bad' : ok ? 'ok' : ''); el.textContent = t; }
+  function bridgeText(r) { return '⚡ Bridge ' + r.dir + ': copied ' + r.copied + ' organ source(s), compiled ' + r.compiled + ', packets ' + r.packets + ', valid seals ' + r.sealed + ', sync ' + (r.sync * 100).toFixed(1) + '%' + (r.defended ? '\n🛡️ Auto-Defend rolled back / re-sealed the broken organs' : '') + (r.errors.length ? '\n❌ REAL ERRORS (' + r.errors.length + '):\n' + r.errors.slice(0, 12).map(e => e.id + ' ' + e.status + ' ' + (e.error || '') + (e.stack ? '\n' + e.stack : '')).join('\n') : '\n✅ no errors'); }
+  V.bridgeText = bridgeText;
+  $('btnBridgeAB').onclick = () => { const r = V.bridge('A2B'); dualOut(bridgeText(r), !r.errors.length || r.defended); renderDual(); };
+  $('btnBridgeBA').onclick = () => { const r = V.bridge('B2A'); dualOut(bridgeText(r), !r.errors.length || r.defended); renderDual(); };
+  $('btnRunB').onclick = () => { const r = V.runHelix('B', 10); const s = V.dual.summary('B'); dualOut('AXON-B tick ' + r.tick + '\n' + JSON.stringify(s), !s.faults.length); };
+  $('btnDefendB').onclick = () => { V.HX.B.autoDefend = !V.HX.B.autoDefend; $('btnDefendB').textContent = V.HX.B.autoDefend ? 'ON' : 'OFF'; };
+  $('dualHelix').onchange = () => renderDual();
+  $('btnDualLoad').onclick = () => { $('dualEditor').value = V.helixSource($('dualHelix').value, $('dualOrgan').value) || ''; };
+  $('btnDualApply').onclick = () => { const r = V.editHelix($('dualHelix').value, $('dualOrgan').value, $('dualEditor').value); dualOut('AXON-' + $('dualHelix').value + ' ' + $('dualOrgan').value + ' → ' + r.status + (r.error ? '\n❌ ' + r.error : '') + '\nFNV-1a ' + VM.fnv1a($('dualEditor').value), r.ok); };
+  function birthText(r) { return (r.ok ? '✅ ' : '❌ ') + r.id + ' in AXON-' + r.helix + ' → ' + (r.slot || (r.creature != null ? 'Petri creature #' + r.creature : 'AXON-B organ')) + '\nshape ' + r.shapeName + ' · diameter ' + r.diameter.toFixed(3) + 'u · bounding radius ' + r.geometry.boundingRadius.toFixed(4) + ' · area ' + r.geometry.area.toFixed(3) + '\nstatus ' + r.status + ' · FNV-1a ' + r.hash + " · S'Helix " + r.seal + ' · God ' + r.god + (r.error ? '\nREAL ERROR: ' + r.error + (r.stack ? '\n' + r.stack : '') : '') + '\n\n' + r.source; }
+  $('btnBirth').onclick = () => { const r = V.emptyBirth({ helix: V.activeHelix === 'B' ? 'B' : ($('dualHelix').value || 'A'), target: $('birthTarget').value }); $('birthOut').className = 'v23pre ' + (r.ok ? 'ok' : 'bad'); $('birthOut').textContent = birthText(r); $('birthEditor').value = r.source; renderDual(); $('birthSel').value = r.id; };
+  $('btnBirthSel'.slice(0, 0) + 'birthSel').onchange = () => { const r = V.births.find(b => b.id === $('birthSel').value); if (r) $('birthEditor').value = r.source; };
+  $('btnBirthWrite').onclick = () => { const r = V.writeBirth($('birthSel').value, $('birthEditor').value); $('birthOut').className = 'v23pre ' + (r.ok ? 'ok' : 'bad'); $('birthOut').textContent = r.error && !r.id ? r.error : birthText(r); };
+
+  // ---------- Shapes drawer ----------
+  secShapes.innerHTML = '<div class="ph"><h2>👽 32 Alien Parametric Shapes</h2><button class="qmark" data-help="32 real parametric curves. Pick one and set the Empty Diameter (0.001–999.999u). The diameter sets the real bounding radius used by SHAPE-COLLISION physics and the drawn size. Shapes render in 2×/3× zoom, Petri and Arena.">?</button></div>' +
+    '<div class="v23row"><label>Empty Diameter (u) <input type="number" id="diamInput" data-testid="diamInput" min="0.001" max="999.999" step="0.001" value="15.000"></label><button id="btnDiamApply" class="pri" data-testid="diamApply">Apply</button><label>Organ <select id="shapeOrgan" data-testid="shapeOrgan"></select></label><button id="btnShapeOrgan">Bind to Organ</button></div>' +
+    '<div id="shapeGrid" data-testid="shapeGrid"></div><pre class="v23pre" id="shapeOut" data-testid="shapeOut"></pre><svg id="shapeProbeCv" viewBox="0 0 300 120" style="width:100%;height:auto;background:#04080f;border:1px solid #16294a;border-radius:8px"></svg>';
+  function renderShapes() {
+    const g = $('shapeGrid');
+    if (!g.childElementCount) {
+      for (let i = 0; i < SH.count; i++) {
+        const b = document.createElement('button'); b.dataset.shape = i; b.dataset.testid = 'shape-' + i;
+        const NS = 'http://www.w3.org/2000/svg'; const c = document.createElementNS(NS, 'svg'); c.setAttribute('viewBox', '0 0 72 72'); c.setAttribute('width', '72'); c.setAttribute('height', '72');
+        const pth = document.createElementNS(NS, 'path'); pth.setAttribute('d', SH.unitPoints(i).map((p, k) => (k ? 'L' : 'M') + (36 + p[0] * 30).toFixed(2) + ' ' + (36 + p[1] * 30).toFixed(2)).join(' ') + ' Z'); pth.setAttribute('fill', 'rgba(63,216,255,.12)'); pth.setAttribute('stroke', '#7df9ff'); pth.setAttribute('stroke-width', '1.6');
+        c.appendChild(pth); b.appendChild(c); const s = document.createElement('span'); s.textContent = (i + 1) + '. ' + SH.names[i]; b.appendChild(s);
+        b.onclick = () => { V.setGlobalShape(i, null); renderShapes(); };
+        g.appendChild(b);
+      }
+      $('shapeOrgan').innerHTML = E.order.filter(id => E.organs[id].kind !== 'god').map(id => '<option>' + esc(id) + '</option>').join('');
+    }
+    g.querySelectorAll('[data-shape]').forEach(b => b.classList.toggle('sel', +b.dataset.shape === V.globalShape));
+    $('diamInput').value = V.globalDiameter.toFixed(3);
+    const geo = SH.geometry(V.globalShape, V.globalDiameter);
+    const pr = V.collisionProbe(V.globalDiameter, V.globalShape);
+    $('shapeOut').textContent = geo.name + ' · diameter ' + geo.diameter.toFixed(3) + 'u · bounding radius ' + geo.boundingRadius.toFixed(4) + 'u · area ' + geo.area.toFixed(4) + 'u² · volume ' + geo.volume.toFixed(4) + 'u³ · perimeter ' + geo.perimeter.toFixed(3) + 'u · outline FNV ' + geo.hash +
+      '\nReal SHAPE-COLLISION probe: body r=' + pr.bodyR.toFixed(4) + ' → separation ' + pr.sep.toFixed(4) + ', collisions ' + pr.collisions + (pr.error ? ', ERROR ' + pr.error : '');
+    const cv = $('shapeProbeCv');
+    const pathOf = (i, cx, cy, rr) => SH.unitPoints(i).map((p, k) => (k ? 'L' : 'M') + (cx + p[0] * rr).toFixed(2) + ' ' + (cy + p[1] * rr).toFixed(2)).join(' ') + ' Z';
+    const rr = Math.max(2, Math.min(50, 6 + Math.log10(geo.diameter + 1) * 15));
+    cv.innerHTML = '<path d="' + pathOf(V.globalShape, 70, 60, rr) + '" fill="rgba(255,201,74,.15)" stroke="#ffc94a" stroke-width="1.6"/><circle cx="70" cy="60" r="' + rr + '" fill="none" stroke="#ff3b5c" stroke-dasharray="3 3"/><path d="' + pathOf(V.globalShape, 210, 60, 50) + '" fill="rgba(63,216,255,.12)" stroke="#7df9ff" stroke-width="1.6"/><text x="20" y="115" fill="#bfe9ff" font-size="11" font-family="monospace">scaled by diameter</text><text x="180" y="115" fill="#bfe9ff" font-size="11" font-family="monospace">full detail</text>';
+  }
+  V.renderShapes = renderShapes;
+  $('btnDiamApply').onclick = () => { V.setGlobalShape(null, $('diamInput').value); renderShapes(); };
+  $('diamInput').addEventListener('change', () => { V.setGlobalShape(null, $('diamInput').value); renderShapes(); });
+  $('btnShapeOrgan').onclick = () => { const r = V.setOrganShape($('shapeOrgan').value, V.globalShape, V.globalDiameter); $('shapeOut').textContent += '\nBound ' + r.geometry.name + ' @ ' + r.diameter.toFixed(3) + 'u to ' + r.id; };
+
+  // ---------- overlays: alien shapes on zoom 2x/3x, petri, arena ----------
+  const lat = $('lattice'), lc = lat.getContext('2d');
+  const origZoom = L.drawZoomView;
+  if (origZoom) L.drawZoomView = function (now) {
+    origZoom(now);
+    const f = L.zoomFocus || E.selected; const os = V.organShape[f];
+    const si = os ? os.shape : V.globalShape, d = os ? os.diameter : V.globalDiameter;
+    const cssW = lat.clientWidth || 720, s = cssW / 720;
+    lc.save(); lc.scale(s, s);
+    const rr = Math.max(8, Math.min(70, 10 + Math.log10(d + 1) * 20));
+    SH.drawShape(lc, si, 640, 780, rr, '#ffc94a', 'rgba(255,201,74,.12)');
+    lc.fillStyle = '#fde68a'; lc.font = 'bold 10px monospace'; lc.textAlign = 'center';
+    lc.fillText(SH.names[si] + ' · ' + d.toFixed(3) + 'u', 640, 862);
+    lc.restore();
+  };
+  function overlayWorld(cvId, list) {
+    const cv = $(cvId); if (!cv || cv.offsetParent === null) return;
+    const x = cv.getContext('2d'); const cssW = cv.clientWidth || 600, s = cssW / 600;
+    x.save(); x.scale(s, s);
+    for (const c of list()) { if (!c) continue; const si = c.birthShape != null ? c.birthShape : V.globalShape; const d = c.birthDiameter != null ? c.birthDiameter : V.globalDiameter; SH.drawShape(x, si, c.x, c.y, Math.max(3, c.r + Math.min(20, d * 0.02)), c.species === 'predator' ? '#ff7ad9' : '#9dffec'); }
+    x.restore();
+  }
+  (function loop() {
+    try {
+      if (openName === 'petri') overlayWorld('petriCv', () => P.creatures);
+      if (openName === 'arena') { const A = window.LH2Arena; overlayWorld('arenaCv', () => A.mode === 'toy' ? A.toy : A.enemies.concat([A.player])); }
+    } catch (e) { if (!loop.e) { loop.e = true; console.error('v230 overlay', e); } }
+    requestAnimationFrame(loop);
+  })();
+
+  // physics bodies adopt diameter on spawn
+  V.setGlobalShape(null, null);
 })();
 
 </script>
