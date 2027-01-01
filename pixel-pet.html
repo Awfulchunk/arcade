@@ -1,0 +1,1184 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="theme-color" content="#070912">
+<title>Pixel Pet</title>
+<style>
+  :root { --bg:#070912; --panel:#10152a; --line:rgba(150,180,255,.16); --text:#e8ecff; --dim:#8b93b8; --accent:#6ee7ff; }
+  * { box-sizing:border-box; -webkit-tap-highlight-color:transparent; -webkit-user-select:none; user-select:none; }
+  html, body { margin:0; height:100%; background:var(--bg); color:var(--text); overflow:hidden;
+    font-family:ui-rounded,"SF Pro Rounded","Nunito",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif; }
+  body { touch-action:manipulation; }
+  #app { height:100dvh; max-width:560px; margin:0 auto; display:flex; flex-direction:column; gap:8px;
+    padding:calc(8px + env(safe-area-inset-top)) 10px calc(8px + env(safe-area-inset-bottom)); }
+
+  /* top bar */
+  #top { display:flex; align-items:center; gap:8px; height:36px; flex:0 0 auto; }
+  #top h1 { font-size:15px; letter-spacing:.18em; margin:0; font-weight:800; color:#cfd6ff; }
+  #age { margin-left:auto; font-size:12px; color:var(--dim); letter-spacing:.06em; }
+  .icon-btn { width:34px; height:34px; border-radius:10px; border:1px solid var(--line); background:#141a31;
+    color:#c9d1ff; font-size:16px; font-weight:800; display:grid; place-items:center; padding:0; }
+  .icon-btn.small { width:24px; height:24px; border-radius:8px; font-size:13px; }
+
+  /* pet box: top ~half, subtle glass edge */
+  #box { position:relative; flex:1 1 50%; min-height:0; border-radius:22px; overflow:hidden;
+    background:linear-gradient(180deg,#0c1124 0%,#090d1c 100%);
+    border:1px solid rgba(170,200,255,.22);
+    box-shadow: inset 0 1px 0 rgba(255,255,255,.14), inset 0 0 0 1px rgba(255,255,255,.03),
+      inset 0 -18px 40px rgba(0,0,0,.35), 0 10px 30px rgba(0,0,0,.45); }
+  #box::before { content:""; position:absolute; inset:0; pointer-events:none; z-index:2; border-radius:22px;
+    background:linear-gradient(135deg, rgba(255,255,255,.07), rgba(255,255,255,0) 35%); }
+  #cv { position:absolute; inset:0; width:100%; height:100%; display:block; image-rendering:pixelated; image-rendering:crisp-edges; touch-action:none; }
+  #banner { position:absolute; left:50%; top:12px; transform:translateX(-50%); z-index:3; pointer-events:none;
+    background:rgba(10,14,30,.86); border:1px solid rgba(170,200,255,.3); border-radius:12px; padding:7px 12px;
+    font-size:13px; font-weight:700; letter-spacing:.04em; white-space:nowrap; max-width:94%; overflow:hidden;
+    text-overflow:ellipsis; opacity:0; transition:opacity .25s; }
+  #banner.show { opacity:1; }
+  #banner.big { font-size:16px; color:#ffe27a; border-color:#ffe27a; top:18px; padding:10px 16px; }
+
+  /* stats box */
+  #stats { flex:0 0 auto; background:var(--panel); border:1px solid var(--line); border-radius:18px; padding:8px 12px 9px; }
+  #statsHead { display:flex; align-items:center; gap:6px; margin-bottom:4px; min-height:22px; }
+  #who { font-size:12px; font-weight:800; letter-spacing:.12em; color:#cfd6ff; }
+  #mood { font-size:12px; color:var(--dim); margin-left:6px; }
+  #statsHead .icon-btn { margin-left:auto; }
+  .stat { display:grid; grid-template-columns:22px 58px 1fr 30px; align-items:center; gap:6px; height:21px; }
+  .stat .ic { font-size:14px; text-align:center; line-height:1; }
+  .stat .nm { font-size:11px; color:#aeb6dc; letter-spacing:.06em; font-weight:700; }
+  .stat .bar { height:9px; border-radius:5px; background:#070a16; overflow:hidden; border:1px solid rgba(255,255,255,.05); }
+  .stat .fill { display:block; height:100%; width:50%; border-radius:5px; transition:width .3s; }
+  .stat .pc { font-size:10px; color:var(--dim); text-align:right; font-variant-numeric:tabular-nums; }
+
+  /* buttons */
+  #controls { flex:0 0 auto; display:grid; grid-template-columns:repeat(4,1fr); gap:8px; }
+  .btn { position:relative; height:74px; border-radius:16px; border:1px solid var(--line); background:linear-gradient(180deg,#1a2140,#131830);
+    color:var(--text); font-size:12px; font-weight:800; letter-spacing:.08em; display:flex; flex-direction:column;
+    align-items:center; justify-content:center; gap:5px; padding:0; }
+  .btn:active { transform:translateY(1px); background:#222a4e; }
+  .btn .bi { font-size:24px; line-height:1; }
+  .btn .q { position:absolute; top:4px; right:4px; width:18px; height:18px; border-radius:6px; font-size:11px;
+    background:#0b0f20; border:1px solid var(--line); color:#9aa3cc; display:grid; place-items:center; font-weight:800; }
+  #ver { position:fixed; right:6px; bottom:2px; font-size:9px; color:#3d4468; letter-spacing:.08em; pointer-events:none; }
+
+  /* overlays */
+  .overlay { position:fixed; inset:0; background:rgba(3,5,12,.62); display:none; z-index:10; }
+  .overlay.open { display:block; }
+  .sheet { position:absolute; left:50%; transform:translateX(-50%); bottom:0; width:100%; max-width:560px;
+    background:#0f1428; border:1px solid rgba(170,200,255,.22); border-bottom:none; border-radius:22px 22px 0 0;
+    padding:14px 12px calc(16px + env(safe-area-inset-bottom)); box-shadow:0 -10px 40px rgba(0,0,0,.5); }
+  .sheet h2 { margin:0 0 10px; font-size:13px; letter-spacing:.16em; color:#cfd6ff; display:flex; align-items:center; gap:8px; }
+  .sheet h2 .icon-btn { margin-left:auto; }
+  #cmdGrid { display:grid; grid-template-columns:repeat(3,1fr); gap:8px; }
+  .cmd { position:relative; height:70px; border-radius:14px; border:1px solid var(--line); background:linear-gradient(180deg,#1a2140,#131830);
+    color:var(--text); font-size:11px; font-weight:800; letter-spacing:.06em; display:flex; flex-direction:column; align-items:center;
+    justify-content:center; gap:4px; padding:0; }
+  .cmd:active { background:#222a4e; }
+  .cmd .ci { font-size:20px; line-height:1; }
+  .cmd.locked { opacity:.45; }
+  .cmd .dots { display:flex; gap:3px; height:5px; }
+  .cmd .dots i { width:5px; height:5px; border-radius:50%; background:#2a3158; }
+  .cmd .dots i.on { background:#ffe27a; }
+  .cmd.on { border-color:var(--accent); box-shadow:0 0 0 1px var(--accent) inset; }
+  .dialog { position:absolute; left:50%; top:50%; transform:translate(-50%,-50%); width:min(88%,380px); background:#0f1428;
+    border:1px solid rgba(170,200,255,.25); border-radius:18px; padding:16px; }
+  .dialog h2 { margin:0 0 8px; font-size:14px; letter-spacing:.14em; }
+  .dialog p { margin:6px 0; font-size:13px; line-height:1.45; color:#c3c9ea; }
+  .dialog .row { display:flex; gap:8px; margin-top:12px; }
+  .dialog button, .menu-btn { flex:1; height:44px; border-radius:12px; border:1px solid var(--line); background:#1a2140; color:var(--text);
+    font-weight:800; font-size:13px; letter-spacing:.06em; }
+  .dialog button.danger, .menu-btn.danger { background:#3a1622; border-color:#7a2a3c; color:#ffb3c0; }
+  .menu-btn { width:100%; margin-top:8px; }
+  #death { position:fixed; inset:0; z-index:20; display:none; background:rgba(4,5,10,.9); place-items:center; }
+  #death.open { display:grid; }
+</style>
+</head>
+<body>
+<div id="app">
+  <div id="top">
+    <h1>PIXEL PET</h1>
+    <span id="age">Day 0</span>
+    <button class="icon-btn" id="menuBtn" aria-label="Menu">&#9776;</button>
+  </div>
+
+  <div id="box">
+    <canvas id="cv"></canvas>
+    <div id="banner"></div>
+  </div>
+
+  <div id="stats">
+    <div id="statsHead">
+      <span id="who">PIXEL</span><span id="mood"></span>
+      <button class="icon-btn small" data-help="stats" aria-label="Stats help">?</button>
+    </div>
+    <div id="statRows"></div>
+  </div>
+
+  <div id="controls">
+    <button class="btn" data-care="feed"><span class="bi">&#127830;</span>FEED<span class="q" data-help="feed">?</span></button>
+    <button class="btn" data-care="water"><span class="bi">&#128167;</span>WATER<span class="q" data-help="water">?</span></button>
+    <button class="btn" data-care="clean"><span class="bi">&#129529;</span>CLEAN<span class="q" data-help="clean">?</span></button>
+    <button class="btn" id="cmdBtn"><span class="bi">&#10024;</span>COMMANDS<span class="q" data-help="commands">?</span></button>
+  </div>
+</div>
+<div id="ver">v1.0.0</div>
+
+<div class="overlay" id="cmdPanel">
+  <div class="sheet">
+    <h2>COMMANDS <button class="icon-btn small" data-help="commands" aria-label="Commands help">?</button>
+      <button class="icon-btn" id="cmdClose" aria-label="Close">&#10005;</button></h2>
+    <div id="cmdGrid"></div>
+  </div>
+</div>
+
+<div class="overlay" id="menuPanel">
+  <div class="sheet">
+    <h2>MENU <button class="icon-btn" id="menuClose" aria-label="Close">&#10005;</button></h2>
+    <p id="menuInfo" style="font-size:12px;color:#8b93b8;margin:0 0 6px"></p>
+    <button class="menu-btn" id="resumeBtn">RESUME</button>
+    <button class="menu-btn" data-help="menu">HOW TO PLAY</button>
+    <button class="menu-btn danger" id="resetBtn">RESET PET</button>
+  </div>
+</div>
+
+<div class="overlay" id="helpPanel">
+  <div class="dialog">
+    <h2 id="helpTitle">HELP</h2>
+    <div id="helpBody"></div>
+    <div class="row"><button id="helpClose">OK</button></div>
+  </div>
+</div>
+
+<div class="overlay" id="confirmPanel">
+  <div class="dialog">
+    <h2>RESET PET?</h2>
+    <p>This deletes your pet and all its progress. Are you sure?</p>
+    <div class="row"><button id="confirmNo">CANCEL</button><button id="confirmYes" class="danger">RESET</button></div>
+  </div>
+</div>
+
+<div id="death">
+  <div class="dialog" style="position:relative;left:auto;top:auto;transform:none">
+    <h2>YOUR PIXEL PASSED AWAY</h2>
+    <p id="deathInfo"></p>
+    <p>It lived <b id="deathAge"></b>. It got sick first, then faded after about two days of neglect.</p>
+    <div class="row"><button id="newPetBtn">NEW PET</button></div>
+  </div>
+</div>
+
+<script>
+"use strict";
+/* =====================================================================
+   PIXEL PET v1.0.0  -  a tiny Tamagotchi-style pixel that lives in a box.
+   Plain JS + canvas. Time is real: the save stores timestamps and the
+   game catches up on load.
+   ===================================================================== */
+
+const VERSION = "1.0.0";
+const SAVE_KEY = "pixelpet.v1";
+const HOUR = 3600e3, DAY = 24 * HOUR;
+
+/* ---------- tuning (real-time hours) ---------- */
+const T = {
+  hungerDrain: 100 / 26,      // full -> empty in ~14 h awake
+  thirstDrain: 100 / 22,
+  energyDrain: 100 / 30,
+  happyDrain:  100 / 72,
+  sleepRegen:  100 / 6,       // sleeping refills energy in ~6 h
+  poopEvery:   6 * HOUR,    // per pet, while fed
+  cleanPerPoop: 4,            // clean lost per hour per poop on the floor
+  sickAfterLow: 6 * HOUR,     // hours of low stats / dirt before sickness
+  deathAfterSick: 30 * HOUR,  // sick + neglected this long -> death (~2 days total)
+  maxCatchUp:  4 * DAY,
+  pestEvery:   5 * HOUR,
+};
+
+/* growth: needs BOTH age and good-care time */
+const STAGES = [
+  { size: 1,  age: 0,          care: 0 },
+  { size: 2,  age: 1 * DAY,    care: 0.75 * DAY },
+  { size: 4,  age: 3 * DAY,    care: 2.25 * DAY },
+  { size: 8,  age: 7 * DAY,    care: 5.25 * DAY },
+  { size: 16, age: 14 * DAY,   care: 10.5 * DAY },
+];
+const CLONE_CARE = 30 * DAY;
+
+/* commands: unlock stage = growth stage index at which it is learned */
+const COMMANDS = [
+  { id: "sleep",    name: "SLEEP",    icon: "\u{1F319}", unlock: 0 },
+  { id: "attack",   name: "ATTACK",   icon: "\u2694\uFE0F", unlock: 0 },
+  { id: "bounce",   name: "BOUNCE",   icon: "\u2B06\uFE0F", unlock: 1 },
+  { id: "blink",    name: "BLINK",    icon: "\u{1F4A1}", unlock: 1 },
+  { id: "spin",     name: "SPIN",     icon: "\u{1F300}", unlock: 2 },
+  { id: "glow",     name: "GLOW",     icon: "\u2728", unlock: 2 },
+  { id: "color",    name: "COLOR",    icon: "\u{1F3A8}", unlock: 2 },
+  { id: "dash",     name: "DASH",     icon: "\u26A1", unlock: 3 },
+  { id: "teleport", name: "TELEPORT", icon: "\u{1F573}\uFE0F", unlock: 3 },
+  { id: "glitch",   name: "GLITCH",   icon: "\u{1F4FA}", unlock: 4 },
+  { id: "follow",   name: "FOLLOW",   icon: "\u{1F446}", unlock: 4 },
+];
+const SKILL_USES = [0, 4, 10, 20, 35]; // uses needed for skill 1..5
+
+const STAT_DEFS = [
+  { id: "hunger", name: "HUNGER", icon: "\u{1F356}", color: "#ff9f5a" },
+  { id: "thirst", name: "THIRST", icon: "\u{1F4A7}", color: "#5ab8ff" },
+  { id: "energy", name: "ENERGY", icon: "\u26A1", color: "#ffe066" },
+  { id: "happy",  name: "HAPPY",  icon: "\u{1F60A}", color: "#ff7ab8" },
+  { id: "clean",  name: "CLEAN",  icon: "\u{1F9FC}", color: "#7af0c0" },
+];
+
+const HELP = {
+  stats: ["STATS", "Bars drain in real time, even while the game is closed. Keep them up with Feed, Water, Clean and tricks. Poop on the floor lowers Clean. Low Clean or long low stats make your pixel sick (green tint). Care brings it back. Only about 2 days of total neglect is fatal, and it always gets sick first."],
+  feed: ["FEED", "Feeds the selected pixel and refills Hunger. Food also helps a sick pixel recover."],
+  water: ["WATER", "Gives the selected pixel a drink and refills Thirst. Water also helps a sick pixel recover."],
+  clean: ["CLEAN", "Sweeps up every poop in the box and restores Clean. Cleaning helps a sick pixel recover."],
+  commands: ["COMMANDS", "Tricks your pixel knows. It starts with Sleep and Attack and learns more as it grows. Each trick levels up with use (gold dots). Tricks raise Happy and cost a little Energy. A grumpy or tired pixel sometimes says no. Tap a pixel in the box to choose which one obeys."],
+  menu: ["HOW TO PLAY", "Take care of your pixel every day. It grows from 1 pixel to 2x2, 4x4, 8x8 (it gets a face) and 16x16 in about 2 weeks of good care. After about 30 days of good care the adult clones itself. Pests sneak in and nibble stats: use Attack. At night (11pm to 7am) it gets sleepy."],
+};
+
+/* ---------- utils ---------- */
+const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
+const lerp = (a, b, t) => a + (b - a) * t;
+const rand = (a, b) => a + Math.random() * (b - a);
+const num = (v, d) => (typeof v === "number" && isFinite(v)) ? v : d;
+const $ = (id) => document.getElementById(id);
+
+/* ---------- state ---------- */
+function newPet(x) {
+  const uses = {}, skill = {};
+  COMMANDS.forEach(c => { uses[c.id] = 0; skill[c.id] = 1; });
+  return {
+    hunger: 90, thirst: 90, energy: 90, happy: 80, clean: 100,
+    sick: false, lowTime: 0, sickNeglect: 0, dead: false,
+    uses, skill, colorIdx: 0,
+    // runtime only (not saved)
+    x: x, y: 0, vx: 0, vy: 0, act: null, actT: 0, actDur: 0, face: 1,
+    sleeping: false, wanderT: rand(1, 3), tx: x, ty: 0, blinkT: rand(2, 5), blinking: 0,
+    trail: [], say: null, sayT: 0, flash: 0, hopY: 0, spinA: 0, alpha: 1, scaleX: 1,
+    poopT: 0, autoT: rand(4, 9), refuseT: 0,
+  };
+}
+
+function newGame(now) {
+  return {
+    version: VERSION, born: now, last: now, age: 0, care: 0, stage: 0,
+    pets: [newPet(0.5)], selected: 0, cloned: false, cloneAt: 0,
+    poops: [], pests: [], pestT: 0, fightT: rand(20, 40), dead: false,
+    known: COMMANDS.filter(c => c.unlock === 0).map(c => c.id),
+  };
+}
+
+let G = null;
+let nowMs = () => Date.now();
+
+/* ---------- save / load ---------- */
+function save() {
+  if (!G) return;
+  try {
+    const data = {
+      version: VERSION, born: G.born, last: nowMs(), age: G.age, care: G.care, stage: G.stage,
+      selected: G.selected, cloned: G.cloned, cloneAt: G.cloneAt, dead: G.dead, known: G.known,
+      poops: G.poops.map(p => ({ x: p.x, y: p.y })),
+      pests: G.pests.map(p => ({ x: p.x, y: p.y })),
+      pets: G.pets.map(p => ({
+        hunger: p.hunger, thirst: p.thirst, energy: p.energy, happy: p.happy, clean: p.clean,
+        sick: p.sick, lowTime: p.lowTime, sickNeglect: p.sickNeglect, dead: p.dead,
+        uses: p.uses, skill: p.skill, colorIdx: p.colorIdx, sleeping: p.sleeping, poopT: p.poopT,
+      })),
+    };
+    localStorage.setItem(SAVE_KEY, JSON.stringify(data));
+  } catch (e) { /* storage unavailable: keep playing */ }
+}
+
+function load() {
+  const now = nowMs();
+  let raw = null;
+  try { raw = localStorage.getItem(SAVE_KEY); } catch (e) { raw = null; }
+  if (!raw) { G = newGame(now); return 0; }
+  let d;
+  try { d = JSON.parse(raw); } catch (e) { G = newGame(now); return 0; }
+  if (!d || typeof d !== "object" || !Array.isArray(d.pets) || d.pets.length === 0) { G = newGame(now); return 0; }
+  G = newGame(now);
+  G.born = num(d.born, now);
+  G.last = num(d.last, now);
+  G.age = Math.max(0, num(d.age, 0));
+  G.care = Math.max(0, num(d.care, 0));
+  G.stage = clamp(Math.floor(num(d.stage, 0)), 0, 4);
+  G.cloned = !!d.cloned;
+  G.cloneAt = num(d.cloneAt, 0);
+  G.dead = !!d.dead;
+  G.known = Array.isArray(d.known) ? d.known.filter(k => COMMANDS.some(c => c.id === k)) : G.known;
+  COMMANDS.filter(c => c.unlock === 0).forEach(c => { if (!G.known.includes(c.id)) G.known.push(c.id); });
+  G.pets = d.pets.slice(0, 2).map((s, i) => {
+    const p = newPet(i === 0 ? 0.35 : 0.65);
+    if (!s || typeof s !== "object") return p;
+    for (const k of ["hunger", "thirst", "energy", "happy", "clean"]) p[k] = clamp(num(s[k], p[k]), 0, 100);
+    p.sick = !!s.sick; p.dead = !!s.dead;
+    p.lowTime = Math.max(0, num(s.lowTime, 0));
+    p.sickNeglect = Math.max(0, num(s.sickNeglect, 0));
+    p.colorIdx = clamp(Math.floor(num(s.colorIdx, 0)), 0, PALETTE.length - 1);
+    p.sleeping = !!s.sleeping;
+    p.poopT = Math.max(0, num(s.poopT, 0));
+    if (s.uses && typeof s.uses === "object") COMMANDS.forEach(c => { p.uses[c.id] = Math.max(0, Math.floor(num(s.uses[c.id], 0))); });
+    COMMANDS.forEach(c => { p.skill[c.id] = skillFor(p.uses[c.id]); });
+    return p;
+  });
+  G.selected = clamp(Math.floor(num(d.selected, 0)), 0, G.pets.length - 1);
+  if (Array.isArray(d.poops)) G.poops = d.poops.slice(0, 12).filter(p => p && isFinite(p.x)).map(p => ({ x: clamp(p.x, 0.05, 0.95), y: clamp(num(p.y, 0.9), 0.5, 0.95) }));
+  if (Array.isArray(d.pests)) G.pests = d.pests.slice(0, 20).filter(p => p && isFinite(p.x)).map(p => makePest(clamp(p.x, 0.05, 0.95), clamp(num(p.y, 0.5), 0.05, 0.95)));
+  if (G.pets.every(p => p.dead)) G.dead = true;
+  // catch-up: time that passed while closed
+  let elapsed = now - G.last;
+  if (!(elapsed > 0)) elapsed = 0;
+  elapsed = Math.min(elapsed, T.maxCatchUp);
+  if (elapsed > 0 && !G.dead) simulateOffline(elapsed, G.last);
+  G.last = now;
+  placePets();
+  return elapsed;
+}
+
+/* ---------- time simulation ---------- */
+function isNight(ms) { const h = new Date(ms).getHours(); return h >= 23 || h < 7; }
+
+function skillFor(uses) { let s = 1; for (let i = 0; i < SKILL_USES.length; i++) if (uses >= SKILL_USES[i]) s = i + 1; return s; }
+
+/* Advance needs by dt ms. offline = coarse simulation without animation. */
+const events = [];
+function stepNeeds(dt, clock, offline) {
+  const hrs = dt / HOUR;
+  const night = isNight(clock);
+  let allGood = true;
+  for (const p of G.pets) {
+    if (p.dead) continue;
+    // night: gets sleepy on its own; sleeps until rested
+    if (night && !p.sleeping && p.energy < 85) p.sleeping = true;
+    if (p.sleeping && p.energy >= 100) p.sleeping = false;
+    if (!night && p.sleeping && p.energy >= 100) p.sleeping = false;
+    const slow = p.sleeping ? 0.5 : 1;
+    p.hunger = clamp(p.hunger - T.hungerDrain * hrs * slow, 0, 100);
+    p.thirst = clamp(p.thirst - T.thirstDrain * hrs * slow, 0, 100);
+    if (p.sleeping) p.energy = clamp(p.energy + T.sleepRegen * hrs, 0, 100);
+    else p.energy = clamp(p.energy - T.energyDrain * hrs * (night ? 1.3 : 1), 0, 100);
+    let happyLoss = T.happyDrain * hrs;
+    if (p.hunger < 25 || p.thirst < 25) happyLoss *= 1.8;
+    p.happy = clamp(p.happy - happyLoss, 0, 100);
+    // poop
+    if (p.hunger > 15) {
+      p.poopT += dt;
+      if (p.poopT >= T.poopEvery) {
+        p.poopT = 0;
+        if (G.poops.length < 12) G.poops.push({ x: clamp(p.x + rand(-0.08, 0.08), 0.06, 0.94), y: rand(0.86, 0.93) });
+      }
+    }
+    // clean depends on poop left on the floor
+    if (G.poops.length) p.clean = clamp(p.clean - T.cleanPerPoop * G.poops.length * hrs, 0, 100);
+    else p.clean = clamp(p.clean + 4 * hrs, 0, 100);
+
+    // pests nibble (online pests also nibble; same rule)
+    // sickness
+    const low = p.clean < 25 || p.hunger < 15 || p.thirst < 15 || p.happy < 10;
+    if (low) p.lowTime += dt; else p.lowTime = Math.max(0, p.lowTime - dt * 2);
+    if (!p.sick && p.lowTime >= T.sickAfterLow) { p.sick = true; p.sickNeglect = 0; if (!offline) events.push({ type: "sick", pet: p }); }
+    if (p.sick) {
+      const cared = p.clean >= 60 && p.hunger >= 40 && p.thirst >= 40;
+      if (cared) { p.sick = false; p.sickNeglect = 0; p.lowTime = 0; if (!offline) events.push({ type: "cured", pet: p }); }
+      else {
+        p.sickNeglect += dt;
+        if (p.sickNeglect >= T.deathAfterSick) { p.dead = true; if (!offline) events.push({ type: "died", pet: p }); }
+      }
+    }
+    const good = !p.sick && p.hunger >= 40 && p.thirst >= 40 && p.energy >= 25 && p.happy >= 35 && p.clean >= 40;
+    if (!good) allGood = false;
+  }
+  // pests nibble clean/happy
+  if (G.pests.length) {
+    for (const p of G.pets) {
+      if (p.dead) continue;
+      p.clean = clamp(p.clean - 1.2 * G.pests.length * hrs, 0, 100);
+      p.happy = clamp(p.happy - 0.8 * G.pests.length * hrs, 0, 100);
+    }
+  }
+  G.age += dt;
+  if (allGood && G.pets.some(p => !p.dead)) G.care += dt;
+
+  // pests arrive over time (offline: at most 3 waiting)
+  G.pestT += dt;
+  if (G.pestT >= T.pestEvery) {
+    G.pestT = 0;
+    if (G.pests.length < 3 && Math.random() < 0.7) G.pests.push(makePest(Math.random() < 0.5 ? 0.04 : 0.96, rand(0.2, 0.8)));
+  }
+  if (G.pets.every(p => p.dead)) { G.dead = true; return; }
+  checkGrowth(offline);
+}
+
+function checkGrowth(offline) {
+  let s = G.stage;
+  while (s < 4 && G.age >= STAGES[s + 1].age && G.care >= STAGES[s + 1].care) s++;
+  if (s > G.stage) {
+    const from = G.stage;
+    G.stage = s;
+    const learned = COMMANDS.filter(c => c.unlock > from && c.unlock <= s && !G.known.includes(c.id));
+    learned.forEach(c => G.known.push(c.id));
+    events.push({ type: "grow", stage: s, learned, offline });
+  }
+  if (!G.cloned && G.stage === 4 && G.care >= CLONE_CARE && G.pets.length === 1) {
+    G.cloned = true; G.cloneAt = G.age;
+    const a = G.pets[0];
+    const b = newPet(a.x);
+    for (const k of ["hunger", "thirst", "energy", "happy", "clean"]) b[k] = a[k];
+    b.uses = Object.assign({}, a.uses); b.skill = Object.assign({}, a.skill); b.colorIdx = a.colorIdx;
+    b.x = clamp(a.x + 0.2, 0.1, 0.9);
+    G.pets.push(b);
+    events.push({ type: "clone", offline });
+  }
+}
+
+function simulateOffline(elapsed, startClock) {
+  const chunk = 60e3; // 1 minute steps
+  let left = elapsed, clock = startClock;
+  while (left > 0 && !G.dead) {
+    const dt = Math.min(chunk, left);
+    stepNeeds(dt, clock, true);
+    left -= dt; clock += dt;
+  }
+}
+
+/* ---------- pests ---------- */
+function makePest(x, y) { return { x, y, vx: rand(-0.05, 0.05), vy: rand(-0.04, 0.04), t: rand(0, 6), hp: 1, hit: 0 }; }
+
+/* =====================================================================
+   RENDERING - low-res pixel buffer scaled up crisply
+   ===================================================================== */
+const cv = $("cv"), ctx = cv.getContext("2d");
+const buf = document.createElement("canvas"), bx = buf.getContext("2d");
+let BW = 120, BH = 120, SCALE = 3;
+const PALETTE = ["#7df9ff", "#ff7ab8", "#ffe066", "#9dff7a", "#c59bff", "#ff9f5a", "#ffffff"];
+
+function resize() {
+  const r = $("box").getBoundingClientRect();
+  if (r.width < 10 || r.height < 10) return;
+  SCALE = Math.max(2, Math.floor(Math.min(r.width, r.height) / 110));
+  BW = Math.floor(r.width / SCALE); BH = Math.floor(r.height / SCALE);
+  PS = BW >= 150 ? 3 : 2;
+  buf.width = BW; buf.height = BH;
+  cv.width = BW * SCALE; cv.height = BH * SCALE;
+  cv.style.width = (BW * SCALE) + "px"; cv.style.height = (BH * SCALE) + "px";
+  cv.style.left = Math.floor((r.width - BW * SCALE) / 2) + "px";
+  cv.style.top = Math.floor((r.height - BH * SCALE) / 2) + "px";
+}
+
+let PS = 2; // buffer pixels per pet pixel, so growth stages read clearly
+function px(x, y, c) { bx.fillStyle = c; bx.fillRect(x | 0, y | 0, 1, 1); }
+function rect(x, y, w, h, c) { bx.fillStyle = c; bx.fillRect(Math.round(x), Math.round(y), w, h); }
+
+function shade(hex, f) {
+  const n = parseInt(hex.slice(1), 16);
+  let r = (n >> 16) & 255, g = (n >> 8) & 255, b = n & 255;
+  if (f >= 0) { r = r + (255 - r) * f; g = g + (255 - g) * f; b = b + (255 - b) * f; }
+  else { r *= 1 + f; g *= 1 + f; b *= 1 + f; }
+  return "rgb(" + (r | 0) + "," + (g | 0) + "," + (b | 0) + ")";
+}
+function tintSick(hex) {
+  const n = parseInt(hex.slice(1), 16);
+  const r = (n >> 16) & 255, g = (n >> 8) & 255, b = n & 255;
+  return "rgb(" + ((r * 0.45 + 90) | 0) + "," + ((g * 0.5 + 120) | 0) + "," + ((b * 0.35 + 50) | 0) + ")";
+}
+
+/* sprite masks: 8x8 and 16x16 bodies */
+const BODY8 = [
+  "..####..",
+  ".######.",
+  "########",
+  "########",
+  "########",
+  "########",
+  ".######.",
+  "..####..",
+];
+const BODY16 = [
+  ".....######.....",
+  "...##########...",
+  "..############..",
+  ".##############.",
+  ".##############.",
+  "################",
+  "################",
+  "################",
+  "################",
+  "################",
+  "################",
+  ".##############.",
+  ".##############.",
+  "..############..",
+  "...##########...",
+  ".....######.....",
+];
+
+function moodOf(p) {
+  if (p.dead) return "dead";
+  if (p.sick) return "sick";
+  if (p.sleeping) return "sleep";
+  if (p.happy < 30 || p.hunger < 20 || p.thirst < 20) return "sad";
+  if (p.happy > 70) return "happy";
+  return "ok";
+}
+
+/* draws one pet centered at (cx, cy) in buffer pixels */
+function drawPet(p, cx, cy, size, time, opts) {
+  opts = opts || {};
+  let base = PALETTE[p.colorIdx % PALETTE.length];
+  if (p.act === "color") {
+    const sp = 2 + p.skill.color * 1.5;
+    base = PALETTE[Math.floor(time * sp + p.colorIdx) % PALETTE.length];
+  }
+  if (p.sick) base = tintSick(base);
+  if (p.sleeping || p.act === "sleep") base = shade(base, -0.45);
+  if (p.flash > 0) base = "#ff4040";
+  let alpha = p.alpha;
+  if (p.sleeping || p.act === "sleep") alpha *= 0.75 + 0.25 * Math.sin(time * 2.2);
+  if (p.act === "blink") {
+    const sp = 6 + p.skill.blink * 2;
+    if (Math.floor(p.actT * sp) % 2 === 1) alpha = 0.08;
+  }
+  if (alpha <= 0.02) return;
+  bx.globalAlpha = clamp(alpha, 0, 1);
+
+  // glow
+  if (p.act === "glow" || opts.glow) {
+    const r = size * (0.9 + p.skill.glow * 0.25);
+    const g = bx.createRadialGradient(cx, cy, 1, cx, cy, r);
+    g.addColorStop(0, "rgba(255,255,220,.55)"); g.addColorStop(1, "rgba(255,255,220,0)");
+    bx.fillStyle = g; bx.fillRect(cx - r, cy - r, r * 2, r * 2);
+  }
+
+  const sizeG = size; size = size * PS;
+  const x0 = Math.round(cx - size / 2), y0 = Math.round(cy - size / 2 - p.hopY * PS);
+  const spin = (p.act === "spin") ? p.spinA : 0;
+  const put = (gx, gy, c) => {
+    let X = gx, Y = gy;
+    if (spin) {
+      const rx = gx - sizeG / 2 + 0.5, ry = gy - sizeG / 2 + 0.5;
+      const cs = Math.cos(spin), sn = Math.sin(spin);
+      X = rx * cs - ry * sn + sizeG / 2 - 0.5; Y = rx * sn + ry * cs + sizeG / 2 - 0.5;
+    }
+    if (p.act === "glitch" && Math.random() < 0.25) X += Math.round(rand(-2, 2));
+    bx.fillStyle = c; bx.fillRect(x0 + Math.round(X) * PS, y0 + Math.round(Y) * PS, PS, PS);
+  };
+
+  if (sizeG <= 4) {
+    for (let y = 0; y < sizeG; y++) for (let x = 0; x < sizeG; x++) {
+      if (sizeG === 4 && ((x === 0 || x === 3) && (y === 0 || y === 3))) continue; // rounded 4x4
+      put(x, y, base);
+    }
+    if (sizeG === 1) { // tiny halo so the 1 pixel is easy to find
+      bx.globalAlpha = 0.25 * alpha; px(x0 - 1, y0, base); px(x0 + PS, y0, base); px(x0, y0 - 1, base); px(x0, y0 + PS, base);
+    }
+  } else {
+    const mask = sizeG === 8 ? BODY8 : BODY16;
+    const dark = shade(base, -0.35), light = shade(base, 0.35);
+    for (let y = 0; y < sizeG; y++) for (let x = 0; x < sizeG; x++) {
+      if (mask[y][x] !== "#") continue;
+      let c = base;
+      if (y >= sizeG - 2) c = dark; else if (y <= 1 && x > 2) c = light;
+      put(x, y, c);
+    }
+    // face
+    const mood = moodOf(p);
+    const eye = "#0a0c18";
+    const blink = p.blinking > 0 || mood === "sleep";
+    if (sizeG === 8) {
+      if (blink) { put(2, 3, eye); put(5, 3, eye); }
+      else { put(2, 3, eye); put(2, 4, eye); put(5, 3, eye); put(5, 4, eye); }
+      if (mood === "happy") { put(3, 6, eye); put(4, 6, eye); put(2, 5, eye); put(5, 5, eye); }
+      else if (mood === "sad" || mood === "sick") { put(3, 5, eye); put(4, 5, eye); put(2, 6, eye); put(5, 6, eye); }
+      else if (mood === "sleep") { put(3, 6, eye); put(4, 6, eye); }
+      else { put(3, 6, eye); put(4, 6, eye); }
+    } else {
+      const ex = [4, 10];
+      for (const e of ex) {
+        if (blink) { for (let i = 0; i < 3; i++) put(e + i - 1, 7, eye); }
+        else { for (let yy = 5; yy <= 8; yy++) { put(e, yy, eye); put(e + 1, yy, eye); } put(e, 5, "#ffffff"); }
+      }
+      if (p.sick) { put(3, 9, "#b6ff6a"); put(12, 9, "#b6ff6a"); }
+      else { bx.globalAlpha = 0.35 * alpha; put(3, 9, "#ff7ab8"); put(2, 9, "#ff7ab8"); put(12, 9, "#ff7ab8"); put(13, 9, "#ff7ab8"); bx.globalAlpha = clamp(alpha, 0, 1); }
+      if (mood === "happy") { put(6, 11, eye); put(9, 11, eye); for (let i = 6; i <= 9; i++) put(i, 12, eye); put(5, 10, eye); put(10, 10, eye); }
+      else if (mood === "sad" || mood === "sick") { put(6, 12, eye); put(9, 12, eye); for (let i = 6; i <= 9; i++) put(i, 11, eye); }
+      else if (mood === "sleep") { put(7, 11, eye); put(8, 11, eye); put(7, 12, eye); put(8, 12, eye); }
+      else { for (let i = 6; i <= 9; i++) put(i, 11, eye); }
+      // little feet
+      put(4, 15, dark); put(5, 15, dark); put(10, 15, dark); put(11, 15, dark);
+    }
+  }
+  // glitch static
+  if (p.act === "glitch") {
+    const n = 6 + p.skill.glitch * 3;
+    for (let i = 0; i < n; i++) px(x0 + rand(-3, size + 3), y0 + rand(-2, size + 2), Math.random() < 0.5 ? "#ffffff" : base);
+  }
+  // sleep zzz
+  if (p.sleeping) {
+    bx.globalAlpha = 0.8;
+    const z = Math.floor(time * 1.5) % 3;
+    bx.fillStyle = "#aab4e8";
+    bx.font = "6px monospace";
+    bx.fillText("z", x0 + size + 1, y0 - 1 - z);
+  }
+  // refuse / reaction bubble
+  if (p.say && p.sayT > 0) {
+    bx.globalAlpha = 1;
+    bx.fillStyle = "#0a0c18"; bx.fillRect(x0 + size + 1, y0 - 8, p.say.length * 4 + 3, 8);
+    bx.fillStyle = "#ffffff"; bx.font = "6px monospace"; bx.fillText(p.say, x0 + size + 3, y0 - 2);
+  }
+  bx.globalAlpha = 1;
+}
+
+function petPixelSize() { return STAGES[G.stage].size; }
+function petDrawSize() { return STAGES[G.stage].size * PS; }
+
+let glowLevel = 0;
+function render(time) {
+  bx.clearRect(0, 0, BW, BH);
+  // background
+  const bg = bx.createLinearGradient(0, 0, 0, BH);
+  bg.addColorStop(0, "#0c1124"); bg.addColorStop(1, "#080b18");
+  bx.fillStyle = bg; bx.fillRect(0, 0, BW, BH);
+  // glow lights the box
+  if (glowLevel > 0.01) {
+    bx.fillStyle = "rgba(255,240,190," + (0.16 * glowLevel).toFixed(3) + ")"; bx.fillRect(0, 0, BW, BH);
+  }
+  // night tint
+  if (isNight(nowMs())) { bx.fillStyle = "rgba(10,10,40,.28)"; bx.fillRect(0, 0, BW, BH); }
+  // floor
+  const floorY = Math.round(BH * 0.95);
+  rect(0, floorY, BW, BH - floorY, "#111733");
+  for (let x = 0; x < BW; x += 4) px(x, floorY, "#1c2447");
+
+  // poop: little pixel piles
+  for (const q of G.poops) {
+    const x = Math.round(q.x * BW), y = Math.round(q.y * BH);
+    rect(x - 1, y, 3, 1, "#7a5230"); rect(x, y - 1, 1, 1, "#8f6238"); px(x - 1, y - 1, "#6a4527");
+  }
+  // trails
+  for (const p of G.pets) {
+    for (let i = 0; i < p.trail.length; i++) {
+      const t = p.trail[i];
+      bx.globalAlpha = (i + 1) / p.trail.length * 0.5;
+      const s = Math.max(1, Math.round(petDrawSize() * 0.6));
+      rect(t.x * BW - s / 2, t.y * BH - s / 2, s, s, t.c);
+    }
+    bx.globalAlpha = 1;
+  }
+  // pests
+  for (const m of G.pests) {
+    const x = Math.round(m.x * BW), y = Math.round(m.y * BH);
+    const c = m.hit > 0 ? "#ffffff" : "#9bff4a";
+    rect(x - 1, y - 1, 3, 2, c); px(x - 2, y, "#5a9a2a"); px(x + 2, y, "#5a9a2a");
+    px(x - 1, y - 2, "#5a9a2a"); px(x + 1, y - 2, "#5a9a2a");
+    px(x - 1, y - 1, "#1a1a1a"); px(x + 1, y - 1, "#1a1a1a");
+  }
+  // pets
+  const size = petPixelSize();
+  G.pets.forEach((p, i) => {
+    if (p.dead) return;
+    const cx = p.x * BW, cy = p.y * BH;
+    // selection marker when there are two
+    if (G.pets.length > 1 && i === G.selected) {
+      const my = Math.round(cy + petDrawSize() / 2 + 4);
+      const mx = Math.round(cx);
+      bx.fillStyle = "#ffe27a";
+      px(mx, my, "#ffe27a"); px(mx - 1, my - 1, "#ffe27a"); px(mx + 1, my - 1, "#ffe27a");
+      rect(mx - 2, my - 2, 5, 1, "#ffe27a");
+    }
+    drawPet(p, cx, cy, size, time);
+  });
+  // follow target marker
+  if (followPt && G.pets.some(p => p.act === "follow")) {
+    bx.globalAlpha = 0.7; const x = Math.round(followPt.x * BW), y = Math.round(followPt.y * BH);
+    px(x - 2, y, "#ffffff"); px(x + 2, y, "#ffffff"); px(x, y - 2, "#ffffff"); px(x, y + 2, "#ffffff"); bx.globalAlpha = 1;
+  }
+  // clone moment flash
+  if (cloneFx > 0) { bx.fillStyle = "rgba(255,230,140," + (cloneFx * 0.6).toFixed(3) + ")"; bx.fillRect(0, 0, BW, BH); }
+
+  ctx.imageSmoothingEnabled = false;
+  ctx.clearRect(0, 0, cv.width, cv.height);
+  ctx.drawImage(buf, 0, 0, BW, BH, 0, 0, BW * SCALE, BH * SCALE);
+}
+
+/* =====================================================================
+   MOTION + ACTIONS (real seconds)
+   ===================================================================== */
+let followPt = null;
+let cloneFx = 0;
+let paused = false;
+
+function bounds(size) {
+  const m = size / 2 + 2;
+  return { x0: m / BW, x1: 1 - m / BW, y0: m / BH + 0.02, y1: 0.93 - m / BH };
+}
+
+function setAct(p, name, dur) { p.act = name; p.actT = 0; p.actDur = dur; p.trail.length = 0; }
+
+function updatePet(p, dt, time) {
+  if (p.dead) return;
+  const size = petDrawSize();
+  const b = bounds(size);
+  const sickSlow = p.sick ? 0.5 : 1;
+  p.blinkT -= dt; if (p.blinkT <= 0) { p.blinking = 0.15; p.blinkT = rand(2, 5); }
+  if (p.blinking > 0) p.blinking -= dt;
+  if (p.flash > 0) p.flash -= dt;
+  if (p.sayT > 0) p.sayT -= dt; else p.say = null;
+  if (p.refuseT > 0) p.refuseT -= dt;
+
+  if (p.sleeping && p.act !== "sleep") { setAct(p, "sleep", 1e9); }
+  if (!p.sleeping && p.act === "sleep" && p.actDur > 1e8) p.act = null;
+
+  if (p.act) {
+    p.actT += dt;
+    runAction(p, dt, b, size, sickSlow);
+    if (p.actT >= p.actDur && p.act !== "sleep") { p.act = null; p.hopY = 0; p.alpha = 1; }
+  } else if (p.sleeping) {
+    // rest
+  } else {
+    // idle life: wander, hop, look around
+    p.wanderT -= dt;
+    if (p.wanderT <= 0) {
+      p.wanderT = rand(1.5, 4);
+      p.tx = rand(b.x0, b.x1); p.ty = rand(Math.max(b.y0, 0.35), b.y1);
+      if (Math.random() < 0.25) p.wanderT = rand(1, 2.5), p.tx = p.x, p.ty = p.y; // pause and look
+    }
+    const sp = 0.12 * sickSlow * (isNight(nowMs()) ? 0.7 : 1);
+    const dx = p.tx - p.x, dy = p.ty - p.y, d = Math.hypot(dx, dy);
+    if (d > 0.005) { p.x += dx / d * Math.min(d, sp * dt); p.y += dy / d * Math.min(d, sp * dt); if (Math.abs(dx) > 0.01) p.face = dx > 0 ? 1 : -1; }
+    // idle bob
+    p.hopY = Math.max(0, Math.sin(time * 3 + p.x * 10)) * (size >= 4 ? 1 : 0.5) * (p.sick ? 0.3 : 1);
+    // occasional autonomous pest attack
+    p.autoT -= dt;
+    if (p.autoT <= 0) {
+      p.autoT = rand(6, 14);
+      if (G.pests.length && !p.sick && Math.random() < 0.5) startAttack(p, false);
+    }
+  }
+  p.x = clamp(p.x, b.x0, b.x1); p.y = clamp(p.y, b.y0, b.y1);
+  // trail
+  if (p.act === "spin" || p.act === "dash" || p.act === "bounce") {
+    p.trail.push({ x: p.x, y: p.y - p.hopY / BH, c: PALETTE[p.colorIdx] });
+    const max = 4 + (p.skill[p.act] || 1) * 2;
+    while (p.trail.length > max) p.trail.shift();
+  } else if (p.trail.length) p.trail.shift();
+}
+
+function runAction(p, dt, b, size, slow) {
+  const k = p.skill[p.act] || 1;
+  const t = p.actT;
+  switch (p.act) {
+    case "sleep": {
+      p.hopY = 0;
+      if (!p.sleeping) { p.act = null; }
+      break;
+    }
+    case "bounce": {
+      const h = 6 + k * 3;
+      const speed = 0.25 + k * 0.04;
+      p.x += p.face * speed * dt * slow;
+      if (p.x <= b.x0) { p.x = b.x0; p.face = 1; } if (p.x >= b.x1) { p.x = b.x1; p.face = -1; }
+      p.hopY = Math.abs(Math.sin(t * (3 + k * 0.5))) * h;
+      break;
+    }
+    case "spin": {
+      p.spinA = t * (4 + k * 2);
+      p.hopY = Math.abs(Math.sin(t * 4)) * (2 + k);
+      break;
+    }
+    case "blink": case "color": case "glow": case "glitch": {
+      p.hopY = 0;
+      break;
+    }
+    case "dash": {
+      const speed = 0.9 + k * 0.25;
+      p.x += p.face * speed * dt;
+      if (p.x <= b.x0 || p.x >= b.x1) { p.face *= -1; p.x = clamp(p.x, b.x0, b.x1); }
+      p.hopY = 0;
+      break;
+    }
+    case "teleport": {
+      const half = p.actDur / 2;
+      if (!p.tpDone && t >= half) { p.tpDone = true; p.x = rand(b.x0, b.x1); p.y = rand(b.y0, b.y1); }
+      p.alpha = t < half ? 1 - t / half : (t - half) / half;
+      if (k >= 3) p.alpha = Math.min(1, p.alpha + 0.0);
+      break;
+    }
+    case "follow": {
+      if (followPt) {
+        const dx = followPt.x - p.x, dy = followPt.y - p.y, d = Math.hypot(dx, dy);
+        const sp = (0.35 + k * 0.1) * slow;
+        if (d > 0.01) { p.x += dx / d * Math.min(d, sp * dt); p.y += dy / d * Math.min(d, sp * dt); }
+      }
+      p.hopY = Math.abs(Math.sin(t * 6)) * 1.5;
+      break;
+    }
+    case "attack": {
+      const m = p.target && G.pests.includes(p.target) ? p.target : null;
+      if (m) {
+        const dx = m.x - p.x, dy = m.y - p.y, d = Math.hypot(dx, dy);
+        const sp = (0.45 + k * 0.1) * slow;
+        if (d > 0.001) { p.x += dx / d * Math.min(d, sp * dt); p.y += dy / d * Math.min(d, sp * dt); }
+        if (d < (size + 4) / BW) {
+          G.pests.splice(G.pests.indexOf(m), 1);
+          p.flash = 0.25; p.happy = clamp(p.happy + 6, 0, 100);
+          banner("Pest squashed!");
+          p.act = null; p.target = null;
+        }
+      } else {
+        // no pest: a practice lunge
+        p.x += p.face * 0.5 * dt;
+        if (p.x <= b.x0 || p.x >= b.x1) p.face *= -1;
+      }
+      break;
+    }
+    case "refuse": {
+      p.hopY = 0;
+      p.x += Math.sin(t * 30) * 0.002;
+      break;
+    }
+    case "fight": {
+      const o = p.fightWith;
+      if (o) { p.x = lerp(p.x, (p.x + o.x) / 2 + (p.fightSide * 0.04), dt * 3); }
+      p.hopY = Math.abs(Math.sin(t * 10)) * 3;
+      if (Math.floor(t * 8) % 2) p.flash = 0.05;
+      break;
+    }
+    case "happy": { p.hopY = Math.abs(Math.sin(t * 8)) * 4; break; }
+  }
+}
+
+function startAttack(p, byPlayer) {
+  let best = null, bd = 1e9;
+  for (const m of G.pests) { const d = Math.hypot(m.x - p.x, m.y - p.y); if (d < bd) { bd = d; best = m; } }
+  p.target = best;
+  setAct(p, "attack", best ? 6 : 0.8);
+}
+
+/* ---------- commands ---------- */
+function command(id) {
+  const p = G.pets[G.selected];
+  if (!p || p.dead || G.dead) return false;
+  if (!G.known.includes(id)) { banner("Not learned yet"); return false; }
+  // personality: grumpy or tired pets sometimes refuse
+  let chance = 0;
+  if (p.happy < 30) chance += 0.35;
+  if (p.energy < 25) chance += 0.35;
+  if (p.sick) chance += 0.15;
+  if (id !== "sleep" && Math.random() < chance) {
+    setAct(p, "refuse", 0.9); p.say = "no"; p.sayT = 0.9;
+    return false;
+  }
+  if (p.sleeping && id !== "sleep") p.sleeping = false;
+  const k = p.skill[id] || 1;
+  switch (id) {
+    case "sleep":
+      p.sleeping = !p.sleeping;
+      if (p.sleeping) setAct(p, "sleep", 1e9); else p.act = null;
+      banner(p.sleeping ? "Sleeping..." : "Awake!");
+      break;
+    case "attack": startAttack(p, true); break;
+    case "bounce": setAct(p, "bounce", 2.5 + k * 0.4); break;
+    case "spin": setAct(p, "spin", 1.8 + k * 0.3); break;
+    case "blink": setAct(p, "blink", 1.6 + k * 0.2); break;
+    case "glow": setAct(p, "glow", 2.5 + k * 0.6); break;
+    case "color": setAct(p, "color", 2.5 + k * 0.5); break;
+    case "dash": setAct(p, "dash", 1.2 + k * 0.2); p.face = p.x > 0.5 ? -1 : 1; break;
+    case "teleport": setAct(p, "teleport", Math.max(0.5, 1.2 - k * 0.12)); p.tpDone = false; break;
+    case "glitch": setAct(p, "glitch", 1.0 + k * 0.15); break;
+    case "follow":
+      if (p.act === "follow") { p.act = null; followPt = null; banner("Follow off"); }
+      else { setAct(p, "follow", 12 + k * 3); followPt = followPt || { x: 0.5, y: 0.5 }; banner("Touch the box!"); }
+      break;
+  }
+  if (id !== "sleep" || p.sleeping) {
+    p.uses[id]++;
+    const ns = skillFor(p.uses[id]);
+    if (ns > p.skill[id]) { p.skill[id] = ns; banner(COMMANDS.find(c => c.id === id).name + " skill up! Lv " + ns); }
+    else p.skill[id] = ns;
+  }
+  p.happy = clamp(p.happy + 4, 0, 100);
+  if (id !== "sleep") p.energy = clamp(p.energy - 2, 0, 100);
+  renderCommands();
+  save();
+  return true;
+}
+
+/* ---------- care ---------- */
+function care(kind) {
+  const p = G.pets[G.selected];
+  if (!p || p.dead || G.dead) return;
+  if (kind === "feed") { p.hunger = clamp(p.hunger + 45, 0, 100); p.happy = clamp(p.happy + 5, 0, 100); banner("Yum!"); }
+  if (kind === "water") { p.thirst = clamp(p.thirst + 50, 0, 100); p.happy = clamp(p.happy + 3, 0, 100); banner("Glug glug"); }
+  if (kind === "clean") {
+    G.poops.length = 0;
+    for (const q of G.pets) { q.clean = 100; q.happy = clamp(q.happy + 4, 0, 100); }
+    banner("All clean!");
+  }
+  if (!p.sleeping) { setAct(p, "happy", 0.7); }
+  checkRecovery(p);
+  updateUI(); save();
+}
+function checkRecovery(p) {
+  if (p.sick && p.clean >= 60 && p.hunger >= 40 && p.thirst >= 40) { p.sick = false; p.sickNeglect = 0; p.lowTime = 0; banner("Feeling better!"); }
+}
+
+/* ---------- pests & play-fight motion ---------- */
+function updatePests(dt) {
+  for (const m of G.pests) {
+    m.t += dt;
+    if (Math.random() < dt * 1.5) { m.vx = rand(-0.06, 0.06); m.vy = rand(-0.05, 0.05); }
+    m.x += m.vx * dt; m.y += m.vy * dt;
+    if (m.x < 0.03 || m.x > 0.97) m.vx *= -1;
+    if (m.y < 0.05 || m.y > 0.92) m.vy *= -1;
+    m.x = clamp(m.x, 0.03, 0.97); m.y = clamp(m.y, 0.05, 0.92);
+    if (m.hit > 0) m.hit -= dt;
+  }
+}
+
+function updateFight(dt) {
+  if (G.pets.length < 2 || G.pets.some(p => p.dead || p.sleeping || p.sick)) return;
+  G.fightT -= dt;
+  if (G.fightT <= 0) {
+    G.fightT = rand(45, 90);
+    const [a, b] = G.pets;
+    if (!a.act && !b.act) {
+      setAct(a, "fight", 2.2); setAct(b, "fight", 2.2);
+      a.fightWith = b; b.fightWith = a; a.fightSide = -1; b.fightSide = 1;
+      a.happy = clamp(a.happy + 8, 0, 100); b.happy = clamp(b.happy + 8, 0, 100);
+      banner("Play fight!");
+    }
+  }
+}
+
+/* ---------- UI ---------- */
+const statRows = $("statRows");
+STAT_DEFS.forEach(s => {
+  const row = document.createElement("div");
+  row.className = "stat";
+  row.innerHTML = '<span class="ic">' + s.icon + '</span><span class="nm">' + s.name + '</span><span class="bar"><span class="fill" id="f_' + s.id + '" style="background:' + s.color + '"></span></span><span class="pc" id="p_' + s.id + '"></span>';
+  statRows.appendChild(row);
+});
+
+function updateUI() {
+  const p = G.pets[G.selected] || G.pets[0];
+  for (const s of STAT_DEFS) {
+    const v = clamp(p[s.id], 0, 100);
+    $("f_" + s.id).style.width = v.toFixed(1) + "%";
+    $("p_" + s.id).textContent = Math.round(v);
+  }
+  $("age").textContent = "Day " + Math.floor(G.age / DAY);
+  $("who").textContent = G.pets.length > 1 ? "PIXEL " + (G.selected + 1) : "PIXEL";
+  const m = moodOf(p);
+  const stageName = ["1 px", "2x2", "4x4", "8x8", "16x16"][G.stage];
+  const moodText = { sick: "Sick", sleep: "Sleeping", sad: "Grumpy", happy: "Happy", ok: "Content", dead: "" }[m];
+  $("mood").textContent = stageName + " \u00B7 " + moodText + (isNight(nowMs()) ? " \u00B7 Night" : "");
+  $("death").classList.toggle("open", !!G.dead);
+  if (G.dead) $("deathAge").textContent = Math.floor(G.age / DAY) + " days";
+}
+
+function renderCommands() {
+  const grid = $("cmdGrid");
+  grid.innerHTML = "";
+  const p = G.pets[G.selected] || G.pets[0];
+  for (const c of COMMANDS) {
+    const known = G.known.includes(c.id);
+    const b = document.createElement("button");
+    b.className = "cmd" + (known ? "" : " locked") + (p.act === c.id || (c.id === "sleep" && p.sleeping) ? " on" : "");
+    b.dataset.cmd = c.id;
+    let dots = "";
+    if (known) { dots = '<span class="dots">'; for (let i = 1; i <= 5; i++) dots += '<i class="' + (i <= p.skill[c.id] ? "on" : "") + '"></i>'; dots += "</span>"; }
+    b.innerHTML = '<span class="ci">' + (known ? c.icon : "\u{1F512}") + '</span>' + (known ? c.name : "???") + dots;
+    grid.appendChild(b);
+  }
+}
+
+let bannerTimer = 0;
+function banner(text, big, secs) {
+  const el = $("banner");
+  el.textContent = text;
+  el.classList.toggle("big", !!big);
+  el.classList.add("show");
+  clearTimeout(bannerTimer);
+  bannerTimer = setTimeout(() => el.classList.remove("show"), (secs || 2.2) * 1000);
+}
+
+function handleEvents() {
+  while (events.length) {
+    const e = events.shift();
+    if (e.type === "grow") {
+      const names = ["", "2x2", "4x4", "8x8", "16x16"];
+      let msg = "Grew to " + names[e.stage] + "!";
+      if (e.learned.length) msg += " Learned " + e.learned.map(c => c.name).join(" + ");
+      banner(msg, true, 4);
+    } else if (e.type === "clone") {
+      cloneFx = 1; banner("IT CLONED ITSELF! Two pixels!", true, 6);
+    } else if (e.type === "sick") banner("Your pixel is sick...", false, 3);
+    else if (e.type === "cured") banner("Feeling better!");
+    else if (e.type === "died") { updateUI(); save(); }
+  }
+}
+
+/* ---------- panels ---------- */
+function openPanel(id) { $(id).classList.add("open"); }
+function closePanel(id) { $(id).classList.remove("open"); }
+function anyPanelOpen() { return ["cmdPanel", "menuPanel", "helpPanel", "confirmPanel"].some(id => $(id).classList.contains("open")); }
+
+function showHelp(key) {
+  const h = HELP[key] || HELP.menu;
+  $("helpTitle").textContent = h[0];
+  $("helpBody").innerHTML = "<p>" + h[1] + "</p>";
+  openPanel("helpPanel");
+}
+
+/* Android back button: close panels first. Returns true if handled. */
+window.pixelPetBack = function () {
+  for (const id of ["confirmPanel", "helpPanel", "menuPanel", "cmdPanel"]) {
+    if ($(id).classList.contains("open")) { closePanel(id); if (id === "menuPanel") paused = false; return true; }
+  }
+  return false;
+};
+
+/* ---------- input (pointer events = touch + mouse) ---------- */
+document.addEventListener("click", (ev) => {
+  const q = ev.target.closest("[data-help]");
+  if (q) { ev.stopPropagation(); showHelp(q.dataset.help); return; }
+  const careBtn = ev.target.closest("[data-care]");
+  if (careBtn) { care(careBtn.dataset.care); return; }
+  const cmd = ev.target.closest("[data-cmd]");
+  if (cmd) { command(cmd.dataset.cmd); return; }
+});
+$("cmdBtn").addEventListener("click", () => { renderCommands(); openPanel("cmdPanel"); });
+$("cmdClose").addEventListener("click", () => closePanel("cmdPanel"));
+$("cmdPanel").addEventListener("click", (e) => { if (e.target === $("cmdPanel")) closePanel("cmdPanel"); });
+$("menuBtn").addEventListener("click", () => {
+  paused = true;
+  $("menuInfo").textContent = "Pixel Pet v" + VERSION + " \u00B7 Day " + Math.floor(G.age / DAY) + " \u00B7 good care " + (G.care / DAY).toFixed(1) + " days";
+  openPanel("menuPanel"); save();
+});
+function closeMenu() { closePanel("menuPanel"); paused = false; }
+$("menuClose").addEventListener("click", closeMenu);
+$("resumeBtn").addEventListener("click", closeMenu);
+$("menuPanel").addEventListener("click", (e) => { if (e.target === $("menuPanel")) closeMenu(); });
+$("helpClose").addEventListener("click", () => closePanel("helpPanel"));
+$("resetBtn").addEventListener("click", () => openPanel("confirmPanel"));
+$("confirmNo").addEventListener("click", () => closePanel("confirmPanel"));
+$("confirmYes").addEventListener("click", () => { resetGame(); closePanel("confirmPanel"); closeMenu(); });
+$("newPetBtn").addEventListener("click", resetGame);
+
+function resetGame() {
+  G = newGame(nowMs());
+  events.length = 0;
+  followPt = null;
+  try { localStorage.removeItem(SAVE_KEY); } catch (e) {}
+  placePets();
+  updateUI(); save();
+}
+
+/* pet box touch: select pet / follow point / react */
+let boxDown = null;
+cv.addEventListener("pointerdown", (e) => {
+  const r = cv.getBoundingClientRect();
+  const x = (e.clientX - r.left) / r.width, y = (e.clientY - r.top) / r.height;
+  boxDown = { x, y };
+  const size = petDrawSize();
+  const hitR = Math.max(size, 10) / BW * 1.2 + 0.03;
+  let hit = -1, bd = 1e9;
+  G.pets.forEach((p, i) => { const d = Math.hypot(p.x - x, p.y - y); if (d < hitR && d < bd) { bd = d; hit = i; } });
+  const follower = G.pets.find(p => p.act === "follow");
+  if (follower && hit < 0) { followPt = { x, y }; return; }
+  if (hit >= 0) {
+    G.selected = hit;
+    const p = G.pets[hit];
+    if (!p.sleeping && !p.act) { setAct(p, "happy", 0.6); }
+    p.say = "!"; p.sayT = 0.6;
+    updateUI();
+  } else if (follower) followPt = { x, y };
+});
+cv.addEventListener("pointermove", (e) => {
+  if (!boxDown) return;
+  if (G.pets.some(p => p.act === "follow")) {
+    const r = cv.getBoundingClientRect();
+    followPt = { x: (e.clientX - r.left) / r.width, y: (e.clientY - r.top) / r.height };
+  }
+});
+window.addEventListener("pointerup", () => { boxDown = null; });
+
+/* ---------- main loop ---------- */
+let lastFrame = performance.now();
+let saveT = 0, uiT = 0;
+let fpsFrames = 0, fpsTime = 0, fps = 60;
+function placePets() {
+  G.pets.forEach((p, i) => { if (!p.y) { p.y = 0.6; } if (G.pets.length === 2 && Math.abs(G.pets[0].x - G.pets[1].x) < 0.05) p.x = i === 0 ? 0.35 : 0.65; });
+}
+
+function frame(t) {
+  requestAnimationFrame(frame);
+  let dt = (t - lastFrame) / 1000;
+  lastFrame = t;
+  if (!(dt > 0)) dt = 0;
+  dt = Math.min(dt, 0.1);
+  fpsFrames++; fpsTime += dt;
+  if (fpsTime >= 1) { fps = fpsFrames / fpsTime; fpsFrames = 0; fpsTime = 0; }
+  if (!paused && !G.dead) {
+    // real time needs: use wall clock delta so throttled tabs still advance
+    const now = nowMs();
+    let real = now - G.last;
+    G.last = now;
+    if (real > 0) {
+      if (real > 60e3) { simulateOffline(Math.min(real, T.maxCatchUp), now - real); }
+      else {
+        // split into <= 10 s pieces
+        let left = real;
+        while (left > 0 && !G.dead) { const s = Math.min(left, 10e3); stepNeeds(s, now - left + s, false); left -= s; }
+      }
+    }
+    for (const p of G.pets) updatePet(p, dt, t / 1000);
+    updatePests(dt);
+    updateFight(dt);
+    // glow light
+    const glowing = G.pets.some(p => p.act === "glow");
+    glowLevel = lerp(glowLevel, glowing ? 1 : 0, Math.min(1, dt * 4));
+    if (cloneFx > 0) cloneFx = Math.max(0, cloneFx - dt * 0.5);
+    handleEvents();
+    saveT += dt; if (saveT > 10) { saveT = 0; save(); }
+  }
+  uiT += dt; if (uiT > 0.25) { uiT = 0; updateUI(); }
+  render(t / 1000);
+}
+
+/* ---------- boot ---------- */
+window.addEventListener("resize", resize);
+window.addEventListener("orientationchange", () => setTimeout(resize, 100));
+document.addEventListener("visibilitychange", () => { if (document.hidden) save(); });
+window.addEventListener("pagehide", save);
+
+const offlineMs = load();
+resize();
+placePets();
+updateUI();
+if (G.dead) { /* death screen shown by updateUI */ }
+else if (offlineMs > 5 * 60e3) {
+  const h = offlineMs / HOUR;
+  banner("While you were away: " + (h >= 1 ? h.toFixed(1) + " h" : Math.round(offlineMs / 60e3) + " min"), false, 3);
+}
+handleEvents();
+save();
+requestAnimationFrame(frame);
+
+/* test hook */
+window.PixelPet = {
+  get state() { return G; },
+  get fps() { return fps; },
+  version: VERSION,
+  save, load, command, care,
+  stepHours(h) { const now = nowMs(); simulateOffline(h * HOUR, now - h * HOUR); handleEvents(); updateUI(); },
+  spawnPests(n) { for (let i = 0; i < n && G.pests.length < 20; i++) G.pests.push(makePest(rand(0.1, 0.9), rand(0.1, 0.85))); },
+  setNow(fn) { nowMs = fn; },
+};
+</script>
+</body>
+</html>
